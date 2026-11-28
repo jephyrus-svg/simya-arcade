@@ -160,6 +160,16 @@
       "players": "1인",
       "controls": "← → 이동 · ○ 거품",
       "blurb": "거품으로 적을 가두고 터뜨리는 스테이지 액션."
+    },
+    {
+      "id": "neonbomber",
+      "title": "네온 봄버",
+      "entry": "game/폭탄맨/index.html",
+      "cover": "assets/covers/neonbomber.jpg",
+      "genre": "액션",
+      "players": "1인",
+      "controls": "방향키 · WASD 이동 · 스페이스 폭탄 · M 사운드",
+      "blurb": "네온 벽돌을 부수고 몬스터를 처치해 숨겨진 출구로 탈출하는 폭탄 액션."
     }
   ]
 }

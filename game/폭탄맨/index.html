@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>네온 봄버 · 심야오락실</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #07060d; color: #f1f5f9;
+      font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 100%; max-width: 720px; height: 100%; padding: 8px 10px; gap: 8px;
+    }
+    .hud {
+      width: 100%; max-width: 624px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #111022; border: 1px solid #2b294e; border-radius: 10px;
+      padding: 8px 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.4px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.08);
+    }
+    .hud-group { display: flex; align-items: center; gap: 14px; }
+    .stat span { color: #94a3b8; font-weight: 500; margin-right: 4px; font-size: 11px; }
+    .stat strong { color: #38bdf8; font-variant-numeric: tabular-nums; }
+    .stat.fire strong { color: #fb923c; }
+    .stat.life strong { color: #f43f5e; }
+    .btn-mini {
+      background: #1e1b3a; color: #cbd5e1; border: 1px solid #3b376b;
+      border-radius: 6px; padding: 4px 9px; font-size: 12px; cursor: pointer; font-weight: 700;
+    }
+    .btn-mini:hover { background: #2d2957; color: #fff; }
+    .stage-box {
+      position: relative; width: 100%; max-width: 624px; aspect-ratio: 13 / 11;
+      background: #0b0a16; border: 2px solid #2d2b55; border-radius: 12px;
+      overflow: hidden; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(139, 92, 246, 0.14);
+    }
+    canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+    .scanlines {
+      pointer-events: none; position: absolute; inset: 0;
+      background: repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 2px, rgba(0,0,0,0.16) 3px);
+    }
+    .overlay {
+      position: absolute; inset: 0; background: rgba(7, 6, 15, 0.84);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; gap: 12px; backdrop-filter: blur(4px);
+    }
+    .overlay.hidden { display: none; }
+    .overlay h1 {
+      margin: 0; font-size: clamp(24px, 5vw, 34px); letter-spacing: 2px;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #fb923c);
+      -webkit-background-clip: text; color: transparent;
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+    .overlay p { margin: 0; color: #cbd5e1; font-size: 13px; line-height: 1.55; max-width: 420px; }
+    .btn-start {
+      margin-top: 6px; padding: 11px 28px; font-size: 15px; font-weight: 800;
+      color: #07060d; background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: none; border-radius: 999px; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+      transition: transform 0.12s ease;
+    }
+    .btn-start:active { transform: scale(0.96); }
+    .legend {
+      display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+      font-size: 12px; color: #94a3b8; margin-top: 4px;
+    }
+    .touch-pad {
+      display: none; width: 100%; max-width: 624px;
+      align-items: center; justify-content: space-between; padding: 4px 8px;
+    }
+    @media (hover: none) and (pointer: coarse), (max-width: 680px) {
+      .touch-pad { display: flex; }
+    }
+    .dpad {
+      display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 42px);
+      gap: 4px;
+    }
+    .pad-btn {
+      background: #171530; border: 1px solid #353166; border-radius: 10px;
+      color: #e2e8f0; font-size: 18px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      active-bg: #2e2a5e;
+    }
+    .pad-btn:active, .pad-btn.active { background: #38bdf8; color: #07060d; border-color: #7dd3fc; }
+    .bomb-btn {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fb923c, #ea580c);
+      border: 2px solid #fdba74; color: #fff; font-size: 26px; font-weight: 800;
+      box-shadow: 0 6px 20px rgba(234, 88, 12, 0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .bomb-btn span { font-size: 10px; margin-top: 1px; letter-spacing: 0.5px; }
+    .bomb-btn:active { transform: scale(0.93); }
+    .footer-hint { font-size: 11px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hud">
+      <div class="hud-group">
+        <div class="stat"><span>STAGE</span><strong id="ui-stage">1</strong></div>
+        <div class="stat"><span>SCORE</span><strong id="ui-score">0</strong></div>
+        <div class="stat"><span>BEST</span><strong id="ui-best">0</strong></div>
+      </div>
+      <div class="hud-group">
+        <div class="stat fire"><span>🔥</span><strong id="ui-power">2</strong></div>
+        <div class="stat"><span>💣</span><strong id="ui-bombs">1</strong></div>
+        <div class="stat life"><span>♥</span><strong id="ui-lives">3</strong></div>
+        <button class="btn-mini" id="btn-mute" type="button">🔊</button>
+      </div>
+    </div>
+
+    <div class="stage-box">
+      <canvas id="game" width="624" height="528"></canvas>
+      <div class="scanlines"></div>
+      <div class="overlay" id="overlay">
+        <h1 id="ov-title">NEON BOMBER</h1>
+        <p id="ov-desc">네온 벽돌을 부수고 모든 몬스터를 처치한 뒤, 숨겨진 출구(🚪)로 탈출하세요!<br>폭탄은 연쇄 폭발하며, 벽돌 속에서 파워업 아이템이 나옵니다.</p>
+        <div class="legend">
+          <span>🔥 화력 +1</span>
+          <span>💣 폭탄 +1</span>
+          <span>⚡ 이동속도 UP</span>
+          <span>🚪 탈출구</span>
+        </div>
+        <button class="btn-start" id="btn-start" type="button">게임 시작 (ENTER / SPACE)</button>
+      </div>
+    </div>
+
+    <div class="touch-pad">
+      <div class="dpad">
+        <div></div>
+        <button class="pad-btn" data-dir="up" type="button">▲</button>
+        <div></div>
+        <button class="pad-btn" data-dir="left" type="button">◀</button>
+        <div></div>
+        <button class="pad-btn" data-dir="right" type="button">▶</button>
+        <div></div>
+        <button class="pad-btn" data-dir="down" type="button">▼</button>
+        <div></div>
+      </div>
+      <button class="bomb-btn" id="btn-bomb" type="button">💣<span>BOMB</span></button>
+    </div>
+
+    <div class="footer-hint">방향키 / WASD 이동 · SPACE 폭탄 · M 사운드</div>
+  </div>
+
+  <script>
+    (() => {
+      const COLS = 13, ROWS = 11, TILE = 48;
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+
+      const uiStage = document.getElementById('ui-stage');
+      const uiScore = document.getElementById('ui-score');
+      const uiBest = document.getElementById('ui-best');
+      const uiPower = document.getElementById('ui-power');
+      const uiBombs = document.getElementById('ui-bombs');
+      const uiLives = document.getElementById('ui-lives');
+      const overlay = document.getElementById('overlay');
+      const ovTitle = document.getElementById('ov-title');
+      const ovDesc = document.getElementById('ov-desc');
+      const btnStart = document.getElementById('btn-start');
+      const btnMute = document.getElementById('btn-mute');
+
+      // Sound Engine (Web Audio API)
+      let audioCtx = null;
+      let muted = false;
+      function ensureAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+      function playTone(freq, dur, type = 'square', vol = 0.08, slide = 0) {
+        if (muted) return;
+        try {
+          ensureAudio();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), audioCtx.currentTime + dur);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+      function sfxPlace() { playTone(260, 0.09, 'triangle', 0.1, -90); }
+      function sfxExplode() {
+        if (muted) return;
+        try {
+          ensureAudio();
+          const bufSize = audioCtx.sampleRate * 0.28;
+          const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass'; filter.frequency.value = 520;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.24, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.28);
+          src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          src.start();
+        } catch (e) {}
+      }
+      function sfxItem() { playTone(520, 0.08, 'square', 0.07, 220); setTimeout(() => playTone(780, 0.11, 'square', 0.07, 160), 65); }
+      function sfxKill() { playTone(380, 0.09, 'sawtooth', 0.08, 280); }
+      function sfxHurt() { playTone(210, 0.28, 'sawtooth', 0.12, -150); }
+      function sfxClear() {
+        [523, 659, 784, 1046].forEach((f, idx) => setTimeout(() => playTone(f, 0.14, 'square', 0.08), idx * 95));
+      }
+
+      btnMute.addEventListener('click', () => {
+        muted = !muted;
+        btnMute.textContent = muted ? '🔇' : '🔊';
+      });
+
+      // Game State
+      const BEST_KEY = 'simya-neon-bomber-best';
+      let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+      uiBest.textContent = bestScore;
+
+      const TILE_EMPTY = 0, TILE_WALL = 1, TILE_BRICK = 2;
+      let grid = [];
+      let items = []; // {c, r, type: 'fire'|'bomb'|'speed'|'door', revealed}
+      let bombs = []; // {c, r, timer, power, ownerLeft}
+      let flames = []; // {c, r, timer}
+      let particles = [];
+      let enemies = [];
+
+      let state = 'menu'; // menu | playing | clear | gameover
+      let stage = 1, score = 0, lives = 3;
+      let doorOpen = false;
+
+      const player = {
+        x: TILE * 1.5, y: TILE * 1.5,
+        speed: 148, maxBombs: 1, power: 2,
+        invuln: 0, dir: 'down', walkTick: 0
+      };
+
+      const keys = { up: false, down: false, left: false, right: false };
+
+      function addScore(pts) {
+        score += pts;
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem(BEST_KEY, String(bestScore));
+        }
+        syncUI();
+      }
+
+      function syncUI() {
+        uiStage.textContent = stage;
+        uiScore.textContent = score;
+        uiBest.textContent = bestScore;
+        uiPower.textContent = player.power;
+        uiBombs.textContent = player.maxBombs;
+        uiLives.textContent = lives;
+      }
+
+      function buildStage(st) {
+        grid = Array.from({ length: ROWS }, () => Array(COLS).fill(TILE_EMPTY));
+        items = [];
+        bombs = [];
+        flames = [];
+        particles = [];
+        enemies = [];
+        doorOpen = false;
+
+        // Walls
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 || (r % 2 === 0 && c % 2 === 0)) {
+              grid[r][c] = TILE_WALL;
+            }
+          }
+        }
+
+        // Bricks (keep spawn safe at (1,1), (1,2), (2,1))
+        const brickCells = [];
+        const brickProb = Math.min(0.58, 0.36 + st * 0.025);
+        for (let r = 1; r < ROWS - 1; r++) {
+          for (let c = 1; c < COLS - 1; c++) {
+            if (grid[r][c] !== TILE_EMPTY) continue;
+            if ((r === 1 && c <= 2) || (c === 1 && r <= 2)) continue;
+            if (Math.random() < brickProb) {
+              grid[r][c] = TILE_BRICK;
+              brickCells.push({ c, r });
+            }
+          }
+        }
+
+        // Hide door and powerups under bricks
+        shuffle(brickCells);
+        if (brickCells.length > 0) {
+          const d = brickCells.pop();
+          items.push({ c: d.c, r: d.r, type: 'door', revealed: false });
+        }
+        const powerTypes = ['fire', 'bomb', 'speed'];
+        const powerCount = Math.min(brickCells.length, 3 + Math.floor(st / 2));
+        for (let i = 0; i < powerCount; i++) {
+          const cell = brickCells.pop();
+          items.push({ c: cell.c, r: cell.r, type: powerTypes[i % powerTypes.length], revealed: false });
+        }
+
+        // Spawn player
+        player.x = TILE * 1.5;
+        player.y = TILE * 1.5;
+        player.invuln = 1.6;
+
+        // Spawn enemies on empty tiles far from player
+        const emptyCells = [];
+        for (let r = 1; r < ROWS - 1; r++) {
+          for (let c = 1; c < COLS - 1; c++) {
+            if (grid[r][c] === TILE_EMPTY && (c + r > 5)) {
+              emptyCells.push({ c, r });
+            }
+          }
+        }
+        shuffle(emptyCells);
+        const enemyCount = Math.min(emptyCells.length, 3 + st);
+        for (let i = 0; i < enemyCount; i++) {
+          const cell = emptyCells[i];
+          let kind = 'slime';
+          if (st >= 2 && i % 3 === 1) kind = 'spark';
+          if (st >= 3 && i % 4 === 3) kind = 'hunter';
+          const spd = kind === 'spark' ? 96 + st * 4 : kind === 'hunter' ? 84 + st * 4 : 68 + st * 3;
+          enemies.push({
+            x: (cell.c + 0.5) * TILE,
+            y: (cell.r + 0.5) * TILE,
+            kind, speed: Math.min(145, spd),
+            dir: randomDir(), stepTimer: 0
+          });
+        }
+        syncUI();
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      }
+
+      function randomDir() {
+        return ['up', 'down', 'left', 'right'][Math.floor(Math.random() * 4)];
+      }
+
+      function dirVec(dir) {
+        if (dir === 'up') return { dx: 0, dy: -1 };
+        if (dir === 'down') return { dx: 0, dy: 1 };
+        if (dir === 'left') return { dx: -1, dy: 0 };
+        return { dx: 1, dy: 0 };
+      }
+
+      function isBlockedTile(c, r, ignoreBombAt = null) {
+        if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return true;
+        if (grid[r][c] !== TILE_EMPTY) return true;
+        for (const b of bombs) {
+          if (b.c === c && b.r === r) {
+            if (ignoreBombAt && ignoreBombAt.c === c && ignoreBombAt.r === r && !b.ownerLeft) continue;
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function placeBomb() {
+        if (state !== 'playing') return;
+        const c = Math.floor(player.x / TILE);
+        const r = Math.floor(player.y / TILE);
+        if (bombs.length >= player.maxBombs) return;
+        if (bombs.some(b => b.c === c && b.r === r)) return;
+        bombs.push({ c, r, timer: 2.35, power: player.power, ownerLeft: false });
+        sfxPlace();
+      }
+
+      function explodeBomb(bomb) {
+        const idx = bombs.indexOf(bomb);
+        if (idx === -1) return;
+        bombs.splice(idx, 1);
+        sfxExplode();
+
+        addFlame(bomb.c, bomb.r);
+        const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
+        for (const [dc, dr] of dirs) {
+          for (let step = 1; step <= bomb.power; step++) {
+            const nc = bomb.c + dc * step;
+            const nr = bomb.r + dr * step;
+            if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS) break;
+            if (grid[nr][nc] === TILE_WALL) break;
+            if (grid[nr][nc] === TILE_BRICK) {
+              grid[nr][nc] = TILE_EMPTY;
+              addScore(20);
+              spawnParticles((nc + 0.5) * TILE, (nr + 0.5) * TILE, '#fb923c', 10);
+              const hidden = items.find(it => it.c === nc && it.r === nr);
+              if (hidden) hidden.revealed = true;
+              addFlame(nc, nr);
+              break;
+            }
+            addFlame(nc, nr);
+            // Chain explosion
+            const other = bombs.find(b => b.c === nc && b.r === nr);
+            if (other) explodeBomb(other);
+          }
+        }
+      }
+
+      function addFlame(c, r) {
+        const existing = flames.find(f => f.c === c && f.r === r);
+        if (existing) existing.timer = 0.42;
+        else flames.push({ c, r, timer: 0.42 });
+      }
+
+      function spawnParticles(x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 40 + Math.random() * 110;
+          particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            life: 0.35 + Math.random() * 0.25, maxLife: 0.6, color
+          });
+        }
+      }
+
+      function moveEntity(ent, vx, vy, dt, radius, isPlayer = false) {
+        const pc = Math.floor(ent.x / TILE);
+        const pr = Math.floor(ent.y / TILE);
+        const ignoreBomb = isPlayer ? { c: pc, r: pr } : null;
+
+        let nx = ent.x + vx * dt;
+        let ny = ent.y + vy * dt;
+
+        // Corner assist for smooth arcade feel
+        if (vx !== 0 && vy === 0) {
+          const targetY = (Math.floor(ent.y / TILE) + 0.5) * TILE;
+          const diff = targetY - ent.y;
+          if (Math.abs(diff) > 1 && Math.abs(diff) < 18) {
+            const lookC = Math.floor((nx + Math.sign(vx) * radius) / TILE);
+            if (!isBlockedTile(lookC, pr, ignoreBomb)) {
+              ny += Math.sign(diff) * Math.min(Math.abs(diff), Math.abs(vx) * dt * 0.85);
+            }
+          }
+        } else if (vy !== 0 && vx === 0) {
+          const targetX = (Math.floor(ent.x / TILE) + 0.5) * TILE;
+          const diff = targetX - ent.x;
+          if (Math.abs(diff) > 1 && Math.abs(diff) < 18) {
+            const lookR = Math.floor((ny + Math.sign(vy) * radius) / TILE);
+            if (!isBlockedTile(pc, lookR, ignoreBomb)) {
+              nx += Math.sign(diff) * Math.min(Math.abs(diff), Math.abs(vy) * dt * 0.85);
+            }
+          }
+        }
+
+        // Check X
+        if (canOccupy(nx, ent.y, radius, ignoreBomb)) ent.x = nx;
+        // Check Y
+        if (canOccupy(ent.x, ny, radius, ignoreBomb)) ent.y = ny;
+      }
+
+      function canOccupy(x, y, r, ignoreBomb) {
+        const corners = [
+          [x - r, y - r], [x + r, y - r],
+          [x - r, y + r], [x + r, y + r]
+        ];
+        for (const [cx, cy] of corners) {
+          const tc = Math.floor(cx / TILE);
+          const tr = Math.floor(cy / TILE);
+          if (isBlockedTile(tc, tr, ignoreBomb)) return false;
+        }
+        return true;
+      }
+
+      function hurtPlayer() {
+        if (player.invuln > 0 || state !== 'playing') return;
+        lives -= 1;
+        sfxHurt();
+        spawnParticles(player.x, player.y, '#f43f5e', 16);
+        syncUI();
+        if (lives <= 0) {
+          state = 'gameover';
+          ovTitle.textContent = 'GAME OVER';
+          ovDesc.innerHTML = `최종 점수 <strong>${score}</strong>점 (STAGE ${stage})<br>다시 도전해 보세요!`;
+          btnStart.textContent = '다시 시작';
+          overlay.classList.remove('hidden');
+        } else {
+          player.x = TILE * 1.5;
+          player.y = TILE * 1.5;
+          player.invuln = 2.2;
+        }
+      }
+
+      function update(dt) {
+        if (state !== 'playing') return;
+
+        // Player movement
+        let mx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        let my = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+        if (mx !== 0 && my !== 0) {
+          mx *= 0.7071; my *= 0.7071;
+        }
+        if (mx !== 0 || my !== 0) {
+          if (Math.abs(mx) >= Math.abs(my)) player.dir = mx > 0 ? 'right' : 'left';
+          else player.dir = my > 0 ? 'down' : 'up';
+          player.walkTick += dt * 10;
+        }
+        moveEntity(player, mx * player.speed, my * player.speed, dt, 15, true);
+
+        if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+
+        // Mark bombs as ownerLeft once player steps off
+        const pc = Math.floor(player.x / TILE);
+        const pr = Math.floor(player.y / TILE);
+        for (const b of bombs) {
+          if (!b.ownerLeft && (b.c !== pc || b.r !== pr)) b.ownerLeft = true;
+        }
+
+        // Update bombs
+        for (let i = bombs.length - 1; i >= 0; i--) {
+          bombs[i].timer -= dt;
+          if (bombs[i].timer <= 0) explodeBomb(bombs[i]);
+        }
+
+        // Update flames
+        for (let i = flames.length - 1; i >= 0; i--) {
+          flames[i].timer -= dt;
+          if (flames[i].timer <= 0) flames.splice(i, 1);
+        }
+
+        // Items pickup & door
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          if (!it.revealed) continue;
+          if (it.c === pc && it.r === pr) {
+            if (it.type === 'door') {
+              if (doorOpen) {
+                state = 'clear';
+                sfxClear();
+                addScore(300 + stage * 100);
+                stage += 1;
+                ovTitle.textContent = `STAGE ${stage - 1} CLEAR!`;
+                ovDesc.innerHTML = `멋진 탈출입니다! 다음 스테이지(STAGE ${stage})로 이동합니다.`;
+                btnStart.textContent = '다음 스테이지';
+                overlay.classList.remove('hidden');
+                return;
+              }
+            } else {
+              if (it.type === 'fire') player.power = Math.min(7, player.power + 1);
+              else if (it.type === 'bomb') player.maxBombs = Math.min(6, player.maxBombs + 1);
+              else if (it.type === 'speed') player.speed = Math.min(230, player.speed + 18);
+              addScore(100);
+              sfxItem();
+              spawnParticles((it.c + 0.5) * TILE, (it.r + 0.5) * TILE, '#38bdf8', 12);
+              items.splice(i, 1);
+              syncUI();
+            }
+          }
+        }
+
+        // Update enemies
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const en = enemies[i];
+          const ec = Math.floor(en.x / TILE);
+          const er = Math.floor(en.y / TILE);
+
+          // Flame hit
+          if (flames.some(f => f.c === ec && f.r === er)) {
+            sfxKill();
+            addScore(en.kind === 'hunter' ? 200 : en.kind === 'spark' ? 150 : 100);
+            spawnParticles(en.x, en.y, '#a78bfa', 14);
+            enemies.splice(i, 1);
+            continue;
+          }
+
+          // AI movement
+          const v = dirVec(en.dir);
+          const ox = en.x, oy = en.y;
+          moveEntity(en, v.dx * en.speed, v.dy * en.speed, dt, 15, false);
+          const moved = Math.hypot(en.x - ox, en.y - oy);
+
+          en.stepTimer -= dt;
+          if (moved < 0.25 || en.stepTimer <= 0) {
+            const avail = ['up', 'down', 'left', 'right'].filter(d => {
+              const dv = dirVec(d);
+              return !isBlockedTile(ec + dv.dx, er + dv.dy);
+            });
+            if (avail.length > 0) {
+              if (en.kind === 'hunter' && Math.random() < 0.65) {
+                avail.sort((a, b) => {
+                  const va = dirVec(a), vb = dirVec(b);
+                  const da = Math.hypot((ec + va.dx) - pc, (er + va.dy) - pr);
+                  const db = Math.hypot((ec + vb.dx) - pc, (er + vb.dy) - pr);
+                  return da - db;
+                });
+                en.dir = avail[0];
+              } else {
+                en.dir = avail[Math.floor(Math.random() * avail.length)];
+              }
+            }
+            en.stepTimer = 0.6 + Math.random() * 1.1;
+          }
+
+          // Player collision
+          if (Math.hypot(en.x - player.x, en.y - player.y) < 28) {
+            hurtPlayer();
+          }
+        }
+
+        if (enemies.length === 0 && !doorOpen) {
+          doorOpen = true;
+        }
+
+        // Player flame collision
+        if (flames.some(f => f.c === pc && f.r === pr)) {
+          hurtPlayer();
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+      }
+
+      function draw(now) {
+        ctx.fillStyle = '#090814';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Floor grid
+        ctx.strokeStyle = '#15132b';
+        ctx.lineWidth = 1;
+        for (let c = 0; c <= COLS; c++) {
+          ctx.beginPath(); ctx.moveTo(c * TILE, 0); ctx.lineTo(c * TILE, canvas.height); ctx.stroke();
+        }
+        for (let r = 0; r <= ROWS; r++) {
+          ctx.beginPath(); ctx.moveTo(0, r * TILE); ctx.lineTo(canvas.width, r * TILE); ctx.stroke();
+        }
+
+        // Revealed Items & Door
+        for (const it of items) {
+          if (!it.revealed) continue;
+          const x = it.c * TILE, y = it.r * TILE;
+          if (it.type === 'door') {
+            ctx.fillStyle = doorOpen ? '#10b981' : '#334155';
+            ctx.fillRect(x + 8, y + 6, TILE - 16, TILE - 12);
+            ctx.strokeStyle = doorOpen ? '#6ee7b7' : '#64748b';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 8, y + 6, TILE - 16, TILE - 12);
+            ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(doorOpen ? '🚪' : '🔒', x + TILE / 2, y + TILE / 2 + 1);
+          } else {
+            const glow = it.type === 'fire' ? '#fb923c' : it.type === 'bomb' ? '#38bdf8' : '#facc15';
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = glow; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = '19px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(it.type === 'fire' ? '🔥' : it.type === 'bomb' ? '💣' : '⚡', x + TILE / 2, y + TILE / 2 + 1);
+          }
+        }
+
+        // Walls & Bricks
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const x = c * TILE, y = r * TILE;
+            if (grid[r][c] === TILE_WALL) {
+              ctx.fillStyle = '#1e1b3a';
+              ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+              ctx.strokeStyle = '#3b376b'; ctx.lineWidth = 2;
+              ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
+              ctx.fillStyle = '#2d2957';
+              ctx.fillRect(x + 10, y + 10, TILE - 20, TILE - 20);
+            } else if (grid[r][c] === TILE_BRICK) {
+              ctx.fillStyle = '#3f2247';
+              ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
+              ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.5;
+              ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
+              ctx.strokeStyle = '#6b21a8';
+              ctx.beginPath();
+              ctx.moveTo(x + 3, y + TILE / 2); ctx.lineTo(x + TILE - 3, y + TILE / 2);
+              ctx.moveTo(x + TILE / 2, y + 3); ctx.lineTo(x + TILE / 2, y + TILE / 2);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Bombs
+        for (const b of bombs) {
+          const cx = (b.c + 0.5) * TILE, cy = (b.r + 0.5) * TILE;
+          const pulse = 1 + Math.sin(now * 0.015) * 0.11;
+          ctx.save();
+          ctx.translate(cx, cy); ctx.scale(pulse, pulse);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(0, 2, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = b.timer < 0.7 ? '#f43f5e' : '#38bdf8';
+          ctx.lineWidth = 2.5; ctx.stroke();
+          // Fuse spark
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(7, -14, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Flames
+        for (const f of flames) {
+          const x = f.c * TILE, y = f.r * TILE;
+          const alpha = Math.min(1, f.timer / 0.22);
+          ctx.fillStyle = `rgba(251, 146, 60, ${alpha * 0.85})`;
+          ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
+          ctx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+          ctx.fillRect(x + 11, y + 11, TILE - 22, TILE - 22);
+        }
+
+        // Enemies
+        for (const en of enemies) {
+          ctx.save();
+          ctx.translate(en.x, en.y);
+          const bob = Math.sin(now * 0.01 + en.x) * 2.5;
+          ctx.fillStyle = en.kind === 'hunter' ? '#f43f5e' : en.kind === 'spark' ? '#facc15' : '#a78bfa';
+          ctx.beginPath(); ctx.arc(0, bob, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#07060d';
+          ctx.fillRect(-7, bob - 4, 4, 5);
+          ctx.fillRect(3, bob - 4, 4, 5);
+          ctx.restore();
+        }
+
+        // Player
+        if (player.invuln <= 0 || Math.floor(now / 80) % 2 === 0) {
+          ctx.save();
+          ctx.translate(player.x, player.y);
+          const bob = Math.sin(player.walkTick) * 2;
+          // Body
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(0, bob, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2; ctx.stroke();
+          // Visor
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-10, bob - 6, 20, 9);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillRect(-6, bob - 3, 4, 4);
+          ctx.fillRect(2, bob - 3, 4, 4);
+          ctx.restore();
+        }
+
+        // Particles
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Loop
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        update(dt);
+        draw(now);
+        requestAnimationFrame(loop);
+      }
+
+      function startOrNext() {
+        ensureAudio();
+        if (state === 'gameover' || state === 'menu') {
+          stage = 1; score = 0; lives = 3;
+          player.speed = 148; player.maxBombs = 1; player.power = 2;
+        }
+        buildStage(stage);
+        state = 'playing';
+        overlay.classList.add('hidden');
+      }
+
+      btnStart.addEventListener('click', startOrNext);
+
+      // Keyboard
+      window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+        if (k === 'arrowup' || k === 'w') keys.up = true;
+        if (k === 'arrowdown' || k === 's') keys.down = true;
+        if (k === 'arrowleft' || k === 'a') keys.left = true;
+        if (k === 'arrowright' || k === 'd') keys.right = true;
+        if (k === ' ') {
+          if (state !== 'playing') startOrNext();
+          else placeBomb();
+        }
+        if (k === 'enter' && state !== 'playing') startOrNext();
+        if (k === 'm') btnMute.click();
+      });
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowup' || k === 'w') keys.up = false;
+        if (k === 'arrowdown' || k === 's') keys.down = false;
+        if (k === 'arrowleft' || k === 'a') keys.left = false;
+        if (k === 'arrowright' || k === 'd') keys.right = false;
+      });
+
+      // Touch controls
+      document.querySelectorAll('.pad-btn').forEach(btn => {
+        const dir = btn.dataset.dir;
+        const on = (e) => { e.preventDefault(); keys[dir] = true; btn.classList.add('active'); };
+        const off = (e) => { e.preventDefault(); keys[dir] = false; btn.classList.remove('active'); };
+        btn.addEventListener('touchstart', on, { passive: false });
+        btn.addEventListener('touchend', off, { passive: false });
+        btn.addEventListener('touchcancel', off, { passive: false });
+        btn.addEventListener('mousedown', on);
+        btn.addEventListener('mouseup', off);
+        btn.addEventListener('mouseleave', off);
+      });
+      const bombBtn = document.getElementById('btn-bomb');
+      bombBtn.addEventListener('touchstart', (e) => { e.preventDefault(); placeBomb(); }, { passive: false });
+      bombBtn.addEventListener('mousedown', (e) => { e.preventDefault(); placeBomb(); });
+
+      buildStage(1);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
