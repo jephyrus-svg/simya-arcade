@@ -170,6 +170,16 @@
       "players": "1인",
       "controls": "방향키 · WASD 이동 · 스페이스 폭탄 · M 사운드",
       "blurb": "네온 벽돌을 부수고 몬스터를 처치해 숨겨진 출구로 탈출하는 폭탄 액션."
+    },
+    {
+      "id": "snowfighter",
+      "title": "스노우 파이터",
+      "entry": "game/스노우파이터/index.html",
+      "cover": "assets/covers/snowfighter.jpg",
+      "genre": "액션",
+      "players": "1인",
+      "controls": "← → 이동 · ↑ 점프 · SPACE/Z 눈·밀기 · M 사운드",
+      "blurb": "눈을 쏘아 적을 얼리고, 눈덩이를 굴려 연쇄 콤보를 터뜨리는 다층 플랫폼 액션. 전 12스테이지."
     }
   ]
 }
