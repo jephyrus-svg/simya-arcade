@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05040b" />
+<meta name="color-scheme" content="dark" />
+<title>네온 지뢰찾기 · 심야오락실</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: #05040b; color: #eae7ff; overflow: hidden;
+    font-family: "Noto Sans KR", system-ui, -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 50% -5%, rgba(124, 58, 237, .22), transparent 70%),
+      radial-gradient(45% 40% at 88% 100%, rgba(236, 72, 153, .14), transparent 70%),
+      radial-gradient(45% 40% at 6% 92%, rgba(34, 211, 238, .12), transparent 70%);
+  }
+  .app {
+    position: relative; max-width: 1120px; margin: 0 auto;
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column; gap: 7px; padding: 8px 10px 5px;
+  }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 11px; border-radius: 13px;
+    background: linear-gradient(180deg, #16112e, #0a0817);
+    border: 1px solid #2d2460;
+    box-shadow: 0 0 22px rgba(124, 58, 237, .18), inset 0 1px 0 rgba(255, 255, 255, .06);
+  }
+  .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px; letter-spacing: .18em; color: #22d3ee;
+    text-shadow: 0 0 8px rgba(34, 211, 238, .9);
+  }
+  .ttl {
+    font-size: 15px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+    background: linear-gradient(180deg, #ffffff, #a5f3fc 60%, #f472b6);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stats { display: flex; align-items: center; gap: 9px; }
+  .stat { display: flex; align-items: baseline; gap: 4px; }
+  .stat span { font-size: 9px; font-weight: 700; letter-spacing: .06em; color: #8b83c0; }
+  .stat b {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px; color: #7dd3fc; font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 8px rgba(125, 211, 252, .55); min-width: 22px; text-align: right;
+  }
+  .stat.best b { color: #fbbf24; text-shadow: 0 0 8px rgba(251, 191, 36, .5); }
+  .icon {
+    width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+    padding: 0; cursor: pointer; font-size: 13px; line-height: 1;
+    background: #1b1638; border: 1px solid #3a2f72; color: #c4b5fd; font-family: inherit;
+  }
+  .icon:active { transform: scale(.94); }
+  .icon.off { color: #6b6494; border-color: #2a2352; }
+
+  /* ---------- levels ---------- */
+  .bar { display: flex; align-items: center; gap: 8px; }
+  .levels { display: flex; gap: 6px; flex: 1; min-width: 0; }
+  .lv {
+    flex: 1; cursor: pointer; font-family: inherit; padding: 6px 8px; border-radius: 10px;
+    border: 1px solid #33296a; background: linear-gradient(180deg, #191238, #0e0a24);
+    color: #cfc8f7; display: flex; flex-direction: column; align-items: center; gap: 1px;
+    font-size: 12px; font-weight: 800; letter-spacing: .02em;
+  }
+  .lv small { font-size: 9px; color: #7d75b0; font-weight: 600; }
+  .lv[aria-pressed="true"] {
+    border-color: #22d3ee; color: #eafcff;
+    box-shadow: 0 0 14px rgba(34, 211, 238, .45), inset 0 0 12px rgba(34, 211, 238, .18);
+  }
+  .lv[aria-pressed="true"] small { color: #8ff2ff; }
+  .mode {
+    flex-shrink: 0; cursor: pointer; font-family: inherit; font-weight: 900; font-size: 12px;
+    padding: 8px 12px; border-radius: 11px; border: 1px solid #3b2f78;
+    background: linear-gradient(180deg, #241a48, #130e2a); color: #a5f3fc;
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .mode.flag {
+    color: #ffd1e5; border-color: #f472b6;
+    background: linear-gradient(180deg, #3a1330, #1b0a19);
+    box-shadow: 0 0 14px rgba(244, 114, 182, .45);
+  }
+  .mode .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    background: #22d3ee; box-shadow: 0 0 8px #22d3ee;
+  }
+  .mode.flag .dot { background: #f472b6; box-shadow: 0 0 8px #f472b6; }
+  @media (min-width: 780px) and (pointer: fine) { .mode { display: none; } }
+
+  /* ---------- stage ---------- */
+  .stage {
+    position: relative; flex: 1; min-height: 0; padding: 2px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .boardwrap { position: relative; }
+  .board { position: relative; display: grid; gap: var(--gap, 3px); border-radius: 12px; box-shadow: 0 16px 44px rgba(0, 0, 0, .5), 0 0 60px rgba(124, 58, 237, .12); }
+  .board.won { border-radius: 9px; box-shadow: 0 0 40px rgba(52, 211, 153, .35); }
+  .cell {
+    position: relative; width: var(--cs, 30px); height: var(--cs, 30px);
+    border-radius: calc(var(--cs, 30px) * .18);
+    display: grid; place-items: center; cursor: pointer; overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800; font-size: var(--fs, 18px); line-height: 1;
+    transition: background .06s linear, border-color .1s linear, box-shadow .1s linear;
+  }
+  .cell.hidden {
+    background: linear-gradient(180deg, #26204e 0%, #17112c 55%, #0f0a1d 100%);
+    border: 1px solid #3a2f72;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 -2px 0 rgba(0, 0, 0, .35);
+  }
+  .cell.hidden:hover {
+    border-color: #22d3ee;
+    box-shadow: 0 0 10px rgba(34, 211, 238, .35), inset 0 0 10px rgba(34, 211, 238, .15);
+  }
+  .cell.open {
+    background: radial-gradient(circle at 50% 38%, #130e24, #090611);
+    border: 1px solid #241c46;
+    box-shadow: inset 0 0 7px rgba(0, 0, 0, .65);
+    cursor: default;
+  }
+  .cell.n1 { color: #4ad9ff; text-shadow: 0 0 9px rgba(74, 217, 255, .95); }
+  .cell.n2 { color: #5cff9d; text-shadow: 0 0 9px rgba(92, 255, 157, .9); }
+  .cell.n3 { color: #ff4d9d; text-shadow: 0 0 9px rgba(255, 77, 157, .95); }
+  .cell.n4 { color: #b06bff; text-shadow: 0 0 9px rgba(176, 107, 255, .9); }
+  .cell.n5 { color: #ffc857; text-shadow: 0 0 9px rgba(255, 200, 87, .9); }
+  .cell.n6 { color: #ff9d3d; text-shadow: 0 0 9px rgba(255, 157, 61, .9); }
+  .cell.n7 { color: #e9e4ff; text-shadow: 0 0 9px rgba(233, 228, 255, .85); }
+  .cell.n8 { color: #ff5c5c; text-shadow: 0 0 10px rgba(255, 92, 92, .95); }
+  .cell.flag {
+    background: linear-gradient(180deg, #2a1236, #150a20);
+    border: 1px solid #f472b6; color: #ff7ab8;
+    text-shadow: 0 0 10px rgba(244, 114, 182, .95);
+    box-shadow: 0 0 12px rgba(244, 114, 182, .35), inset 0 0 10px rgba(244, 114, 182, .15);
+    cursor: pointer;
+  }
+  .cell.mine { color: #ff3b6b; text-shadow: 0 0 10px rgba(255, 59, 107, .95); }
+  .cell.boom {
+    background: radial-gradient(circle, #ff2d55, #4d0011 70%);
+    border-color: #ff5c7a; color: #fff;
+    animation: boomPulse .45s ease-out 3;
+  }
+  .cell.wrong { color: #ff5c5c; background: #1c0a12; border-color: #5a2030; }
+  .cell.ok { border-color: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, .45); }
+  .cell.pulse { animation: pulseCell .24s ease-out; }
+  @keyframes pulseCell { 50% { transform: scale(.9); filter: brightness(1.5); } }
+  @keyframes boomPulse { 50% { box-shadow: 0 0 24px rgba(255, 45, 85, .9); } }
+  .shake { animation: shake .42s ease-in-out; }
+  @keyframes shake {
+    10%, 90% { transform: translate(-2px, 0); }
+    20%, 80% { transform: translate(3px, 1px); }
+    30%, 50%, 70% { transform: translate(-5px, -1px); }
+    40%, 60% { transform: translate(5px, 1px); }
+  }
+  .fx { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 20; }
+
+  /* ---------- overlay ---------- */
+  .ov {
+    position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: radial-gradient(80% 80% at 50% 45%, rgba(16, 10, 34, .86), rgba(4, 3, 9, .94));
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  }
+  .ov.hidden { display: none; }
+  .ov-card {
+    width: min(340px, 100%); padding: 18px 18px 16px; border-radius: 17px; text-align: center;
+    background: linear-gradient(180deg, #171130, #0b081a); border: 1px solid #3b2f78;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .6);
+  }
+  .ov[data-kind="win"] .ov-card { border-color: #34d399; box-shadow: 0 0 40px rgba(52, 211, 153, .35); }
+  .ov[data-kind="lose"] .ov-card { border-color: #f472b6; box-shadow: 0 0 40px rgba(244, 114, 182, .3); }
+  .ov-title {
+    margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -.4px; line-height: 1.15;
+    background: linear-gradient(180deg, #fff, #a5f3fc 50%, #f472b6);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .ov-msg { margin: 0; font-size: 12px; color: #b6aee6; line-height: 1.55; max-width: 300px; }
+  .ov-stats { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 2px 0 4px; }
+  .chip2 {
+    font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid #3b2f78; color: #cbd5e1; background: #141029;
+  }
+  .chip2.hot { color: #0a0616; background: linear-gradient(90deg, #fbbf24, #f472b6); border-color: transparent; }
+  .ov-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    cursor: pointer; font-family: inherit; border: 0; border-radius: 11px; padding: 10px 18px;
+    font-weight: 900; font-size: 13.5px; color: #0a0616;
+    background: linear-gradient(180deg, #67e8f9, #22d3ee 60%, #0ea5e9);
+    box-shadow: 0 0 20px rgba(34, 211, 238, .5), inset 0 -3px 0 rgba(0, 0, 0, .2);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn small { font-size: 9px; opacity: .6; margin-left: 4px; }
+  .btn.ghost {
+    background: #191335; color: #cbc3f5; border: 1px solid #3b2f78;
+    box-shadow: none; font-weight: 700; padding: 9px 14px;
+  }
+
+  /* ---------- toast / tips ---------- */
+  .toast {
+    position: absolute; left: 50%; bottom: 10px; z-index: 12; transform: translate(-50%, 10px);
+    padding: 6px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    background: rgba(24, 12, 40, .94); border: 1px solid #f472b6; color: #fbcfe8;
+    box-shadow: 0 0 18px rgba(244, 114, 182, .4);
+    opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .tips {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    color: #6f679e; font-size: 10.5px; line-height: 1.4; padding-bottom: 2px;
+  }
+  .tips b { color: #9d94d6; font-weight: 800; }
+  .tips .touch { display: none; }
+  @media (pointer: coarse) { .tips .mouse { display: none; } .tips .touch { display: inline; } }
+  @media (max-height: 560px) { .tips { display: none; } }
+
+  @media (max-width: 520px) {
+    .app { padding: 6px 7px 4px; gap: 6px; }
+    .hud { padding: 6px 9px; gap: 6px; }
+    .ttl { font-size: 13px; }
+    .kicker { font-size: 7.5px; }
+    .stats { gap: 6px; }
+    .stat b { font-size: 12.5px; min-width: 20px; }
+    .stat span { font-size: 8px; }
+    .lv { font-size: 11px; padding: 5px 6px; }
+    .lv small { font-size: 8px; }
+    .mode { font-size: 11px; padding: 7px 10px; }
+    .icon { width: 25px; height: 25px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <div class="brand">
+      <span class="kicker">NEON MINES</span>
+      <span class="ttl">네온 지뢰찾기</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>지뢰</span><b id="mineLeft">010</b></div>
+      <div class="stat"><span>시간</span><b id="timer">000</b></div>
+      <div class="stat best"><span>최고</span><b id="best">--</b></div>
+      <button class="icon" id="mute" type="button" aria-pressed="false" title="음소거 (M)">🔊</button>
+      <button class="icon" id="restart" type="button" title="새 판 (R)">↻</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="levels">
+      <button class="lv" type="button" data-level="easy" aria-pressed="true">초급<small>9×9 · 10</small></button>
+      <button class="lv" type="button" data-level="mid" aria-pressed="false">중급<small>16×16 · 40</small></button>
+      <button class="lv" type="button" data-level="hard" aria-pressed="false">고급<small>30×16 · 99</small></button>
+    </div>
+    <button class="mode" id="mode" type="button" aria-pressed="false"><span class="dot" id="modeDot"></span><span id="modeTxt">열기 모드</span></button>
+  </div>
+
+  <main class="stage" id="stage">
+    <div class="boardwrap" id="boardwrap">
+      <div class="board" id="board" role="grid" aria-label="지뢰찾기 보드"></div>
+      <canvas class="fx" id="fx"></canvas>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="ov hidden" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+      <div class="ov-card">
+        <div class="kicker" id="ovKicker">CLEAR</div>
+        <h2 class="ov-title" id="ovTitle">지뢰밭 돌파!</h2>
+        <p class="ov-msg" id="ovMsg"></p>
+        <div class="ov-stats" id="ovStats"></div>
+        <div class="ov-btns">
+          <button class="btn" id="againBtn" type="button">다시 하기<small>R</small></button>
+          <button class="btn ghost" id="peekBtn" type="button">판 보기</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="tips">
+    <span class="mouse"><b>좌클릭</b> 열기 · <b>우클릭</b> 깃발 · <b>더블클릭</b> 주변 열기 · <b>M</b> 음소거 · <b>R</b> 새 판</span>
+    <span class="touch"><b>탭</b> 열기 · <b>길게 누르기</b> 깃발 · <b>열린 숫자 탭</b> 주변 열기 · <b>M</b> 음소거</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= config / state ================= */
+  var LEVELS = {
+    easy: { label: '초급', w: 9, h: 9, mines: 10 },
+    mid: { label: '중급', w: 16, h: 16, mines: 40 },
+    hard: { label: '고급', w: 30, h: 16, mines: 99 }
+  };
+  var BEST_KEY = 'neonmines.best.v1';
+  var MUTE_KEY = 'neonmines.muted.v1';
+  var DEBUG = new URLSearchParams(location.search).has('debug');
+
+  var level = 'easy';
+  var W = 9, H = 9, MINES = 10;
+  var cells = [];
+  var flags = 0, opened = 0;
+  var placed = false, over = false, won = false;
+  var startAt = 0, elapsed = 0, tickId = 0, newRecord = false;
+  var mode = 'open', muted = false;
+  var press = null, toastTimer = 0, resizeTimer = 0, debugHooked = false, gen = 0;
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  var boardEl = $('#board'), stageEl = $('#stage'), wrapEl = $('#boardwrap');
+  var fxEl = $('#fx'), ovEl = $('#ov');
+
+  var pad3 = function (n) { return String(Math.max(0, Math.min(999, n))).padStart(3, '0'); };
+
+  /* ================= storage ================= */
+  function loadBest() {
+    try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function bestOf(lv) {
+    var v = loadBest()[lv];
+    return (typeof v === 'number' && isFinite(v) && v >= 0) ? v : null;
+  }
+  function saveBest(t) {
+    var b = loadBest();
+    if (typeof b[level] !== 'number' || t < b[level]) {
+      b[level] = t;
+      try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) {}
+      return true;
+    }
+    return false;
+  }
+
+  /* ================= geometry ================= */
+  function neighbors(i) {
+    var x = i % W, y = (i - x) / W, out = [];
+    for (var dy = -1; dy <= 1; dy++) {
+      for (var dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        var nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < W && ny >= 0 && ny < H) out.push(ny * W + nx);
+      }
+    }
+    return out;
+  }
+
+  function layout() {
+    var r = stageEl.getBoundingClientRect();
+    var availW = Math.max(90, r.width - 14);
+    var availH = Math.max(90, r.height - 14);
+    var gap = W >= 26 ? 2 : (W >= 14 ? 3 : 4);
+    var cap = W <= 10 ? 58 : 46;
+    var cs = Math.floor(Math.min((availW - gap * (W - 1)) / W, (availH - gap * (H - 1)) / H, cap));
+    if (!isFinite(cs) || cs < 1) cs = 12;
+    cs = Math.max(9, cs);
+    boardEl.style.setProperty('--cs', cs + 'px');
+    boardEl.style.setProperty('--gap', gap + 'px');
+    boardEl.style.setProperty('--fs', Math.max(8, Math.round(cs * 0.62)) + 'px');
+    var bw = W * cs + gap * (W - 1);
+    var bh = H * cs + gap * (H - 1);
+    boardEl.style.width = bw + 'px';
+    boardEl.style.height = bh + 'px';
+    wrapEl.style.width = bw + 'px';
+    wrapEl.style.height = bh + 'px';
+    sizeFx(bw, bh);
+  }
+
+  function onResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(layout, 120);
+  }
+
+  /* ================= sound ================= */
+  var actx = null;
+  function ac() {
+    if (muted) return null;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, opt) {
+    opt = opt || {};
+    var ctx = ac(); if (!ctx) return;
+    var t0 = ctx.currentTime + (opt.at || 0);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = opt.type || 'square';
+    o.frequency.setValueAtTime(freq, t0);
+    if (opt.to) o.frequency.exponentialRampToValueAtTime(Math.max(24, opt.to), t0 + dur);
+    var vol = opt.vol == null ? 0.05 : opt.vol;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  function noiseBurst(dur, vol) {
+    var ctx = ac(); if (!ctx) return;
+    var t0 = ctx.currentTime;
+    var len = Math.floor(ctx.sampleRate * dur);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var f = ctx.createBiquadFilter(); f.type = 'lowpass';
+    f.frequency.setValueAtTime(1800, t0);
+    f.frequency.exponentialRampToValueAtTime(180, t0 + dur);
+    var g = ctx.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    src.start(t0);
+  }
+  function sfx(name) {
+    if (muted) return;
+    if (name === 'open') { tone(640, .05, { vol: .045 }); tone(900, .045, { at: .035, vol: .035 }); }
+    else if (name === 'chain') {
+      [523, 659, 784, 988].forEach(function (f, k) { tone(f, .05, { at: k * .035, vol: .032 }); });
+    }
+    else if (name === 'flag') { tone(760, .05, { vol: .05 }); tone(1180, .06, { at: .05, vol: .04 }); }
+    else if (name === 'unflag') { tone(520, .07, { type: 'triangle', vol: .05, to: 360 }); }
+    else if (name === 'boom') { noiseBurst(.55, .28); tone(150, .45, { type: 'sawtooth', to: 38, vol: .16 }); }
+    else if (name === 'win') {
+      [523, 659, 784, 1047, 1319, 1568].forEach(function (f, k) { tone(f, .16, { at: k * .085, vol: .05 }); });
+    }
+    else if (name === 'deny') { tone(200, .08, { vol: .04, to: 160 }); }
+  }
+  function setMuted(v) {
+    muted = !!v;
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+    var b = $('#mute');
+    b.textContent = muted ? '🔇' : '🔊';
+    b.classList.toggle('off', muted);
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  }
+
+  /* ================= board / game ================= */
+  function newGame(lv) {
+    gen++;
+    level = LEVELS[lv] ? lv : level;
+    var conf = LEVELS[level];
+    var w = conf.w, h = conf.h;
+    if (level === 'hard' && window.innerHeight > window.innerWidth) { w = 16; h = 30; }
+    W = w; H = h; MINES = conf.mines;
+
+    flags = 0; opened = 0;
+    placed = false; over = false; won = false; newRecord = false;
+    elapsed = 0; startAt = 0;
+    stopTimer();
+    press = null;
+    boardEl.classList.remove('won');
+    stageEl.classList.remove('shake');
+    hideOverlay();
+    clearFx();
+
+    cells = new Array(W * H);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < W * H; i++) {
+      var el = document.createElement('div');
+      el.className = 'cell hidden';
+      el.dataset.i = String(i);
+      cells[i] = { mine: false, n: 0, state: 0, el: el };
+      frag.appendChild(el);
+    }
+    boardEl.textContent = '';
+    boardEl.appendChild(frag);
+    boardEl.style.gridTemplateColumns = 'repeat(' + W + ', var(--cs))';
+    boardEl.style.gridTemplateRows = 'repeat(' + H + ', var(--cs))';
+
+    syncLevelButtons();
+    setMode('open');
+    updateHUD();
+    layout();
+    if (DEBUG) exposeDebug();
+  }
+
+  function syncLevelButtons() {
+    document.querySelectorAll('.lv').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.dataset.level === level ? 'true' : 'false');
+    });
+    var hardSmall = document.querySelector('.lv[data-level="hard"] small');
+    if (hardSmall) hardSmall.textContent = (level === 'hard' ? (W + '×' + H) : '30×16') + ' · 99';
+  }
+
+  function placeMines(safe) {
+    var banned = {};
+    banned[safe] = 1;
+    neighbors(safe).forEach(function (k) { banned[k] = 1; });
+    var pool = [];
+    for (var i = 0; i < W * H; i++) if (!banned[i]) pool.push(i);
+    for (var k = 0; k < MINES; k++) {
+      var j = k + Math.floor(Math.random() * (pool.length - k));
+      var tmp = pool[k]; pool[k] = pool[j]; pool[j] = tmp;
+      cells[pool[k]].mine = true;
+    }
+    for (var c = 0; c < W * H; c++) {
+      if (cells[c].mine) continue;
+      var n = 0;
+      var nb = neighbors(c);
+      for (var q = 0; q < nb.length; q++) if (cells[nb[q]].mine) n++;
+      cells[c].n = n;
+    }
+  }
+
+  function paint(c) {
+    var el = c.el;
+    el.className = 'cell';
+    el.textContent = '';
+    if (c.state === 2) {
+      el.classList.add('flag');
+      el.textContent = '⚑';
+    } else if (c.state === 1) {
+      el.classList.add('open');
+      if (c.mine) {
+        el.classList.add('mine');
+        el.textContent = '✸';
+      } else if (c.n > 0) {
+        el.classList.add('n' + c.n);
+        el.textContent = String(c.n);
+      }
+    } else {
+      el.classList.add('hidden');
+    }
+  }
+
+  function openHidden(i) {
+    var c = cells[i];
+    if (!c || over || c.state !== 0) return 0;
+    if (!placed) { placeMines(i); placed = true; startTimer(); }
+    if (c.mine) { boom(i); return -1; }
+    var stack = [i], count = 0;
+    while (stack.length) {
+      var k = stack.pop();
+      var cc = cells[k];
+      if (cc.state !== 0) continue;
+      cc.state = 1;
+      opened++;
+      count++;
+      paint(cc);
+      if (cc.n === 0) {
+        var nb = neighbors(k);
+        for (var q = 0; q < nb.length; q++) {
+          var nc = cells[nb[q]];
+          if (nc.state === 0 && !nc.mine) stack.push(nb[q]);
+        }
+      }
+    }
+    return count;
+  }
+
+  function tapCell(i) {
+    var c = cells[i];
+    if (!c || over) return;
+    if (c.state === 1) { if (c.n > 0) chord(i); return; }
+    if (c.state === 2) { pulse(c); toast('깃발은 길게 누르거나 우클릭으로 해제'); return; }
+    var n = openHidden(i);
+    if (n > 0) { sfx(n > 2 ? 'chain' : 'open'); afterOpen(); }
+    else if (n === 0) { sfx('deny'); pulse(c); }
+  }
+
+  function chord(i) {
+    var c = cells[i];
+    if (!c || over || c.state !== 1 || c.n <= 0) return;
+    var nb = neighbors(i), f = 0, targets = [];
+    for (var q = 0; q < nb.length; q++) {
+      if (cells[nb[q]].state === 2) f++;
+      else if (cells[nb[q]].state === 0) targets.push(nb[q]);
+    }
+    if (f !== c.n || !targets.length) { sfx('deny'); pulse(c); return; }
+    var total = 0;
+    for (var t = 0; t < targets.length; t++) {
+      if (over) break;
+      var n = openHidden(targets[t]);
+      if (n > 0) total += n;
+    }
+    if (!over) sfx(total > 2 ? 'chain' : 'open');
+    afterOpen();
+  }
+
+  function toggleFlag(i) {
+    var c = cells[i];
+    if (!c || over || c.state === 1) return;
+    if (c.state === 0) {
+      if (flags >= MINES) { sfx('deny'); toast('깃발을 모두 사용했어요'); return; }
+      c.state = 2; flags++;
+      sfx('flag'); vibrate(12);
+    } else {
+      c.state = 0; flags--;
+      sfx('unflag'); vibrate(8);
+    }
+    paint(c);
+    updateHUD();
+  }
+
+  function afterOpen() {
+    updateHUD();
+    checkWin();
+  }
+
+  function checkWin() {
+    if (!over && opened === W * H - MINES) finishWin();
+  }
+
+  function commitElapsed() {
+    if (startAt) elapsed = Math.floor((performance.now() - startAt) / 1000);
+  }
+
+  function boom(i) {
+    over = true; won = false;
+    stopTimer();
+    commitElapsed();
+    var c = cells[i];
+    c.state = 1;
+    c.el.className = 'cell open mine boom';
+    c.el.textContent = '✸';
+    revealMines(i);
+    updateHUD();
+    sfx('boom');
+    vibrate([30, 40, 70]);
+    stageEl.classList.add('shake');
+    setTimeout(function () { stageEl.classList.remove('shake'); }, 460);
+    spark(i);
+    var myGen = gen;
+    setTimeout(function () {
+      if (gen === myGen && over && !won) showOverlay('lose');
+    }, 650);
+  }
+
+  function revealMines(boomIdx) {
+    for (var k = 0; k < cells.length; k++) {
+      if (k === boomIdx) continue;
+      var c = cells[k];
+      if (c.mine && c.state !== 2) {
+        c.state = 1;
+        c.el.className = 'cell open mine';
+        c.el.textContent = '✸';
+      } else if (c.mine && c.state === 2) {
+        c.el.classList.add('ok');
+      } else if (!c.mine && c.state === 2) {
+        c.el.className = 'cell open wrong';
+        c.el.textContent = '✕';
+      }
+    }
+  }
+
+  function finishWin() {
+    over = true; won = true;
+    stopTimer();
+    commitElapsed();
+    for (var k = 0; k < cells.length; k++) {
+      var c = cells[k];
+      if (c.mine) {
+        if (c.state !== 2) { c.state = 2; flags++; paint(c); }
+        c.el.classList.add('ok');
+      }
+    }
+    boardEl.classList.add('won');
+    newRecord = saveBest(elapsed);
+    updateHUD();
+    sfx('win');
+    confetti();
+    var myGen = gen;
+    setTimeout(function () {
+      if (gen === myGen && won) showOverlay('win');
+    }, 520);
+  }
+
+  function updateHUD() {
+    $('#mineLeft').textContent = pad3(MINES - flags);
+    $('#timer').textContent = pad3(elapsed);
+    var b = bestOf(level);
+    $('#best').textContent = b == null ? '--' : pad3(b);
+  }
+
+  function startTimer() {
+    stopTimer();
+    startAt = performance.now();
+    tickId = setInterval(tick, 200);
+  }
+  function stopTimer() {
+    if (tickId) { clearInterval(tickId); tickId = 0; }
+  }
+  function tick() {
+    elapsed = Math.floor((performance.now() - startAt) / 1000);
+    $('#timer').textContent = pad3(elapsed);
+  }
+
+  /* ================= overlay ================= */
+  function showOverlay(kind) {
+    ovEl.classList.remove('hidden');
+    ovEl.dataset.kind = kind;
+    if (kind === 'win') {
+      $('#ovKicker').textContent = 'CLEAR';
+      $('#ovTitle').textContent = '지뢰밭 돌파!';
+      $('#ovMsg').textContent = newRecord ? '신기록을 세웠습니다. 완벽한 추리였어요.' : '모든 지뢰를 찾아냈습니다.';
+    } else {
+      $('#ovKicker').textContent = 'GAME OVER';
+      $('#ovTitle').textContent = '💥 폭발!';
+      $('#ovMsg').textContent = '지뢰를 밟았습니다. 다시 도전해 보세요.';
+    }
+    var b = bestOf(level);
+    $('#ovStats').innerHTML =
+      '<span class="chip2">' + LEVELS[level].label + '</span>' +
+      '<span class="chip2">' + elapsed + '초</span>' +
+      '<span class="chip2' + (newRecord ? ' hot' : '') + '">최고 ' + (b == null ? '--' : b + '초') + '</span>';
+    $('#againBtn').focus({ preventScroll: true });
+  }
+  function hideOverlay() { ovEl.classList.add('hidden'); }
+
+  /* ================= feedback ================= */
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1400);
+  }
+  function pulse(c) {
+    if (!c || !c.el) return;
+    var el = c.el;
+    el.classList.add('pulse');
+    setTimeout(function () { el.classList.remove('pulse'); }, 250);
+  }
+  function vibrate(p) {
+    try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {}
+  }
+
+  /* ================= fx canvas ================= */
+  var fx = { ctx: fxEl.getContext('2d'), parts: [], raf: 0, w: 0, h: 0 };
+  var NEON = ['#3df0ff', '#ff3d8e', '#ffc857', '#7cff9e', '#b06bff', '#ffffff'];
+
+  function sizeFx(w, h) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fx.w = w; fx.h = h;
+    fxEl.width = Math.max(1, Math.round(w * dpr));
+    fxEl.height = Math.max(1, Math.round(h * dpr));
+    fxEl.style.width = w + 'px';
+    fxEl.style.height = h + 'px';
+    fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function clearFx() {
+    fx.parts.length = 0;
+    if (fx.raf) { cancelAnimationFrame(fx.raf); fx.raf = 0; }
+    if (fx.w) fx.ctx.clearRect(0, 0, fx.w, fx.h);
+  }
+  function confetti() {
+    var cx = fx.w / 2, cy = fx.h * 0.42;
+    for (var i = 0; i < 130; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 280;
+      fx.parts.push({
+        x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 110,
+        life: 0, max: 1.5 + Math.random() * 1.0,
+        size: 2 + Math.random() * 3.5,
+        color: NEON[i % NEON.length],
+        rot: Math.random() * Math.PI, vr: (Math.random() - .5) * 10,
+        shape: i % 3 === 0 ? 'circle' : 'square', grav: 430
+      });
+    }
+    runFx();
+  }
+  function spark(i) {
+    var c = cells[i]; if (!c) return;
+    var r = c.el.getBoundingClientRect(), br = fxEl.getBoundingClientRect();
+    var cx = r.left - br.left + r.width / 2, cy = r.top - br.top + r.height / 2;
+    for (var k = 0; k < 36; k++) {
+      var a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 240;
+      fx.parts.push({
+        x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 0, max: .35 + Math.random() * .45,
+        size: 1.5 + Math.random() * 2.2,
+        color: k % 2 ? '#ff3b6b' : '#ffc857',
+        rot: 0, vr: 0, shape: 'circle', grav: 260
+      });
+    }
+    runFx();
+  }
+  function runFx() {
+    if (fx.raf) return;
+    var last = performance.now();
+    var step = function (now) {
+      var dt = Math.min(.05, (now - last) / 1000);
+      last = now;
+      var ctx = fx.ctx;
+      ctx.clearRect(0, 0, fx.w, fx.h);
+      for (var i = fx.parts.length - 1; i >= 0; i--) {
+        var p = fx.parts[i];
+        p.life += dt;
+        if (p.life >= p.max) { fx.parts.splice(i, 1); continue; }
+        p.vy += p.grav * dt;
+        p.vx *= (1 - .9 * dt);
+        p.vy *= (1 - .4 * dt);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        var t = 1 - p.life / p.max;
+        ctx.globalAlpha = Math.max(0, t);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        if (p.shape === 'circle') {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.6);
+          ctx.restore();
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      if (fx.parts.length) fx.raf = requestAnimationFrame(step);
+      else { fx.raf = 0; ctx.clearRect(0, 0, fx.w, fx.h); }
+    };
+    fx.raf = requestAnimationFrame(step);
+  }
+
+  /* ================= input ================= */
+  function setMode(m) {
+    mode = m;
+    var el = $('#mode');
+    el.classList.toggle('flag', mode === 'flag');
+    el.setAttribute('aria-pressed', mode === 'flag' ? 'true' : 'false');
+    $('#modeTxt').textContent = mode === 'flag' ? '깃발 모드' : '열기 모드';
+  }
+
+  boardEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  boardEl.addEventListener('pointerdown', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('.cell') : null;
+    if (!el) return;
+    var i = Number(el.dataset.i);
+    if (e.button === 2) { e.preventDefault(); toggleFlag(i); return; }
+    if (e.button === 1) { e.preventDefault(); chord(i); return; }
+    if (e.button !== 0) return;
+    if (over) return;
+    var touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+    press = { i: i, x: e.clientX, y: e.clientY, touch: touch, moved: false, fired: false, id: 0 };
+    if (touch) {
+      press.id = setTimeout(function () {
+        if (!press) return;
+        press.fired = true;
+        toggleFlag(press.i);
+      }, 360);
+    }
+  });
+
+  boardEl.addEventListener('pointerup', function (e) {
+    var p = press;
+    if (!p) return;
+    press = null;
+    if (p.id) clearTimeout(p.id);
+    if (p.fired || p.moved || e.button !== 0) return;
+    var el = e.target && e.target.closest ? e.target.closest('.cell') : null;
+    if (!el || Number(el.dataset.i) !== p.i) return;
+    var i = p.i;
+    var c = cells[i];
+    if (!c) return;
+    if (p.touch) {
+      if (mode === 'flag') toggleFlag(i);
+      else tapCell(i);
+      return;
+    }
+    if (e.shiftKey) {
+      if (c.state === 1) chord(i); else tapCell(i);
+      return;
+    }
+    if (c.state === 1) return; /* 열린 칸 단일 클릭은 무시 (더블클릭이 주변 열기) */
+    tapCell(i);
+  });
+
+  boardEl.addEventListener('pointermove', function (e) {
+    if (!press || press.moved) return;
+    if (Math.abs(e.clientX - press.x) > 12 || Math.abs(e.clientY - press.y) > 12) {
+      press.moved = true;
+      if (press.id) clearTimeout(press.id);
+    }
+  });
+
+  boardEl.addEventListener('pointercancel', function () {
+    if (press) { if (press.id) clearTimeout(press.id); press = null; }
+  });
+
+  window.addEventListener('pointerup', function () {
+    if (press) { if (press.id) clearTimeout(press.id); press = null; }
+  });
+
+  boardEl.addEventListener('dblclick', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('.cell') : null;
+    if (!el) return;
+    var c = cells[Number(el.dataset.i)];
+    if (c && c.state === 1) { e.preventDefault(); chord(Number(el.dataset.i)); }
+  });
+
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'm' || k === 'M') { setMuted(!muted); }
+    else if (k === 'r' || k === 'R') { newGame(level); }
+    else if (k === '1') { newGame('easy'); }
+    else if (k === '2') { newGame('mid'); }
+    else if (k === '3') { newGame('hard'); }
+    else if (k === 'Escape') { if (!ovEl.classList.contains('hidden')) hideOverlay(); }
+  });
+
+  document.querySelectorAll('.lv').forEach(function (btn) {
+    btn.addEventListener('click', function () { newGame(btn.dataset.level); });
+  });
+  $('#restart').addEventListener('click', function () { newGame(level); });
+  $('#mute').addEventListener('click', function () { setMuted(!muted); });
+  $('#mode').addEventListener('click', function () {
+    setMode(mode === 'flag' ? 'open' : 'flag');
+    sfx('flag');
+  });
+  $('#againBtn').addEventListener('click', function () { newGame(level); });
+  $('#peekBtn').addEventListener('click', hideOverlay);
+  stageEl.addEventListener('pointerdown', function () { ac(); }, { passive: true });
+
+  /* ================= debug hook (only with ?debug=1) ================= */
+  function exposeDebug() {
+    if (debugHooked) return;
+    debugHooked = true;
+    window.__nm = {
+      get cfg() {
+        return {
+          level: level, W: W, H: H, MINES: MINES, flags: flags, opened: opened,
+          placed: placed, over: over, won: won, elapsed: elapsed, mode: mode, muted: muted
+        };
+      },
+      cells: function () { return cells.map(function (c) { return { mine: c.mine, n: c.n, state: c.state }; }); },
+      idx: function (x, y) { return y * W + x; },
+      best: function () { return loadBest(); },
+      newGame: newGame
+    };
+  }
+
+  /* ================= boot ================= */
+  function boot() {
+    try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { muted = false; }
+    setMuted(muted);
+    newGame('easy');
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', function () {
+      setTimeout(function () {
+        if (level === 'hard' && !placed && opened === 0) { newGame('hard'); return; }
+        layout();
+      }, 200);
+    });
+    if (window.ResizeObserver) new ResizeObserver(onResize).observe(stageEl);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
