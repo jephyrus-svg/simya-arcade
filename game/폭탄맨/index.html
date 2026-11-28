@@ -359,12 +359,12 @@
         return { dx: 1, dy: 0 };
       }
 
-      function isBlockedTile(c, r, ignoreBombAt = null) {
+      function isBlockedTile(c, r, isPlayer = false) {
         if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return true;
         if (grid[r][c] !== TILE_EMPTY) return true;
         for (const b of bombs) {
           if (b.c === c && b.r === r) {
-            if (ignoreBombAt && ignoreBombAt.c === c && ignoreBombAt.r === r && !b.ownerLeft) continue;
+            if (isPlayer && b.passable) continue;
             return true;
           }
         }
@@ -377,7 +377,7 @@
         const r = Math.floor(player.y / TILE);
         if (bombs.length >= player.maxBombs) return;
         if (bombs.some(b => b.c === c && b.r === r)) return;
-        bombs.push({ c, r, timer: 2.35, power: player.power, ownerLeft: false });
+        bombs.push({ c, r, timer: 2.35, power: player.power, passable: true });
         sfxPlace();
       }
 
@@ -432,7 +432,6 @@
       function moveEntity(ent, vx, vy, dt, radius, isPlayer = false) {
         const pc = Math.floor(ent.x / TILE);
         const pr = Math.floor(ent.y / TILE);
-        const ignoreBomb = isPlayer ? { c: pc, r: pr } : null;
 
         let nx = ent.x + vx * dt;
         let ny = ent.y + vy * dt;
@@ -443,7 +442,7 @@
           const diff = targetY - ent.y;
           if (Math.abs(diff) > 1 && Math.abs(diff) < 18) {
             const lookC = Math.floor((nx + Math.sign(vx) * radius) / TILE);
-            if (!isBlockedTile(lookC, pr, ignoreBomb)) {
+            if (!isBlockedTile(lookC, pr, isPlayer)) {
               ny += Math.sign(diff) * Math.min(Math.abs(diff), Math.abs(vx) * dt * 0.85);
             }
           }
@@ -452,19 +451,19 @@
           const diff = targetX - ent.x;
           if (Math.abs(diff) > 1 && Math.abs(diff) < 18) {
             const lookR = Math.floor((ny + Math.sign(vy) * radius) / TILE);
-            if (!isBlockedTile(pc, lookR, ignoreBomb)) {
+            if (!isBlockedTile(pc, lookR, isPlayer)) {
               nx += Math.sign(diff) * Math.min(Math.abs(diff), Math.abs(vy) * dt * 0.85);
             }
           }
         }
 
         // Check X
-        if (canOccupy(nx, ent.y, radius, ignoreBomb)) ent.x = nx;
+        if (canOccupy(nx, ent.y, radius, isPlayer)) ent.x = nx;
         // Check Y
-        if (canOccupy(ent.x, ny, radius, ignoreBomb)) ent.y = ny;
+        if (canOccupy(ent.x, ny, radius, isPlayer)) ent.y = ny;
       }
 
-      function canOccupy(x, y, r, ignoreBomb) {
+      function canOccupy(x, y, r, isPlayer = false) {
         const corners = [
           [x - r, y - r], [x + r, y - r],
           [x - r, y + r], [x + r, y + r]
@@ -472,7 +471,7 @@
         for (const [cx, cy] of corners) {
           const tc = Math.floor(cx / TILE);
           const tr = Math.floor(cy / TILE);
-          if (isBlockedTile(tc, tr, ignoreBomb)) return false;
+          if (isBlockedTile(tc, tr, isPlayer)) return false;
         }
         return true;
       }
@@ -514,11 +513,17 @@
 
         if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
 
-        // Mark bombs as ownerLeft once player steps off
+        // Mark bomb as solid only after player's whole hitbox leaves its tile
         const pc = Math.floor(player.x / TILE);
         const pr = Math.floor(player.y / TILE);
         for (const b of bombs) {
-          if (!b.ownerLeft && (b.c !== pc || b.r !== pr)) b.ownerLeft = true;
+          if (b.passable) {
+            const bx0 = b.c * TILE, by0 = b.r * TILE;
+            const overlaps =
+              player.x + 15 > bx0 && player.x - 15 < bx0 + TILE &&
+              player.y + 15 > by0 && player.y - 15 < by0 + TILE;
+            if (!overlaps) b.passable = false;
+          }
         }
 
         // Update bombs
