@@ -3,6 +3,50 @@
   "tagline": "들어오면 바로 플레이. 게임은 계속 늘어납니다.",
   "games": [
     {
+      "id": "neonsurvivor",
+      "title": "네온 서바이버",
+      "entry": "game/네온서바이버/index.html",
+      "cover": "assets/covers/neonsurvivor.jpg",
+      "genre": "액션",
+      "players": "1인",
+      "controls": "WASD/방향키 이동 · 공격 자동 · 1/2/3 카드 선택 · M 음소거 · P 일시정지 · 모바일 터치 조이스틱",
+      "blurb": "사방에서 몰려오는 네온 몬스터 무리 속에서 5분을 버텨라. 경험치 젬으로 무기 5종과 패시브를 키우고, 마지막엔 최종 보스 네온 오버로드를 격파하라.",
+      "featured": true
+    },
+    {
+      "id": "neonhockey",
+      "title": "네온 에어하키",
+      "entry": "game/네온에어하키/index.html",
+      "cover": "assets/covers/neonhockey.jpg",
+      "genre": "액션",
+      "players": "1~2인",
+      "controls": "마우스/터치 드래그 · 방향키/WASD(2P 상단 WASD) · M 음소거 · P 일시정지 · R 재시작",
+      "blurb": "말렛을 휘둘러 강타하면 스매시. AI 3단계 난이도와 2인 로컬 대전, 3·5·7점 선승 네온 랠리.",
+      "featured": true
+    },
+    {
+      "id": "neonasteroids",
+      "title": "네온 아스테로이드",
+      "entry": "game/네온아스테로이드/index.html",
+      "cover": "assets/covers/neonasteroids.jpg",
+      "genre": "슈팅",
+      "players": "1인",
+      "controls": "←→ 회전 · ↑ 추진 · Space 발사 · Shift 워프 · M 음소거 · P 일시정지",
+      "blurb": "360도 관성 비행으로 소행성을 쪼개는 네온 아케이드 슈팅. UFO와 파워업, 끝없는 웨이브.",
+      "featured": true
+    },
+    {
+      "id": "neon2048",
+      "title": "네온 2048",
+      "entry": "game/네온2048/index.html",
+      "cover": "assets/covers/neon2048.jpg",
+      "genre": "퍼즐",
+      "players": "1인",
+      "controls": "←→↑↓/WASD 이동 · Z 되돌리기(3회) · R 새 게임 · M 음소거 · 모바일 스와이프",
+      "blurb": "빛나는 타일을 밀어 합쳐 2048을 만드세요. 4×4 클래식과 5×5 확장 모드, 되돌리기 3회와 최고 점수 기록.",
+      "featured": true
+    },
+    {
       "id": "sky1945",
       "title": "1945 스카이 스트라이크",
       "entry": "game/1945스카이스트라이크/index.html",
