@@ -180,6 +180,16 @@
       "players": "1인",
       "controls": "← → 이동 · ↑ 점프 · SPACE/Z 눈·밀기 · M 사운드",
       "blurb": "눈을 쏘아 적을 얼리고, 눈덩이를 굴려 연쇄 콤보를 터뜨리는 다층 플랫폼 액션. 전 12스테이지."
+    },
+    {
+      "id": "sokoban",
+      "title": "네온 소코반",
+      "entry": "game/창고지기/index.html",
+      "cover": "assets/covers/sokoban.jpg",
+      "genre": "퍼즐",
+      "players": "1인",
+      "controls": "방향키 · WASD 이동 · Z 되돌리기 · R 재시작 · M 사운드 · 모바일 스와이프",
+      "blurb": "빛나는 상자를 밀어 목표 패드에 올려놓는 24스테이지 창고지기 퍼즐. 무한 되돌리기와 별점 기록."
     }
   ]
 }
