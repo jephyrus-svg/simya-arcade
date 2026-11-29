@@ -3,6 +3,28 @@
   "tagline": "들어오면 바로 플레이. 게임은 계속 늘어납니다.",
   "games": [
     {
+      "id": "neonpinball",
+      "title": "네온 핀볼",
+      "entry": "game/네온핀볼/index.html",
+      "cover": "assets/covers/neonpinball.jpg",
+      "genre": "액션",
+      "players": "1인",
+      "controls": "SPACE 길게 눌러 발사(세기 조절) · ←→/A D/SHIFT 플리퍼 · ↑ 넛지 · M 음소거 · P 일시정지 · 모바일 좌/우 화면 탭",
+      "blurb": "네온 사이버 아케이드의 진짜 물리 핀볼. 플런저 세기를 조절해 상단 스킬샷을 노리고, 드롭타겟 4개를 모두 떨어뜨리면 공 3개 멀티볼이 터진다. 슬링샷·범퍼 콤보로 최대 5배 배수, 3볼 라이프와 로컬 최고점.",
+      "featured": true
+    },
+    {
+      "id": "neontank",
+      "title": "네온 탱크 배틀",
+      "entry": "game/네온탱크배틀/index.html",
+      "cover": "assets/covers/neontank.jpg",
+      "genre": "액션",
+      "players": "1~2인",
+      "controls": "WASD/방향키 이동 · Space/Enter 발사 · M 음소거 · P 일시정지 · R 재시작 · 모바일 터치 D-Pad",
+      "blurb": "네온 코어를 지켜라. 벽돌을 부수고 강철까지 뚫는 3단계 업그레이드 탱크로 물길·얼음·수풀 지형을 누비며 8개 스테이지를 버틴다. 별·실드·시간정지·기지강화·폭탄 파워업, 4종 적 탱크, 2인 로컬 협동 지원.",
+      "featured": true
+    },
+    {
       "id": "neonsurvivor",
       "title": "네온 서바이버",
       "entry": "game/네온서바이버/index.html",
