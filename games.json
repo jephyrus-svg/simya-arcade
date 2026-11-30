@@ -3,6 +3,39 @@
   "tagline": "들어오면 바로 플레이. 게임은 계속 늘어납니다.",
   "games": [
     {
+      "id": "neondefense",
+      "title": "네온 타워 디펜스",
+      "entry": "game/네온타워디펜스/index.html",
+      "cover": "assets/covers/neondefense.jpg",
+      "genre": "전략",
+      "players": "1인",
+      "controls": "타워 버튼/1~5 선택 후 빈 칸 클릭·탭 건설 · 타워 클릭 업그레이드/판매 · Q EMP · E 메테오(지점 클릭) · Space 조기 소환 · F 배속 · P 일시정지 · M 음소거 · R 재시작",
+      "blurb": "코어를 지켜라. 사이버 시티·빙하 코어·화산 용광로 3개 맵에서 5종 타워를 3단계까지 키우고, EMP·오비탈 메테오로 15웨이브와 보스 3종을 막아내는 네온 타워 디펜스. 클리어 별점 로컬 저장.",
+      "featured": true
+    },
+    {
+      "id": "neondeck",
+      "title": "네온 사이버 덱",
+      "entry": "game/네온사이버덱/index.html",
+      "cover": "assets/covers/neondeck.jpg",
+      "genre": "RPG",
+      "players": "1인",
+      "controls": "카드 드래그 또는 클릭→적 선택(단일 적 원클릭) · 모바일 카드 길게 눌러 확대 · 턴 종료(Enter) · M 음소거 · R 새 런 · ESC 닫기",
+      "blurb": "네온 시티의 해커가 카드로 싸우는 로그라이크 덱빌딩 RPG. 3개 구역 21개 노드, 45종 카드와 강화(+), 15종 유물, 적의 의도를 읽는 턴제 전투. 상점·정비소·이벤트를 지나 세 구역 보스를 쓰러뜨리면 클리어.",
+      "featured": true
+    },
+    {
+      "id": "neonhorizon",
+      "title": "네온 호라이즌 3D",
+      "entry": "game/네온호라이즌3D/index.html",
+      "cover": "assets/covers/neonhorizon.jpg",
+      "genre": "레이싱",
+      "players": "1인",
+      "controls": "방향키/WASD 조향·가속·브레이크 · SHIFT 드리프트 · SPACE 니트로 · P 일시정지 · M 음소거 · R 재시작 · 모바일 좌/우 스티어링 + 가속/NITRO/DRIFT 버튼",
+      "blurb": "세그먼트 원근 투영으로 달리는 60fps 의사 3D 네온 레이싱. 언덕·급커브·터널·네온 아치가 이어지는 4개 코스를 그랑프리와 타임어택으로 달린다. 드리프트로 니트로를 채워 부스터를 터뜨리고, 라이벌을 스치면 니어미스 보너스.",
+      "featured": true
+    },
+    {
       "id": "neonpinball",
       "title": "네온 핀볼",
       "entry": "game/네온핀볼/index.html",

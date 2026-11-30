@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05060d" />
+<title>네온 사이버 덱 · 심야오락실</title>
+<style>
+  :root{
+    --bg:#05060d; --bg2:#0a0d1c;
+    --cy:#22d3ee; --mg:#e879f9; --vi:#a78bfa; --gd:#fbbf24; --rd:#fb7185;
+    --gn:#4ade80; --or:#fb923c;
+    --ink:#e9edff; --dim:#8c93b8; --line:#2a3152;
+    --cw:112px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+  body{display:flex;justify-content:center}
+  #app{position:fixed;inset:0;overflow:hidden;display:flex;justify-content:center}
+  #bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.75}
+  .vignette{position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 40%,rgba(10,14,32,0) 35%,rgba(3,4,10,.82) 100%)}
+  .scan{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.16;
+    background:repeating-linear-gradient(180deg,rgba(120,180,255,.10) 0 1px,transparent 1px 3px)}
+  .stage{position:relative;z-index:2;width:100%;max-width:1180px;height:100%;display:flex;flex-direction:column}
+
+  /* ── screens ── */
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;
+    transition:opacity .22s ease;min-height:0}
+  .screen.on{opacity:1;pointer-events:auto}
+
+  /* ── generic buttons ── */
+  button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:11px 20px;border-radius:11px;font-weight:800;font-size:14px;letter-spacing:.4px;
+    background:linear-gradient(180deg,#1c2547,#121833);color:#dfe6ff;
+    border:1px solid #3a4676;box-shadow:0 0 0 1px rgba(120,150,255,.06),0 6px 16px rgba(0,0,0,.5);
+    transition:transform .1s,box-shadow .15s,background .15s;
+  }
+  .btn:hover{background:linear-gradient(180deg,#26315c,#161d3c);box-shadow:0 0 16px rgba(90,130,255,.35)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn.primary{background:linear-gradient(180deg,#0e7490,#0b4f66);border-color:#22d3ee;color:#e0fbff;
+    box-shadow:0 0 18px rgba(34,211,238,.35),inset 0 0 18px rgba(34,211,238,.14)}
+  .btn.primary:hover{background:linear-gradient(180deg,#0891b2,#0e6379);box-shadow:0 0 26px rgba(34,211,238,.55)}
+  .btn.magenta{background:linear-gradient(180deg,#86198f,#581c87);border-color:#e879f9;color:#ffe4ff;
+    box-shadow:0 0 18px rgba(232,121,249,.3)}
+  .btn.ghost{background:rgba(20,26,48,.7);border-color:#2c3559;color:#aab3d8}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.4)}
+
+  /* ── TITLE ── */
+  #scrTitle{align-items:center;justify-content:center;padding:20px;text-align:center;gap:0}
+  .title-fan{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);width:340px;height:210px;pointer-events:none;opacity:.3;z-index:0;filter:blur(.4px)}
+  .title-fan .card{position:absolute;left:50%;top:50%;--cw:96px;margin-left:-48px;margin-top:-62px}
+  .logo{position:relative;z-index:2;font-size:clamp(30px,8.4vw,62px);font-weight:900;letter-spacing:-1px;line-height:1.02;
+    background:linear-gradient(180deg,#e0fdff 10%,#22d3ee 45%,#a855f7 85%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 18px rgba(34,211,238,.55)) drop-shadow(0 0 40px rgba(168,85,247,.4));
+    animation:logosm 4s ease-in-out infinite}
+  @keyframes logosm{0%,100%{filter:drop-shadow(0 0 16px rgba(34,211,238,.45)) drop-shadow(0 0 34px rgba(168,85,247,.3))}
+    50%{filter:drop-shadow(0 0 26px rgba(34,211,238,.75)) drop-shadow(0 0 56px rgba(168,85,247,.55))}}
+  .logo small{display:block;font-size:.26em;letter-spacing:7px;margin-top:9px;font-weight:800;
+    background:none;color:#7fd8ef;filter:none;-webkit-text-fill-color:#7fd8ef;opacity:.85}
+  .title-sub{margin-top:12px;font-size:clamp(11px,3vw,14px);color:#a9b2d8;letter-spacing:1.6px;font-weight:700;z-index:2}
+  .title-btns{display:flex;flex-direction:column;gap:10px;margin-top:26px;z-index:2;width:min(300px,86vw)}
+  .title-stats{display:flex;gap:16px;margin-top:20px;z-index:2;flex-wrap:wrap;justify-content:center}
+  .tstat{min-width:86px;padding:7px 12px;border-radius:10px;background:rgba(14,18,36,.72);border:1px solid #262e4e}
+  .tstat b{display:block;font-size:17px;color:#7dd3fc;font-variant-numeric:tabular-nums}
+  .tstat span{font-size:9.5px;letter-spacing:1.2px;color:#7e87ad;font-weight:700}
+  .title-hint{margin-top:18px;font-size:10.5px;color:#6f7899;line-height:1.7;z-index:2;max-width:340px}
+
+  /* ── TOP BAR (map / combat) ── */
+  .topbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px 6px;flex-wrap:nowrap}
+  .hpbox{display:flex;flex-direction:column;gap:2px;min-width:96px;flex:0 0 auto}
+  .hpbar{position:relative;height:13px;border-radius:7px;background:#1a1020;border:1px solid #472031;overflow:hidden}
+  .hpbar i{position:absolute;inset:0;z-index:1;width:100%;border-radius:6px;
+    background:linear-gradient(90deg,#7f1d3a,#f43f5e 65%,#fb7185);box-shadow:0 0 12px rgba(244,63,94,.6);
+    transition:width .25s ease}
+  .hpbar b{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:9.5px;
+    font-weight:900;letter-spacing:.3px;color:#fff;text-shadow:0 1px 3px #000,0 0 4px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
+  .hplabel{font-size:8.5px;letter-spacing:1.6px;color:#8b93b8;font-weight:800}
+  .chips{display:flex;gap:5px;align-items:center;flex:1 1 auto;min-width:0;overflow:hidden}
+  .chip{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:7px;font-size:10px;font-weight:800;
+    background:rgba(18,24,46,.9);border:1px solid #2b3559;color:#c7d0f0;white-space:nowrap;line-height:1}
+  .chip.gold{color:#fbbf24;border-color:#5a4512}
+  .chip.act{color:#a5f3fc;border-color:#155e75}
+  .tools{display:flex;gap:5px;flex:0 0 auto;margin-left:auto}
+  .tool{width:32px;height:30px;border-radius:8px;background:rgba(20,26,48,.9);border:1px solid #2c3559;
+    font-size:13px;display:flex;align-items:center;justify-content:center;color:#b9c2e6}
+  .tool:hover{background:#232c52;color:#fff;border-color:#43507f}
+  .tool:active{transform:scale(.94)}
+
+  /* ── MAP ── */
+  #scrMap{background:rgba(6,8,18,.55)}
+  .mapwrap{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 10px 40px;
+    -webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+  .mapinner{position:relative;width:100%;max-width:820px;margin:0 auto}
+  .mapsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .node{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;
+    background:radial-gradient(circle at 40% 35%,#1b2444,#0b1022 70%);
+    border:1.6px solid #3a4677;color:#98a2cc;transition:transform .16s,box-shadow .16s,border-color .16s;
+    box-shadow:0 0 0 3px rgba(5,7,15,.9),0 4px 12px rgba(0,0,0,.6)}
+  .node svg{width:26px;height:26px}
+  .node .nlbl{font-size:8.5px;font-weight:800;letter-spacing:.2px;color:#8892bb}
+  .node.locked{opacity:.42;filter:grayscale(.55)}
+  .node.avail{border-color:#22d3ee;color:#a5f3fc;cursor:pointer;
+    box-shadow:0 0 0 3px rgba(5,7,15,.9),0 0 20px rgba(34,211,238,.6),inset 0 0 16px rgba(34,211,238,.2);
+    animation:nodepulse 1.9s ease-in-out infinite}
+  @keyframes nodepulse{0%,100%{box-shadow:0 0 0 3px rgba(5,7,15,.9),0 0 14px rgba(34,211,238,.5),inset 0 0 14px rgba(34,211,238,.16)}
+    50%{box-shadow:0 0 0 3px rgba(5,7,15,.9),0 0 30px rgba(34,211,238,.85),inset 0 0 22px rgba(34,211,238,.3)}}
+  .node.avail:hover{transform:scale(1.1)}
+  .node.done{border-color:#4ade80;color:#bbf7d0;opacity:.85;
+    box-shadow:0 0 0 3px rgba(5,7,15,.9),0 0 14px rgba(74,222,128,.35)}
+  .node.cur{border-color:#e879f9;box-shadow:0 0 0 3px rgba(5,7,15,.9),0 0 22px rgba(232,121,249,.65)}
+  .node .best{position:absolute;top:-9px;right:-9px;width:18px;height:18px;border-radius:50%;
+    background:#581c87;border:1px solid #e879f9;font-size:9px;display:flex;align-items:center;justify-content:center;color:#f5d0fe}
+  .node.boss{width:74px;height:74px;margin:-37px 0 0 -37px;border-color:#f43f5e;
+    box-shadow:0 0 0 3px rgba(5,7,15,.9),0 0 26px rgba(244,63,94,.55),inset 0 0 20px rgba(244,63,94,.18)}
+  .node.boss svg{width:34px;height:34px}
+  .node.boss .nlbl{font-size:8px;color:#fda4af}
+  .node.boss.avail{animation:bossPulse 1.6s ease-in-out infinite}
+  @keyframes bossPulse{0%,100%{box-shadow:0 0 0 3px rgba(5,7,15,.9),0 0 18px rgba(244,63,94,.5)}
+    50%{box-shadow:0 0 0 3px rgba(5,7,15,.9),0 0 38px rgba(244,63,94,.9)}}
+  .rowtag{position:absolute;left:0;transform:translateY(-50%);font-size:8.5px;letter-spacing:1.4px;
+    color:#4b5580;font-weight:800;pointer-events:none;writing-mode:vertical-rl;padding:4px 0}
+  .mapfoot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px 10px;
+    font-size:10px;color:#7c86ab}
+  .mapfoot b{color:#a5f3fc}
+
+  /* ── COMBAT ── */
+  #scrCombat{min-height:0}
+  .field{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:2px 8px 0;position:relative}
+  .field::after{content:'';position:absolute;inset:2% 2% 18%;pointer-events:none;
+    background:radial-gradient(46% 42% at 50% 42%,rgba(34,211,238,.075),transparent 72%),
+               radial-gradient(38% 34% at 50% 78%,rgba(168,85,247,.06),transparent 74%)}
+  .enemyrow{display:flex;justify-content:center;align-items:center;gap:clamp(6px,3vw,36px);flex:1 1 auto;min-height:0;padding-top:10px}
+  .enemy{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;
+    width:clamp(88px,23vw,176px);flex:0 0 auto;cursor:default}
+  .enemy.targetable{cursor:crosshair}
+  .enemy.targetable:hover .spr{filter:drop-shadow(0 0 16px rgba(251,113,133,.9)) brightness(1.15)}
+  .intent{position:absolute;top:-14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;
+    padding:3px 7px 3px 5px;border-radius:9px;font-size:12px;font-weight:900;white-space:nowrap;z-index:5;
+    background:rgba(8,10,22,.94);border:1.4px solid #39406a;box-shadow:0 3px 10px rgba(0,0,0,.7)}
+  .intent svg{width:15px;height:15px}
+  .intent.atk{color:#ffc2cc;border-color:#b03050;box-shadow:0 0 12px rgba(244,63,94,.35),0 3px 10px rgba(0,0,0,.7)}
+  .intent.blk{color:#a5f3fc;border-color:#0e7490}
+  .intent.deb{color:#e9d5ff;border-color:#7e22ce}
+  .intent.buf{color:#bbf7d0;border-color:#15803d}
+  .intent.mix{color:#fde68a;border-color:#a16207}
+  .intent .x{font-size:10px;opacity:.85;margin-left:1px}
+  .spr{width:100%;aspect-ratio:1/1;max-height:180px;display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 12px 10px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(120,150,255,.35));transition:filter .12s}
+  .spr svg{width:100%;height:100%;max-height:180px}
+  .enemy.boss{width:clamp(124px,34vw,250px)}
+  .enemy.boss .spr,.enemy.boss .spr svg{max-height:250px}
+  .enemy.boss .ename{font-size:clamp(10px,2.8vw,14px);letter-spacing:.4px}
+  .enemy.boss .spr{filter:drop-shadow(0 14px 14px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(34,211,238,.5));
+    animation:bossaura 2.6s ease-in-out infinite}
+  @keyframes bossaura{0%,100%{filter:drop-shadow(0 14px 14px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(34,211,238,.35))}
+    50%{filter:drop-shadow(0 14px 14px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(232,121,249,.6))}}
+  .enemy.elite{width:clamp(104px,27vw,196px)}
+  .enemy.elite .spr,.enemy.elite .spr svg{max-height:196px}
+  .enemy.hit .spr{animation:shake .28s ease}
+  .enemy.hit .spr svg{filter:brightness(2.4) saturate(0)}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-2deg)}
+    50%{transform:translateX(6px) rotate(2deg)}80%{transform:translateX(-3px)}}
+  .enemy.dead{opacity:.18;filter:grayscale(1) blur(1px)}
+  .enemy .ebar{position:relative;width:92%;height:12px;border-radius:6px;background:#170d18;border:1px solid #43182a;overflow:hidden}
+  .enemy .ebar i{position:absolute;inset:0;z-index:1;width:100%;background:linear-gradient(90deg,#7f1d3a,#f43f5e 60%,#fb7185);
+    box-shadow:0 0 10px rgba(244,63,94,.5);transition:width .25s}
+  .enemy .ebar b{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:8.5px;
+    font-weight:900;color:#fff;text-shadow:0 1px 3px #000,0 0 4px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
+  .enemy .ename{font-size:clamp(8.5px,2.3vw,10.5px);font-weight:800;letter-spacing:.2px;color:#b7c0e8;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .eblk{position:absolute;bottom:26px;right:2px;display:flex;align-items:center;gap:2px;
+    padding:2px 6px;border-radius:7px;font-size:11px;font-weight:900;color:#a5f3fc;
+    background:rgba(8,26,40,.92);border:1px solid #0e7490;box-shadow:0 0 10px rgba(34,211,238,.4);z-index:4}
+  .eblk svg{width:11px;height:11px}
+  .estat{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:100%;min-height:0}
+  .st{font-size:8px;font-weight:900;padding:1px 4px;border-radius:4px;background:#131a30;border:1px solid #2c3559;
+    color:#c9d2f2;white-space:nowrap;line-height:1.4}
+  .st.neg{color:#fda4af;border-color:#5e2033}
+  .st.pos{color:#bbf7d0;border-color:#1e5136}
+
+  .playerrow{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:2px 8px 6px;min-height:0;width:100%;max-width:920px;margin:0 auto}
+  .avatar{width:clamp(46px,11vw,72px);aspect-ratio:1/1;flex:0 0 auto;position:relative;
+    display:flex;align-items:center;justify-content:center}
+  .avatar::after{content:'';position:absolute;left:6%;right:6%;bottom:-2px;height:9px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(34,211,238,.35),transparent 70%);filter:blur(2px);pointer-events:none}
+  .avatar svg{width:100%;height:100%;filter:drop-shadow(0 0 9px rgba(34,211,238,.45))}
+  .avatar.hit{animation:shake .3s ease}
+  .pinfo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .pname{font-size:10px;font-weight:900;letter-spacing:1px;color:#9fe8f8;display:flex;align-items:center;gap:6px}
+  .pname .php{color:#fda4af;font-size:10.5px;letter-spacing:0;font-variant-numeric:tabular-nums}
+  .pname .pblk{display:inline-flex;align-items:center;gap:2px;color:#a5f3fc;font-size:11px;
+    background:rgba(8,26,40,.9);border:1px solid #0e7490;border-radius:6px;padding:1px 5px}
+  .pname .pblk svg{width:11px;height:11px}
+  .pstats{display:flex;gap:3px;flex-wrap:wrap}
+  .relicbar{display:flex;gap:3px;flex-wrap:wrap;max-width:100%}
+  .relic{width:23px;height:23px;border-radius:6px;background:radial-gradient(circle at 40% 30%,#2a2350,#12101f);
+    border:1px solid #4c3f7a;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .relic svg{width:15px;height:15px}
+  .relic.empty{opacity:.28;border-style:dashed}
+
+  /* ── HAND / FOOT ── */
+  .combatfoot{flex:0 0 auto;position:relative;padding:0 6px 6px}
+  .handwrap{position:relative;height:calc(var(--cw)*1.46);width:100%;max-width:920px;margin:0 auto;
+    display:flex;align-items:flex-end;justify-content:center}
+  .hand{position:relative;width:100%;height:100%}
+  .ctlrow{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:2px 2px 0;
+    max-width:920px;margin:0 auto}
+  .pile{display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:9px;background:rgba(16,21,40,.92);
+    border:1px solid #2b3459;color:#9aa4cc;font-size:9px;font-weight:800;letter-spacing:.4px;
+    box-shadow:0 3px 10px rgba(0,0,0,.4);flex:0 0 auto}
+  .pile:hover{border-color:#4a588c;color:#d6ddff}
+  .pile b{font-size:12px;color:#7dd3fc;font-variant-numeric:tabular-nums}
+  .pile svg{width:14px;height:14px;opacity:.8}
+  .orb{position:relative;width:clamp(46px,12vw,56px);height:clamp(46px,12vw,56px);border-radius:50%;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;
+    background:radial-gradient(circle at 38% 32%,#164e63,#08222f 68%,#050c12);
+    border:2px solid #22d3ee;box-shadow:0 0 18px rgba(34,211,238,.5),inset 0 0 16px rgba(34,211,238,.28)}
+  .orb b{font-size:clamp(17px,4.6vw,21px);font-weight:900;color:#d9feff;text-shadow:0 0 10px rgba(34,211,238,.9)}
+  .orb i{font-style:normal;font-size:8.5px;color:#7fc9db;font-weight:800}
+  .orb.low{border-color:#f43f5e;box-shadow:0 0 14px rgba(244,63,94,.45),inset 0 0 14px rgba(244,63,94,.2)}
+  .orb.low b{color:#ffd5dc;text-shadow:0 0 10px rgba(244,63,94,.8)}
+  .endturn{flex:0 0 auto;min-width:96px;padding:11px 14px;border-radius:11px;font-size:13px;font-weight:900;letter-spacing:.6px;
+    background:linear-gradient(180deg,#7c2d12,#4a1a08);border:1.6px solid #fb923c;color:#ffe3c4;
+    box-shadow:0 0 16px rgba(251,146,60,.4),inset 0 0 14px rgba(251,146,60,.16);transition:transform .1s,filter .15s}
+  .endturn:hover{filter:brightness(1.2)}
+  .endturn:active{transform:scale(.97)}
+  .endturn.pulse{animation:etp 1.2s ease-in-out infinite}
+  @keyframes etp{0%,100%{box-shadow:0 0 12px rgba(251,146,60,.35)}50%{box-shadow:0 0 30px rgba(251,146,60,.85)}}
+  .hintline{position:fixed;left:50%;top:52px;transform:translateX(-50%);
+    font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(8,16,30,.94);border:1px solid #155e75;
+    padding:5px 11px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .18s;z-index:40;
+    box-shadow:0 4px 14px rgba(0,0,0,.6)}
+  .hintline.on{opacity:1}
+
+  /* ── CARDS ── */
+  .card{
+    position:absolute;left:0;bottom:0;width:var(--cw);height:calc(var(--cw)*1.46);
+    border-radius:11px;padding:6px 5px 9px;overflow:hidden;display:flex;flex-direction:column;
+    background:linear-gradient(168deg,#1b2242 0%,#111732 42%,#080b16 100%);
+    border:1.6px solid var(--rc,#4b5578);
+    box-shadow:0 5px 14px rgba(0,0,0,.62),inset 0 0 20px rgba(120,150,255,.05);
+    transform-origin:50% 118%;cursor:pointer;
+    transform:translate(calc(var(--bx,0px) + var(--dx,0px)),calc(var(--by,0px) + var(--dy,0px))) rotate(var(--rot,0deg)) scale(var(--sc,1));
+    transition:transform .15s cubic-bezier(.22,.9,.32,1.3),box-shadow .15s,filter .15s;
+  }
+  .card::after{content:'';position:absolute;inset:0;border-radius:10px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 30%,transparent 75%,rgba(0,0,0,.28))}
+  .card .cost{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;z-index:3;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#e6feff;
+    background:radial-gradient(circle at 36% 30%,#155e75,#061820);border:1.4px solid #22d3ee;
+    box-shadow:0 0 9px rgba(34,211,238,.6)}
+  .card .cost.zero{border-color:#a3e635;box-shadow:0 0 9px rgba(163,230,53,.5)}
+  .card .art{flex:0 0 auto;height:35%;margin:1px 0 2px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 60%,var(--ag,rgba(34,211,238,.22)),rgba(6,9,20,.2) 72%);
+    border:1px solid rgba(120,150,255,.12);overflow:hidden}
+  .card .art svg{width:78%;height:78%;filter:drop-shadow(0 0 6px var(--ag,rgba(34,211,238,.5)))}
+  .card .cname{flex:0 0 auto;font-size:10.5px;line-height:1.16;font-weight:900;letter-spacing:-.1px;text-align:center;color:#eaeeff;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+  .card .cname.up{color:#86efac}
+  .card .ctype{flex:0 0 auto;font-size:7px;letter-spacing:1.1px;text-align:center;color:#7f89ae;font-weight:800;margin-top:1px}
+  .card .cdesc{font-size:9.2px;line-height:1.28;color:#c3cbea;text-align:center;margin-top:2px;padding:0 2px;
+    display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:0;letter-spacing:0;overflow:hidden}
+  .card .cdesc span{display:block;width:100%}
+  .card.mini .cdesc{font-size:8.2px;line-height:1.22}
+  .card .cdesc b{color:#fbbf24;font-weight:900}
+  .card .cdesc i{font-style:normal;color:#a5f3fc;font-weight:800}
+  .card[data-r="common"]{--rc:#38bdf8;--ag:rgba(56,189,248,.3)}
+  .card[data-r="rare"]{--rc:#c084fc;--ag:rgba(192,132,252,.32)}
+  .card[data-r="legend"]{--rc:#fbbf24;--ag:rgba(251,191,36,.34);
+    background:linear-gradient(168deg,#2a2110 0%,#181228 45%,#0a0812 100%)}
+  .card[data-r="basic"]{--rc:#64748b;--ag:rgba(148,163,184,.22)}
+  .card.playable:hover{box-shadow:0 10px 26px rgba(0,0,0,.7),0 0 20px var(--rc)}
+  .card.sel{--dy:-30px;--sc:1.14;z-index:70;
+    box-shadow:0 12px 30px rgba(0,0,0,.75),0 0 28px var(--rc),0 0 0 1.5px var(--rc)}
+  .card.dim{filter:brightness(.55) saturate(.5)}
+  .card.drag{z-index:120;--sc:1.1;pointer-events:none;box-shadow:0 20px 40px rgba(0,0,0,.8),0 0 26px var(--rc)}
+  .card.dealing{animation:dealIn .22s ease}
+  @keyframes dealIn{from{opacity:0;transform:translate(var(--bx,0px),calc(var(--by,0px) + 40px)) rotate(var(--rot)) scale(.7)}}
+  .card .upmark{position:absolute;top:3px;right:4px;font-size:8px;font-weight:900;color:#4ade80;z-index:3}
+
+  .card.mini{position:relative;--cw:96px;transform:none;left:auto;bottom:auto;height:calc(var(--cw)*1.44);width:var(--cw)}
+
+  /* ── OVERLAYS ── */
+  .ov{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;
+    background:rgba(3,4,10,.82);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+  .ov.on{display:flex;animation:fadeIn .18s ease}
+  @keyframes fadeIn{from{opacity:0}}
+  .panel{width:min(560px,94vw);max-height:92vh;overflow-y:auto;border-radius:16px;padding:18px 16px;
+    background:linear-gradient(170deg,#111731,#080b18 65%);border:1.5px solid #33406e;
+    box-shadow:0 24px 70px rgba(0,0,0,.85),0 0 40px rgba(60,90,200,.18);animation:popIn .22s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes popIn{from{transform:scale(.93);opacity:0}}
+  .panel.wide{width:min(760px,96vw)}
+  .ptitle{font-size:17px;font-weight:900;letter-spacing:.4px;margin:0 0 3px;text-align:center;
+    background:linear-gradient(90deg,#67e8f9,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .psub{font-size:11px;color:#8b94b9;text-align:center;line-height:1.6;margin-bottom:12px}
+  .pact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .cardgrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:6px 0}
+  .cardgrid .card{cursor:pointer}
+  .cardgrid .card:hover{--dy:-8px;--sc:1.04;box-shadow:0 8px 22px rgba(0,0,0,.7),0 0 18px var(--rc)}
+
+  .rewardbox{display:flex;flex-direction:column;gap:10px;align-items:center}
+  .rwrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#dbe3ff;
+    padding:7px 14px;border-radius:10px;background:rgba(20,26,48,.7);border:1px solid #2c3559}
+  .rwrow .gold{color:#fbbf24}
+
+  .shopitem{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}
+  .price{font-size:10.5px;font-weight:900;color:#fbbf24;padding:2px 8px;border-radius:7px;
+    background:rgba(60,42,8,.7);border:1px solid #5a4512;white-space:nowrap}
+  .price.no{color:#f87171;border-color:#5e2033;background:rgba(60,12,20,.6)}
+  .shopitem .sold{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(4,6,14,.78);border-radius:11px;font-size:11px;font-weight:900;color:#6b7495}
+  .relicshop{width:132px;padding:10px 8px;border-radius:12px;background:linear-gradient(170deg,#1a1636,#0b0918);
+    border:1px solid #4c3f7a;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+  .relicshop svg{width:30px;height:30px}
+  .relicshop .rn{font-size:10.5px;font-weight:900;color:#e5d9ff}
+  .relicshop .rd{font-size:8.5px;color:#a89ecb;line-height:1.3}
+
+  .choicelist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .choice{text-align:left;padding:11px 13px;border-radius:11px;background:rgba(20,26,48,.78);
+    border:1px solid #313b66;font-size:12px;font-weight:700;color:#d5dcf8;line-height:1.45;
+    transition:background .15s,border-color .15s,transform .1s}
+  .choice:hover{background:rgba(32,42,78,.95);border-color:#5b6ba8;transform:translateX(2px)}
+  .choice b{color:#a5f3fc;display:block;font-size:12.5px;margin-bottom:1px}
+  .choice small{display:block;color:#8b94b9;font-size:10px;font-weight:600;margin-top:2px}
+
+  .evtext{font-size:12.5px;line-height:1.75;color:#c8d0ee;text-align:center;margin:4px 2px 10px;
+    white-space:pre-line}
+  .evart{width:90px;height:90px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 0 16px rgba(120,150,255,.5))}
+  .evart svg{width:100%;height:100%}
+
+  .statlist{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+  .srow{display:flex;justify-content:space-between;font-size:12px;padding:6px 10px;border-radius:8px;
+    background:rgba(18,24,44,.7);border:1px solid #262f52}
+  .srow span{color:#8b94b9;font-weight:700}
+  .srow b{color:#dbe3ff;font-variant-numeric:tabular-nums}
+
+  /* ── FX ── */
+  .pop{position:absolute;z-index:150;font-size:clamp(15px,3.6vw,22px);font-weight:900;pointer-events:none;
+    color:#fff;text-shadow:0 2px 6px #000,0 0 12px currentColor;transform:translate(-50%,-50%);
+    animation:popUp .95s ease-out forwards;white-space:nowrap}
+  @keyframes popUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}
+    18%{opacity:1;transform:translate(-50%,-70%) scale(1.18)}
+    60%{opacity:1;transform:translate(-50%,-120%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-190%) scale(.95)}}
+  .pop.dmg{color:#ff8fa8}.pop.blk{color:#7dd3fc}.pop.heal{color:#86efac}
+  .pop.pois{color:#c084fc}.pop.buff{color:#fde68a}.pop.small{font-size:14px}
+  .fx{position:fixed;inset:0;z-index:140;pointer-events:none;overflow:hidden}
+  .slash{position:absolute;width:140px;height:3px;background:linear-gradient(90deg,transparent,#fff,transparent);
+    box-shadow:0 0 14px #fff,0 0 26px #fb7185;transform:translate(-50%,-50%) rotate(-28deg);
+    animation:slashfx .3s ease-out forwards}
+  @keyframes slashfx{0%{opacity:0;width:10px}30%{opacity:1;width:170px}100%{opacity:0;width:210px}}
+  .flashred{position:fixed;inset:0;z-index:130;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(244,63,94,.32),transparent 65%);
+    animation:fl .35s ease-out forwards}
+  @keyframes fl{from{opacity:1}to{opacity:0}}
+  .shakeall{animation:shakeall .3s ease}
+  @keyframes shakeall{0%,100%{transform:translate(0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
+
+  .banner{position:fixed;left:0;right:0;top:13%;z-index:300;pointer-events:none;text-align:center;
+    font-size:clamp(22px,6vw,36px);font-weight:900;letter-spacing:2px;opacity:0;
+    background:linear-gradient(180deg,#fff,#67e8f9 60%,#a855f7);-webkit-background-clip:text;background-clip:text;
+    color:transparent;filter:drop-shadow(0 0 20px rgba(34,211,238,.7))}
+  .banner.show{animation:bn 1.5s ease forwards}
+  @keyframes bn{0%{opacity:0;transform:scale(.7)}20%{opacity:1;transform:scale(1.04)}
+    75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+  .banner small{display:block;font-size:.32em;letter-spacing:5px;color:#fda4af;-webkit-text-fill-color:#fda4af;
+    margin-top:4px;opacity:.9}
+
+  .toast{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);z-index:170;
+    padding:8px 16px;border-radius:10px;background:rgba(10,16,32,.95);border:1px solid #3a4676;
+    font-size:11.5px;font-weight:800;color:#dbe3ff;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;
+    box-shadow:0 8px 24px rgba(0,0,0,.7);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(-6px)}
+
+  .decktabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+  .dtab{padding:6px 13px;border-radius:9px;font-size:11px;font-weight:800;background:rgba(18,24,44,.8);
+    border:1px solid #2b3459;color:#9aa4cc}
+  .dtab.on{background:#1d2a52;border-color:#22d3ee;color:#a5f3fc}
+  .modalclose{position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:50%;
+    background:rgba(30,38,66,.9);border:1px solid #3a4676;color:#c3cbea;font-size:15px;line-height:1;
+    display:flex;align-items:center;justify-content:center}
+
+  .relrow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:rgba(18,24,44,.72);
+    border:1px solid #2b3459;margin-bottom:6px;text-align:left}
+  .relrow .ic{width:34px;height:34px;flex:0 0 auto;border-radius:8px;background:radial-gradient(circle at 40% 30%,#2a2350,#12101f);
+    border:1px solid #4c3f7a;display:flex;align-items:center;justify-content:center}
+  .relrow .ic svg{width:22px;height:22px}
+  .relrow b{font-size:11.5px;color:#e5d9ff;display:block}
+  .relrow span{font-size:9.5px;color:#a4adce;line-height:1.4}
+
+  /* ── responsive ── */
+  @media (min-width:900px){ :root{--cw:124px} .hpbox{min-width:118px} }
+  @media (max-width:560px){
+    :root{--cw:92px}
+    .title-fan{width:300px;height:170px;top:24%;opacity:.26}
+    .title-fan .card{--cw:62px;margin-left:-31px;margin-top:-44px}
+    .handwrap{height:calc(var(--cw)*1.52);padding:0 8px}
+    .card .cdesc{font-size:8.7px;line-height:1.24;min-height:30%;padding:0 1px 1px}
+    .card .cname{font-size:10px}
+    .card .ctype{font-size:6.5px;letter-spacing:.8px}
+    .card .art{height:36%;margin-bottom:2px}
+    .card .cost{width:21px;height:21px;font-size:11.5px}
+    .topbar{padding:6px 7px 4px;gap:6px}
+    .hpbox{min-width:78px}
+    .tool{width:29px;height:27px;font-size:12px}
+    .chip{padding:2px 5px;font-size:9px}
+    .field{padding:0 4px}
+    .enemyrow{padding-top:10px;gap:6px}
+    .enemy{width:clamp(96px,25vw,150px)}
+    .enemy .spr{max-height:130px}
+    .spr svg{max-height:130px}
+    .combatfoot{padding:0 3px 3px}
+    .endturn{min-width:84px;padding:10px 10px;font-size:12px}
+    .pile{padding:5px 7px;font-size:8.5px}
+    .pile b{font-size:11px}
+    .panel{padding:14px 12px}
+    .card.mini{--cw:88px}
+    .cardgrid{gap:9px}
+    .relic{width:21px;height:21px}
+  }
+  @media (max-height:640px){
+    .enemy .spr{max-height:80px}.spr svg{max-height:80px}
+    :root{--cw:80px}
+    .avatar{width:40px}
+  }
+  @media (hover:hover) and (pointer:fine){
+    .card.playable:hover{--dy:-22px;--sc:1.08;z-index:65}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="bg"></canvas>
+  <div class="vignette"></div>
+  <div class="scan"></div>
+
+  <div class="stage">
+    <!-- ══ TITLE ══ -->
+    <section class="screen on" id="scrTitle">
+      <div class="title-fan" id="titleFan"></div>
+      <h1 class="logo">네온 사이버 덱<small>NEON CYBER DECK</small></h1>
+      <div class="title-sub">로그라이크 · 덱빌딩 카드 배틀</div>
+      <div class="title-btns">
+        <button class="btn primary" id="btnNewRun">새 런 시작</button>
+        <button class="btn ghost" id="btnRecords">기록 · 도움말</button>
+      </div>
+      <div class="title-stats">
+        <div class="tstat"><b id="tClears">0</b><span>클리어</span></div>
+        <div class="tstat"><b id="tBest">0</b><span>최고 층</span></div>
+        <div class="tstat"><b id="tRuns">0</b><span>도전</span></div>
+      </div>
+      <div class="title-hint">3개 구역 · 21개 노드 · 45종 카드 · 15종 유물<br>카드를 끌어 적에게 놓거나, 눌러서 사용하세요.</div>
+    </section>
+
+    <!-- ══ MAP ══ -->
+    <section class="screen" id="scrMap">
+      <div class="topbar">
+        <div class="hpbox">
+          <div class="hplabel">체력</div>
+          <div class="hpbar"><i id="mapHpFill"></i><b id="mapHpText">80/80</b></div>
+        </div>
+        <div class="chips">
+          <span class="chip act" id="mapAct">1막</span>
+          <span class="chip gold" id="mapGold">◈ 99</span>
+          <span class="chip" id="mapFloor">노드 0/7</span>
+        </div>
+        <div class="tools">
+          <button class="tool" id="mapRelicBtn" title="유물">◈</button>
+          <button class="tool" id="mapDeckBtn" title="덱 보기">덱</button>
+          <button class="tool" id="mapMute" title="음소거 (M)">♪</button>
+          <button class="tool" id="mapMenu" title="메뉴">≡</button>
+        </div>
+      </div>
+      <div class="mapwrap" id="mapWrap">
+        <div class="mapinner" id="mapInner">
+          <svg class="mapsvg" id="mapSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="mapNodes"></div>
+        </div>
+      </div>
+      <div class="mapfoot" id="mapFoot">빛나는 노드를 선택하세요</div>
+    </section>
+
+    <!-- ══ COMBAT ══ -->
+    <section class="screen" id="scrCombat">
+      <div class="topbar">
+        <div class="hpbox">
+          <div class="hplabel">체력</div>
+          <div class="hpbar"><i id="cHpFill"></i><b id="cHpText">80/80</b></div>
+        </div>
+        <div class="chips">
+          <span class="chip act" id="cAct">1막</span>
+          <span class="chip gold" id="cGold">◈ 99</span>
+          <span class="chip" id="cTurn">턴 1</span>
+        </div>
+        <div class="tools">
+          <button class="tool" id="cRelicBtn" title="유물">◈</button>
+          <button class="tool" id="cDeckBtn" title="덱 보기">덱</button>
+          <button class="tool" id="cMute" title="음소거 (M)">♪</button>
+          <button class="tool" id="cMenu" title="메뉴">≡</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="enemyrow" id="enemyRow"></div>
+        <div class="playerrow">
+          <div class="avatar" id="avatar"></div>
+          <div class="pinfo">
+            <div class="pname">해커 <span class="php" id="pHpLabel">80/80</span> <span class="pblk" id="pBlock" style="display:none"></span></div>
+            <div class="pstats" id="pStatus"></div>
+            <div class="relicbar" id="cRelicBar"></div>
+          </div>
+        </div>
+      </div>
+      <div class="combatfoot">
+        <div class="hintline" id="hintLine"></div>
+        <div class="handwrap"><div class="hand" id="hand"></div></div>
+        <div class="ctlrow">
+          <button class="pile" id="pileDraw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="12" height="16" rx="2"/><path d="M8 8h4M8 12h4"/><path d="M18 6v14"/></svg>뽑을 <b id="drawN">0</b></button>
+          <div class="orb" id="orb"><b id="energyNum">3</b><i id="energyMax">/3</i></div>
+          <button class="endturn" id="endTurn">턴 종료</button>
+          <button class="pile" id="pileDiscard">버린 <b id="discardN">0</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="fx" id="fx"></div>
+  <div id="ovRoot"></div>
+  <div class="banner" id="banner"></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════
+   NEON CYBER DECK — 단일 파일 로그라이크 덱빌딩
+   ═══════════════════════════════════════════════════════ */
+
+/* ── utils ───────────────────────────────────────────── */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const nm = n => `<b>${n}</b>`;
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ── icons ───────────────────────────────────────────── */
+const ICONS = {
+  sword: '<path d="M14.6 3.4 20.6 9.4 11 19H6.4v-4.6L14.6 3.4Z"/><path d="M4 20l4.2-4.2"/><path d="M13.8 6.2l4 4"/>',
+  shield: '<path d="M12 3.2 19 6v6.1c0 4-3 7.2-7 8.7-4-1.5-7-4.7-7-8.7V6l7-2.8Z"/>',
+  bolt: '<path d="M13.5 2.5 5 13.6h5.6L9.5 21.5 18.6 10h-5.7l.6-7.5Z"/>',
+  skull: '<path d="M12 2.6a7.4 7.4 0 0 0-4.4 13.3V19h8.8v-3.1A7.4 7.4 0 0 0 12 2.6Z"/><circle cx="9.3" cy="10" r="1.3"/><circle cx="14.7" cy="10" r="1.3"/><path d="M10.5 21v-2M13.5 21v-2"/>',
+  heart: '<path d="M12 20.4s-7.4-4.6-7.4-9.6a4.1 4.1 0 0 1 7.4-2.4 4.1 4.1 0 0 1 7.4 2.4c0 5-7.4 9.6-7.4 9.6Z"/>',
+  eye: '<path d="M2.4 12S6.4 5.8 12 5.8 21.6 12 21.6 12 17.6 18.2 12 18.2 2.4 12 2.4 12Z"/><circle cx="12" cy="12" r="2.9"/>',
+  flame: '<path d="M12 21c4 0 6.2-2.9 6.2-6.2 0-4.9-6.2-10.4-6.2-12.4 0 0-6.2 6.1-6.2 12.4C5.8 18.1 8 21 12 21Z"/><path d="M12 21c1.8 0 3-1.4 3-3.1 0-2.1-3-4.6-3-4.6s-3 2.5-3 4.6c0 1.7 1.2 3.1 3 3.1Z"/>',
+  wind: '<path d="M3 8.5h10.5a2.8 2.8 0 1 0-2.8-2.8"/><path d="M3 12.5h14.6a2.9 2.9 0 1 1-2.9 2.9"/><path d="M3 16.5h6.5"/>',
+  gear: '<circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 7.2l2.1 1.2M17.4 15.6l2.1 1.2M4.5 16.8l2.1-1.2M17.4 8.4l2.1-1.2"/>',
+  crosshair: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/>',
+  claw: '<path d="M4.5 20.5 8 5.5M10.4 20.5V4.5M16.5 20.5 20 5.5"/>',
+  orb: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.4"/><path d="M12 3.8v2.4M12 17.8v2.4"/>',
+  chain: '<path d="M9.8 14.2 14.2 9.8"/><path d="M7.6 16.4 5.9 18a3.4 3.4 0 0 1-4.8-4.8L5 9.4"/><path d="M16.4 7.6 18.1 6a3.4 3.4 0 0 1 4.8 4.8L19 14.6" transform="translate(-1.2 -1.2)"/>',
+  star: '<path d="M12 2.8 14.8 9l6.6.6-5 4.3 1.6 6.5L12 17l-6 3.4 1.6-6.5-5-4.3L9.2 9 12 2.8Z"/>',
+  dice: '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="3.4"/><circle cx="8.2" cy="8.2" r="1.2"/><circle cx="15.8" cy="8.2" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="8.2" cy="15.8" r="1.2"/><circle cx="15.8" cy="15.8" r="1.2"/>',
+  drop: '<path d="M12 2.8s6.4 6.4 6.4 10.8A6.4 6.4 0 0 1 5.6 13.6C5.6 9.2 12 2.8 12 2.8Z"/>',
+  fist: '<path d="M6 10.5V7a1.9 1.9 0 0 1 3.8 0v3"/><path d="M9.8 10V5.6a1.9 1.9 0 0 1 3.8 0V10"/><path d="M13.6 10.4V6.8a1.9 1.9 0 0 1 3.8 0v6.6c0 4-2.6 7-6.4 7-2.4 0-4.2-1.2-5.2-3.4L4 12.6a1.9 1.9 0 0 1 3.2-2l1.4 2"/>',
+  arrow: '<path d="M3.5 12h15"/><path d="M13 6.5l5.5 5.5L13 17.5"/>',
+  moon: '<path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"/>',
+  thorn: '<path d="M12 21V3"/><path d="M12 8 7 4M12 8l5-4M12 13l-5-3M12 13l5-3M12 18l-4-3M12 18l4-3"/>',
+  spark: '<path d="M12 2.6v5M12 16.4v5M2.6 12h5M16.4 12h5M5.4 5.4l3.4 3.4M15.2 15.2l3.4 3.4M18.6 5.4l-3.4 3.4M8.8 15.2l-3.4 3.4"/>',
+  wave: '<path d="M2.4 15c3-4.4 5 4.4 8 0s5 4.4 8 0"/><path d="M2.4 8.4c3-4.4 5 4.4 8 0s5 4.4 8 0"/>',
+  book: '<path d="M4 4.5h6.4a2 2 0 0 1 2 2V20a1.6 1.6 0 0 0-1.6-1.6H4Z"/><path d="M20 4.5h-6.4a2 2 0 0 0-2 2V20a1.6 1.6 0 0 1 1.6-1.6H20Z"/>',
+  cube: '<path d="M12 2.8 20 7v10l-8 4.2L4 17V7l8-4.2Z"/><path d="M4 7l8 4.2L20 7M12 11.2V21"/>',
+  rune: '<path d="M12 3 21 12l-9 9-9-9 9-9Z"/><path d="M12 7.5v9M8.4 12h7.2"/>',
+  virus: '<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M19 5l-2.8 2.8M7.8 16.2 5 19"/><circle cx="10" cy="10.5" r="1"/><circle cx="14" cy="13.5" r="1"/>',
+  bot: '<rect x="5" y="7.5" width="14" height="11" rx="3"/><path d="M12 3.4v4.1M8.4 3.4h7.2"/><circle cx="9.4" cy="12.6" r="1.3"/><circle cx="14.6" cy="12.6" r="1.3"/><path d="M9 16h6"/>',
+  core: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.4a9.6 9.6 0 0 1 9.6 9.6M12 21.6A9.6 9.6 0 0 1 2.4 12"/><path d="M12 6.6v2M12 15.4v2M6.6 12h2M15.4 12h2"/>',
+  tentacle: '<path d="M6 3v9a4 4 0 0 0 8 0V6"/><path d="M18 4v8a5 5 0 0 1-10 0"/><path d="M9 4v7"/>',
+  crown: '<path d="M3.4 8 7 15h10l3.6-7-5 3.2L12 4.4 8.4 11.2 3.4 8Z"/><path d="M7 18.4h10"/>',
+  chip: '<rect x="6.4" y="6.4" width="11.2" height="11.2" rx="2"/><path d="M9.8 2.8v3.6M14.2 2.8v3.6M9.8 17.6v3.6M14.2 17.6v3.6M2.8 9.8h3.6M2.8 14.2h3.6M17.6 9.8h3.6M17.6 14.2h3.6"/>',
+  gem: '<path d="M7.4 3.4h9.2l4 5.6L12 20.6 3.4 9 7.4 3.4Z"/><path d="M3.4 9h17.2M9.4 3.4 12 9l2.6-5.6M12 20.6 12 9"/>',
+  snow: '<path d="M12 2.6v18.8M3.9 7.3l16.2 9.4M20.1 7.3 3.9 16.7"/><path d="M9.4 4.6 12 7l2.6-2.4M9.4 19.4 12 17l2.6 2.4"/>',
+  clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7v5.4l3.6 2.2"/>',
+  tag: '<path d="M20.4 12.6 12.6 20.4a2 2 0 0 1-2.8 0L3.6 14.2a2 2 0 0 1-.6-1.4V4.6a2 2 0 0 1 2-2h8.2a2 2 0 0 1 1.4.6l5.8 5.8a2 2 0 0 1 0 3.6Z"/><circle cx="8.4" cy="8.4" r="1.5"/>',
+  grid: '<rect x="3.6" y="3.6" width="7" height="7" rx="1.4"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.4"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.4"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.4"/>',
+  coin: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7v10M9.4 9.4h5.2M9.4 14.6h5.2"/>',
+  skullSmall: '<circle cx="12" cy="10" r="6.4"/><path d="M9 16v4h6v-4"/>'
+};
+function ico(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.spark}</svg>`;
+}
+
+/* ── 카드 45종 ────────────────────────────────────────── */
+const CARDS = {
+  /* 기본 */
+  strike: { name: '타격', type: 'attack', rarity: 'basic', cost: 1, target: 'enemy', art: 'sword',
+    desc: u => `피해를 ${nm(u ? 9 : 6)} 준다.`,
+    play: (c, u) => { c.dmg(u ? 9 : 6); } },
+  defend: { name: '수비', type: 'skill', rarity: 'basic', cost: 1, target: 'self', art: 'shield',
+    desc: u => `방어를 ${nm(u ? 8 : 5)} 얻는다.`,
+    play: (c, u) => { c.block(u ? 8 : 5); } },
+
+  /* 일반 — 공격 */
+  jab: { name: '연타', type: 'attack', rarity: 'common', cost: 1, target: 'enemy', art: 'fist',
+    desc: u => `피해를 ${nm(u ? 6 : 4)}씩 ${nm(2)}번 준다.`,
+    play: (c, u) => { c.dmg(u ? 6 : 4); c.dmg(u ? 6 : 4); } },
+  pierce: { name: '관통', type: 'attack', rarity: 'common', cost: 1, target: 'enemy', art: 'arrow',
+    desc: u => `방어를 무시하고 ${nm(u ? 11 : 7)} 피해.`,
+    play: (c, u) => { c.dmg(u ? 11 : 7, { pierce: true }); } },
+  drain: { name: '흡혈', type: 'attack', rarity: 'common', cost: 1, target: 'enemy', art: 'drop',
+    desc: u => `${nm(u ? 9 : 6)} 피해를 주고 체력을 ${nm(u ? 4 : 3)} 회복.`,
+    play: (c, u) => { c.dmg(u ? 9 : 6); c.heal(u ? 4 : 3); } },
+  bash: { name: '방패 강타', type: 'attack', rarity: 'common', cost: 1, target: 'enemy', art: 'shield',
+    desc: u => `현재 방어만큼 피해.${u ? ' (+6)' : ''}`,
+    play: (c, u) => { c.dmg(c.blockVal() + (u ? 6 : 0)); } },
+  cleave: { name: '광역 절단', type: 'attack', rarity: 'common', cost: 1, target: 'all', art: 'claw',
+    desc: u => `모든 적에게 ${nm(u ? 10 : 7)} 피해.`,
+    play: (c, u) => { c.dmgAll(u ? 10 : 7); } },
+  sting: { name: '독침', type: 'attack', rarity: 'common', cost: 1, target: 'enemy', art: 'thorn',
+    desc: u => `${nm(u ? 4 : 3)} 피해, 독 ${nm(u ? 6 : 4)} 부여.`,
+    play: (c, u) => { c.dmg(u ? 4 : 3); c.poison(u ? 6 : 4); } },
+  slash: { name: '사이버 참격', type: 'attack', rarity: 'common', cost: 1, target: 'enemy', art: 'sword',
+    desc: u => `${nm(u ? 12 : 9)} 피해, 취약 ${nm(1)} 부여.`,
+    play: (c, u) => { c.dmg(u ? 12 : 9); c.status('vulnerable', 1); } },
+  reap: { name: '수확', type: 'attack', rarity: 'common', cost: 1, target: 'enemy', art: 'claw',
+    desc: u => `${nm(u ? 11 : 8)} 피해. 처치 시 골드 +${nm(12)}.`,
+    play: (c, u) => { c.dmg(u ? 11 : 8, { bounty: 12 }); } },
+  quickdraw: { name: '속사', type: 'attack', rarity: 'common', cost: 0, target: 'enemy', art: 'crosshair',
+    desc: u => `${nm(u ? 5 : 3)} 피해. 카드 ${nm(1)}장 드로우.`,
+    play: (c, u) => { c.dmg(u ? 5 : 3); c.draw(1); } },
+
+  /* 희귀 — 공격 */
+  shot: { name: '정밀 사격', type: 'attack', rarity: 'rare', cost: 2, target: 'enemy', art: 'crosshair',
+    desc: u => `치명적인 ${nm(u ? 22 : 16)} 피해.`,
+    play: (c, u) => { c.dmg(u ? 22 : 16); } },
+  heavy: { name: '강타', type: 'attack', rarity: 'rare', cost: 2, target: 'enemy', art: 'fist',
+    desc: u => `묵직한 ${nm(u ? 24 : 18)} 피해.`,
+    play: (c, u) => { c.dmg(u ? 24 : 18); } },
+  whirl: { name: '회전 베기', type: 'attack', rarity: 'rare', cost: 2, target: 'all', art: 'wind',
+    desc: u => `모든 적에게 ${nm(u ? 7 : 5)} 피해 2회.`,
+    play: (c, u) => { c.dmgAll(u ? 7 : 5); c.dmgAll(u ? 7 : 5); } },
+  twin: { name: '쌍검 난무', type: 'attack', rarity: 'rare', cost: 2, target: 'enemy', art: 'sword',
+    desc: u => `${nm(u ? 7 : 5)} 피해를 3번 준다.`,
+    play: (c, u) => { for (let i = 0; i < 3; i++) c.dmg(u ? 7 : 5); } },
+  thunder: { name: '뇌격', type: 'attack', rarity: 'rare', cost: 1, target: 'all', art: 'bolt',
+    desc: u => `모든 적에게 ${nm(u ? 7 : 5)} 피해, 취약 ${nm(1)}.`,
+    play: (c, u) => { c.dmgAll(u ? 7 : 5); c.statusAll('vulnerable', 1); } },
+  execute: { name: '처형', type: 'attack', rarity: 'rare', cost: 2, target: 'enemy', art: 'skull',
+    desc: u => `${nm(u ? 17 : 12)} 피해. 적 체력 30% 이하면 2배.`,
+    play: (c, u) => { c.execute(u ? 17 : 12); } },
+  venom: { name: '맹독 칼날', type: 'attack', rarity: 'rare', cost: 1, target: 'enemy', art: 'drop',
+    desc: u => `${nm(u ? 7 : 5)} 피해, 독 ${nm(u ? 9 : 6)} 부여.`,
+    play: (c, u) => { c.dmg(u ? 7 : 5); c.poison(u ? 9 : 6); } },
+  barrage: { name: '포격', type: 'attack', rarity: 'rare', cost: 2, target: 'all', art: 'bot',
+    desc: u => `무작위 적에게 ${nm(u ? 5 : 4)} 피해 4회.`,
+    play: (c, u) => { for (let i = 0; i < 4; i++) c.dmgRandom(u ? 5 : 4); } },
+
+  /* 전설 — 공격 */
+  blade: { name: '칼날 폭풍', type: 'attack', rarity: 'legend', cost: 3, target: 'all', art: 'wind',
+    desc: u => `모든 적에게 ${nm(u ? 8 : 6)} 피해 3회.`,
+    play: (c, u) => { for (let i = 0; i < 3; i++) c.dmgAll(u ? 8 : 6); } },
+  nova: { name: '사이버 노바', type: 'attack', rarity: 'legend', cost: 3, target: 'all', art: 'spark',
+    desc: u => `모든 적에게 ${nm(u ? 20 : 14)} 피해, 약화 ${nm(1)}.`,
+    play: (c, u) => { c.dmgAll(u ? 20 : 14); c.statusAll('weak', 1); } },
+  deathblow: { name: '일격', type: 'attack', rarity: 'legend', cost: 3, target: 'enemy', art: 'skull',
+    desc: u => `단일 대상에게 ${nm(u ? 40 : 30)} 피해.`,
+    play: (c, u) => { c.dmg(u ? 40 : 30); } },
+  chain: { name: '연쇄 번개', type: 'attack', rarity: 'legend', cost: 2, target: 'all', art: 'chain',
+    desc: u => `무작위 적에게 ${nm(u ? 8 : 6)} 피해 5회.`,
+    play: (c, u) => { for (let i = 0; i < 5; i++) c.dmgRandom(u ? 8 : 6); } },
+
+  /* 일반 — 스킬 */
+  guard: { name: '경계', type: 'skill', rarity: 'common', cost: 1, target: 'self', art: 'shield',
+    desc: u => `방어를 ${nm(u ? 11 : 8)} 얻는다.`,
+    play: (c, u) => { c.block(u ? 11 : 8); } },
+  focus: { name: '집중', type: 'skill', rarity: 'common', cost: 0, target: 'self', art: 'orb',
+    desc: u => `에너지 +${nm(u ? 2 : 1)}, 카드 1장 드로우.`,
+    play: (c, u) => { c.energy(u ? 2 : 1); c.draw(1); } },
+  expose: { name: '노출', type: 'skill', rarity: 'common', cost: 1, target: 'enemy', art: 'eye',
+    desc: u => `취약 ${nm(u ? 3 : 2)} 부여.`,
+    play: (c, u) => { c.status('vulnerable', u ? 3 : 2); } },
+  weaken: { name: '약화', type: 'skill', rarity: 'common', cost: 1, target: 'enemy', art: 'moon',
+    desc: u => `약화 ${nm(u ? 3 : 2)} 부여.`,
+    play: (c, u) => { c.status('weak', u ? 3 : 2); } },
+  repair: { name: '수리', type: 'skill', rarity: 'common', cost: 1, target: 'self', art: 'heart', exhaust: true,
+    desc: u => `체력을 ${nm(u ? 11 : 7)} 회복. 소모.`,
+    play: (c, u) => { c.heal(u ? 11 : 7); } },
+  smokescreen: { name: '연막', type: 'skill', rarity: 'common', cost: 1, target: 'self', art: 'wave',
+    desc: u => `방어 ${nm(u ? 7 : 5)}, 적 전체 약화 ${nm(1)}.`,
+    play: (c, u) => { c.block(u ? 7 : 5); c.statusAll('weak', 1); } },
+  shadowstep: { name: '그림자 걸음', type: 'skill', rarity: 'common', cost: 1, target: 'self', art: 'moon',
+    desc: u => `방어 ${nm(u ? 8 : 6)}, 카드 1장 드로우.`,
+    play: (c, u) => { c.block(u ? 8 : 6); c.draw(1); } },
+  biofuel: { name: '생체 연료', type: 'skill', rarity: 'common', cost: 0, target: 'self', art: 'flame',
+    desc: u => `체력 4를 잃고 에너지 +${nm(u ? 3 : 2)}.`,
+    play: (c, u) => { c.loseHp(4); c.energy(u ? 3 : 2); } },
+  toxcloud: { name: '독가스', type: 'skill', rarity: 'common', cost: 2, target: 'all', art: 'drop',
+    desc: u => `모든 적에게 독 ${nm(u ? 8 : 5)} 부여.`,
+    play: (c, u) => { c.poisonAll(u ? 8 : 5); } },
+
+  /* 희귀 — 스킬 */
+  siphon: { name: '데이터 흡수', type: 'skill', rarity: 'rare', cost: 1, target: 'self', art: 'chip',
+    desc: u => `카드 ${nm(u ? 3 : 2)}장 드로우, 체력 3 잃음.`,
+    play: (c, u) => { c.draw(u ? 3 : 2); c.loseHp(3); } },
+  ironwall: { name: '철벽', type: 'skill', rarity: 'rare', cost: 2, target: 'self', art: 'grid',
+    desc: u => `방어를 ${nm(u ? 20 : 15)} 얻는다.`,
+    play: (c, u) => { c.block(u ? 20 : 15); } },
+  barrier: { name: '방벽', type: 'skill', rarity: 'rare', cost: 1, target: 'self', art: 'shield',
+    desc: u => `방어 ${nm(u ? 13 : 9)}, 카드 1장 드로우.`,
+    play: (c, u) => { c.block(u ? 13 : 9); c.draw(1); } },
+  purge: { name: '정화', type: 'skill', rarity: 'rare', cost: 1, target: 'self', art: 'star',
+    desc: u => `약화·취약·독 제거, 방어 ${nm(u ? 8 : 5)}.`,
+    play: (c, u) => { c.cleanse(); c.block(u ? 8 : 5); } },
+  riposte: { name: '반격', type: 'skill', rarity: 'rare', cost: 1, target: 'self', art: 'thorn',
+    desc: u => `방어 ${nm(u ? 9 : 6)}, 가시 ${nm(u ? 5 : 3)} 획득.`,
+    play: (c, u) => { c.block(u ? 9 : 6); c.power('thorns', u ? 5 : 3); } },
+
+  /* 파워 */
+  bulwark: { name: '요새화', type: 'power', rarity: 'rare', cost: 1, target: 'self', art: 'grid',
+    desc: u => `매 턴 방어 ${nm(u ? 6 : 4)} 획득.`,
+    play: (c, u) => { c.power('bulwark', u ? 6 : 4); } },
+  flame: { name: '화염 심장', type: 'power', rarity: 'rare', cost: 1, target: 'self', art: 'flame',
+    desc: u => `매 턴 모든 적에게 ${nm(u ? 5 : 3)} 피해.`,
+    play: (c, u) => { c.power('flame', u ? 5 : 3); } },
+  toxicmaster: { name: '독의 대가', type: 'power', rarity: 'rare', cost: 1, target: 'self', art: 'drop',
+    desc: u => `카드로 부여하는 독 +${nm(u ? 3 : 2)}.`,
+    play: (c, u) => { c.power('toxicmaster', u ? 3 : 2); } },
+  strength: { name: '힘의 각인', type: 'power', rarity: 'legend', cost: 1, target: 'self', art: 'fist',
+    desc: u => `힘 ${nm(u ? 3 : 2)} 획득.`,
+    play: (c, u) => { c.power('strength', u ? 3 : 2); } },
+  agility: { name: '민첩', type: 'power', rarity: 'legend', cost: 1, target: 'self', art: 'wind',
+    desc: u => `민첩 ${nm(u ? 3 : 2)} 획득.`,
+    play: (c, u) => { c.power('dexterity', u ? 3 : 2); } },
+  thorns: { name: '가시 갑옷', type: 'power', rarity: 'rare', cost: 1, target: 'self', art: 'thorn',
+    desc: u => `가시 ${nm(u ? 6 : 4)} 획득.`,
+    play: (c, u) => { c.power('thorns', u ? 6 : 4); } },
+  aegis: { name: '수호 방벽', type: 'power', rarity: 'legend', cost: 2, target: 'self', art: 'shield',
+    desc: u => `매 턴 방어 ${nm(u ? 12 : 8)} 획득.`,
+    play: (c, u) => { c.power('aegis', u ? 12 : 8); } },
+  overclock: { name: '과부하', type: 'power', rarity: 'legend', cost: 2, target: 'self', art: 'bolt',
+    desc: () => `매 턴 에너지 +${nm(1)} 획득.`,
+    play: c => { c.power('overclock', 1); } }
+};
+
+const RARITY_LABEL = { basic: '기본', common: '일반', rare: '희귀', legend: '전설' };
+const TYPE_LABEL = { attack: '공격', skill: '스킬', power: '파워' };
+const TYPE_ICON = { attack: 'sword', skill: 'orb', power: 'star' };
+const RARITY_ACCENT = { basic: '#cbd5e1', common: '#7dd3fc', rare: '#d8b4fe', legend: '#fde68a' };
+
+/* 보상 풀 */
+function cardPool(rarity) {
+  return Object.keys(CARDS).filter(k => CARDS[k].rarity === rarity);
+}
+function rollRarity(act) {
+  const r = Math.random();
+  if (r < 0.1 + (act - 1) * 0.04) return 'legend';
+  if (r < 0.36 + (act - 1) * 0.04) return 'rare';
+  return 'common';
+}
+function randomCard(rarity) {
+  const pool = cardPool(rarity);
+  return pick(pool);
+}
+
+/* ── 유물 15종 ────────────────────────────────────────── */
+const RELICS = {
+  fusioncell: { name: '핵융합 전지', icon: 'bolt', desc: '전투 첫 턴에 에너지 +1' },
+  nanorepair: { name: '나노 수복기', icon: 'heart', desc: '전투 승리 시 체력 6 회복' },
+  crystalheart: { name: '크리스탈 심장', icon: 'gem', desc: '획득 시 최대 체력 +10' },
+  scanmodule: { name: '드론 스캐너', icon: 'eye', desc: '전투 첫 턴에 카드 2장 추가 드로우' },
+  goldchip: { name: '황금 칩', icon: 'chip', desc: '전투 승리 골드 +15' },
+  frostwedge: { name: '서리 쐐기', icon: 'snow', desc: '전투 시작 시 모든 적 약화 1' },
+  toxinjector: { name: '독성 주입기', icon: 'drop', desc: '전투 시작 시 모든 적 독 3' },
+  exoskeleton: { name: '강철 외골격', icon: 'shield', desc: '전투 시작 시 방어 6' },
+  sharpcircuit: { name: '예리한 회로', icon: 'sword', desc: '공격 카드 피해 +1' },
+  shopcard: { name: '상점 할인 카드', icon: 'tag', desc: '상점 가격 25% 할인' },
+  recyclepod: { name: '재활용 포드', icon: 'gear', desc: '정비소 회복량 +10' },
+  hunterbadge: { name: '사냥꾼 배지', icon: 'crosshair', desc: '엘리트 승리 시 골드 +50' },
+  hourglass: { name: '시간 모래시계', icon: 'clock', desc: '3턴마다 에너지 +1' },
+  luckycoin: { name: '행운의 주사위', icon: 'dice', desc: '카드 보상이 4장' },
+  shieldmatrix: { name: '방어 행렬', icon: 'grid', desc: '매 턴 시작 시 방어 +2' }
+};
+const RELIC_KEYS = Object.keys(RELICS);
+
+/* ── 적 ───────────────────────────────────────────────── */
+const ENEMIES = {
+  /* 1막 */
+  hound: { name: '스크랩 하운드', hp: [22, 26], sprite: 'hound', color: '#fb7185', moves: [
+    { k: 'atk', d: 6 }, { k: 'atk', d: 3, t: 2 }, { k: 'buff', p: 'strength', n: 1 } ] },
+  drone: { name: '청소 드론', hp: [18, 22], sprite: 'drone', color: '#38bdf8', moves: [
+    { k: 'atk', d: 5 }, { k: 'block', b: 6 }, { k: 'atk', d: 7 } ] },
+  slime: { name: '네온 슬라임', hp: [26, 30], sprite: 'slime', color: '#4ade80', moves: [
+    { k: 'atk', d: 4 }, { k: 'poison', n: 2 }, { k: 'atk', d: 7 } ] },
+  spider: { name: '해킹 스파이더', hp: [16, 19], sprite: 'spider', color: '#c084fc', moves: [
+    { k: 'atk', d: 3, t: 2 }, { k: 'atk_debuff', d: 3, s: 'weak', n: 1 }, { k: 'atk', d: 5 } ] },
+  gv9: { name: '경비 메카 GV-9', hp: [66, 72], sprite: 'mech', color: '#f97316', elite: true, moves: [
+    { k: 'atk', d: 11 }, { k: 'block_buff', b: 10, p: 'strength', n: 1 }, { k: 'atk', d: 6, t: 2 } ] },
+  twins: { name: '쌍둥이 사냥꾼', hp: [34, 38], sprite: 'twin', color: '#f472b6', elite: true, moves: [
+    { k: 'atk', d: 7 }, { k: 'atk_debuff', d: 4, s: 'vulnerable', n: 1 }, { k: 'atk', d: 5, t: 2 } ] },
+  overseer: { name: 'OVERSEER 관제 코어', hp: [104, 104], sprite: 'eye', color: '#22d3ee', boss: true, pattern: [
+    { k: 'atk', d: 12 }, { k: 'debuff', s: 'weak', n: 2, b: 10 }, { k: 'atk', d: 6, t: 2 },
+    { k: 'block_buff', b: 8, p: 'strength', n: 1 } ] },
+
+  /* 2막 */
+  plasma: { name: '플라즈마 드론', hp: [30, 34], sprite: 'drone', color: '#67e8f9', moves: [
+    { k: 'atk', d: 8 }, { k: 'atk_debuff', d: 6, s: 'weak', n: 1 }, { k: 'block', b: 8 } ] },
+  viper: { name: '바이러스 군체', hp: [34, 38], sprite: 'virus', color: '#a3e635', moves: [
+    { k: 'atk', d: 5, p2: 'poison', n: 3 }, { k: 'atk', d: 8 }, { k: 'poison', n: 4 } ] },
+  enforcer: { name: '강화 집행자', hp: [40, 44], sprite: 'mech', color: '#fb923c', moves: [
+    { k: 'atk', d: 9 }, { k: 'block', b: 12 }, { k: 'atk_debuff', d: 6, s: 'vulnerable', n: 1 } ] },
+  chrono: { name: '크로노 슬레이버', hp: [86, 92], sprite: 'twin', color: '#e879f9', elite: true, moves: [
+    { k: 'atk', d: 9, t: 2 }, { k: 'debuff', s: 'vulnerable', n: 2 }, { k: 'block_buff', b: 12, p: 'strength', n: 2 } ] },
+  swarm: { name: '나노 스웜', hp: [24, 27], sprite: 'spider', color: '#22d3ee', moves: [
+    { k: 'atk', d: 5 }, { k: 'poison', n: 2 }, { k: 'atk', d: 6 } ] },
+  kraken: { name: 'NEURO-KRAKEN', hp: [138, 138], sprite: 'kraken', color: '#c084fc', boss: true, pattern: [
+    { k: 'atk', d: 11, t: 2 }, { k: 'debuff', s: 'vulnerable', n: 2, b: 4 }, { k: 'block_buff', b: 14, p: 'strength', n: 1 },
+    { k: 'atk', d: 18 } ] },
+
+  /* 3막 */
+  guardian: { name: '아크 가디언', hp: [48, 53], sprite: 'mech', color: '#fbbf24', moves: [
+    { k: 'atk', d: 11 }, { k: 'block', b: 12 }, { k: 'atk_debuff', d: 7, s: 'vulnerable', n: 1 } ] },
+  priest: { name: '넷 프리스트', hp: [42, 47], sprite: 'priest', color: '#a78bfa', moves: [
+    { k: 'buff_heal', p: 'strength', n: 2, h: 8 }, { k: 'atk', d: 9 }, { k: 'debuff', s: 'weak', n: 2 } ] },
+  titanling: { name: '타이탄 파편', hp: [52, 58], sprite: 'titan', color: '#fb7185', moves: [
+    { k: 'atk', d: 13 }, { k: 'block', b: 10 }, { k: 'atk', d: 7, t: 2 } ] },
+  titancore: { name: '타이탄 코어', hp: [128, 136], sprite: 'titan', color: '#f97316', elite: true, moves: [
+    { k: 'atk', d: 10, t: 2 }, { k: 'block_buff', b: 15, p: 'strength', n: 2 }, { k: 'atk', d: 18 } ] },
+  zeroday: { name: 'ZERO-DAY 제로데이', hp: [165, 165], sprite: 'core', color: '#f43f5e', boss: true, pattern: [
+    { k: 'atk', d: 13, t: 2 }, { k: 'debuff', s: 'vulnerable', n: 2, b: 6 }, { k: 'block_buff', b: 18, p: 'strength', n: 2 },
+    { k: 'atk', d: 23 }, { k: 'debuff', s: 'weak', n: 2, b: 4 } ] }
+};
+
+const ENCOUNTERS = {
+  1: {
+    normal: [['hound'], ['drone'], ['slime'], ['spider'], ['drone', 'hound'], ['spider', 'drone'], ['slime', 'hound']],
+    elite: [['gv9'], ['twins', 'twins']],
+    boss: [['overseer']]
+  },
+  2: {
+    normal: [['plasma'], ['viper'], ['enforcer'], ['plasma', 'viper'], ['enforcer', 'viper'], ['plasma', 'plasma']],
+    elite: [['chrono'], ['swarm', 'swarm', 'swarm']],
+    boss: [['kraken']]
+  },
+  3: {
+    normal: [['guardian'], ['priest'], ['titanling'], ['guardian', 'priest'], ['titanling', 'guardian'], ['priest', 'priest']],
+    elite: [['titancore'], ['guardian', 'priest']],
+    boss: [['zeroday']]
+  }
+};
+
+/* ── 이벤트 ───────────────────────────────────────────── */
+const EVENTS = [
+  { id: 'server', title: '전도된 데이터 서버', art: 'core',
+    text: '부서진 서버 랙에서 아직 살아있는 코어가 깜빡인다.\n케이블을 뽑으면 쓸 만한 부품이 나올 것 같다.\n하지만 감전될 수도 있다.',
+    choices: [
+      { t: '케이블을 뽑는다', s: '체력 9 잃고 유물 획득', eff: { hp: -9, relic: true }, res: '스파크가 튀고 손이 얼얼하다. 그래도 유물 하나를 건졌다.' },
+      { t: '조심히 뒤진다', s: '골드 +35', eff: { gold: 35 }, res: '뒤적거리다 은빛 칩 몇 개를 주웠다.' },
+      { t: '지나친다', s: '아무 일 없음', eff: {}, res: '코어의 깜빡임을 뒤로하고 길을 재촉했다.' }
+    ] },
+  { id: 'clinic', title: '지하 사이버 의원', art: 'heart',
+    text: '형광등 하나가 깜빡이는 무면허 의원.\n의사가 팔을 걷어붙이며 말한다. "수술비는 각자 알아서."',
+    choices: [
+      { t: '나노 수술을 받는다', s: '골드 -60, 체력 22 회복', eff: { gold: -60, heal: 22 }, res: '따끔했지만 몸이 가벼워졌다.' },
+      { t: '강화 수술을 받는다', s: '최대 체력 +8, 체력 8 회복', eff: { maxHp: 8 }, res: '몸속이 미세하게 개조됐다. 나쁘지 않다.' },
+      { t: '나간다', s: '아무 일 없음', eff: {}, res: '수상한 냄새가 나서 나왔다.' }
+    ] },
+  { id: 'hacker', title: '익명의 해커', art: 'bot',
+    text: '후드 쓴 남자가 홀로그램 카드를 흔든다.\n"네 덱, 내가 손봐줄 수 있어. 대신… 뭔가 내놔야지."',
+    choices: [
+      { t: '카드 한 장을 맡긴다', s: '카드 1장 제거', eff: { remove: 1 }, res: '그가 카드를 공중에 던지자 회로가 타들어갔다.' },
+      { t: '정보를 판다', s: '골드 +80, 체력 6 잃음', eff: { gold: 80, hp: -6 }, res: '지갑이 두둑해졌지만 머리가 지끈거린다.' },
+      { t: '거절한다', s: '카드 1장 강화', eff: { upgrade: 1 }, res: '"손해보는 건 너야." 대신 팁을 하나 얻었다.' }
+    ] },
+  { id: 'drone', title: '버려진 드론', art: 'bot',
+    text: '폐허에 반쯤 묻힌 드론이 약하게 신호를 보낸다.\n배터리를 빼면 쓸만한 부품이 되겠지만, 신호를 따라가면 뭔가 있을지도.',
+    choices: [
+      { t: '배터리를 회수한다', s: '골드 +45', eff: { gold: 45 }, res: '배터리와 구리선을 챙겼다.' },
+      { t: '신호를 따라간다', s: '카드 1장 획득(희귀 이상)', eff: { card: 'rare' }, res: '신호 끝에 작은 데이터 큐브가 있었다.' },
+      { t: '수리해준다', s: '최대 체력 +5', eff: { maxHp: 5 }, res: '드론이 고맙다는 듯 청록빛을 비췄다. 기분이 좋다.' }
+    ] },
+  { id: 'gamble', title: '네온 도박장', art: 'dice',
+    text: '홀로그램 룰렛이 돌아간다. 딜러가 미소 짓는다.\n"운이 좋다면 유물을, 나쁘다면… 뭐, 재미있겠지."',
+    choices: [
+      { t: '50 골드를 건다', s: '75% 골드 2배 / 25% 골드 몰수', eff: { gamble: 50 }, res: '' },
+      { t: '10 골드로 구경만', s: '카드 1장 획득', eff: { gold: -10, card: 'common' }, res: '구경값으로 낡은 카드를 하나 받았다.' },
+      { t: '나간다', s: '아무 일 없음', eff: {}, res: '도박은 내 분야가 아니다.' }
+    ] },
+  { id: 'shrine', title: '빛나는 사당', art: 'star',
+    text: '무너진 사당 중앙에 푸른 불꽃이 타오른다.\n손을 넣으면 힘을 얻는다지만, 무엇을 잃을지는 모른다.',
+    choices: [
+      { t: '손을 넣는다', s: '유물 획득, 체력 10 잃음', eff: { relic: true, hp: -10 }, res: '불꽃이 손목을 감쌌다. 아프지만 힘이 넘친다.' },
+      { t: '불꽃을 담는다', s: '에너지를 다루는 카드 획득', eff: { card: 'power' }, res: '불꽃이 카드로 굳어 손에 남았다.' },
+      { t: '기도한다', s: '체력 15 회복', eff: { heal: 15 }, res: '잠시 마음이 편안해졌다.' }
+    ] },
+  { id: 'glitch', title: '글리치 존', art: 'wave',
+    text: '공간이 깨져 데이터 파편이 떠다닌다.\n파편을 붙잡으면 무언가 남을지도 모른다.',
+    choices: [
+      { t: '파편을 붙잡는다', s: '카드 2장 중 1장 선택 획득', eff: { card: 'choice2' }, res: '파편이 손안에서 카드로 변했다.' },
+      { t: '통과한다', s: '체력 8 회복', eff: { heal: 8 }, res: '몸이 잠깐 흐릿해지더니 상처가 아물었다.' }
+    ] }
+];
+</script>
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════
+   ENGINE — 런 · 맵 · 전투 · 보상 · 상점 · 이벤트
+   ═══════════════════════════════════════════════════════ */
+
+let UID = 0;
+const S = { screen: 'title', run: null, C: null, sel: null, target: null, shop: null };
+
+/* ── 기록 ─────────────────────────────────────────────── */
+const REC_KEY = 'neondeck.rec.v1';
+let REC = { clears: 0, bestFloor: 0, runs: 0, bestScore: 0 };
+function loadRec() {
+  try { const r = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (r && typeof r === 'object') REC = Object.assign(REC, r); } catch (e) { }
+}
+function saveRec() { try { localStorage.setItem(REC_KEY, JSON.stringify(REC)); } catch (e) { } }
+
+/* ── 사운드 ───────────────────────────────────────────── */
+const AU = {
+  ctx: null, on: true, master: null,
+  init() {
+    if (!this.ctx) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.5;
+        this.master.connect(this.ctx.destination);
+      } catch (e) { this.ctx = null; }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => { });
+  },
+  tone(f, dur, type, vol, t0, slideTo) {
+    if (!this.ctx || !this.on) return;
+    const c = this.ctx, t = c.currentTime + (t0 || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(f, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol || 0.06), t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.master);
+    o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) { } };
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+  noise(dur, vol, t0, hp) {
+    if (!this.ctx || !this.on) return;
+    const c = this.ctx, t = c.currentTime + (t0 || 0);
+    const n = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, n, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = hp ? 'highpass' : 'lowpass'; f.frequency.value = hp ? 1800 : 900;
+    const g = c.createGain(); g.gain.value = vol || 0.08;
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.onended = () => { try { src.disconnect(); f.disconnect(); g.disconnect(); } catch (e) { } };
+    src.start(t);
+  },
+  play(name) {
+    if (!this.on) return;
+    this.init();
+    if (!this.ctx) return;
+    switch (name) {
+      case 'click': this.tone(520, 0.06, 'square', 0.035); break;
+      case 'no': this.tone(180, 0.14, 'sawtooth', 0.05, 0, 120); break;
+      case 'card': this.tone(700, 0.07, 'triangle', 0.05); this.tone(1050, 0.08, 'triangle', 0.035, 0.03); break;
+      case 'draw': this.tone(880, 0.045, 'sine', 0.025); break;
+      case 'hit': this.noise(0.16, 0.10); this.tone(120, 0.13, 'sawtooth', 0.06, 0, 55); break;
+      case 'blockhit': this.tone(300, 0.09, 'square', 0.04, 0, 220); this.noise(0.07, 0.04, 0, true); break;
+      case 'block': this.tone(660, 0.1, 'sine', 0.045); this.tone(990, 0.12, 'sine', 0.03, 0.02); break;
+      case 'heal': [523, 659, 784].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.045, i * 0.06)); break;
+      case 'coin': [988, 1319].forEach((f, i) => this.tone(f, 0.1, 'square', 0.04, i * 0.07)); break;
+      case 'buy': [659, 880, 1109].forEach((f, i) => this.tone(f, 0.11, 'triangle', 0.045, i * 0.05)); break;
+      case 'power': [330, 440, 660, 880].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.045, i * 0.07)); break;
+      case 'poison': this.tone(260, 0.2, 'sine', 0.045, 0, 160); this.noise(0.2, 0.03, 0, true); break;
+      case 'win': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, 'triangle', 0.05, i * 0.09)); break;
+      case 'lose': [400, 330, 262, 196].forEach((f, i) => this.tone(f, 0.3, 'sawtooth', 0.05, i * 0.13)); break;
+      case 'elite': this.tone(110, 0.6, 'sawtooth', 0.07, 0, 60); this.noise(0.5, 0.05); break;
+      case 'boss': this.tone(82, 0.9, 'sawtooth', 0.08, 0, 48); this.tone(123, 0.9, 'square', 0.04, 0.1); break;
+      case 'level': [523, 784, 1047].forEach((f, i) => this.tone(f, 0.22, 'sine', 0.05, i * 0.1)); break;
+    }
+  }
+};
+
+/* ── 런 ───────────────────────────────────────────────── */
+function mk(id, up = 0) { return { id, up: up ? 1 : 0, uid: 'c' + (++UID) }; }
+function starterDeck() {
+  const d = [];
+  for (let i = 0; i < 5; i++) d.push(mk('strike'));
+  for (let i = 0; i < 4; i++) d.push(mk('defend'));
+  d.push(mk('jab'));
+  return d;
+}
+function hasRelic(k) { return !!(S.run && S.run.relics.includes(k)); }
+function healRun(n) {
+  if (!S.run) return;
+  const before = S.run.hp;
+  S.run.hp = Math.min(S.run.maxHp, S.run.hp + n);
+  const gained = S.run.hp - before;
+  if (gained > 0) { popupOn('#avatar', '+' + gained, 'heal'); AU.play('heal'); }
+  renderTop();
+}
+function addRelic(k) {
+  if (!S.run || !RELICS[k] || hasRelic(k)) return false;
+  S.run.relics.push(k);
+  if (k === 'crystalheart') { S.run.maxHp += 10; S.run.hp += 10; }
+  toast('유물 획득 · ' + RELICS[k].name);
+  AU.play('power');
+  renderRelicBar(); renderTop();
+  return true;
+}
+function addCardToDeck(id, up = 0) {
+  const c = mk(id, up);
+  S.run.deck.push(c);
+  return c;
+}
+function startRun() {
+  AU.init();
+  S.run = {
+    hp: 90, maxHp: 90, gold: 99, deck: starterDeck(), relics: [],
+    act: 1, map: null, row: -1, node: null, avail: [], floor: 0, killed: 0
+  };
+  S.run.map = genActMap(1);
+  S.run.avail = S.run.map.rows[0].map(n => n.id);
+  S.C = null; S.sel = null; S.target = null; S.shop = null;
+  REC.runs = (REC.runs || 0) + 1; saveRec(); updateTitleStats();
+  S.screen = 'map';
+  showScreen('map');
+  renderTop(); renderMap();
+}
+function runFloor() {
+  if (!S.run) return 0;
+  return (S.run.act - 1) * 7 + Math.max(0, S.run.row + 1);
+}
+
+/* ── 맵 생성 ───────────────────────────────────────────── */
+const NODE_META = {
+  combat: { label: '전투', icon: 'sword', cls: '' },
+  elite: { label: '엘리트', icon: 'skull', cls: 'elite' },
+  shop: { label: '상점', icon: 'coin', cls: '' },
+  rest: { label: '정비', icon: 'flame', cls: '' },
+  event: { label: '이벤트', icon: 'rune', cls: '' },
+  boss: { label: '보스', icon: 'core', cls: 'boss' }
+};
+function genActMap(act) {
+  const rows = [];
+  const counts = [3, 4, 4, 4, 3, 3, 1];
+  const W = {
+    0: { combat: 1 },
+    1: { combat: 0.7, event: 0.3 },
+    2: { combat: 0.45, elite: 0.18, shop: 0.13, event: 0.12, rest: 0.12 },
+    3: { combat: 0.4, elite: 0.22, shop: 0.16, event: 0.1, rest: 0.12 },
+    4: { combat: 0.34, elite: 0.22, shop: 0.16, event: 0.12, rest: 0.16 },
+    5: { rest: 0.4, shop: 0.25, combat: 0.2, event: 0.15 }
+  };
+  for (let r = 0; r < counts.length; r++) {
+    const arr = [];
+    for (let i = 0; i < counts[r]; i++) {
+      let type = 'combat';
+      if (r === counts.length - 1) type = 'boss';
+      else {
+        const w = W[r] || W[0];
+        let x = Math.random(), acc = 0;
+        for (const k in w) { acc += w[k]; if (x <= acc) { type = k; break; } }
+      }
+      arr.push({
+        id: `${act}-${r}-${i}`, act, row: r, col: i, count: counts[r],
+        xf: (i + 0.5) / counts[r], type, next: [], visited: false
+      });
+    }
+    rows.push(arr);
+  }
+  // 최소 배치 보장
+  const all = rows.flat();
+  const ensure = (type, minCount, rowsAllowed) => {
+    let n = all.filter(x => x.type === type).length;
+    while (n < minCount) {
+      const cand = all.filter(x => rowsAllowed.includes(x.row) && x.type === 'combat' && !x.forced);
+      if (!cand.length) break;
+      const t = pick(cand); t.type = type; t.forced = true; n++;
+    }
+  };
+  ensure('shop', 1, [2, 3, 4, 5]);
+  ensure('rest', 1, [3, 4, 5]);
+  ensure('elite', 1, [2, 3, 4]);
+  ensure('event', 1, [1, 2, 3, 4, 5]);
+  // 연결
+  for (let r = 0; r < rows.length - 1; r++) {
+    const cur = rows[r], nxt = rows[r + 1];
+    cur.forEach(a => {
+      const sorted = nxt.slice().sort((p, q) => Math.abs(p.xf - a.xf) - Math.abs(q.xf - a.xf));
+      a.next.push(sorted[0].id);
+      if (sorted.length > 1 && Math.random() < 0.5 && r < rows.length - 2) a.next.push(sorted[1].id);
+    });
+    nxt.forEach(b => {
+      const hasIn = cur.some(a => a.next.includes(b.id));
+      if (!hasIn) {
+        const near = cur.slice().sort((p, q) => Math.abs(p.xf - b.xf) - Math.abs(q.xf - b.xf))[0];
+        near.next.push(b.id);
+      }
+    });
+  }
+  // 보스는 모든 마지막-1 행에서 연결
+  const bossNode = rows[rows.length - 1][0];
+  rows[rows.length - 2].forEach(a => { if (!a.next.includes(bossNode.id)) a.next.push(bossNode.id); });
+  return { act, rows };
+}
+function nodeById(id) {
+  if (!S.run || !S.run.map) return null;
+  for (const row of S.run.map.rows) for (const n of row) if (n.id === id) return n;
+  return null;
+}
+function visitNode(id) {
+  const node = nodeById(id);
+  if (!node || !S.run) return;
+  if (!S.run.avail.includes(node.id)) return;
+  S.run.node = node;
+  S.run.row = node.row;
+  S.run.avail = [];
+  node.visited = true;
+  S.run.floor = runFloor();
+  if (S.run.floor > (REC.bestFloor || 0)) { REC.bestFloor = S.run.floor; saveRec(); }
+  AU.play('click');
+  if (node.type === 'combat' || node.type === 'elite' || node.type === 'boss') startCombat(node.type);
+  else if (node.type === 'shop') openShop();
+  else if (node.type === 'rest') openRest();
+  else openEvent();
+}
+function returnToMap() {
+  const node = S.run.node;
+  S.C = null;
+  S.sel = null; S.target = null;
+  if (node && node.next.length) S.run.avail = node.next.slice();
+  else S.run.avail = [];
+  S.run.node = null;
+  S.screen = 'map';
+  showScreen('map');
+  renderTop(); renderMap();
+}
+function advanceAct() {
+  S.run.act++;
+  S.run.map = genActMap(S.run.act);
+  S.run.row = -1;
+  S.run.avail = S.run.map.rows[0].map(n => n.id);
+  S.run.node = null;
+  S.C = null;
+  S.run.maxHp += 5;
+  healRun(Math.round(S.run.maxHp * 0.2));
+  toast('구역 클리어! 최대 체력 +5 · 체력 회복');
+  closeOverlay();
+  S.screen = 'map';
+  showScreen('map'); renderTop(); renderMap();
+}
+
+/* ── 전투 ─────────────────────────────────────────────── */
+function makeEnemy(key, idx) {
+  const d = ENEMIES[key];
+  const hp = rnd(d.hp[0], d.hp[1]);
+  return {
+    key, idx, name: d.name, hp, maxHp: hp, block: 0,
+    status: { strength: 0, weak: 0, vulnerable: 0, poison: 0 },
+    sprite: d.sprite, color: d.color,
+    tier: d.boss ? 'boss' : d.elite ? 'elite' : 'normal',
+    moves: d.moves || null, pattern: d.pattern || null, pi: 0,
+    intent: null, last: null, raged: false, deadFlag: false, baseHp: hp
+  };
+}
+function startCombat(kind) {
+  if (kind === 'combat') kind = 'normal';
+  const act = S.run.act;
+  const pool = ENCOUNTERS[act][kind];
+  const keys = pick(pool);
+  const c = {
+    kind, act,
+    enemies: keys.map((k, i) => makeEnemy(k, i)),
+    hand: [], draw: shuffle(S.run.deck.map(x => ({ ...x }))), discard: [], exhaust: [],
+    energy: 3, maxEnergy: 3, turn: 0, block: 0,
+    powers: {}, pstatus: { weak: 0, vulnerable: 0, poison: 0 },
+    busy: true, over: false, started: false
+  };
+  S.C = c;
+  S.sel = null;
+  S.target = c.enemies.length === 1 ? 0 : null;
+  S.screen = 'combat';
+  showScreen('combat');
+  renderCombat();
+  c.enemies.forEach(e => { e.intent = nextIntent(e); });
+  renderCombat();
+  const boss = c.enemies.find(e => e.tier === 'boss');
+  if (kind === 'boss') { AU.play('boss'); showBanner(c.enemies[0].name, 'BOSS BATTLE'); }
+  else if (kind === 'elite') { AU.play('elite'); showBanner('엘리트', 'ELITE BATTLE'); }
+  else AU.play('click');
+  setTimeout(() => { beginCombat(); }, kind === 'boss' ? 1200 : kind === 'elite' ? 800 : 320);
+}
+async function beginCombat() {
+  const c = S.C;
+  if (!c) return;
+  c.started = true;
+  // 전투 시작 유물
+  if (hasRelic('frostwedge')) c.enemies.forEach(e => applyStatus(e, 'weak', 1, true));
+  if (hasRelic('toxinjector')) c.enemies.forEach(e => applyStatus(e, 'poison', 3, true));
+  renderCombat();
+  await sleep(160);
+  startPlayerTurn();
+}
+function nextIntent(e) {
+  if (e.pattern) {
+    const mv = e.pattern[e.pi % e.pattern.length];
+    e.pi++;
+    return Object.assign({}, mv);
+  }
+  const moves = e.moves || [{ k: 'atk', d: 5 }];
+  let mv = pick(moves), guard = 0;
+  while (guard++ < 10 && e.last && mv === e.last && Math.random() < 0.7) mv = pick(moves);
+  e.last = mv;
+  return Object.assign({}, mv);
+}
+function intentView(e) {
+  const it = e.intent;
+  if (!it) return null;
+  const str = e.status.strength || 0;
+  const weakMul = e.status.weak > 0 ? 0.75 : 1;
+  const atk = d => { const v = Math.max(0, Math.round((d + str) * weakMul)); return v; };
+  const S_ = n => `<b>${n}</b>`;
+  switch (it.k) {
+    case 'atk': {
+      const d = atk(it.d || 0);
+      return { cls: 'atk', html: ico('sword') + (it.t > 1 ? `${d}<span class="x">×${it.t}</span>` : `${d}`) };
+    }
+    case 'block': return { cls: 'blk', html: ico('shield') + (it.b || 0) };
+    case 'buff': return { cls: 'buf', html: ico('arrow') + (it.p === 'strength' ? '힘' : '강') + '+' + (it.n || 1) };
+    case 'debuff': return { cls: 'deb', html: ico('moon') + (it.s === 'weak' ? '약화' : '취약') + (it.n || 1) };
+    case 'poison': return { cls: 'deb', html: ico('drop') + '독' + (it.n || 1) };
+    case 'heal': return { cls: 'buf', html: ico('heart') + '+' + (it.n || 0) };
+    case 'atk_debuff': {
+      const d = atk(it.d || 0);
+      return { cls: 'mix', html: ico('sword') + d + '<span class="x">+</span>' + ico('moon') + (it.s === 'weak' ? '약' : '취') };
+    }
+    case 'block_buff': return { cls: 'mix', html: ico('shield') + (it.b || 0) + '<span class="x">+</span>' + ico('arrow') };
+    case 'buff_heal': return { cls: 'buf', html: ico('arrow') + '+' + ico('heart') + '+' + (it.h || 0) };
+    case 'atk_block': return { cls: 'mix', html: ico('sword') + atk(it.d || 0) + '<span class="x">+</span>' + ico('shield') };
+    default: return { cls: 'atk', html: ico('spark') };
+  }
+}
+function startPlayerTurn() {
+  const c = S.C;
+  if (!c || c.over) return;
+  c.turn++;
+  c.block = 0;
+  c.block += (c.powers.aegis || 0) + (c.powers.bulwark || 0) + (hasRelic('shieldmatrix') ? 2 : 0);
+  if (c.turn === 1 && hasRelic('exoskeleton')) c.block += 6;
+  c.energy = c.maxEnergy + (c.powers.overclock || 0);
+  if (c.turn === 1 && hasRelic('fusioncell')) c.energy += 1;
+  if (hasRelic('hourglass') && c.turn % 3 === 0) c.energy += 1;
+  S.sel = null;
+  // 플레이어 독
+  if (c.pstatus.poison > 0) {
+    const pd = c.pstatus.poison;
+    c.pstatus.poison = Math.max(0, c.pstatus.poison - 1);
+    S.run.hp -= pd;
+    popupOn('#avatar', '-' + pd, 'pois');
+    AU.play('poison');
+    if (S.run.hp <= 0) { defeat(); return; }
+  }
+  // 화염 심장
+  if (c.powers.flame) {
+    c.enemies.forEach(e => { if (e.hp > 0) dealToEnemy(e, c.powers.flame, { raw: true, noStr: true }); });
+  }
+  let n = 5;
+  if (c.turn === 1 && hasRelic('scanmodule')) n += 2;
+  drawCards(n);
+  c.busy = false;
+  S.busy = false;
+  renderCombat();
+  checkVictory();
+}
+function drawCards(n) {
+  const c = S.C;
+  if (!c) return;
+  for (let i = 0; i < n; i++) {
+    if (c.hand.length >= 10) { toast('손패가 가득 찼다'); break; }
+    if (!c.draw.length) {
+      if (!c.discard.length) break;
+      c.draw = shuffle(c.discard); c.discard = [];
+    }
+    c.hand.push(c.draw.pop());
+  }
+  AU.play('draw');
+  renderHand(); updatePiles();
+}
+function gainBlock(n) {
+  const c = S.C;
+  if (!c) return;
+  const add = Math.max(0, n + (c.powers.dexterity || 0));
+  c.block += add;
+  popupOn('#avatar', '+' + add, 'blk');
+  AU.play('block');
+  updatePlayerStats();
+}
+function makeCtx(inst, ti) {
+  const c = S.C;
+  const str = c.powers.strength || 0;
+  const self = () => c.enemies[ti];
+  const alive = () => c.enemies.filter(e => e.hp > 0);
+  return {
+    dmg(n, opt) {
+      const t = S.C.enemies[ti];
+      if (t && t.hp > 0) dealToEnemy(t, n + str, Object.assign({ fromAttack: true }, opt || {}));
+    },
+    dmgAll(n, opt) {
+      alive().forEach(e => dealToEnemy(e, n + str, Object.assign({ fromAttack: true }, opt || {})));
+    },
+    dmgRandom(n, opt) {
+      for (let i = 0; i < 1; i++) { const a = alive(); if (!a.length) return; const e = pick(a); dealToEnemy(e, n + str, Object.assign({ fromAttack: true }, opt || {})); }
+    },
+    execute(n) {
+      const t = S.C.enemies[ti];
+      if (!t || t.hp <= 0) return;
+      const doubled = t.hp <= t.maxHp * 0.3;
+      dealToEnemy(t, (n + str) * (doubled ? 2 : 1), { fromAttack: true });
+      if (doubled) toast('처형 성공!');
+    },
+    block(n) { gainBlock(n); },
+    blockVal() { return S.C.block; },
+    energy(n) { S.C.energy += n; updateEnergy(); popupOn('#orb', '+' + n, 'buff'); },
+    draw(n) { drawCards(n); },
+    heal(n) {
+      healRun(n);
+      popupOn('#avatar', '+' + n, 'heal');
+    },
+    loseHp(n) {
+      S.run.hp = Math.max(0, S.run.hp - n);
+      popupOn('#avatar', '-' + n, 'dmg small');
+      renderTop();
+      if (S.run.hp <= 0) defeat();
+    },
+    status(k, n) {
+      const t = S.C.enemies[ti];
+      if (t && t.hp > 0) applyStatus(t, k, n);
+    },
+    statusAll(k, n) { alive().forEach(e => applyStatus(e, k, n)); },
+    poison(n) {
+      const t = S.C.enemies[ti];
+      if (t && t.hp > 0) applyStatus(t, 'poison', n + (c.powers.toxicmaster || 0));
+    },
+    poisonAll(n) { alive().forEach(e => applyStatus(e, 'poison', n + (c.powers.toxicmaster || 0))); },
+    power(k, n) {
+      c.powers[k] = (c.powers[k] || 0) + n;
+      toast(({ strength: '힘', dexterity: '민첩', thorns: '가시', aegis: '수호 방벽', bulwark: '요새화', overclock: '과부하', flame: '화염 심장', toxicmaster: '독의 대가' }[k] || k) + ' +' + n);
+      AU.play('power');
+      updatePlayerStats();
+    },
+    cleanse() {
+      c.pstatus.weak = 0; c.pstatus.vulnerable = 0; c.pstatus.poison = 0;
+      toast('디버프 정화'); renderTop();
+    }
+  };
+}
+async function playCard(inst, tgtIdx) {
+  const c = S.C;
+  if (!c || c.busy || c.over || !c.started) return;
+  const def = CARDS[inst.id];
+  if (!def) return;
+  const alive = c.enemies.filter(e => e.hp > 0);
+  if (!alive.length) return;
+  if (c.energy < def.cost) { toast('에너지가 부족하다'); AU.play('no'); renderHand(); return; }
+  let ti = (tgtIdx == null ? null : tgtIdx);
+  if (def.target === 'enemy') {
+    if (ti == null) ti = (alive.length === 1) ? c.enemies.indexOf(alive[0]) : S.target;
+    if (ti == null || !c.enemies[ti] || c.enemies[ti].hp <= 0) {
+      S.sel = inst.uid;
+      toast('적을 선택하세요');
+      AU.play('click');
+      renderHand();
+      showHint('적을 선택하세요');
+      return;
+    }
+  } else if (def.target === 'all') {
+    ti = c.enemies.indexOf(alive[0]);
+  }
+  S.sel = null;
+  c.energy -= def.cost;
+  const hi = c.hand.findIndex(x => x.uid === inst.uid);
+  if (hi >= 0) c.hand.splice(hi, 1);
+  c.busy = true;
+  AU.play('card');
+  try { def.play(makeCtx(inst, ti), inst.up > 0); }
+  catch (err) { console.error('card error', inst.id, err); }
+  if (def.exhaust) c.exhaust.push(inst); else c.discard.push(inst);
+  updateEnergy(); updatePiles(); updateEnemies(); updatePlayerStats();
+  renderHand();
+  await sleep(200);
+  c.busy = false;
+  checkVictory();
+  if (!c.over) renderCombat();
+}
+function applyStatus(e, k, n, silent) {
+  if (!e || e.hp <= 0) return;
+  e.status[k] = (e.status[k] || 0) + n;
+  if (k === 'poison') { popupOn(`.enemy[data-i="${e.idx}"] .spr`, '독+' + n, 'pois small'); if (!silent) AU.play('poison'); }
+  else { popupOn(`.enemy[data-i="${e.idx}"] .spr`, (k === 'weak' ? '약화' : k === 'vulnerable' ? '취약' : k) + '+' + n, 'buff small'); if (!silent) AU.play('block'); }
+  updateEnemies();
+}
+function dealToEnemy(e, amount, opt) {
+  opt = opt || {};
+  const c = S.C;
+  if (!e || e.hp <= 0) return;
+  let dmg = amount;
+  if (opt.fromAttack && hasRelic('sharpcircuit')) dmg += 1;
+  if (!opt.raw && c.pstatus.weak > 0) dmg = Math.floor(dmg * 0.75);
+  if (e.status.vulnerable > 0) dmg = Math.floor(dmg * 1.5);
+  dmg = Math.max(0, Math.round(dmg));
+  let rest = dmg;
+  if (!opt.pierce && e.block > 0) {
+    const a = Math.min(e.block, rest); e.block -= a; rest -= a;
+    if (a > 0) popupOn(`.enemy[data-i="${e.idx}"] .spr`, '방어-' + a, 'blk small');
+  }
+  if (rest > 0) {
+    e.hp -= rest;
+    popupOn(`.enemy[data-i="${e.idx}"] .spr`, '-' + rest, 'dmg');
+    hitEnemyFx(e.idx);
+    AU.play('hit');
+  } else if (e.block > 0) {
+    AU.play('blockhit');
+  }
+  if (opt.bounty && e.hp <= 0) {
+    S.run.gold += opt.bounty; toast('수확! 골드 +' + opt.bounty); AU.play('coin'); renderTop();
+  }
+  if (e.hp <= 0 && !e.deadFlag) {
+    e.deadFlag = true;
+    e.intent = null;
+    AU.play('lose');
+    setTimeout(() => { const el = document.querySelector(`.enemy[data-i="${e.idx}"]`); if (el) el.classList.add('dead'); }, 40);
+  }
+  if (e.tier === 'boss' && !e.raged && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
+    e.raged = true;
+    e.status.strength += 2;
+    toast(e.name + ' 격노! 힘 +2');
+    showBanner('격노', 'ENRAGE');
+    AU.play('boss');
+  }
+  updateEnemies();
+  updatePlayerStats();
+  checkVictory();
+}
+function damagePlayer(amount, src) {
+  const c = S.C;
+  if (!c || c.over) return;
+  let dmg = amount;
+  if (c.pstatus.vulnerable > 0) dmg = Math.floor(dmg * 1.5);
+  dmg = Math.max(0, Math.round(dmg));
+  let rest = dmg;
+  if (c.block > 0) {
+    const a = Math.min(c.block, rest); c.block -= a; rest -= a;
+    if (a > 0) popupOn('#avatar', '방어-' + a, 'blk small');
+  }
+  if (rest > 0) {
+    S.run.hp -= rest;
+    popupOn('#avatar', '-' + rest, 'dmg');
+    const av = $('#avatar');
+    if (av) { av.classList.remove('hit'); void av.offsetWidth; av.classList.add('hit'); }
+    const app = $('#app');
+    if (app) { app.classList.remove('shakeall'); void app.offsetWidth; app.classList.add('shakeall'); }
+    const f = document.createElement('div'); f.className = 'flashred'; $('#fx').appendChild(f);
+    setTimeout(() => f.remove(), 380);
+    AU.play('hit');
+  } else {
+    AU.play('blockhit');
+  }
+  if (src && c.powers.thorns) dealToEnemy(src, c.powers.thorns, { raw: true });
+  updateEnemies(); updatePlayerStats(); renderTop();
+  if (S.run.hp <= 0) defeat();
+}
+async function doEnemyMove(e) {
+  const c = S.C;
+  const it = e.intent;
+  if (!it || e.hp <= 0) return;
+  const el = document.querySelector(`.enemy[data-i="${e.idx}"]`);
+  const str = e.status.strength || 0;
+  const atk = d => { let v = d + str; if (e.status.weak > 0) v = Math.floor(v * 0.75); return Math.max(0, Math.round(v)); };
+  const lunge = async () => {
+    if (el) { el.style.transform = 'translateY(-10px) scale(1.05)'; }
+    await sleep(130);
+    if (el) el.style.transform = '';
+  };
+  switch (it.k) {
+    case 'atk': {
+      const t = it.t || 1;
+      for (let i = 0; i < t; i++) {
+        if (S.run.hp <= 0) return;
+        await lunge();
+        damagePlayer(atk(it.d || 0), e);
+        await sleep(120);
+      }
+      break;
+    }
+    case 'block': {
+      e.block += (it.b || 0);
+      popupOn(`.enemy[data-i="${e.idx}"] .spr`, '+' + (it.b || 0), 'blk');
+      AU.play('block');
+      await sleep(280);
+      break;
+    }
+    case 'buff': {
+      e.status[it.p || 'strength'] = (e.status[it.p || 'strength'] || 0) + (it.n || 1);
+      popupOn(`.enemy[data-i="${e.idx}"] .spr`, (it.p === 'strength' ? '힘' : '강화') + '+' + (it.n || 1), 'buff');
+      AU.play('power');
+      await sleep(320);
+      break;
+    }
+    case 'debuff': {
+      applyStatusToPlayer(it.s || 'weak', it.n || 1);
+      if (it.b) { e.block += it.b; popupOn(`.enemy[data-i="${e.idx}"] .spr`, '+' + it.b, 'blk small'); }
+      AU.play('no');
+      await sleep(300);
+      break;
+    }
+    case 'poison': {
+      applyStatusToPlayer('poison', it.n || 1);
+      AU.play('poison');
+      await sleep(300);
+      break;
+    }
+    case 'heal': {
+      e.hp = Math.min(e.maxHp, e.hp + (it.n || 0));
+      popupOn(`.enemy[data-i="${e.idx}"] .spr`, '+' + (it.n || 0), 'heal');
+      AU.play('heal');
+      await sleep(280);
+      break;
+    }
+    case 'atk_debuff': {
+      await lunge();
+      damagePlayer(atk(it.d || 0), e);
+      await sleep(120);
+      if (S.run.hp > 0) { applyStatusToPlayer(it.s || 'weak', it.n || 1); await sleep(200); }
+      break;
+    }
+    case 'atk_block': {
+      await lunge();
+      damagePlayer(atk(it.d || 0), e);
+      e.block += (it.b || 0);
+      await sleep(200);
+      break;
+    }
+    case 'block_buff': {
+      e.block += (it.b || 0);
+      e.status[it.p || 'strength'] = (e.status[it.p || 'strength'] || 0) + (it.n || 1);
+      popupOn(`.enemy[data-i="${e.idx}"] .spr`, '+' + (it.b || 0), 'blk');
+      AU.play('power');
+      await sleep(320);
+      break;
+    }
+    case 'buff_heal': {
+      e.status[it.p || 'strength'] = (e.status[it.p || 'strength'] || 0) + (it.n || 1);
+      e.hp = Math.min(e.maxHp, e.hp + (it.h || 0));
+      popupOn(`.enemy[data-i="${e.idx}"] .spr`, '+' + (it.h || 0), 'heal');
+      AU.play('heal');
+      await sleep(320);
+      break;
+    }
+  }
+  // 바이러스 군체 추가 독
+  if (it.p2 && S.run.hp > 0) {
+    applyStatusToPlayer('poison', it.n || 1);
+  }
+  updateEnemies();
+}
+function applyStatusToPlayer(k, n) {
+  const c = S.C;
+  if (!c) return;
+  c.pstatus[k] = (c.pstatus[k] || 0) + n;
+  const label = k === 'weak' ? '약화' : k === 'vulnerable' ? '취약' : '독';
+  toast(label + ' ' + n + ' 부여됨');
+  popupOn('#avatar', label + '+' + n, k === 'poison' ? 'pois' : 'buff');
+  updatePlayerStats();
+}
+async function endTurn() {
+  const c = S.C;
+  if (!c || c.busy || c.over) return;
+  c.busy = true; S.busy = true; S.sel = null;
+  AU.play('click');
+  if (c.hand.length) { c.discard.push(...c.hand); c.hand = []; }
+  renderHand(); updatePiles();
+  // 플레이어 상태 감소
+  c.pstatus.weak = Math.max(0, c.pstatus.weak - 1);
+  c.pstatus.vulnerable = Math.max(0, c.pstatus.vulnerable - 1);
+  renderTop(); updatePlayerStats();
+  await sleep(220);
+  await enemyPhase();
+}
+async function enemyPhase() {
+  const c = S.C;
+  if (!c || c.over) return;
+  for (const e of c.enemies) {
+    if (e.hp <= 0) continue;
+    e.block = 0;
+    updateEnemies();
+    if (e.status.poison > 0) {
+      const pd = e.status.poison;
+      e.status.poison = Math.max(0, e.status.poison - 1);
+      e.hp -= pd;
+      popupOn(`.enemy[data-i="${e.idx}"] .spr`, '-' + pd, 'pois');
+      AU.play('poison');
+      updateEnemies();
+      await sleep(240);
+      if (e.hp <= 0) {
+        e.deadFlag = true; e.intent = null;
+        const el = document.querySelector(`.enemy[data-i="${e.idx}"]`);
+        if (el) el.classList.add('dead');
+      }
+    }
+    if (e.hp <= 0) continue;
+    if (S.run.hp <= 0 || c.over) return;
+    await doEnemyMove(e);
+    if (S.run.hp <= 0) { return; }
+    await sleep(150);
+  }
+  if (c.over) return;
+  // 적 상태 감소 + 다음 의도
+  c.enemies.forEach(e => {
+    if (e.hp <= 0) return;
+    e.status.weak = Math.max(0, e.status.weak - 1);
+    e.status.vulnerable = Math.max(0, e.status.vulnerable - 1);
+    e.intent = nextIntent(e);
+  });
+  checkVictory();
+  if (c.over || S.run.hp <= 0) return;
+  c.busy = false;
+  startPlayerTurn();
+}
+function checkVictory() {
+  const c = S.C;
+  if (!c || c.over) return;
+  if (c.enemies.length && c.enemies.every(e => e.hp <= 0)) {
+    c.over = true;
+    c.busy = true;
+    onVictory();
+  }
+}
+async function onVictory() {
+  const c = S.C;
+  AU.play('win');
+  showBanner('승리', 'VICTORY');
+  if (hasRelic('nanorepair')) healRun(6);
+  const isBoss = c.kind === 'boss';
+  let gold = isBoss ? 70 : c.kind === 'elite' ? 45 : rnd(16, 24);
+  if (hasRelic('goldchip')) gold += 15;
+  if (c.kind === 'elite' && hasRelic('hunterbadge')) gold += 50;
+  S.run.gold += gold;
+  S.run.killed += c.enemies.length;
+  renderTop();
+  await sleep(760);
+  const cardN = hasRelic('luckycoin') ? 4 : 3;
+  const choices = [];
+  const used = {};
+  for (let i = 0; i < cardN; i++) {
+    let r = rollRarity(c.act), id = randomCard(r), guard = 0;
+    while (used[id] && guard++ < 20) { r = rollRarity(c.act); id = randomCard(r); }
+    used[id] = true;
+    choices.push(id);
+  }
+  let relicKey = null;
+  if (c.kind === 'elite') {
+    const pool = RELIC_KEYS.filter(k => !hasRelic(k));
+    if (pool.length) relicKey = pick(pool);
+  } else if (isBoss) {
+    const pool = RELIC_KEYS.filter(k => !hasRelic(k));
+    if (pool.length) relicKey = pick(pool);
+  }
+  openReward({ gold, choices, relicKey, isBoss });
+}
+
+/* ── 보상 ─────────────────────────────────────────────── */
+function openReward(r) {
+  const cardsHtml = r.choices.map((id, i) => cardHTML(mk(id), { mini: true, id: 'rwcard' + i })).join('');
+  const html = `
+    <div class="panel wide">
+      <div class="ptitle">전리품</div>
+      <div class="psub">골드 <b style="color:#fbbf24">${r.gold}</b> 획득${r.relicKey ? ' · 유물 1개' : ''}</div>
+      <div class="rewardbox">
+        ${r.relicKey ? `<div class="rwrow" id="rewardRelicBtn" style="cursor:pointer"><span style="width:20px;height:20px;color:#d8b4fe;display:inline-flex">${ico(RELICS[r.relicKey].icon)}</span>유물 · ${RELICS[r.relicKey].name} <small style="color:#8b94b9;font-weight:600">(눌러서 확인)</small></div>` : ''}
+        <div style="font-size:11.5px;font-weight:800;color:#9aa4cc;margin-top:6px">카드 1장 획득</div>
+        <div class="cardgrid">${cardsHtml}</div>
+      </div>
+      <div class="pact">
+        <button class="btn ghost" id="rewardSkip">건너뛰기</button>
+      </div>
+    </div>`;
+  openOverlay(html);
+  if (r.relicKey) {
+    const rb = $('#rewardRelicBtn');
+    if (rb) rb.onclick = () => { addRelic(r.relicKey); rb.remove(); };
+  }
+  r.choices.forEach((id, i) => {
+    const el = $('#rwcard' + i);
+    if (!el) return;
+    el.onclick = () => {
+      addCardToDeck(id);
+      toast('덱에 추가 · ' + CARDS[id].name);
+      AU.play('coin');
+      if (r.relicKey && !hasRelic(r.relicKey)) addRelic(r.relicKey);
+      finishReward(r);
+    };
+  });
+  const sk = $('#rewardSkip');
+  if (sk) sk.onclick = () => {
+    if (r.relicKey && !hasRelic(r.relicKey)) addRelic(r.relicKey);
+    finishReward(r);
+  };
+}
+function finishReward(r) {
+  closeOverlay();
+  S.C = null;
+  if (r.isBoss) {
+    if (S.run.act >= 3) { runVictory(); return; }
+    advanceAct();
+    return;
+  }
+  returnToMap();
+}
+
+/* ── 상점 ─────────────────────────────────────────────── */
+function priceOfRarity(r) {
+  if (r === 'legend') return rnd(120, 150);
+  if (r === 'rare') return rnd(72, 95);
+  return rnd(42, 55);
+}
+function shopPrice(base) {
+  return hasRelic('shopcard') ? Math.round(base * 0.75) : base;
+}
+function openShop() {
+  const cards = [], relics = [];
+  const used = {};
+  for (let i = 0; i < 5; i++) {
+    let r = rollRarity(S.run.act), id = randomCard(r), guard = 0;
+    while (used[id] && guard++ < 20) { r = rollRarity(S.run.act); id = randomCard(r); }
+    used[id] = true;
+    cards.push({ id, up: 0, price: shopPrice(priceOfRarity(r)), sold: false });
+  }
+  const pool = shuffle(RELIC_KEYS.filter(k => !hasRelic(k)));
+  pool.slice(0, 2).forEach(k => relics.push({ key: k, price: shopPrice(rnd(145, 185)), sold: false }));
+  S.shop = { cards, relics, removal: { price: shopPrice(75), sold: false } };
+  renderShop();
+}
+function renderShop() {
+  const sh = S.shop;
+  if (!sh) return;
+  const cardHtml = sh.cards.map((it, i) => `
+    <div class="shopitem" data-si="${i}">
+      ${cardHTML(mk(it.id), { mini: true })}
+      <div class="price ${S.run.gold < it.price ? 'no' : ''}">◈ ${it.price}</div>
+      ${it.sold ? '<div class="sold">판매완료</div>' : ''}
+    </div>`).join('');
+  const relicHtml = sh.relics.map((it, i) => `
+    <div class="shopitem" data-ri="${i}">
+      <div class="relicshop">
+        <span style="color:#d8b4fe">${ico(RELICS[it.key].icon)}</span>
+        <div class="rn">${RELICS[it.key].name}</div>
+        <div class="rd">${RELICS[it.key].desc}</div>
+      </div>
+      <div class="price ${S.run.gold < it.price ? 'no' : ''}">◈ ${it.price}</div>
+      ${it.sold ? '<div class="sold">판매완료</div>' : ''}
+    </div>`).join('');
+  const html = `
+    <div class="panel wide">
+      <div class="ptitle">네온 상점</div>
+      <div class="psub">보유 골드 <b style="color:#fbbf24">◈ ${S.run.gold}</b>${hasRelic('shopcard') ? ' · 할인 카드 적용' : ''}</div>
+      <div class="cardgrid">${cardHtml}</div>
+      <div style="height:1px;background:#262e4e;margin:12px 0"></div>
+      <div class="cardgrid">${relicHtml}
+        <div class="shopitem" data-rm="1">
+          <div class="relicshop" style="border-color:#7f1d1d">
+            <span style="color:#fca5a5">${ico('skull')}</span>
+            <div class="rn">카드 제거</div>
+            <div class="rd">덱에서 카드 1장을 영구 제거</div>
+          </div>
+          <div class="price ${S.run.gold < sh.removal.price ? 'no' : ''}">◈ ${sh.removal.price}</div>
+          ${sh.removal.sold ? '<div class="sold">완료</div>' : ''}
+        </div>
+      </div>
+      <div class="pact"><button class="btn" id="shopLeave">상점 나가기</button></div>
+    </div>`;
+  openOverlay(html);
+  sh.cards.forEach((it, i) => {
+    const el = document.querySelector(`[data-si="${i}"]`);
+    if (!el || it.sold) return;
+    el.onclick = () => {
+      if (S.run.gold < it.price) { toast('골드가 부족하다'); AU.play('no'); return; }
+      S.run.gold -= it.price; it.sold = true;
+      addCardToDeck(it.id);
+      AU.play('buy'); toast('구매 완료 · ' + CARDS[it.id].name);
+      renderTop(); renderShop();
+    };
+  });
+  sh.relics.forEach((it, i) => {
+    const el = document.querySelector(`[data-ri="${i}"]`);
+    if (!el || it.sold) return;
+    el.onclick = () => {
+      if (S.run.gold < it.price) { toast('골드가 부족하다'); AU.play('no'); return; }
+      S.run.gold -= it.price; it.sold = true;
+      addRelic(it.key);
+      AU.play('buy'); renderTop(); renderShop();
+    };
+  });
+  const rm = document.querySelector('[data-rm="1"]');
+  if (rm && !sh.removal.sold) {
+    rm.onclick = () => {
+      if (S.run.gold < sh.removal.price) { toast('골드가 부족하다'); AU.play('no'); return; }
+      if (S.run.deck.length <= 4) { toast('덱이 너무 적다'); return; }
+      pickDeckCard('제거할 카드를 선택', '선택한 카드는 영구히 사라집니다.', () => true, inst => {
+        S.run.deck = S.run.deck.filter(x => x.uid !== inst.uid);
+        S.run.gold -= sh.removal.price;
+        sh.removal.sold = true;
+        AU.play('buy'); toast('카드 제거 완료');
+        renderTop(); renderShop();
+      }, () => renderShop());
+    };
+  }
+  const lv = $('#shopLeave');
+  if (lv) lv.onclick = () => { closeOverlay(); S.shop = null; returnToMap(); };
+}
+
+/* ── 정비소 ───────────────────────────────────────────── */
+function openRest() {
+  const healAmt = Math.round(S.run.maxHp * 0.5) + (hasRelic('recyclepod') ? 10 : 0);
+  const upgradable = S.run.deck.filter(c => !c.up).length;
+  const html = `
+    <div class="panel">
+      <div class="ptitle">정비소</div>
+      <div class="psub">차분한 네온 불빛. 잠시 숨을 고를 수 있다.</div>
+      <div class="evart" style="color:#fbbf24">${ico('flame')}</div>
+      <div class="choicelist">
+        <button class="choice" id="restHeal"><b>휴식</b>체력을 ${healAmt} 회복한다.<small>현재 ${S.run.hp}/${S.run.maxHp}</small></button>
+        <button class="choice" id="restUp" ${upgradable ? '' : 'disabled'}><b>단련</b>카드 1장을 강화(+)한다.${upgradable ? '' : '<small>강화할 카드가 없다</small>'}</button>
+        <button class="choice" id="restLeave"><b>떠난다</b>아무것도 하지 않고 길을 재촉한다.</button>
+      </div>
+    </div>`;
+  openOverlay(html);
+  $('#restHeal').onclick = () => {
+    healRun(healAmt);
+    AU.play('heal');
+    closeOverlay();
+    toast('체력 ' + healAmt + ' 회복');
+    returnToMap();
+  };
+  $('#restLeave').onclick = () => { closeOverlay(); returnToMap(); };
+  const up = $('#restUp');
+  if (up && upgradable) up.onclick = () => {
+    pickDeckCard('강화할 카드 선택', '선택한 카드는 강화(+)됩니다.', c => !c.up, inst => {
+      inst.up = 1;
+      AU.play('level');
+      toast('강화 완료 · ' + CARDS[inst.id].name + '+');
+      closeOverlay();
+      returnToMap();
+    }, () => openRest());
+  };
+}
+
+/* ── 이벤트 ───────────────────────────────────────────── */
+function openEvent() {
+  const ev = pick(EVENTS);
+  const html = `
+    <div class="panel">
+      <div class="ptitle">${ev.title}</div>
+      <div class="evart" style="color:#a78bfa">${ico(ev.art || 'rune')}</div>
+      <div class="evtext">${ev.text}</div>
+      <div class="choicelist">
+        ${ev.choices.map((c, i) => `<button class="choice" data-ev="${i}"><b>${c.t}</b><small>${c.s}</small></button>`).join('')}
+      </div>
+    </div>`;
+  openOverlay(html);
+  ev.choices.forEach((c, i) => {
+    const el = document.querySelector(`[data-ev="${i}"]`);
+    if (!el) return;
+    el.onclick = () => { AU.play('click'); applyEventChoice(ev, c); };
+  });
+}
+function applyEventChoice(ev, choice) {
+  const eff = choice.eff || {};
+  let extra = '';
+  if (eff.hp) {
+    S.run.hp = Math.max(1, S.run.hp + eff.hp);
+    if (eff.hp < 0) { popupOn('#avatar', eff.hp, 'dmg'); AU.play('hit'); }
+  }
+  if (eff.heal) { S.run.hp = Math.min(S.run.maxHp, S.run.hp + eff.heal); AU.play('heal'); }
+  if (eff.maxHp) { S.run.maxHp += eff.maxHp; S.run.hp += eff.maxHp; AU.play('level'); }
+  if (eff.gold) {
+    if (eff.gold < 0) {
+      if (S.run.gold >= -eff.gold) S.run.gold += eff.gold;
+      else { extra = ' (골드가 부족해 일부만 지불했다)'; S.run.gold = 0; }
+    } else S.run.gold += eff.gold;
+    AU.play('coin');
+  }
+  if (eff.relic) {
+    const pool = RELIC_KEYS.filter(k => !hasRelic(k));
+    if (pool.length) { const k = pick(pool); addRelic(k); extra = ' 유물 · ' + RELICS[k].name; }
+  }
+  if (eff.card) {
+    if (eff.card === 'choice2') {
+      const opts = [randomCard('rare'), randomCard('rare')];
+      extra = '';
+      renderEventResult(choice.res, opts);
+      renderTop();
+      return;
+    }
+    let id;
+    if (eff.card === 'rare') id = randomCard('rare');
+    else if (eff.card === 'power') id = randomCard('legend');
+    else id = randomCard('common');
+    addCardToDeck(id);
+    extra = ' 카드 · ' + CARDS[id].name;
+  }
+  if (eff.remove) {
+    renderTop();
+    pickDeckCard('제거할 카드 선택', '선택한 카드는 영구히 사라집니다.', () => true, inst => {
+      S.run.deck = S.run.deck.filter(x => x.uid !== inst.uid);
+      toast('카드 제거 완료');
+      closeOverlay(); returnToMap();
+    }, () => { closeOverlay(); returnToMap(); });
+    return;
+  }
+  if (eff.upgrade) {
+    pickDeckCard('강화할 카드 선택', '선택한 카드는 강화(+)됩니다.', c => !c.up, inst => {
+      inst.up = 1; AU.play('level');
+      toast('강화 완료');
+      closeOverlay(); returnToMap();
+    }, () => { closeOverlay(); returnToMap(); });
+    return;
+  }
+  if (eff.gamble) {
+    const bet = Math.min(eff.gamble, S.run.gold);
+    if (bet <= 0) { extra = ' 골드가 없어 아무것도 걸지 못했다.'; }
+    else if (Math.random() < 0.75) { S.run.gold += bet; extra = ' 승리! 골드 +' + bet; AU.play('win'); }
+    else { S.run.gold -= bet; extra = ' 패배… 골드 -' + bet; AU.play('lose'); }
+  }
+  renderTop();
+  renderEventResult(choice.res + extra);
+}
+function renderEventResult(text, cardOpts) {
+  const cards = cardOpts ? `<div class="cardgrid">${cardOpts.map((id, i) => cardHTML(mk(id), { mini: true, id: 'evcard' + i })).join('')}</div>` : '';
+  openOverlay(`
+    <div class="panel">
+      <div class="ptitle">결과</div>
+      <div class="evtext">${text || ''}</div>
+      ${cards}
+      <div class="pact"><button class="btn primary" id="evDone">계속</button></div>
+    </div>`);
+  if (cardOpts) {
+    cardOpts.forEach((id, i) => {
+      const el = $('#evcard' + i);
+      if (el) el.onclick = () => {
+        addCardToDeck(id); toast('덱에 추가 · ' + CARDS[id].name); AU.play('coin');
+        closeOverlay(); returnToMap();
+      };
+    });
+  }
+  const b = $('#evDone');
+  if (b) b.onclick = () => { closeOverlay(); returnToMap(); };
+}
+
+/* ── 덱 카드 선택 모달 ────────────────────────────────── */
+function pickDeckCard(title, sub, filter, onPick, onCancel) {
+  const list = S.run.deck.filter(filter);
+  const html = `
+    <div class="panel wide">
+      <div class="ptitle">${title}</div>
+      <div class="psub">${sub}</div>
+      <div class="cardgrid">${list.map((c, i) => cardHTML(c, { mini: true, id: 'pd' + i })).join('')}</div>
+      <div class="pact"><button class="btn ghost" id="pdCancel">취소</button></div>
+    </div>`;
+  openOverlay(html);
+  list.forEach((c, i) => {
+    const el = $('#pd' + i);
+    if (el) el.onclick = () => { onPick(c); };
+  });
+  const cc = $('#pdCancel');
+  if (cc) cc.onclick = () => { if (onCancel) onCancel(); else closeOverlay(); };
+}
+
+/* ── 종료 ─────────────────────────────────────────────── */
+function defeat() {
+  const c = S.C;
+  if (S.screen === 'over' ) return;
+  if (c) { c.over = true; c.busy = true; }
+  S.screen = 'over';
+  AU.play('lose');
+  REC.bestFloor = Math.max(REC.bestFloor || 0, runFloor());
+  saveRec(); updateTitleStats();
+  setTimeout(() => {
+    openOverlay(`
+      <div class="panel">
+        <div class="ptitle" style="background:linear-gradient(90deg,#fda4af,#f43f5e);-webkit-background-clip:text;background-clip:text">연결 끊김</div>
+        <div class="psub">체력이 0이 되어 시스템에서 로그아웃됐다.</div>
+        <div class="statlist">
+          <div class="srow"><span>도달</span><b>${S.run.act}막 · 노드 ${S.run.floor}</b></div>
+          <div class="srow"><span>골드</span><b>◈ ${S.run.gold}</b></div>
+          <div class="srow"><span>덱</span><b>${S.run.deck.length}장</b></div>
+          <div class="srow"><span>유물</span><b>${S.run.relics.length}개</b></div>
+          <div class="srow"><span>최고 층</span><b>${REC.bestFloor}</b></div>
+        </div>
+        <div class="pact">
+          <button class="btn primary" id="againBtn">다시 도전 (R)</button>
+          <button class="btn ghost" id="toTitle">타이틀</button>
+        </div>
+      </div>`);
+    $('#againBtn').onclick = () => { closeOverlay(); startRun(); };
+    $('#toTitle').onclick = () => { closeOverlay(); toTitle(); };
+  }, 700);
+}
+function runVictory() {
+  S.screen = 'over';
+  REC.clears = (REC.clears || 0) + 1;
+  REC.bestFloor = Math.max(REC.bestFloor || 0, 21);
+  saveRec(); updateTitleStats();
+  AU.play('win');
+  setTimeout(() => {
+    openOverlay(`
+      <div class="panel">
+        <div class="ptitle">SYSTEM CLEARED</div>
+        <div class="psub">제로데이 코어를 무력화했다. 네온 시티에 평화가 찾아왔다.</div>
+        <div class="statlist">
+          <div class="srow"><span>클리어 횟수</span><b>${REC.clears}회</b></div>
+          <div class="srow"><span>남은 체력</span><b>${S.run.hp}/${S.run.maxHp}</b></div>
+          <div class="srow"><span>덱</span><b>${S.run.deck.length}장</b></div>
+          <div class="srow"><span>유물</span><b>${S.run.relics.length}개</b></div>
+        </div>
+        <div class="pact">
+          <button class="btn primary" id="againBtn">새 런 (R)</button>
+          <button class="btn ghost" id="toTitle">타이틀</button>
+        </div>
+      </div>`);
+    $('#againBtn').onclick = () => { closeOverlay(); startRun(); };
+    $('#toTitle').onclick = () => { closeOverlay(); toTitle(); };
+  }, 600);
+}
+function toTitle() {
+  S.run = null; S.C = null; S.sel = null; S.target = null; S.shop = null;
+  S.screen = 'title';
+  showScreen('title');
+  updateTitleStats();
+}
+function quitToTitle() {
+  if (!S.run) { toTitle(); return; }
+  confirmBox('런을 포기할까요?', '지금까지의 진행이 사라집니다.', () => { toTitle(); });
+}
+</script>
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════
+   UI — 스프라이트 · 렌더 · 입력 · 연출
+   ═══════════════════════════════════════════════════════ */
+
+/* ── 적 스프라이트 ────────────────────────────────────── */
+const SPRITES = {
+  drone: c => `<g fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 28 12 20M78 28 88 20M20 30h60" opacity=".45"/>
+    <circle cx="12" cy="18" r="4.5" opacity=".8"/><circle cx="88" cy="18" r="4.5" opacity=".8"/>
+    <ellipse cx="50" cy="55" rx="24" ry="18" fill="${c}" fill-opacity=".1"/>
+    <circle cx="50" cy="55" r="9"/><circle cx="50" cy="55" r="3" fill="${c}" stroke="none"/>
+    <path d="M33 69 27 83M67 69 73 83M41 72v10M59 72v10"/></g>`,
+  hound: c => `<g fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M18 58 27 44l15-6 16 2 10-12 11 6-5 13 6 9-7 10H34L22 68Z" fill="${c}" fill-opacity=".1"/>
+    <path d="M30 66v16M46 66v16M62 64v18M74 62v20"/>
+    <circle cx="65" cy="42" r="2.8" fill="${c}" stroke="none"/>
+    <path d="M78 34 84 24"/><path d="M24 66 14 74"/></g>`,
+  slime: c => `<g fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M50 22c15 0 27 13 27 30 0 13-9 21-27 21S23 65 23 52c0-17 12-30 27-30Z" fill="${c}" fill-opacity=".12"/>
+    <circle cx="41" cy="52" r="4" fill="${c}" stroke="none"/><circle cx="59" cy="52" r="4" fill="${c}" stroke="none"/>
+    <path d="M41 65q9 7 18 0"/>
+    <path d="M50 22v-7M37 27l-4-7M63 27l4-7"/></g>`,
+  spider: c => `<g fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round">
+    <circle cx="50" cy="52" r="14" fill="${c}" fill-opacity=".14"/>
+    <circle cx="50" cy="52" r="14"/>
+    <circle cx="45" cy="49" r="2.6" fill="${c}" stroke="none"/><circle cx="55" cy="49" r="2.6" fill="${c}" stroke="none"/>
+    <path d="M38 46 20 30M38 52 15 48M40 58 20 71M44 63 34 83M62 46l18-16M62 52l23-4M60 58l20 13M56 63l10 20"/></g>`,
+  mech: c => `<g fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round">
+    <rect x="30" y="27" width="40" height="35" rx="7" fill="${c}" fill-opacity=".12"/>
+    <rect x="30" y="27" width="40" height="35" rx="7"/>
+    <path d="M37 38h26" stroke-width="5" opacity=".9"/>
+    <path d="M50 20v7M28 34l6-7M72 34l-6-7"/>
+    <rect x="22" y="33" width="8" height="16" rx="3"/><rect x="70" y="33" width="8" height="16" rx="3"/>
+    <path d="M37 62v18M63 62v18M32 80h11M57 80h11"/></g>`,
+  twin: c => `<g fill="none" stroke="${c}" stroke-width="2.3" stroke-linejoin="round">
+    <circle cx="50" cy="27" r="9" fill="${c}" fill-opacity=".12"/><circle cx="50" cy="27" r="9"/>
+    <path d="M35 41c0-4 7-7 15-7s15 3 15 7v24H35V41Z" fill="${c}" fill-opacity=".12"/>
+    <path d="M35 41c0-4 7-7 15-7s15 3 15 7v24H35V41Z"/>
+    <path d="M39 65v17M61 65v17"/>
+    <path d="M30 32 16 10M70 32 84 10"/>
+    <circle cx="46" cy="27" r="1.8" fill="${c}" stroke="none"/><circle cx="55" cy="27" r="1.8" fill="${c}" stroke="none"/></g>`,
+  eye: c => `<g fill="none" stroke="${c}" stroke-width="2.3">
+    <circle cx="50" cy="50" r="38" stroke-dasharray="4 9" opacity=".5"/>
+    <circle cx="50" cy="50" r="27" opacity=".6"/>
+    <ellipse cx="50" cy="50" rx="15" ry="10" fill="${c}" fill-opacity=".18"/>
+    <circle cx="50" cy="50" r="5.5" fill="${c}" stroke="none"/>
+    <path d="M16 50h-9M84 50h9M50 16v-9M50 84v9" stroke-linecap="round"/></g>`,
+  kraken: c => `<g fill="none" stroke="${c}" stroke-width="2.3" stroke-linejoin="round">
+    <path d="M50 18c15 0 25 11 25 25v6H25v-6c0-14 10-25 25-25Z" fill="${c}" fill-opacity=".12"/>
+    <path d="M50 18c15 0 25 11 25 25v6H25v-6c0-14 10-25 25-25Z"/>
+    <circle cx="40" cy="37" r="3.2" fill="${c}" stroke="none"/><circle cx="60" cy="37" r="3.2" fill="${c}" stroke="none"/>
+    <path d="M33 49c-2 13-9 15-11 27M43 49c-1 15-4 19-4 32M57 49c1 15 4 19 4 32M67 49c2 13 9 15 11 27"/>
+    <path d="M50 18v-7"/></g>`,
+  priest: c => `<g fill="none" stroke="${c}" stroke-width="2.3" stroke-linejoin="round">
+    <path d="M50 15 35 34v40h30V34L50 15Z" fill="${c}" fill-opacity=".12"/>
+    <path d="M50 15 35 34v40h30V34L50 15Z"/>
+    <path d="M41 44h18"/><circle cx="45" cy="46" r="2.2" fill="${c}" stroke="none"/>
+    <path d="M80 18v58M75 24h10M75 32h10"/>
+    <path d="M36 74h28"/></g>`,
+  titan: c => `<g fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="27" y="25" width="46" height="40" rx="8" fill="${c}" fill-opacity=".12"/>
+    <rect x="27" y="25" width="46" height="40" rx="8"/>
+    <circle cx="50" cy="43" r="9"/><circle cx="50" cy="43" r="3.2" fill="${c}" stroke="none"/>
+    <path d="M18 30l9 7M82 30l-9 7"/>
+    <path d="M19 32h9v18h-9zM72 32h9v18h-9z" fill="${c}" fill-opacity=".14"/>
+    <path d="M37 65v17M63 65v17M29 82h15M56 82h15"/></g>`,
+  core: c => `<g fill="none" stroke="${c}" stroke-width="2.3" stroke-linejoin="round">
+    <path d="M50 12 76 28v28L50 72 24 56V28L50 12Z" fill="${c}" fill-opacity=".12"/>
+    <path d="M50 12 76 28v28L50 72 24 56V28L50 12Z"/>
+    <circle cx="50" cy="40" r="11"/><circle cx="50" cy="40" r="4.2" fill="${c}" stroke="none"/>
+    <circle cx="50" cy="40" r="21" stroke-dasharray="3 7" opacity=".55"/>
+    <path d="M24 28 6 19M76 28l18-9M24 56 7 67M76 56l17 12M50 72v15"/></g>`,
+  virus: c => `<g fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round">
+    <circle cx="50" cy="50" r="22" fill="${c}" fill-opacity=".12"/><circle cx="50" cy="50" r="22"/>
+    <circle cx="42" cy="46" r="3.2" fill="${c}" stroke="none"/><circle cx="58" cy="54" r="3.2" fill="${c}" stroke="none"/>
+    <path d="M50 28v-9M50 72v9M28 50h-9M72 50h9M34 34 26 26M66 66l8 8M66 34l8-8M34 66l-8 8"/></g>`,
+  avatar: c => `<g fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M50 14c-11 0-18 9-18 20v7h36v-7c0-11-7-20-18-20Z" fill="${c}" fill-opacity=".12"/>
+    <path d="M50 14c-11 0-18 9-18 20v7h36v-7c0-11-7-20-18-20Z"/>
+    <path d="M32 41c-5 5-7 12-7 20v19h50V61c0-8-2-15-7-20"/>
+    <path d="M42 38h16" stroke-width="3.6" opacity=".9"/>
+    <circle cx="50" cy="64" r="6.5"/><circle cx="50" cy="64" r="2.4" fill="${c}" stroke="none"/></g>`
+};
+function spriteSVG(key, color) {
+  const c = color || '#7dd3fc';
+  const fn = SPRITES[key] || SPRITES.core;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${fn(c)}<defs></defs></svg>`;
+}
+
+/* ── 카드 HTML ────────────────────────────────────────── */
+function cardHTML(inst, opt) {
+  opt = opt || {};
+  const def = CARDS[inst.id];
+  if (!def) return '';
+  const u = inst.up > 0;
+  const r = def.rarity;
+  const cls = ['card', opt.mini ? 'mini' : '', opt.playable ? 'playable' : '', opt.dim ? 'dim' : ''].filter(Boolean).join(' ');
+  return `<div class="${cls}" data-r="${r}" data-uid="${inst.uid}"${opt.id ? ` id="${opt.id}"` : ''} style="color:${RARITY_ACCENT[r] || '#cbd5e1'}">
+    <div class="cost ${def.cost === 0 ? 'zero' : ''}">${def.cost}</div>
+    ${u ? '<div class="upmark">+</div>' : ''}
+    <div class="art">${ico(def.art)}</div>
+    <div class="cname ${u ? 'up' : ''}">${def.name}${u ? '+' : ''}</div>
+    <div class="ctype">${TYPE_LABEL[def.type]}</div>
+    <div class="cdesc"><span>${def.desc(u)}</span></div>
+  </div>`;
+}
+
+/* ── 화면 ─────────────────────────────────────────────── */
+function showScreen(name) {
+  const map = { title: 'scrTitle', map: 'scrMap', combat: 'scrCombat' };
+  Object.keys(map).forEach(k => {
+    const el = $('#' + map[k]);
+    if (el) el.classList.toggle('on', k === name);
+  });
+  S.screen = name;
+}
+
+/* ── 상단 바 ──────────────────────────────────────────── */
+function renderTop() {
+  if (!S.run) return;
+  const hp = Math.max(0, Math.round(S.run.hp));
+  const pct = clamp(S.run.hp / S.run.maxHp * 100, 0, 100);
+  ['map', 'c'].forEach(p => {
+    const f = $('#' + p + 'HpFill'), t = $('#' + p + 'HpText');
+    if (f) f.style.width = pct + '%';
+    if (t) t.textContent = hp + '/' + S.run.maxHp;
+  });
+  const ma = $('#mapAct'), ca = $('#cAct');
+  if (ma) ma.textContent = S.run.act + '막';
+  if (ca) ca.textContent = S.run.act + '막';
+  const mg = $('#mapGold'), cg = $('#cGold');
+  if (mg) mg.textContent = '◈ ' + S.run.gold;
+  if (cg) cg.textContent = '◈ ' + S.run.gold;
+  const mf = $('#mapFloor');
+  if (mf) mf.textContent = '노드 ' + (S.run.row + 1) + '/7';
+  renderRelicBar();
+}
+function renderRelicBar() {
+  const c = $('#cRelicBar');
+  if (!c) return;
+  if (!S.run) { c.innerHTML = ''; return; }
+  c.innerHTML = S.run.relics.slice(0, 12).map(k =>
+    `<span class="relic" title="${RELICS[k].name} — ${RELICS[k].desc}">${ico(RELICS[k].icon)}</span>`).join('');
+}
+
+/* ── 맵 렌더 ──────────────────────────────────────────── */
+function renderMap() {
+  const run = S.run;
+  if (!run || !run.map) return;
+  const inner = $('#mapInner'), nodesEl = $('#mapNodes'), svg = $('#mapSvg');
+  if (!inner || !nodesEl || !svg) return;
+  const W = Math.max(280, inner.clientWidth || 340);
+  const ROW = 138, TOP = 58;
+  const rows = run.map.rows;
+  const H = TOP + (rows.length - 1) * ROW + 70;
+  inner.style.height = H + 'px';
+  const pos = {};
+  rows.forEach((row, r) => row.forEach(n => {
+    pos[n.id] = { x: 30 + n.xf * (W - 60), y: TOP + r * ROW };
+  }));
+  const paths = [];
+  rows.forEach(row => row.forEach(n => {
+    n.next.forEach(id => {
+      const a = pos[n.id], b = pos[id];
+      if (!a || !b) return;
+      const tg = nodeById(id);
+      const done = n.visited && tg && tg.visited;
+      paths.push(`<path d="M${a.x} ${a.y} C ${a.x} ${a.y + ROW * 0.5}, ${b.x} ${b.y - ROW * 0.5}, ${b.x} ${b.y}"
+        stroke="${done ? '#4ade80' : '#2b3766'}" stroke-width="${done ? 2.2 : 1.5}" fill="none"
+        stroke-dasharray="${done ? '0' : '5 7'}" opacity="${done ? 0.85 : 0.55}"/>`);
+    });
+  }));
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  svg.innerHTML = paths.join('');
+  nodesEl.innerHTML = '';
+  rows.forEach(row => row.forEach(n => {
+    const meta = NODE_META[n.type];
+    const avail = run.avail.includes(n.id);
+    const cur = run.node && run.node.id === n.id;
+    const div = document.createElement('div');
+    div.className = 'node ' + meta.cls + (avail ? ' avail' : '') + (n.visited ? ' done' : '') + (cur ? ' cur' : '') + (!avail && !n.visited ? ' locked' : '');
+    div.style.left = pos[n.id].x + 'px';
+    div.style.top = pos[n.id].y + 'px';
+    div.dataset.node = n.id;
+    div.innerHTML = `${ico(meta.icon)}<span class="nlbl">${meta.label}</span>`;
+    if (avail) div.onclick = () => visitNode(n.id);
+    nodesEl.appendChild(div);
+  }));
+  const foot = $('#mapFoot');
+  if (foot) {
+    foot.innerHTML = run.node ? `노드 ${run.row + 1}/7 · <b>빛나는 노드</b>를 선택하세요`
+      : `<b>빛나는 노드</b>를 눌러 다음 길을 선택하세요`;
+  }
+  const wrap = $('#mapWrap');
+  if (wrap) {
+    const target = run.node ? pos[run.node.id] : (run.avail.length ? pos[run.avail[0]] : null);
+    if (target) {
+      const desired = target.y - wrap.clientHeight * 0.42;
+      wrap.scrollTo({ top: Math.max(0, desired), behavior: 'smooth' });
+    }
+  }
+}
+
+/* ── 전투 렌더 ────────────────────────────────────────── */
+function renderCombat() {
+  const c = S.C;
+  if (!c) return;
+  renderEnemies();
+  renderHand();
+  updatePlayerStats();
+  updatePiles();
+  updateEnergy();
+  renderTop();
+  const av = $('#avatar');
+  if (av && !av.innerHTML.trim()) av.innerHTML = spriteSVG('avatar', '#22d3ee');
+  const et = $('#endTurn');
+  if (et) et.classList.toggle('pulse', !c.busy && c.hand.length === 0 && c.energy > 0);
+}
+function renderEnemies() {
+  const c = S.C;
+  const row = $('#enemyRow');
+  if (!row || !c) return;
+  row.innerHTML = c.enemies.map((e, i) => {
+    const iv = intentView(e);
+    const alive = e.hp > 0;
+    return `<div class="enemy${alive ? '' : ' dead'}${e.tier === 'boss' ? ' boss' : e.tier === 'elite' ? ' elite' : ''}${S.target === i && alive ? ' targetable' : ''}" data-i="${i}">
+      ${iv && alive ? `<div class="intent ${iv.cls}">${iv.html}</div>` : ''}
+      <div class="spr">${spriteSVG(e.sprite, e.color)}</div>
+      ${e.block > 0 ? `<div class="eblk">${ico('shield')}${e.block}</div>` : ''}
+      <div class="ebar"><i style="width:${Math.max(0, e.hp / e.maxHp * 100)}%"></i><b>${Math.max(0, Math.round(e.hp))}/${e.maxHp}</b></div>
+      <div class="ename" style="color:${e.color}">${e.name}</div>
+      <div class="estat">${statusChips(e.status)}</div>
+    </div>`;
+  }).join('');
+  $$('.enemy', row).forEach((el, i) => {
+    el.addEventListener('click', () => onEnemyClick(i));
+  });
+}
+function statusChips(s) {
+  let out = '';
+  if (!s) return out;
+  if (s.strength) out += `<span class="st pos">힘 ${s.strength}</span>`;
+  if (s.weak) out += `<span class="st neg">약 ${s.weak}</span>`;
+  if (s.vulnerable) out += `<span class="st neg">취 ${s.vulnerable}</span>`;
+  if (s.poison) out += `<span class="st neg" style="color:#c084fc;border-color:#4c1d95">독 ${s.poison}</span>`;
+  return out;
+}
+function updateEnemies() {
+  const c = S.C;
+  if (!c) return;
+  c.enemies.forEach((e, i) => {
+    const el = document.querySelector(`.enemy[data-i="${i}"]`);
+    if (!el) return;
+    const fill = el.querySelector('.ebar i'), txt = el.querySelector('.ebar b');
+    if (fill) fill.style.width = Math.max(0, e.hp / e.maxHp * 100) + '%';
+    if (txt) txt.textContent = Math.max(0, Math.round(e.hp)) + '/' + e.maxHp;
+    let blk = el.querySelector('.eblk');
+    if (e.block > 0 && e.hp > 0) {
+      if (!blk) { blk = document.createElement('div'); blk.className = 'eblk'; el.appendChild(blk); }
+      blk.innerHTML = ico('shield') + e.block;
+    } else if (blk) blk.remove();
+    el.classList.toggle('dead', e.hp <= 0);
+    const st = el.querySelector('.estat');
+    if (st) st.innerHTML = statusChips(e.status);
+    const intEl = el.querySelector('.intent');
+    if (e.hp <= 0 && intEl) intEl.remove();
+  });
+}
+function renderHand() {
+  const c = S.C;
+  const handEl = $('#hand');
+  if (!handEl || !c) return;
+  const n = c.hand.length;
+  const W = handEl.clientWidth || 360;
+  const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 112;
+  const PAD = 15;
+  const spread = n > 1 ? Math.min(cw * 0.8, Math.max(10, (W - cw - PAD * 2) / (n - 1))) : 0;
+  const total = cw + spread * (n - 1);
+  const startX = Math.max(PAD, (W - total) / 2);
+  const mid = (n - 1) / 2;
+  handEl.innerHTML = c.hand.map((inst, i) => {
+    const def = CARDS[inst.id];
+    const playable = c.energy >= def.cost;
+    const rot = clamp((i - mid) * Math.min(3.4, 16 / Math.max(1, n)), -6, 6);
+    const arc = Math.abs(i - mid) * 3.2;
+    const x = startX + spread * i;
+    const sel = S.sel === inst.uid;
+    const r = def.rarity;
+    return `<div class="card${playable ? ' playable' : ' dim'}${sel ? ' sel' : ''} dealing" data-uid="${inst.uid}" data-r="${r}"
+      style="--bx:${x}px;--by:${-arc}px;--rot:${rot}deg;color:${RARITY_ACCENT[r] || '#cbd5e1'}">
+      <div class="cost ${def.cost === 0 ? 'zero' : ''}">${def.cost}</div>
+      ${inst.up ? '<div class="upmark">+</div>' : ''}
+      <div class="art">${ico(def.art)}</div>
+      <div class="cname ${inst.up ? 'up' : ''}">${def.name}${inst.up ? '+' : ''}</div>
+      <div class="ctype">${TYPE_LABEL[def.type]}</div>
+      <div class="cdesc"><span>${def.desc(inst.up > 0)}</span></div>
+    </div>`;
+  }).join('');
+  $$('.card', handEl).forEach(el => bindCard(el));
+}
+function updatePlayerStats() {
+  const c = S.C;
+  if (!c) return;
+  const ps = $('#pStatus');
+  if (ps) {
+    let h = '';
+    const P = c.powers, ST = c.pstatus;
+    if (P.strength) h += `<span class="st pos">힘 ${P.strength}</span>`;
+    if (P.dexterity) h += `<span class="st pos">민첩 ${P.dexterity}</span>`;
+    if (P.thorns) h += `<span class="st pos">가시 ${P.thorns}</span>`;
+    if (P.aegis) h += `<span class="st pos">방벽 ${P.aegis}</span>`;
+    if (P.bulwark) h += `<span class="st pos">요새 ${P.bulwark}</span>`;
+    if (P.overclock) h += `<span class="st pos">과부하 +${P.overclock}</span>`;
+    if (P.flame) h += `<span class="st pos">화염 ${P.flame}</span>`;
+    if (P.toxicmaster) h += `<span class="st pos">독강화 +${P.toxicmaster}</span>`;
+    if (ST.weak) h += `<span class="st neg">약 ${ST.weak}</span>`;
+    if (ST.vulnerable) h += `<span class="st neg">취 ${ST.vulnerable}</span>`;
+    if (ST.poison) h += `<span class="st neg" style="color:#c084fc;border-color:#4c1d95">독 ${ST.poison}</span>`;
+    ps.innerHTML = h;
+  }
+  const pb = $('#pBlock');
+  const ph = $('#pHpLabel');
+  if (ph) ph.textContent = Math.max(0, Math.round(S.run.hp)) + '/' + S.run.maxHp;
+  if (pb) {
+    if (c.block > 0) { pb.style.display = ''; pb.innerHTML = ico('shield') + ' 방어 ' + c.block; }
+    else pb.style.display = 'none';
+  }
+  const t = $('#cTurn');
+  if (t) t.textContent = '턴 ' + c.turn;
+  updateEnergy();
+}
+function updateEnergy() {
+  const c = S.C;
+  if (!c) return;
+  const n = $('#energyNum'), m = $('#energyMax'), orb = $('#orb');
+  if (n) n.textContent = c.energy;
+  if (m) m.textContent = '/' + c.maxEnergy;
+  if (orb) orb.classList.toggle('low', c.energy <= 0);
+}
+function updatePiles() {
+  const c = S.C;
+  if (!c) return;
+  const d = $('#drawN'), s = $('#discardN');
+  if (d) d.textContent = c.draw.length;
+  if (s) s.textContent = c.discard.length;
+}
+
+/* ── 카드 입력 ────────────────────────────────────────── */
+function bindCard(el) {
+  const uid = el.dataset.uid;
+  let sx = 0, sy = 0, down = false, moved = false, holdTimer = null, held = false;
+  const inst = () => S.C && S.C.hand.find(x => x.uid === uid);
+  el.addEventListener('pointerdown', e => {
+    if (!S.C || S.C.busy || S.C.over || !S.C.started) return;
+    const it = inst();
+    if (!it) return;
+    sx = e.clientX; sy = e.clientY; down = true; moved = false; held = false;
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      if (!down || moved) return;
+      down = false; held = true;
+      S.sel = uid;
+      AU.play('click');
+      renderHand();
+      showHint('카드를 눌러 적에게 사용');
+    }, 210);
+    try { el.setPointerCapture(e.pointerId); } catch (_) { }
+    e.preventDefault();
+  });
+  el.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!moved && Math.hypot(dx, dy) > 14) { moved = true; clearTimeout(holdTimer); el.classList.add('drag'); }
+    if (moved) {
+      el.style.transform = `translate(${dx}px, ${dy - 30}px) rotate(0deg) scale(1.05)`;
+      highlightUnder(e.clientX, e.clientY);
+    }
+  });
+  const finish = e => {
+    clearTimeout(holdTimer);
+    if (held) { held = false; return; }
+    if (!down) return;
+    down = false;
+    el.classList.remove('drag');
+    $$('.enemy').forEach(n => n.classList.remove('targetable'));
+    const it = inst();
+    if (!it) { renderHand(); return; }
+    if (moved) {
+      el.style.transform = '';
+      const ti = enemyAt(e.clientX, e.clientY);
+      if (ti != null) { S.target = ti; playCard(it, ti); }
+      else renderHand();
+    } else {
+      const def = CARDS[it.id];
+      const alive = S.C.enemies.filter(x => x.hp > 0);
+      if (def.target === 'enemy' && alive.length > 1 && S.sel !== uid) {
+        S.sel = uid; S.target = null; AU.play('click'); renderHand(); showHint('적을 선택하세요');
+      } else {
+        S.sel = null;
+        if (def.target === 'enemy') {
+          playCard(it, alive.length === 1 ? S.C.enemies.indexOf(alive[0]) : S.target);
+        } else playCard(it, null);
+      }
+    }
+  };
+  el.addEventListener('pointerup', finish);
+  el.addEventListener('pointercancel', () => { down = false; el.classList.remove('drag'); renderHand(); });
+}
+function enemyAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  const en = el.closest ? el.closest('.enemy') : null;
+  if (!en || !S.C) return null;
+  const i = +en.dataset.i;
+  if (isNaN(i) || !S.C.enemies[i] || S.C.enemies[i].hp <= 0) return null;
+  return i;
+}
+function highlightUnder(x, y) {
+  const ti = enemyAt(x, y);
+  $$('.enemy').forEach((el, i) => {
+    el.classList.toggle('targetable', ti === i);
+    el.style.filter = ti === i ? 'drop-shadow(0 0 14px rgba(251,113,133,.8))' : '';
+  });
+}
+function onEnemyClick(i) {
+  const c = S.C;
+  if (!c || c.busy || c.over || !c.started) return;
+  if (c.enemies[i].hp <= 0) return;
+  S.target = i;
+  if (S.sel) {
+    const it = c.hand.find(x => x.uid === S.sel);
+    if (it) { playCard(it, i); return; }
+  }
+  AU.play('click');
+  renderEnemies();
+}
+
+/* ── 오버레이 · 연출 ──────────────────────────────────── */
+function openOverlay(html) {
+  const root = $('#ovRoot');
+  root.innerHTML = `<div class="ov on">${html}</div>`;
+  const ov = root.firstElementChild;
+  ov.addEventListener('click', e => { if (e.target === ov) closeOverlay(); });
+  ov.addEventListener('pointerdown', e => e.stopPropagation());
+}
+function closeOverlay() {
+  const root = $('#ovRoot');
+  if (root) root.innerHTML = '';
+}
+function isOverlayOpen() { return !!document.querySelector('#ovRoot .ov.on'); }
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 1600);
+}
+let hintTimer = null;
+function showHint(msg) {
+  const h = $('#hintLine');
+  if (!h) return;
+  h.textContent = msg;
+  h.classList.add('on');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => h.classList.remove('on'), 1500);
+}
+function popupOn(sel, text, cls) {
+  const fx = $('#fx');
+  if (!fx) return;
+  if (sel === '#avatar' && S.screen !== 'combat') return;
+  const el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+  let x = window.innerWidth / 2, y = window.innerHeight / 2;
+  if (el) {
+    const r = el.getBoundingClientRect();
+    x = r.left + r.width / 2;
+    y = r.top + r.height / 2;
+  }
+  const d = document.createElement('div');
+  d.className = 'pop ' + (cls || '');
+  d.textContent = text;
+  d.style.left = x + 'px';
+  d.style.top = y + 'px';
+  fx.appendChild(d);
+  setTimeout(() => d.remove(), 1000);
+}
+function hitEnemyFx(i) {
+  const el = document.querySelector(`.enemy[data-i="${i}"]`);
+  if (!el) return;
+  el.classList.remove('hit');
+  void el.offsetWidth;
+  el.classList.add('hit');
+  setTimeout(() => el.classList.remove('hit'), 330);
+  const spr = el.querySelector('.spr');
+  const fx = $('#fx');
+  if (spr && fx) {
+    const r = spr.getBoundingClientRect();
+    const s = document.createElement('div');
+    s.className = 'slash';
+    s.style.left = (r.left + r.width / 2) + 'px';
+    s.style.top = (r.top + r.height / 2) + 'px';
+    fx.appendChild(s);
+    setTimeout(() => s.remove(), 350);
+  }
+}
+let bannerTimer = null;
+function showBanner(text, sub) {
+  const b = $('#banner');
+  if (!b) return;
+  b.innerHTML = `${text}${sub ? `<small>${sub}</small>` : ''}`;
+  b.classList.remove('show');
+  void b.offsetWidth;
+  b.classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => b.classList.remove('show'), 1600);
+}
+
+/* ── 모달들 ───────────────────────────────────────────── */
+function groupedCards(arr) {
+  const m = new Map();
+  arr.forEach(x => {
+    const k = x.id + (x.up ? '+' : '');
+    if (!m.has(k)) m.set(k, { id: x.id, up: x.up, n: 0 });
+    m.get(k).n++;
+  });
+  return [...m.values()];
+}
+function openDeck(tab) {
+  tab = tab || 'deck';
+  const c = S.C;
+  let tabs = ['deck'];
+  if (c) tabs = ['deck', 'draw', 'discard'];
+  const cur = tabs.includes(tab) ? tab : 'deck';
+  let arr = S.run.deck, label = '덱';
+  if (cur === 'draw' && c) { arr = c.draw; label = '뽑을 더미'; }
+  if (cur === 'discard' && c) { arr = c.discard; label = '버린 더미'; }
+  const groups = groupedCards(arr);
+  const cards = groups.map(g => `<div style="position:relative">${cardHTML({ id: g.id, up: g.up, uid: 'v' + g.id + g.up }, { mini: true })}${g.n > 1 ? `<div style="position:absolute;right:-4px;top:-6px;background:#0b1022;border:1px solid #22d3ee;color:#a5f3fc;border-radius:8px;font-size:10px;font-weight:900;padding:1px 5px">×${g.n}</div>` : ''}</div>`).join('');
+  openOverlay(`
+    <div class="panel wide" style="position:relative">
+      <button class="modalclose" id="deckClose">✕</button>
+      <div class="ptitle">${label} · ${arr.length}장</div>
+      <div class="psub">${cur === 'deck' ? '이번 런에서 사용하는 카드 목록' : '전투 중인 더미'}</div>
+      <div class="decktabs">${tabs.map(t => `<button class="dtab ${cur === t ? 'on' : ''}" data-tab="${t}">${t === 'deck' ? '덱' : t === 'draw' ? '뽑을 더미' : '버린 더미'}</button>`).join('')}</div>
+      <div class="cardgrid">${cards || '<div style="color:#7c86ab;font-size:12px;padding:20px">비어 있음</div>'}</div>
+      <div class="pact"><button class="btn ghost" id="deckClose2">닫기</button></div>
+    </div>`);
+  const close = () => closeOverlay();
+  const c1 = $('#deckClose'); if (c1) c1.onclick = close;
+  const c2 = $('#deckClose2'); if (c2) c2.onclick = close;
+  $$('.dtab').forEach(b => b.onclick = () => openDeck(b.dataset.tab));
+}
+function openRelics() {
+  if (!S.run) return;
+  const rows = S.run.relics.length
+    ? S.run.relics.map(k => `<div class="relrow"><span class="ic">${ico(RELICS[k].icon)}</span><div><b>${RELICS[k].name}</b><span>${RELICS[k].desc}</span></div></div>`).join('')
+    : '<div style="color:#7c86ab;font-size:12px;text-align:center;padding:16px">아직 유물이 없다</div>';
+  openOverlay(`
+    <div class="panel" style="position:relative">
+      <button class="modalclose" id="relClose">✕</button>
+      <div class="ptitle">유물 ${S.run.relics.length}개</div>
+      <div class="psub">유물은 런이 끝날 때까지 계속 효과를 준다.</div>
+      ${rows}
+      <div class="pact"><button class="btn ghost" id="relClose2">닫기</button></div>
+    </div>`);
+  const c1 = $('#relClose'); if (c1) c1.onclick = closeOverlay;
+  const c2 = $('#relClose2'); if (c2) c2.onclick = closeOverlay;
+}
+function openRecords() {
+  openOverlay(`
+    <div class="panel">
+      <div class="ptitle">기록 · 도움말</div>
+      <div class="statlist">
+        <div class="srow"><span>클리어</span><b>${REC.clears || 0}회</b></div>
+        <div class="srow"><span>최고 층</span><b>${REC.bestFloor || 0}</b></div>
+        <div class="srow"><span>도전</span><b>${REC.runs || 0}회</b></div>
+      </div>
+      <div class="psub" style="text-align:left;line-height:1.8;margin-top:8px">
+        · 카드를 <b>끌어</b> 적에게 놓거나, <b>눌러서</b> 사용하세요.<br>· 모바일에서는 카드를 <b>길게 누르면</b> 크게 볼 수 있어요.<br>
+        · 적 머리 위 <b>의도</b>를 보고 방어/공격을 고르세요.<br>
+        · 3개 구역, 21개 노드를 지나 보스를 쓰러뜨리면 클리어.<br>
+        · <b>M</b> 음소거 · <b>R</b> 새 런 · <b>ESC</b> 닫기 · <b>Enter</b> 턴 종료
+      </div>
+      <div class="pact"><button class="btn primary" id="recClose">닫기</button></div>
+    </div>`);
+  const b = $('#recClose'); if (b) b.onclick = closeOverlay;
+}
+function openMenu() {
+  const on = AU.on;
+  openOverlay(`
+    <div class="panel">
+      <div class="ptitle">메뉴</div>
+      <div class="choicelist">
+        <button class="choice" id="mMusic"><b>소리 ${on ? '끄기' : '켜기'}</b><small>효과음 (M)</small></button>
+        <button class="choice" id="mDeck"><b>덱 보기</b><small>현재 덱 ${S.run ? S.run.deck.length : 0}장</small></button>
+        <button class="choice" id="mRelic"><b>유물 보기</b><small>${S.run ? S.run.relics.length : 0}개</small></button>
+        <button class="choice" id="mRestart"><b>새 런</b><small>현재 진행은 사라집니다 (R)</small></button>
+        <button class="choice" id="mTitle"><b>타이틀로</b><small>런을 포기하고 처음으로</small></button>
+      </div>
+      <div class="pact"><button class="btn ghost" id="mClose">닫기</button></div>
+    </div>`);
+  $('#mMusic').onclick = () => { toggleMute(); openMenu(); };
+  $('#mDeck').onclick = () => openDeck('deck');
+  $('#mRelic').onclick = () => openRelics();
+  $('#mRestart').onclick = () => confirmBox('새 런을 시작할까요?', '현재 진행 중인 런은 사라집니다.', () => startRun());
+  $('#mTitle').onclick = () => confirmBox('타이틀로 돌아갈까요?', '현재 런을 포기하게 됩니다.', () => toTitle());
+  $('#mClose').onclick = closeOverlay;
+}
+function confirmBox(title, sub, onYes) {
+  openOverlay(`
+    <div class="panel" style="max-width:380px">
+      <div class="ptitle">${title}</div>
+      <div class="psub">${sub || ''}</div>
+      <div class="pact">
+        <button class="btn ghost" id="cfNo">취소</button>
+        <button class="btn magenta" id="cfYes">확인</button>
+      </div>
+    </div>`);
+  $('#cfNo').onclick = closeOverlay;
+  $('#cfYes').onclick = () => { closeOverlay(); onYes(); };
+}
+function toggleMute() {
+  AU.on = !AU.on;
+  const t = AU.on ? '♪' : '✕';
+  ['#mapMute', '#cMute'].forEach(s => { const el = $(s); if (el) el.textContent = t; });
+  toast(AU.on ? '소리 켜짐' : '소리 꺼짐');
+}
+
+/* ── 타이틀 ───────────────────────────────────────────── */
+function updateTitleStats() {
+  const a = $('#tClears'), b = $('#tBest'), c = $('#tRuns');
+  if (a) a.textContent = REC.clears || 0;
+  if (b) b.textContent = REC.bestFloor || 0;
+  if (c) c.textContent = REC.runs || 0;
+}
+function renderTitleFan() {
+  const fan = $('#titleFan');
+  if (!fan) return;
+  const demo = ['strike', 'guard', 'nova', 'aegis', 'slash'];
+  fan.innerHTML = demo.map((id, i) => {
+    const r = CARDS[id].rarity;
+    return `<div class="card" data-r="${r}" style="color:${RARITY_ACCENT[r]};--bx:${(i - 2) * 50}px;--by:${Math.abs(i - 2) * 9}px;--rot:${(i - 2) * 11}deg;--sc:.94;opacity:.9">
+      <div class="cost">${CARDS[id].cost}</div>
+      <div class="art">${ico(CARDS[id].art)}</div>
+      <div class="cname">${CARDS[id].name}</div>
+      <div class="ctype">${TYPE_LABEL[CARDS[id].type]}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── 배경 ─────────────────────────────────────────────── */
+function initBG() {
+  const cv = $('#bg');
+  if (!cv) return;
+  const g = cv.getContext('2d');
+  let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+  let parts = [];
+  const resize = () => {
+    const r = cv.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(56, (W * H) / 18000));
+    parts = [];
+    for (let i = 0; i < n; i++) {
+      parts.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.16, vy: -0.1 - Math.random() * 0.32,
+        r: 0.6 + Math.random() * 1.9,
+        c: Math.random() < 0.55 ? '34,211,238' : Math.random() < 0.6 ? '168,85,247' : '251,113,133',
+        a: 0.12 + Math.random() * 0.4
+      });
+    }
+  };
+  resize();
+  window.addEventListener('resize', () => { resize(); renderMap(); });
+  let t = 0;
+  function frame() {
+    t += 0.006;
+    g.clearRect(0, 0, W, H);
+    // 그리드
+    g.strokeStyle = 'rgba(90,120,220,.05)';
+    g.lineWidth = 1;
+    const gs = 46;
+    for (let x = ((t * 8) % gs); x < W; x += gs) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 0; y < H; y += gs) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+      if (p.x < -8) p.x = W + 8;
+      if (p.x > W + 8) p.x = -8;
+      g.beginPath();
+      g.arc(p.x, p.y, p.r, 0, 6.2832);
+      g.fillStyle = `rgba(${p.c},${p.a})`;
+      g.shadowColor = `rgba(${p.c},.8)`;
+      g.shadowBlur = 8;
+      g.fill();
+    }
+    g.shadowBlur = 0;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ── 키 · 초기화 ──────────────────────────────────────── */
+function initGame() {
+  loadRec();
+  updateTitleStats();
+  renderTitleFan();
+  initBG();
+  const av = $('#avatar');
+  if (av) av.innerHTML = spriteSVG('avatar', '#22d3ee');
+
+  $('#btnNewRun').onclick = () => { AU.init(); AU.play('click'); startRun(); };
+  $('#btnRecords').onclick = () => { AU.play('click'); openRecords(); };
+  [['#mapDeckBtn', () => openDeck('deck')], ['#cDeckBtn', () => openDeck('deck')],
+   ['#mapRelicBtn', () => openRelics()], ['#cRelicBtn', () => openRelics()],
+   ['#mapMute', toggleMute], ['#cMute', toggleMute],
+   ['#mapMenu', openMenu], ['#cMenu', openMenu],
+   ['#pileDraw', () => openDeck('draw')], ['#pileDiscard', () => openDeck('discard')]
+  ].forEach(([sel, fn]) => { const el = $(sel); if (el) el.onclick = fn; });
+  const et = $('#endTurn');
+  if (et) et.onclick = () => endTurn();
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'm' || e.key === 'M') { toggleMute(); }
+    else if (e.key === 'Escape') { if (isOverlayOpen()) closeOverlay(); }
+    else if (e.key === 'Enter') {
+      if (isOverlayOpen()) return;
+      if (S.screen === 'combat' && S.C && !S.C.busy && !S.C.over) endTurn();
+    } else if (e.key === 'r' || e.key === 'R') {
+      if (isOverlayOpen()) return;
+      if (S.run) confirmBox('새 런을 시작할까요?', '현재 런을 포기하게 됩니다.', () => startRun());
+      else startRun();
+    }
+  });
+  // 테스트/디버그용 읽기 전용 상태
+  window.__ncdState = () => ({
+    screen: S.screen,
+    started: !!(S.C && S.C.started),
+    busy: !!(S.C && S.C.busy),
+    over: !!(S.C && S.C.over),
+    turn: S.C ? S.C.turn : 0,
+    energy: S.C ? S.C.energy : 0,
+    block: S.C ? S.C.block : 0,
+    hand: S.C ? S.C.hand.map(c => ({ id: c.id, up: c.up, uid: c.uid, cost: CARDS[c.id].cost, type: CARDS[c.id].type, target: CARDS[c.id].target })) : [],
+    draw: S.C ? S.C.draw.length : 0,
+    discard: S.C ? S.C.discard.length : 0,
+    enemies: S.C ? S.C.enemies.map(e => ({ name: e.name, hp: e.hp, max: e.maxHp, block: e.block, intent: e.intent, status: e.status })) : [],
+    hp: S.run ? S.run.hp : 0,
+    maxHp: S.run ? S.run.maxHp : 0,
+    gold: S.run ? S.run.gold : 0,
+    act: S.run ? S.run.act : 0,
+    row: S.run ? S.run.row : -1,
+    avail: S.run ? S.run.avail.slice() : [],
+    node: S.run && S.run.node ? S.run.node.type : null,
+    deck: S.run ? S.run.deck.length : 0,
+    relics: S.run ? S.run.relics.slice() : [],
+    overlay: isOverlayOpen(),
+    map: S.run && S.run.map ? S.run.map.rows.map(r => r.map(n => ({ id: n.id, type: n.type, next: n.next.slice(), visited: n.visited }))) : []
+  });
+  showScreen('title');
+}
+initGame();
+</script>
+</body>
+</html>
