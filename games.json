@@ -3,6 +3,17 @@
   "tagline": "들어오면 바로 플레이. 게임은 계속 늘어납니다.",
   "games": [
     {
+      "id": "hwayong",
+      "title": "화룡의 둥지",
+      "entry": "game/hwayong/index.html",
+      "cover": "assets/covers/hwayong.jpg",
+      "genre": "액션",
+      "players": "1인 (4인 협동 준비)",
+      "controls": "이동 방향키/WASD · Z 공격 · X 점프(잡기 후 던지기) · C 특수 · V 줍기 · Tab 장비 · 1 사용 · 5 동전 · Enter 시작 · P 일시정지 · 모바일 D-Pad+공격/점프/특수",
+      "blurb": "90년대 오락실 벨트스크롤 향수. 전사·성직자·드워프·엘프·마법사 5클래스로 성문·성벽·폐허 마을·뼈 동굴을 지나 화룡의 둥지까지. 코인·컨티뉴, 웨이브→보스, 상점 구매/판매, 8칸 장비와 부서지는 장신구, 1% 전설 드랍, 마지막엔 원근이 바뀌는 용 보스전.",
+      "featured": true
+    },
+    {
       "id": "neonbeat",
       "title": "네온 비트 러시",
       "entry": "game/neonbeat/index.html",
