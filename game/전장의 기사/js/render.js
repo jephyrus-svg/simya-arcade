@@ -27,17 +27,96 @@ Game.loadSprites = function () {
 Game.Render = {
   draw: function (state, canvas, ctx) {
     const T = Game.TILE;
-    canvas.width = Game.COLS * T;
-    canvas.height = Game.ROWS * T;
+    const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    const wantW = Math.round(Game.COLS * T * dpr);
+    const wantH = Math.round(Game.ROWS * T * dpr);
+    if (canvas.width !== wantW || canvas.height !== wantH) {
+      canvas.width = wantW;
+      canvas.height = wantH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
     Game.TIME += 1;
 
+    const sh = state.shake || 0;
+    if (sh > 0.4) {
+      ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+      state.shake = sh * 0.86;
+    } else {
+      state.shake = 0;
+    }
+
+    ctx.fillStyle = "#0d0b14";
+    ctx.fillRect(0, 0, Game.COLS * T, Game.ROWS * T);
     this.drawTiles(state, ctx, T);
     this.drawOverlays(state, ctx, T);
     this.drawUnits(state, ctx, T);
+    this.drawFx(state, ctx, T);
     this.drawCursor(state, ctx, T);
     this.drawPopups(state, ctx, T);
-    this.drawPhaseBanner(state, ctx, canvas);
+    this.drawPhaseBanner(state, ctx, { width: Game.COLS * T, height: Game.ROWS * T });
+  },
+
+  drawFx: function (state, ctx, T) {
+    const list = state.hitFx || [];
+    for (let i = list.length - 1; i >= 0; i--) {
+      const f = list[i];
+      f.t -= 0.055;
+      if (f.t <= 0) {
+        list.splice(i, 1);
+        continue;
+      }
+      const cx = f.x * T + T / 2;
+      const cy = f.y * T + T / 2;
+      const p = 1 - f.t;
+      if (f.kind === "hit") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,140,130," + f.t.toFixed(3) + ")";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 20 + p * 10, cy - 20);
+        ctx.lineTo(cx + 20 - p * 10, cy + 20);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + 16, cy - 20);
+        ctx.lineTo(cx - 16, cy + 20);
+        ctx.strokeStyle = "rgba(255,220,190," + (f.t * 0.7).toFixed(3) + ")";
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8 + p * 28, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,230,200," + (f.t * 0.8).toFixed(3) + ")";
+        ctx.stroke();
+        ctx.restore();
+      } else if (f.kind === "down") {
+        ctx.save();
+        for (let k = 0; k < 7; k++) {
+          const a = k * 0.9;
+          ctx.fillStyle = "rgba(255,200,120," + (f.t * 0.8).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * (10 + p * 30), cy + Math.sin(a) * (10 + p * 30), 3.2 * f.t, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (f.kind === "heal") {
+        ctx.save();
+        for (let k = 0; k < 6; k++) {
+          const a = k * 1.25 + p * 2;
+          ctx.fillStyle = "rgba(130,255,175," + f.t.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * (14 + p * 18), cy - p * 24 + Math.sin(a) * 10, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (f.kind === "level") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,227,120," + f.t.toFixed(3) + ")";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 10 + p * 36, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
   },
 
   hash: function (x, y) {
@@ -52,49 +131,123 @@ Game.Render = {
         const t = Game.TERRAIN[ch];
         const px = x * T;
         const py = y * T;
-        const alt = this.hash(x, y) > 2;
-        ctx.fillStyle = alt ? t.fill2 : t.fill;
+        const h = this.hash(x, y);
+        ctx.fillStyle = (x + y) % 2 === 0 ? t.fill : t.fill2;
         ctx.fillRect(px, py, T, T);
 
         if (ch === "." || ch === "F") {
           ctx.fillStyle = "rgba(255,255,255,0.05)";
-          ctx.fillRect(px + 4 + (this.hash(x, y) % 8), py + 6, 3, 3);
-          ctx.fillRect(px + 20, py + 28, 2, 2);
+          ctx.fillRect(px + ((x * 13) % 30) + 6, py + ((y * 17) % 26) + 8, 10, 2);
+          ctx.fillRect(px + ((x * 7) % 26) + 14, py + ((y * 11) % 20) + 30, 8, 2);
+          if (h > 3) {
+            ctx.fillStyle = "rgba(255,255,255,0.10)";
+            ctx.fillRect(px + 12, py + 34, 2, 5);
+            ctx.fillRect(px + 16, py + 32, 2, 7);
+            ctx.fillRect(px + 20, py + 36, 2, 3);
+          }
+          if (h === 0) {
+            ctx.fillStyle = "rgba(255,242,150,0.55)";
+            ctx.fillRect(px + 35, py + 15, 3, 3);
+            ctx.fillStyle = "rgba(255,255,255,0.3)";
+            ctx.fillRect(px + 34, py + 14, 1, 1);
+          }
+          if (h === 2) {
+            ctx.fillStyle = "rgba(120,200,255,0.35)";
+            ctx.fillRect(px + 22, py + 40, 3, 3);
+          }
         }
         if (ch === "W") {
-          ctx.fillStyle = "rgba(180,220,255,0.18)";
-          const wiggle = Math.sin((Game.TIME + x * 8 + y * 5) / 18) * 3;
-          ctx.fillRect(px + 8, py + 20 + wiggle, T - 16, 3);
+          const wig = Math.sin((Game.TIME + x * 8 + y * 5) / 18) * 3;
+          ctx.fillStyle = "rgba(190,225,255,0.16)";
+          ctx.fillRect(px + 6, py + 16 + wig, T - 12, 2);
+          ctx.fillRect(px + 12, py + 34 - wig, T - 22, 2);
+          ctx.fillStyle = "rgba(255,255,255,0.12)";
+          ctx.fillRect(px + 20, py + 7 + wig, 9, 1);
         }
         if (ch === "F") {
           this.drawTree(ctx, px, py, T);
         }
         if (ch === "M") {
-          ctx.fillStyle = "#c4b8a4";
+          ctx.fillStyle = "rgba(0,0,0,0.18)";
           ctx.beginPath();
-          ctx.moveTo(px + T / 2, py + 8);
-          ctx.lineTo(px + T - 8, py + T - 10);
-          ctx.lineTo(px + 8, py + T - 10);
+          ctx.moveTo(px + T / 2 + 3, py + 9);
+          ctx.lineTo(px + T - 4, py + T - 6);
+          ctx.lineTo(px + 14, py + T - 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#a8957d";
+          ctx.beginPath();
+          ctx.moveTo(px + T / 2, py + 6);
+          ctx.lineTo(px + T - 7, py + T - 8);
+          ctx.lineTo(px + 7, py + T - 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#e4dccb";
+          ctx.beginPath();
+          ctx.moveTo(px + T / 2, py + 6);
+          ctx.lineTo(px + T / 2 + 9, py + 19);
+          ctx.lineTo(px + T / 2 - 9, py + 19);
+          ctx.closePath();
           ctx.fill();
         }
         if (ch === "H") {
-          ctx.strokeStyle = "#f0d48a";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(px + 8, py + 8, T - 16, T - 16);
+          ctx.fillStyle = "#c99a52";
+          ctx.fillRect(px + 8, py + 12, T - 16, T - 20);
+          ctx.fillStyle = "#8f6e38";
+          ctx.fillRect(px + 8, py + 12, T - 16, 5);
+          for (let k = 0; k < 3; k++) {
+            ctx.fillRect(px + 10 + k * 12, py + 5, 7, 8);
+          }
+          ctx.fillStyle = "#ffe9a8";
+          ctx.fillRect(px + T / 2 - 1, py + 20, 2, 14);
+          ctx.fillStyle = "#e04a4a";
+          ctx.beginPath();
+          ctx.moveTo(px + T / 2 + 1, py + 20);
+          ctx.lineTo(px + T / 2 + 12, py + 25);
+          ctx.lineTo(px + T / 2 + 1, py + 30);
+          ctx.closePath();
+          ctx.fill();
         }
         if (ch === "=") {
           ctx.fillStyle = "#6a4e32";
-          ctx.fillRect(px, py + 10, T, 3);
-          ctx.fillRect(px, py + T - 13, T, 3);
+          ctx.fillRect(px, py + 9, T, 4);
+          ctx.fillRect(px, py + T - 15, T, 4);
+          ctx.fillStyle = "rgba(255,255,255,0.10)";
+          for (let k = 0; k < 4; k++) ctx.fillRect(px + 4 + k * 13, py + 14, 2, T - 30);
+        }
+        if (ch === "R") {
+          ctx.fillStyle = "rgba(0,0,0,0.18)";
+          ctx.fillRect(px + 10, py + T - 20, 16, 14);
+          ctx.fillStyle = "#a3968a";
+          ctx.fillRect(px + 12, py + 16, 8, 26);
+          ctx.fillStyle = "#8b7d70";
+          ctx.fillRect(px + 30, py + 28, 11, 14);
+          ctx.fillStyle = "rgba(255,255,255,0.12)";
+          ctx.fillRect(px + 12, py + 16, 8, 3);
+        }
+        if (ch === "C") {
+          ctx.fillStyle = "#6d687c";
+          ctx.fillRect(px, py + 6, T, T - 6);
+          ctx.fillStyle = "#8b86a0";
+          for (let k = 0; k < 4; k++) ctx.fillRect(px + 3 + k * 13, py, 8, 8);
+          ctx.fillStyle = "rgba(0,0,0,0.2)";
+          for (let k = 0; k < 2; k++) ctx.fillRect(px + 8 + k * 24, py + 14, 12, 10);
         }
         if (ch === "#") {
           ctx.fillStyle = "#15121c";
           ctx.fillRect(px, py, T, T);
           ctx.fillStyle = "#3a3448";
           ctx.fillRect(px + 1, py + 1, T - 2, T - 2);
+          ctx.fillStyle = "#2b2536";
+          for (let by = 0; by < 3; by++) {
+            const off = by % 2 ? 9 : 0;
+            for (let bx = -1; bx < 3; bx++) {
+              ctx.fillRect(px + 3 + bx * 17 + off, py + 3 + by * 17, 13, 12);
+            }
+          }
         }
 
-        ctx.strokeStyle = "rgba(0,0,0,0.18)";
+        ctx.strokeStyle = "rgba(0,0,0,0.16)";
         ctx.lineWidth = 1;
         ctx.strokeRect(px + 0.5, py + 0.5, T - 1, T - 1);
       }
@@ -250,13 +403,28 @@ Game.Render = {
   },
 
   drawPhaseBanner: function (state, ctx, canvas) {
-    if (state.phase !== "enemy" && !state.busy) return;
     if (state.phase !== "enemy") return;
-    ctx.fillStyle = "rgba(80,20,20,0.55)";
-    ctx.fillRect(0, canvas.height / 2 - 22, canvas.width, 44);
-    ctx.fillStyle = "#ffd0d0";
-    ctx.font = "bold 18px 'Galmuri11', sans-serif";
+    const pulse = 0.42 + 0.12 * Math.sin(Game.TIME / 6);
+    const g = ctx.createLinearGradient(0, 0, canvas.width, 0);
+    g.addColorStop(0, "rgba(90,20,24,0)");
+    g.addColorStop(0.5, "rgba(120,26,30," + pulse + ")");
+    g.addColorStop(1, "rgba(90,20,24,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, canvas.height / 2 - 26, canvas.width, 52);
+    ctx.strokeStyle = "rgba(255,120,120,0.5)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height / 2 - 26);
+    ctx.lineTo(canvas.width, canvas.height / 2 - 26);
+    ctx.moveTo(0, canvas.height / 2 + 26);
+    ctx.lineTo(canvas.width, canvas.height / 2 + 26);
+    ctx.stroke();
+    ctx.fillStyle = "#ffd7d7";
+    ctx.font = "bold 20px 'Galmuri11', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("적 페이즈", canvas.width / 2, canvas.height / 2 + 6);
+    ctx.shadowColor = "#ff5a5a";
+    ctx.shadowBlur = 10;
+    ctx.fillText("적 페이즈", canvas.width / 2, canvas.height / 2 + 7);
+    ctx.shadowBlur = 0;
   },
 };

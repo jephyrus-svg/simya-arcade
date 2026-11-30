@@ -6,8 +6,16 @@ Game.Battle = {
   },
 
   startGame: function () {
+    let saved = "normal";
+    try {
+      saved = localStorage.getItem(Game.DIFF_KEY) || "normal";
+    } catch (e) {}
+    if (!Game.DIFFICULTY[saved]) saved = "normal";
     return {
       screen: "title",
+      diff: saved,
+      hitFx: [],
+      shake: 0,
       stageIndex: 0,
       party: this.newParty(),
       snapshot: null,
@@ -43,6 +51,8 @@ Game.Battle = {
     state.result = null;
     state.turn = 1;
     state.popups = [];
+    state.hitFx = [];
+    state.shake = 0;
     state.log = [stage.title];
     this.log(state, stage.blurb);
 
@@ -61,8 +71,9 @@ Game.Battle = {
       hero.acted = false;
       units.push(hero);
     });
+    const dscale = Game.getDifficulty(state.diff);
     stage.enemies.forEach(function (e, i) {
-      units.push(Game.makeEnemy(e.kind, e.x, e.y, i, index));
+      units.push(Game.makeEnemy(e.kind, e.x, e.y, i, index, { hp: dscale.enemyHp, atk: dscale.enemyAtk }));
     });
     state.units = units;
     state.cursor = { x: units[0].x, y: units[0].y };
@@ -96,6 +107,20 @@ Game.Battle = {
 
   popup: function (state, x, y, text, color) {
     state.popups.push({ x: x, y: y, text: text, color: color || "#fff", life: 0 });
+  },
+
+  fx: function (state, x, y, kind) {
+    state.hitFx = state.hitFx || [];
+    state.hitFx.push({ x: x, y: y, kind: kind || "hit", t: 1 });
+    if (state.hitFx.length > 24) state.hitFx.shift();
+  },
+
+  setDifficulty: function (state, key) {
+    if (!Game.DIFFICULTY[key]) return;
+    state.diff = key;
+    try {
+      localStorage.setItem(Game.DIFF_KEY, key);
+    } catch (e) {}
   },
 
   damage: function (state, attacker, defender) {
@@ -134,9 +159,20 @@ Game.Battle = {
       if (job.primary === "mag") unit.mag += 1;
       else unit.atk += 1;
       if (unit.level % 2 === 0) unit.def += 1;
+      if (Game.Sfx) Game.Sfx.levelup();
+      this.fx(state, unit.x, unit.y, "level");
       this.log(state, unit.name + " 레벨 " + unit.level + "!");
       this.popup(state, unit.x, unit.y, "Lv" + unit.level, "#ffe27a");
     }
+  },
+
+  // 한국어 조사 선택: 마지막 글자의 받침 유무
+  josa: function (name, withFinal, withoutFinal) {
+    const t = String(name || "").replace(/[0-9!~.,\s]/g, "");
+    if (!t.length) return withoutFinal;
+    const code = t.charCodeAt(t.length - 1);
+    if (code < 0xac00 || code > 0xd7a3) return withFinal;
+    return (code - 0xac00) % 28 === 0 ? withoutFinal : withFinal;
   },
 
   applyAttack: function (state, attackerId, targetId) {
@@ -145,12 +181,17 @@ Game.Battle = {
     if (!attacker || !target || attacker.hp <= 0 || target.hp <= 0) return;
     const dmg = this.damage(state, attacker, target);
     target.hp = Math.max(0, target.hp - dmg);
+    this.fx(state, target.x, target.y, "hit");
+    state.shake = Math.min(12, (state.shake || 0) + (attacker.team === "player" ? 7 : 9));
+    if (Game.Sfx) Game.Sfx.hit();
     this.popup(state, target.x, target.y, "-" + dmg, "#ff6b6b");
     this.log(state, attacker.name + "의 공격! " + target.name + "에게 " + dmg + " 데미지");
     if (target.hp <= 0) {
       target.hp = 0;
-      this.log(state, target.name + "을(를) 쓰러뜨렸다.");
+      this.log(state, target.name + this.josa(target.name, "을", "를") + " 쓰러뜨렸다.");
       this.popup(state, target.x, target.y, "쓰러짐", "#ffd56a");
+      this.fx(state, target.x, target.y, "down");
+      if (Game.Sfx) Game.Sfx.attack();
       const bounty = target.bounty || 40;
       this.gainExp(state, attacker, bounty);
     } else {
@@ -161,7 +202,8 @@ Game.Battle = {
         this.popup(state, attacker.x, attacker.y, "-" + cdmg, "#ffb347");
         this.log(state, target.name + "의 반격! " + cdmg + " 데미지");
         if (attacker.hp <= 0) {
-          this.log(state, attacker.name + "이(가) 쓰러졌다.");
+          this.log(state, attacker.name + this.josa(attacker.name, "이", "가") + " 쓰러졌다.");
+          this.fx(state, attacker.x, attacker.y, "down");
           if (target.team === "player") this.gainExp(state, target, attacker.bounty || 40);
         }
       }
@@ -179,6 +221,8 @@ Game.Battle = {
     target.hp = Math.min(target.maxHp, target.hp + amt);
     const got = target.hp - before;
     this.popup(state, target.x, target.y, "+" + got, "#6bff9a");
+    this.fx(state, target.x, target.y, "heal");
+    if (Game.Sfx) Game.Sfx.heal();
     this.log(state, healer.name + "의 치료! " + target.name + " HP +" + got);
     this.gainExp(state, healer, 10);
     healer.acted = true;
@@ -197,12 +241,14 @@ Game.Battle = {
       const got = unit.hp - before;
       if (got > 0) {
         this.popup(state, unit.x, unit.y, "+" + got, "#9ad0ff");
-        this.log(state, unit.name + "은(는) " + t.name + "에서 회복. HP +" + got);
+        this.fx(state, unit.x, unit.y, "heal");
+        if (Game.Sfx) Game.Sfx.heal();
+        this.log(state, unit.name + this.josa(unit.name, "은", "는") + " " + t.name + "에서 회복. HP +" + got);
       } else {
-        this.log(state, unit.name + "은(는) 대기했다.");
+        this.log(state, unit.name + this.josa(unit.name, "은", "는") + " 대기했다.");
       }
     } else {
-      this.log(state, unit.name + "은(는) 대기했다.");
+      this.log(state, unit.name + this.josa(unit.name, "은", "는") + " 대기했다.");
     }
     unit.acted = true;
     this.clearSelect(state);
@@ -305,12 +351,14 @@ Game.Battle = {
       if (u.hp > 0) u.acted = false;
     });
     this.clearSelect(state);
+    if (Game.Sfx) Game.Sfx.turn();
     this.log(state, "아군 페이즈");
   },
 
   startEnemyPhase: function (state) {
     state.phase = "enemy";
     this.clearSelect(state);
+    if (Game.Sfx) Game.Sfx.phase();
     this.log(state, "적 페이즈");
   },
 

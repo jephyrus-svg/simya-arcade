@@ -7,6 +7,17 @@ Game.EXP_MAX = 100;
 Game.LEVEL_CAP = 10;
 Game.ALLOC_POINTS = 3;
 
+// 난이도 — 적 체력·공격 배율과 경험치 보상을 바꾼다.
+Game.DIFFICULTY = {
+  easy: { key: "easy", label: "쉬움", enemyHp: 0.75, enemyAtk: 0.75, exp: 1.25, hint: "적 체력·공격 25% 약화 · 경험치 25% 증가" },
+  normal: { key: "normal", label: "보통", enemyHp: 1, enemyAtk: 1, exp: 1, hint: "표준 난이도" },
+  hard: { key: "hard", label: "어려움", enemyHp: 1.3, enemyAtk: 1.3, exp: 0.85, hint: "적 체력·공격 30% 강화 · 경험치 15% 감소" }
+};
+Game.DIFF_KEY = "simya-knight-difficulty-v1";
+Game.getDifficulty = function (key) {
+  return Game.DIFFICULTY[key] || Game.DIFFICULTY.normal;
+};
+
 Game.TERRAIN = {
   ".": { name: "초원", cost: 1, def: 0, rest: 0, flyOnly: false, wall: false, cavalryBlock: false, fill: "#4e8f3e", fill2: "#3f7a32" },
   F: { name: "숲", cost: 2, def: 1, rest: 0, flyOnly: false, wall: false, cavalryBlock: false, fill: "#2d6a34", fill2: "#24582b" },
@@ -42,6 +53,10 @@ Game.ENEMIES = {
   spear: { name: "창병", sprite: "spear", hp: 18, atk: 8, def: 6, mag: 0, res: 3, mov: 4, rng: 1, minRng: 1, magic: false, fly: false, cavalry: false, vsFlyer: false, vsCavalry: true, exp: 52 },
   archer: { name: "궁수", sprite: "archer", hp: 12, atk: 8, def: 2, mag: 0, res: 2, mov: 4, rng: 2, minRng: 2, magic: false, fly: false, cavalry: false, vsFlyer: true, vsCavalry: false, exp: 52 },
   boss: { name: "흑기사", sprite: "boss", hp: 50, atk: 13, def: 8, mag: 4, res: 6, mov: 6, rng: 1, minRng: 1, magic: false, fly: false, cavalry: true, vsFlyer: false, vsCavalry: false, exp: 120 },
+  orc: { name: "오크 전사", sprite: "goblin", hp: 26, atk: 10, def: 5, mag: 0, res: 2, mov: 4, rng: 1, minRng: 1, magic: false, fly: false, cavalry: false, vsFlyer: false, vsCavalry: false, exp: 64 },
+  shaman: { name: "주술사", sprite: "mage", hp: 18, atk: 4, def: 3, mag: 12, res: 7, mov: 4, rng: 2, minRng: 1, magic: true, fly: false, cavalry: false, vsFlyer: false, vsCavalry: false, exp: 72 },
+  wraith: { name: "망령", sprite: "wolf", hp: 20, atk: 11, def: 2, mag: 0, res: 6, mov: 6, rng: 1, minRng: 1, magic: false, fly: true, cavalry: false, vsFlyer: false, vsCavalry: false, exp: 76 },
+  warlord: { name: "흑기사단장", sprite: "boss", hp: 64, atk: 14, def: 9, mag: 6, res: 7, mov: 6, rng: 1, minRng: 1, magic: false, fly: false, cavalry: true, vsFlyer: false, vsCavalry: false, exp: 180 }
 };
 
 Game.parseMap = function (raw) {
@@ -219,6 +234,90 @@ WWW===WWWWWW
 ############
 `),
   },
+  {
+    id: 6,
+    name: "성벽",
+    title: "제6장 부서진 성벽",
+    blurb: "성벽 위 궁수가 내려다본다. 용기사로 성벽 뒤를 찌른다.",
+    allySpawns: [[0, 9], [1, 9], [2, 9], [3, 9], [4, 9]],
+    enemies: [
+      { kind: "archer", x: 2, y: 3 },
+      { kind: "archer", x: 9, y: 3 },
+      { kind: "spear", x: 1, y: 4 },
+      { kind: "spear", x: 10, y: 4 },
+      { kind: "goblin", x: 5, y: 8 },
+      { kind: "wolf", x: 7, y: 7 },
+      { kind: "orc", x: 10, y: 8 }
+    ],
+    map: Game.parseMap(`
+....MM..MM..
+..####..####
+............
+..HH....HH..
+............
+....####....
+............
+.FF......FF.
+............
+............
+`)
+  },
+  {
+    id: 7,
+    name: "회랑",
+    title: "제7장 폐성의 회랑",
+    blurb: "주술사는 사거리 2에서 마법을 쓴다. 붙기 전에 끊어라.",
+    allySpawns: [[0, 9], [1, 9], [2, 9], [3, 9], [4, 9]],
+    enemies: [
+      { kind: "shaman", x: 10, y: 1 },
+      { kind: "shaman", x: 1, y: 8 },
+      { kind: "spear", x: 6, y: 3 },
+      { kind: "spear", x: 5, y: 6 },
+      { kind: "archer", x: 10, y: 6 },
+      { kind: "wraith", x: 6, y: 8 },
+      { kind: "orc", x: 7, y: 5 }
+    ],
+    map: Game.parseMap(`
+##........##
+#..RR..RR..#
+............
+..##....##..
+..##....##..
+............
+#..RR..RR..#
+............
+..HH....HH..
+............
+`)
+  },
+  {
+    id: 8,
+    name: "왕좌",
+    title: "제8장 왕좌의 방",
+    blurb: "흑기사단장이 기다린다. 요새를 차지하고 한 명씩 끊어라.",
+    allySpawns: [[1, 8], [2, 8], [3, 8], [4, 8], [5, 8]],
+    enemies: [
+      { kind: "warlord", x: 6, y: 2 },
+      { kind: "archer", x: 2, y: 3 },
+      { kind: "archer", x: 9, y: 3 },
+      { kind: "spear", x: 3, y: 5 },
+      { kind: "spear", x: 8, y: 5 },
+      { kind: "orc", x: 5, y: 1 },
+      { kind: "orc", x: 7, y: 1 }
+    ],
+    map: Game.parseMap(`
+############
+#..........#
+#..........#
+#..H....H..#
+#..........#
+#...CCCC...#
+#..........#
+#..H....H..#
+#..........#
+############
+`)
+  }
 ];
 
 Game.makeHero = function (template) {
@@ -255,9 +354,12 @@ Game.makeHero = function (template) {
   };
 };
 
-Game.makeEnemy = function (kind, x, y, index, stageIndex) {
+Game.makeEnemy = function (kind, x, y, index, stageIndex, scale) {
   const base = Game.ENEMIES[kind];
   const bump = stageIndex;
+  const hpMul = scale && scale.hp ? scale.hp : 1;
+  const atkMul = scale && scale.atk ? scale.atk : 1;
+  const hp = Math.max(1, Math.round((base.hp + bump * 2) * hpMul));
   return {
     id: "e-" + index,
     name: base.name,
@@ -265,9 +367,9 @@ Game.makeEnemy = function (kind, x, y, index, stageIndex) {
     jobName: base.name,
     sprite: base.sprite,
     team: "enemy",
-    hp: base.hp + bump * 2,
-    maxHp: base.hp + bump * 2,
-    atk: base.atk + Math.floor(bump / 2),
+    hp: hp,
+    maxHp: hp,
+    atk: Math.max(1, Math.round((base.atk + Math.floor(bump / 2)) * atkMul)),
     def: base.def,
     mag: base.mag,
     res: base.res,

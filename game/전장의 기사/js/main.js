@@ -95,12 +95,14 @@ window.Game = window.Game || {};
       if (state.mode === "move") {
         if (Game.Path.canStop(state.moveTiles, x, y)) {
           Game.Battle.confirmMove(state, x, y);
+          if (Game.Sfx) Game.Sfx.move();
           paint();
           return;
         }
       }
       if (unit && unit.team === "player" && !unit.acted) {
         Game.Battle.selectUnit(state, unit);
+        if (Game.Sfx) Game.Sfx.select();
         paint();
         return;
       }
@@ -116,12 +118,14 @@ window.Game = window.Game || {};
           return t.id === unit.id;
         });
         if (ok) {
+          if (Game.Sfx) Game.Sfx.attack();
           Game.Battle.applyAttack(state, me.id, unit.id);
           paint();
           maybeEnemy();
           return;
         }
       }
+      if (Game.Sfx) Game.Sfx.deny();
       return;
     }
 
@@ -155,6 +159,14 @@ window.Game = window.Game || {};
   }
 
   function start() {
+    // 출정 버튼에 포커스가 남으면 게임 중 Enter(조작키)가 버튼을 다시 눌러
+    // 스테이지가 처음으로 리셋된다. 시작 전에 포커스를 반드시 떼어낸다.
+    const btn = document.getElementById("btn-start");
+    if (btn && btn.blur) btn.blur();
+    if (document.activeElement && document.activeElement.blur) {
+      if (document.activeElement.tagName === "BUTTON") document.activeElement.blur();
+    }
+    if (Game.Sfx) Game.Sfx.click();
     Game.Battle.loadStage(state, 0);
     paint();
   }
@@ -163,7 +175,39 @@ window.Game = window.Game || {};
     Game.UI.bind();
     Game.loadSprites();
 
-    document.getElementById("btn-start").addEventListener("click", start);
+    document.getElementById("btn-start").addEventListener("click", function (ev) {
+      ev.currentTarget.blur();
+      start();
+    });
+
+    const diffRow = document.getElementById("diff-row");
+    if (diffRow) {
+      diffRow.addEventListener("click", function (ev) {
+        const b = ev.target.closest("button[data-diff]");
+        if (!b) return;
+        Game.Battle.setDifficulty(state, b.getAttribute("data-diff"));
+        if (Game.Sfx) Game.Sfx.select();
+        paint();
+      });
+    }
+
+    const mbar = document.getElementById("mobile-cmd");
+    if (mbar) {
+      mbar.addEventListener("click", function (ev) {
+        const b = ev.target.closest("button[data-cmd]");
+        if (!b) return;
+        const k = b.getAttribute("data-cmd");
+        if (k === "end") {
+          if (state.busy || state.phase !== "player" || state.screen !== "battle") return;
+          if (Game.Sfx) Game.Sfx.click();
+          Game.Battle.forceEndPlayer(state);
+          paint();
+          maybeEnemy();
+          return;
+        }
+        onCommand(k);
+      });
+    }
 
     document.getElementById("map").addEventListener("mousemove", function (ev) {
       const t = tileFromEvent(ev);
@@ -177,6 +221,9 @@ window.Game = window.Game || {};
       const t = tileFromEvent(ev);
       if (!t) return;
       onTile(t.x, t.y);
+    });
+    document.getElementById("map").addEventListener("pointerdown", function () {
+      if (Game.Sfx) Game.Sfx.init();
     });
 
     document.getElementById("cmd").addEventListener("click", function (ev) {
@@ -242,8 +289,21 @@ window.Game = window.Game || {};
     });
 
     window.addEventListener("keydown", function (ev) {
+      if (state.screen === "title") {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          start();
+          return;
+        }
+        if (ev.key === "1" || ev.key === "2" || ev.key === "3") {
+          const key = ["easy", "normal", "hard"][Number(ev.key) - 1];
+          Game.Battle.setDifficulty(state, key);
+          if (Game.Sfx) Game.Sfx.select();
+          paint();
+        }
+        return;
+      }
       if (state.screen !== "battle" || state.busy) {
-        if (ev.key === "Enter" && state.screen === "title") start();
         return;
       }
       const c = state.cursor;

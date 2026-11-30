@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>팩맨</title>
+  <title>팩맨 3D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #050308; font-family: "Noto Sans KR", sans-serif; touch-action: none; user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #050308; font-family: "Noto Sans KR", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 30%, #12103a 0%, #050308 55%, #000 100%); }
     .cabinet { position: relative; padding: 16px; border-radius: 26px; background: linear-gradient(180deg, #241e48 0%, #100e1c 45%, #0a0810 100%); box-shadow: 0 0 0 3px #4a3a88, 0 0 0 8px #120814, 0 30px 80px rgba(0,0,0,.65); }
     .marquee { text-align: center; color: #ffe14a; font-family: "Press Start 2P", monospace; font-size: 10px; letter-spacing: 3px; margin-bottom: 10px; text-shadow: 0 0 12px #ffb000; }
@@ -21,30 +21,53 @@
     .vignette { box-shadow: inset 0 0 80px rgba(0,0,0,.45); }
     .hint { margin-top: 10px; text-align: center; color: #c9b8d8; font-size: 12px; }
     .hint kbd { display: inline-block; padding: 1px 6px; border: 1px solid #5a4a70; border-bottom-width: 2px; border-radius: 4px; background: #1a1224; color: #ffe08a; font-size: 11px; }
-    .touch { display: none; position: absolute; inset: 0; pointer-events: none; }
-    .touch .btn { pointer-events: auto; position: absolute; width: 46px; height: 46px; border: 2px solid rgba(255,220,80,.35); background: rgba(20,16,40,.4); color: #ffe08a; border-radius: 12px; font-size: 14px; }
-    .dpad { position: absolute; left: 10px; bottom: 10px; width: 150px; height: 150px; }
-    .dpad .up { left: 52px; top: 0; } .dpad .down { left: 52px; bottom: 0; } .dpad .left { left: 0; top: 52px; } .dpad .right { right: 0; top: 52px; }
-    @media (pointer: coarse), (max-width: 860px) { .touch { display: block; } .hint { display: none; } .cabinet { padding: 0; border-radius: 0; background: none; box-shadow: none; } .marquee { display: none; } canvas { width: 100vw; height: auto; max-height: 100vh; } }
+    /* 모바일 조작 덱 (캔버스 아래 남는 공간을 조작부로 사용) */
+    .deck { display: none; }
+    @media (pointer: coarse), (max-width: 860px) {
+      body { display: flex; flex-direction: column; height: 100dvh; }
+      .cabinet { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+      .marquee { display: block; font-size: 8px; letter-spacing: 2px; padding: 7px 0 5px; margin: 0; }
+      .screen { flex: 0 0 auto; }
+      canvas { width: 100vw; height: auto; max-height: none; }
+      .hint { display: none; }
+      .deck {
+        display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 4px 16px calc(8px + env(safe-area-inset-bottom));
+        background: linear-gradient(180deg, rgba(36,30,72,.55) 0%, rgba(8,6,16,.95) 60%);
+        border-top: 1px solid rgba(122,90,200,.35);
+      }
+      .dpad { display: grid; grid-template-columns: repeat(3, 66px); grid-template-rows: repeat(3, 66px); gap: 7px; flex: 0 0 auto; }
+      .dpad .btn { border: 2px solid rgba(255,220,80,.38); background: rgba(24,18,48,.85); color: #ffe08a; border-radius: 14px; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 12px rgba(120,80,255,.35); }
+      .dpad .btn:active, .dpad .btn.on { background: rgba(90,60,180,.9); color: #fff; border-color: #ffe14a; }
+      .dpad .up { grid-area: 1 / 2; } .dpad .left { grid-area: 2 / 1; } .dpad .right { grid-area: 2 / 3; } .dpad .down { grid-area: 3 / 2; }
+      .pad-side { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: 1 1 auto; min-width: 0; }
+      .deck .big { padding: 26px 8px; border-radius: 14px; border: 2px solid rgba(255,220,80,.5); background: linear-gradient(180deg, #4a2a86, #241344); color: #ffe14a; font-family: "Noto Sans KR", sans-serif; font-weight: 800; font-size: 16px; box-shadow: 0 0 18px rgba(140,90,255,.35); }
+      .deck .big:active { background: linear-gradient(180deg, #6a3ab0, #33195e); }
+            .deck .swipe { text-align: center; color: #8d82ad; font-size: 10px; letter-spacing: .3px; }
+    }
   </style>
 </head>
 <body>
   <div class="cabinet">
-    <div class="marquee">ARCADE  ·  3D PAC  ·  20 STAGES</div>
+    <div class="marquee">ARCADE  ·  3D PAC  ·  <span id="mqStages">25</span> STAGES</div>
     <div class="screen">
       <canvas id="game" width="720" height="800"></canvas>
       <div class="scanlines"></div>
       <div class="vignette"></div>
-      <div class="touch">
-        <div class="dpad">
-          <button class="btn up" data-d="up">▲</button>
-          <button class="btn down" data-d="down">▼</button>
-          <button class="btn left" data-d="left">◀</button>
-          <button class="btn right" data-d="right">▶</button>
-        </div>
+    </div>
+    <div class="hint"><kbd>←↑↓→</kbd> 이동 · <kbd>WASD</kbd> · <kbd>P</kbd> 일시정지 · 파워알을 먹고 유령 추격</div>
+    <div class="deck">
+      <div class="dpad">
+        <button class="btn up" data-d="up" aria-label="위">▲</button>
+        <button class="btn left" data-d="left" aria-label="왼쪽">◀</button>
+        <button class="btn right" data-d="right" aria-label="오른쪽">▶</button>
+        <button class="btn down" data-d="down" aria-label="아래">▼</button>
+      </div>
+      <div class="pad-side">
+        <button id="actBtn" class="big">시작</button>
+        <div class="swipe">화면 스와이프로도 이동</div>
       </div>
     </div>
-    <div class="hint"><kbd>←↑↓→</kbd> 이동 · <kbd>WASD</kbd> · 유령은 파워알을 먹고 추격</div>
   </div>
   <script src="mazes.js"></script>
   <script>
@@ -59,14 +82,29 @@
   const OPP = { left: "right", right: "left", up: "down", down: "up" };
   const ORDER = ["up", "left", "down", "right"];
   const HS = "simya-pacman-hs";
+  const DS = "simya-pacman-diff";
+  const IS_TOUCH_UI = () => matchMedia("(pointer: coarse), (max-width: 860px)").matches;
   let high = Number(localStorage.getItem(HS) || 0);
   let muted = false;
   const STATE = { TITLE: "title", PLAY: "play", DEAD: "dead", CLEAR: "clear", OVER: "over", WIN: "win", PAUSE: "pause" };
 
-  if (typeof MAZES === "undefined" || MAZES.length !== 20) {
+  if (typeof MAZES === "undefined" || !MAZES.length || MAZES.length < 20) {
     document.body.prepend("미로 데이터를 불러오지 못했습니다.");
     return;
   }
+  const MAZE_COUNT = MAZES.length;
+  const mq = document.getElementById("mqStages");
+  if (mq) mq.textContent = String(MAZE_COUNT);
+
+  // ── 난이도 ──────────────────────────────────────────────
+  const DIFFS = [
+    { key: "easy",   label: "쉬움",   tag: "EASY",   ghostSpd: 0.82, fright: 9500, lives: 5, mult: 1,   rnd: 0.42, wake: 1.15, color: "#5ad6a0" },
+    { key: "normal", label: "보통",   tag: "NORMAL", ghostSpd: 1.00, fright: 7000, lives: 3, mult: 1.5, rnd: 0.16, wake: 1.00, color: "#4ea8ff" },
+    { key: "hard",   label: "어려움", tag: "HARD",   ghostSpd: 1.16, fright: 4500, lives: 2, mult: 2.5, rnd: 0.00, wake: 0.85, color: "#ff5a8a" },
+  ];
+  const savedDiff = localStorage.getItem(DS);
+  let diffIdx = savedDiff === null ? 1 : Math.max(0, Math.min(2, Number(savedDiff) || 0));
+  const diff = () => DIFFS[diffIdx];
 
   const imgs = {};
   function loadImg(k, s) {
@@ -85,25 +123,33 @@
 
   const SFX = {
     ctx: null,
-    unlock() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === "suspended") this.ctx.resume(); },
+    unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === "suspended") this.ctx.resume(); } catch (e) {} },
     tone(f, d, type = "square", v = 0.05, slide = 0) {
-      if (muted || !this.ctx) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = type; o.frequency.setValueAtTime(f, t);
-      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
-      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + d + 0.02);
+      if (muted) return;
+      try {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+        g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + d + 0.02);
+      } catch (e) {}
     },
     waka() { this.tone(420, 0.05, "triangle", 0.03); },
-    power() { this.tone(180, 0.2, "square", 0.06, 200); },
+    power() { this.tone(180, 0.2, "square", 0.06, 200); setTimeout(() => this.tone(320, 0.18, "square", 0.05, 260), 120); },
     eat() { this.tone(520, 0.12, "square", 0.06, 300); },
-    die() { this.tone(300, 0.4, "sawtooth", 0.07, -180); },
-    start() { this.tone(392, 0.08); setTimeout(() => this.tone(523, 0.1), 90); }
+    fruit() { [660, 880, 1100].forEach((f, i) => setTimeout(() => this.tone(f, 0.09, "triangle", 0.05), i * 70)); },
+    die() { this.tone(300, 0.42, "sawtooth", 0.07, -200); setTimeout(() => this.tone(150, 0.3, "square", 0.05, -90), 200); },
+    start() { this.tone(392, 0.08); setTimeout(() => this.tone(523, 0.1), 90); setTimeout(() => this.tone(659, 0.14), 190); },
+    clear() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.14, "square", 0.05), i * 110)); },
+    over() { [392, 330, 262, 196].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, "triangle", 0.06), i * 160)); },
+    pause() { this.tone(280, 0.08, "sine", 0.04); },
   };
 
-  let G = { mode: STATE.TITLE };
+  let G = { mode: STATE.TITLE, stage: 0, score: 0, lives: 3, combo: 0 };
   let want = "left";
   const hold = { left: 0, right: 0, up: 0, down: 0 };
+  let parts = [], floats = [], shake = 0;
 
   function cell(maze, tx, ty) {
     if (ty < 0 || ty >= ROWS) return "#";
@@ -135,11 +181,6 @@
   }
   function center(tx, ty) { return { x: OX + tx * TILE + TILE / 2, y: OY + ty * TILE + TILE / 2 }; }
   function tileOf(x, y) { return { tx: Math.floor((x - OX) / TILE), ty: Math.floor((y - OY) / TILE) }; }
-  function nearCenter(e) {
-    const t = tileOf(e.x, e.y);
-    const c = center(t.tx, t.ty);
-    return Math.abs(e.x - c.x) <= e.spd && Math.abs(e.y - c.y) <= e.spd;
-  }
 
   function findChar(maze, ch) {
     const out = [];
@@ -147,39 +188,81 @@
     return out;
   }
 
+  // ── 이펙트 ──────────────────────────────────────────────
+  function burst(x, y, color, n, spd) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (0.4 + Math.random()) * (spd || 2.4);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color, r: 1.4 + Math.random() * 2.4 });
+    }
+    if (parts.length > 240) parts.splice(0, parts.length - 240);
+  }
+  function floatText(x, y, text, color, size) {
+    floats.push({ x, y, text, color: color || "#fff", life: 1, size: size || 14 });
+  }
+  function addShake(v) { shake = Math.min(16, Math.max(shake, v)); }
+
+  function updateFx(dt) {
+    const k = dt / 16;
+    parts.forEach((p) => { p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.045 * k; p.vx *= 0.985; p.life -= 0.028 * k; });
+    parts = parts.filter((p) => p.life > 0);
+    floats.forEach((f) => { f.y -= 0.85 * k; f.life -= 0.018 * k; });
+    floats = floats.filter((f) => f.life > 0);
+    shake *= Math.pow(0.88, k);
+    if (shake < 0.2) shake = 0;
+  }
+
+  // ── 스테이지 ────────────────────────────────────────────
   function startGame() {
     SFX.start();
-    G.stage = 0; G.lives = 3; G.score = 0; G.combo = 0;
+    G.stage = 0; G.score = 0; G.lives = diff().lives; G.combo = 0;
+    parts = []; floats = []; shake = 0;
     loadStage(0);
     G.mode = STATE.PLAY;
   }
+
+  function buildGhosts(n) {
+    const maze = G.maze;
+    const hs = findChar(maze, "H");
+    const door = findChar(maze, "-")[0] || { tx: 9, ty: 8 };
+    const pc = center(findChar(maze, "P")[0].tx, findChar(maze, "P")[0].ty);
+    const st = Math.min(n, 10);
+    G.pac = { x: pc.x, y: pc.y, dir: "left", mouth: 0, dead: 0, spd: 1.5 + st * 0.022 };
+    const colors = ["red", "pink", "cyan", "orange"];
+    const corners = [{ tx: 1, ty: 1 }, { tx: COLS - 2, ty: 1 }, { tx: COLS - 2, ty: ROWS - 2 }, { tx: 1, ty: ROWS - 2 }];
+    const baseSpd = (1.14 + st * 0.024) * diff().ghostSpd;
+    G.ghosts = hs.slice(0, 4).map((h, i) => {
+      const c = center(h.tx, h.ty);
+      return { x: c.x, y: c.y, slot: i, dir: "up", color: colors[i], mode: "house", scatter: corners[i], spd: baseSpd, leave: i * 900 * diff().wake, t: 0 };
+    });
+    while (G.ghosts.length < 4) {
+      const h = hs[0] || door;
+      const c = center(h.tx, h.ty);
+      const i = G.ghosts.length;
+      G.ghosts.push({ x: c.x, y: c.y, slot: i, dir: "up", color: colors[i], mode: "house", scatter: corners[i], spd: baseSpd, leave: i * 800 * diff().wake, t: 0 });
+    }
+    return door;
+  }
+
   function loadStage(n) {
-    const maze = MAZES[n].map((r) => r.slice());
+    G.stage = n;
+    const maze = MAZES[n % MAZE_COUNT].map((r) => r.slice());
     G.maze = maze;
     G.dots = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       if (maze[y][x] === "." || maze[y][x] === "o") G.dots.push({ tx: x, ty: y, power: maze[y][x] === "o" });
     }
     G.dotsLeft = G.dots.length;
-    const p = findChar(maze, "P")[0];
-    const hs = findChar(maze, "H");
-    const door = findChar(maze, "-")[0] || { tx: 9, ty: 8 };
-    G.door = door;
-    const pc = center(p.tx, p.ty);
-    G.pac = { x: pc.x, y: pc.y, dir: "left", spd: 1.55 + n * 0.04, mouth: 0, dead: 0 };
-    const colors = ["red", "pink", "cyan", "orange"];
-    const corners = [{ tx: 1, ty: 1 }, { tx: COLS - 2, ty: 1 }, { tx: COLS - 2, ty: ROWS - 2 }, { tx: 1, ty: ROWS - 2 }];
-    G.ghosts = hs.slice(0, 4).map((h, i) => {
-      const c = center(h.tx, h.ty);
-      return { x: c.x, y: c.y, dir: "up", color: colors[i], mode: "house", scatter: corners[i], spd: 1.25 + n * 0.035, leave: i * (900 - n * 30), t: 0 };
-    });
-    while (G.ghosts.length < 4) {
-      const h = hs[0] || door;
-      const c = center(h.tx, h.ty);
-      const i = G.ghosts.length;
-      G.ghosts.push({ x: c.x, y: c.y, dir: "up", color: colors[i], mode: "house", scatter: corners[i], spd: 1.25 + n * 0.035, leave: i * 800, t: 0 });
-    }
-    G.modeT = 0; G.global = "scatter"; G.fright = 0; G.inv = 1200; G.fruit = 0;
+    G.dotsTotal = G.dots.length;
+    G.door = buildGhosts(n);
+    G.modeT = 0; G.global = "scatter"; G.fright = 0; G.inv = 1500; G.combo = 0;
+    G.fruit = null; G.fruitGiven = [false, false];
+    G.clearT = 0;
+  }
+
+  // 사망 후 재개: 미로·먹은 점은 그대로 두고 팩맨·유령·타이머만 리셋
+  function resetActors(inv) {
+    G.door = buildGhosts(G.stage);
+    G.modeT = 0; G.global = "scatter"; G.fright = 0; G.inv = inv || 1500; G.combo = 0;
   }
 
   function validPacDir(dir) {
@@ -234,10 +317,24 @@
   function stepPac(dt) {
     const p = G.pac;
     if (p.dead > 0) { p.dead -= dt; return; }
-    const prev = p.dir;
     moveGrid(p, dt, choosePac);
     if (p.dir) p.mouth += dt;
-    else if (prev) p.mouth += 0;
+    if (G.fruit) {
+      const f = G.fruit;
+      const c = center(f.tx, f.ty);
+      if (Math.hypot(c.x - p.x, c.y - p.y) < TILE * 0.62) {
+        const pts = 200 + G.stage * 25;
+        addScore(pts);
+        floatText(c.x, c.y - 10, "+" + pts, "#ff8ad0", 16);
+        burst(c.x, c.y, "#ff6ac0", 16, 3.2);
+        G.fruit = null; SFX.fruit();
+      }
+    }
+  }
+
+  function addScore(n) {
+    G.score += Math.round(n);
+    if (G.score > high) { high = G.score; localStorage.setItem(HS, String(high)); }
   }
 
   function eatAt(tx, ty) {
@@ -245,17 +342,34 @@
     const i = G.dots.findIndex((d) => d.tx === tx && d.ty === ty);
     if (i < 0) return;
     const d = G.dots[i];
+    const c = center(d.tx, d.ty);
     G.dots.splice(i, 1);
     G.dotsLeft--;
     if (d.power) {
-      G.score += 50; G.fright = Math.max(2800, 7000 - G.stage * 250); G.combo = 0; SFX.power();
+      addScore(50); G.fright = Math.max(2400, diff().fright - G.stage * 160); G.combo = 0; SFX.power();
       G.ghosts.forEach((g) => { if (g.mode !== "eyes" && g.mode !== "house") { g.mode = "fright"; g.dir = OPP[g.dir] || g.dir; } });
-    } else { G.score += 10; SFX.waka(); }
-    if (G.score > high) { high = G.score; localStorage.setItem(HS, String(high)); }
-    if (G.dotsLeft <= 0) {
-      if (G.stage >= 19) G.mode = STATE.WIN;
-      else G.mode = STATE.CLEAR;
+      burst(c.x, c.y, "#ffe14a", 10, 2.2);
+      floatText(c.x, c.y - 8, "POWER!", "#ffe14a", 11);
+    } else {
+      addScore(10); SFX.waka(); burst(c.x, c.y, "#ffe08a", 3, 1.4);
     }
+    const eaten = G.dotsTotal - G.dotsLeft;
+    if (!G.fruit) {
+      if (!G.fruitGiven[0] && eaten >= G.dotsTotal * 0.35) { G.fruitGiven[0] = true; spawnFruit(); }
+      else if (!G.fruitGiven[1] && eaten >= G.dotsTotal * 0.72) { G.fruitGiven[1] = true; spawnFruit(); }
+    }
+    if (G.dotsLeft <= 0) {
+      if (G.stage >= MAZE_COUNT - 1) { G.mode = STATE.WIN; SFX.clear(); }
+      else { G.mode = STATE.CLEAR; G.clearT = 0; addScore(200); SFX.clear(); }
+      addShake(6);
+      burst(G.pac.x, G.pac.y, "#ffe14a", 26, 3.6);
+    }
+  }
+
+  function spawnFruit() {
+    if (!G.dots.length) return;
+    const d = G.dots[(Math.random() * G.dots.length) | 0];
+    G.fruit = { tx: d.tx, ty: d.ty, born: performance.now() };
   }
 
   function ghostTarget(g) {
@@ -294,6 +408,8 @@
     }
     if (!opts.length) return g.dir;
     if (g.mode === "fright") return opts[(Math.random() * opts.length) | 0];
+    // 난이도별 실수율: 쉬움은 유령이 자주 엉뚱한 길로 샌다
+    if (opts.length > 1 && Math.random() < diff().rnd) return opts[(Math.random() * opts.length) | 0];
     opts.sort((a, b) => {
       const da = Math.abs((t.tx + DIRS[a][0]) - tgt.tx) + Math.abs((t.ty + DIRS[a][1]) - tgt.ty);
       const db = Math.abs((t.tx + DIRS[b][0]) - tgt.tx) + Math.abs((t.ty + DIRS[b][1]) - tgt.ty);
@@ -307,7 +423,7 @@
     if (g.mode === "house" && g.t >= g.leave) g.mode = "out";
     const pass = (g.mode === "out" || g.mode === "house") ? "house" : g.mode;
     const base = g.spd;
-    g.spd = g.mode === "eyes" ? base * 1.8 : g.mode === "fright" ? base * 0.55 : base;
+    g.spd = g.mode === "eyes" ? base * 1.9 : g.mode === "fright" ? base * 0.55 : base;
     moveGrid(g, dt, (ent) => {
       const t = tileOf(ent.x, ent.y);
       const ch = cell(G.maze, wrapTX(G.maze, t.tx, t.ty), t.ty);
@@ -315,7 +431,7 @@
         ent.mode = G.fright > 0 ? "fright" : (G.global === "scatter" ? "scatter" : "chase");
       }
       if (ent.mode === "eyes" && t.tx === G.door.tx && (t.ty === G.door.ty || t.ty === G.door.ty + 1)) {
-        ent.mode = "house"; ent.t = 0; ent.leave = 700;
+        ent.mode = "house"; ent.t = 0; ent.leave = 600;
       }
       ent.dir = ghostPick(Object.assign({}, ent, { mode: pass === "house" ? "house" : ent.mode }));
     });
@@ -330,13 +446,19 @@
       if (g.mode === "fright") {
         g.mode = "eyes";
         G.combo = Math.min(4, G.combo + 1);
-        G.score += 200 * G.combo;
+        const pts = 200 * G.combo;
+        addScore(pts);
+        floatText(g.x, g.y - 12, "+" + pts + (G.combo > 1 ? " x" + G.combo : ""), "#7cf59b", 15);
+        burst(g.x, g.y, "#8ce7ff", 16, 3.4);
+        addShake(4);
         SFX.eat();
         continue;
       }
       G.lives--;
       SFX.die();
-      if (G.lives < 0) G.mode = STATE.OVER;
+      addShake(12);
+      burst(G.pac.x, G.pac.y, "#ffe14a", 24, 3.8);
+      if (G.lives <= 0) { G.mode = STATE.OVER; SFX.over(); }
       else G.mode = STATE.DEAD;
       return;
     }
@@ -357,31 +479,59 @@
     collide();
   }
 
-  function drawMaze() {
-    ctx.fillStyle = "#07061a"; ctx.fillRect(0, 0, W, H);
+  // ── 그리기 ──────────────────────────────────────────────
+  let wallSpr = null;
+  function buildWallSprite() {
+    const c = document.createElement("canvas");
+    c.width = TILE + 6; c.height = TILE + 8;
+    const g = c.getContext("2d");
+    const d = 6;
+    g.fillStyle = "#15204a";
+    g.fillRect(3, d, TILE, TILE);
+    const gr = g.createLinearGradient(0, 0, 0, TILE);
+    gr.addColorStop(0, "#5ad0ff"); gr.addColorStop(1, "#1a4a9a");
+    g.fillStyle = gr;
+    g.fillRect(2, 2, TILE - 4, TILE - 4);
+    g.fillStyle = "rgba(255,255,255,0.18)";
+    g.fillRect(4, 4, TILE - 10, 4);
+    wallSpr = c;
+  }
+
+  function drawMaze(now) {
+    if (!wallSpr) buildWallSprite();
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       if (G.maze[y][x] !== "#") continue;
-      const px = OX + x * TILE, py = OY + y * TILE, d = 6;
-      ctx.fillStyle = "#15204a";
-      ctx.fillRect(px + 3, py + d, TILE, TILE);
-      const g = ctx.createLinearGradient(px, py, px, py + TILE);
-      g.addColorStop(0, "#5ad0ff"); g.addColorStop(1, "#1a4a9a");
-      ctx.fillStyle = g;
-      ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
-      ctx.fillStyle = "rgba(255,255,255,0.18)";
-      ctx.fillRect(px + 4, py + 4, TILE - 10, 4);
+      ctx.drawImage(wallSpr, OX + x * TILE, OY + y * TILE);
     }
+    // 통로 바닥 은은한 그리드
+    ctx.strokeStyle = "rgba(90,120,255,0.05)"; ctx.lineWidth = 1;
+    for (let y = 0; y < ROWS; y++) { ctx.beginPath(); ctx.moveTo(OX, OY + y * TILE); ctx.lineTo(OX + COLS * TILE, OY + y * TILE); ctx.stroke(); }
+
     G.dots.forEach((d) => {
       const c = center(d.tx, d.ty);
       if (d.power) {
-        const r = 6 + Math.sin(performance.now() / 140) * 1.5;
-        const grd = ctx.createRadialGradient(c.x - 1, c.y - 1, 1, c.x, c.y, r);
-        grd.addColorStop(0, "#fff"); grd.addColorStop(1, "#ffd44a");
-        ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 6.3); ctx.fill();
+        const r = 6 + Math.sin(now / 140) * 1.5;
+        const grd = ctx.createRadialGradient(c.x - 1, c.y - 1, 1, c.x, c.y, r + 4);
+        grd.addColorStop(0, "#fff"); grd.addColorStop(0.55, "#ffd44a"); grd.addColorStop(1, "rgba(255,180,0,0)");
+        ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(c.x, c.y, r + 4, 0, 6.3); ctx.fill();
       } else {
         ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(c.x, c.y, 3, 0, 6.3); ctx.fill();
       }
     });
+
+    if (G.fruit) {
+      const c = center(G.fruit.tx, G.fruit.ty);
+      const bob = Math.sin(now / 160) * 2;
+      ctx.save();
+      ctx.translate(c.x, c.y + bob);
+      ctx.shadowColor = "#ff6ac0"; ctx.shadowBlur = 14;
+      ctx.fillStyle = "#ff4d8d";
+      ctx.beginPath(); ctx.arc(-5, 4, 6.5, 0, 6.3); ctx.arc(5, 6, 5.5, 0, 6.3); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#7cf59b"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-5, -2); ctx.quadraticCurveTo(0, -12, 7, -10); ctx.stroke();
+      ctx.restore();
+    }
   }
 
   function drawSprite(img, x, y, ang, size) {
@@ -398,78 +548,7 @@
     return d === "right" ? 0 : d === "down" ? Math.PI / 2 : d === "left" ? Math.PI : -Math.PI / 2;
   }
 
-  function drawHUD() {
-    ctx.fillStyle = "#0a0814"; ctx.fillRect(0, 0, W, HUD);
-    ctx.fillStyle = "#ffe14a"; ctx.font = "800 18px 'Noto Sans KR', sans-serif"; ctx.textAlign = "left";
-    ctx.fillText("팩맨 3D", 16, 24);
-    ctx.fillStyle = "#c9b8d8"; ctx.font = "13px 'Noto Sans KR', sans-serif";
-    ctx.fillText("STAGE " + String(G.stage + 1).padStart(2, "0") + " / 20", 16, 46);
-    ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "12px 'Press Start 2P', monospace";
-    ctx.fillText(String(G.score).padStart(6, "0"), W - 16, 24);
-    ctx.fillStyle = "#9a93a8"; ctx.font = "11px 'Noto Sans KR', sans-serif";
-    ctx.fillText("HI " + String(high).padStart(6, "0"), W - 16, 46);
-    for (let i = 0; i < G.lives; i++) {
-      ctx.fillStyle = "#ffe14a"; ctx.beginPath(); ctx.arc(W / 2 - 20 + i * 18, 28, 7, 0.4, 5.8); ctx.lineTo(W / 2 - 20 + i * 18, 28); ctx.fill();
-    }
-  }
-
-  function overlay(t, s) {
-    ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(0, HUD, W, H - HUD);
-    ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "800 34px 'Noto Sans KR', sans-serif";
-    ctx.fillText(t, W / 2, H / 2);
-    ctx.fillStyle = "#ffe14a"; ctx.font = "16px 'Noto Sans KR', sans-serif";
-    ctx.fillText(s, W / 2, H / 2 + 34);
-  }
-
-  function drawTitle() {
-    if (imgs.cover) ctx.drawImage(imgs.cover, 0, 0, W, H);
-    ctx.fillStyle = "rgba(5,3,16,0.45)"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffe14a"; ctx.font = "10px 'Press Start 2P', monospace";
-    ctx.fillText("NIGHT ARCADE", W / 2, 70);
-    ctx.fillStyle = "#fff"; ctx.font = "800 52px 'Noto Sans KR', sans-serif";
-    ctx.shadowColor = "#ffb000"; ctx.shadowBlur = 18; ctx.fillText("팩맨", W / 2, 150); ctx.shadowBlur = 0;
-    ctx.fillStyle = "#c9b8d8"; ctx.font = "16px 'Noto Sans KR', sans-serif";
-    ctx.fillText("3D 미로 · 20스테이지 · 유령 4마리", W / 2, 190);
-    ctx.globalAlpha = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(performance.now() / 280));
-    ctx.fillStyle = "#fff"; ctx.font = "12px 'Press Start 2P', monospace";
-    ctx.fillText("PRESS SPACE", W / 2, 700);
-    ctx.globalAlpha = 1;
-  }
-
-  function onAction() {
-    SFX.unlock();
-    if (G.mode === STATE.TITLE) startGame();
-    else if (G.mode === STATE.DEAD && G.lives >= 0) { loadStage(G.stage); G.mode = STATE.PLAY; G.inv = 1500; }
-    else if (G.mode === STATE.CLEAR) { G.stage++; loadStage(G.stage); G.mode = STATE.PLAY; }
-    else if (G.mode === STATE.OVER || G.mode === STATE.WIN) G.mode = STATE.TITLE;
-  }
-
-  window.addEventListener("keydown", (e) => {
-    const map = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down" };
-    if (map[e.code]) { e.preventDefault(); want = map[e.code]; hold[map[e.code]] = 1; }
-    if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); onAction(); }
-    if (e.code === "KeyP" || e.code === "Escape") {
-      if (G.mode === STATE.PLAY) G.mode = STATE.PAUSE;
-      else if (G.mode === STATE.PAUSE) G.mode = STATE.PLAY;
-    }
-    if (e.code === "KeyM") muted = !muted;
-  });
-  window.addEventListener("keyup", (e) => {
-    const map = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down" };
-    if (map[e.code]) hold[map[e.code]] = 0;
-  });
-  canvas.addEventListener("pointerdown", () => onAction());
-  document.querySelectorAll(".touch .btn").forEach((b) => {
-    b.addEventListener("pointerdown", (e) => { e.preventDefault(); want = b.dataset.d; SFX.unlock(); if (G.mode !== STATE.PLAY) onAction(); });
-  });
-
-  let last = performance.now();
-  function frame(now) {
-    const dt = Math.min(34, now - last); last = now;
-    if (G.mode === STATE.TITLE) { drawTitle(); requestAnimationFrame(frame); return; }
-    update(dt);
-    drawMaze();
+  function drawActors(now) {
     G.ghosts.forEach((g) => {
       let img = imgs[g.color];
       if (g.mode === "fright") img = imgs.blue;
@@ -479,32 +558,292 @@
         return;
       }
       const blink = g.mode === "fright" && G.fright < 1600 && ((now / 120) | 0) % 2;
-      drawSprite(blink ? imgs[g.color] : img, g.x, g.y, 0, TILE * 1.35);
+      const inHouse = g.mode === "house" || g.mode === "out";
+      const ox = inHouse ? ((g.slot || 0) - 1.5) * 8 : 0;
+      const oy = inHouse ? ((g.slot || 0) % 2 ? 6 : -6) : 0;
+      g.x += ox; g.y += oy;
+      if (g.mode === "fright") {
+        ctx.save();
+        ctx.shadowColor = blink ? "#fff" : "#8ce7ff"; ctx.shadowBlur = 12;
+        drawSprite(blink ? imgs[g.color] : img, g.x, g.y, 0, TILE * 1.35);
+        ctx.restore();
+      } else drawSprite(img, g.x, g.y, 0, TILE * 1.35);
+      g.x -= ox; g.y -= oy;
     });
     if (G.pac.dead <= 0 || ((now / 80) | 0) % 2) {
       const chomp = G.pac.dir && ((G.pac.mouth / 90) | 0) % 2 === 0;
+      ctx.save();
+      if (G.inv > 0 && G.mode === STATE.PLAY && ((now / 100) | 0) % 2 === 0) ctx.globalAlpha = 0.45;
       drawSprite(chomp ? imgs.open : imgs.shut, G.pac.x, G.pac.y, dirAng(G.pac.dir || "left"), TILE * 1.25);
+      ctx.restore();
     }
-    drawHUD();
-    if (G.mode === STATE.PAUSE) overlay("일시정지", "P 로 계속");
-    if (G.mode === STATE.CLEAR) overlay("STAGE " + (G.stage + 1) + " CLEAR", "스페이스로 다음 미로");
-    if (G.mode === STATE.OVER) overlay("GAME OVER", "스페이스로 타이틀");
-    if (G.mode === STATE.WIN) overlay("ALL CLEAR", "20개의 미로를 모두 깼습니다");
-    if (G.mode === STATE.DEAD) overlay("잡혔다", "스페이스로 이 스테이지 계속");
-    const touch = document.querySelector(".touch");
-    if (touch) touch.style.display = (G.mode === STATE.PLAY && matchMedia("(pointer: coarse), (max-width: 860px)").matches) ? "block" : "none";
-    requestAnimationFrame(frame);
   }
 
-  // After death overlay, space should reset positions not whole stage if lives remain
-  const _on = onAction;
-  window.onAction = onAction;
+  function drawFx() {
+    parts.forEach((p) => {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life, 0, 6.3); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    floats.forEach((f) => {
+      ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.4));
+      ctx.fillStyle = f.color;
+      ctx.font = "800 " + f.size + "px 'Noto Sans KR', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(f.text, f.x, f.y);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function drawHUD() {
+    ctx.fillStyle = "#0a0814"; ctx.fillRect(0, 0, W, HUD);
+    ctx.fillStyle = "rgba(90,120,255,0.18)"; ctx.fillRect(0, HUD - 2, W, 2);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffe14a"; ctx.font = "800 18px 'Noto Sans KR', sans-serif";
+    ctx.fillText("팩맨 3D", 16, 24);
+    ctx.fillStyle = "#c9b8d8"; ctx.font = "13px 'Noto Sans KR', sans-serif";
+    ctx.fillText("STAGE " + String(G.stage + 1).padStart(2, "0") + " / " + MAZE_COUNT, 16, 46);
+    // 난이도 배지
+    const d = diff();
+    ctx.fillStyle = d.color; ctx.globalAlpha = 0.9;
+    ctx.font = "700 11px 'Noto Sans KR', sans-serif";
+    ctx.fillText("● " + d.tag, 148, 24);
+    ctx.globalAlpha = 1;
+    if (G.fright > 0) {
+      ctx.fillStyle = "#8ce7ff"; ctx.font = "700 11px 'Noto Sans KR', sans-serif";
+      ctx.fillText("POWER " + (G.fright / 1000).toFixed(1) + "s", 148, 46);
+    }
+    ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "12px 'Press Start 2P', monospace";
+    ctx.fillText(String(G.score).padStart(6, "0"), W - 16, 24);
+    ctx.fillStyle = "#9a93a8"; ctx.font = "11px 'Noto Sans KR', sans-serif";
+    ctx.fillText("HI " + String(high).padStart(6, "0"), W - 16, 46);
+    // 라이프 (팩맨 아이콘)
+    for (let i = 0; i < G.lives; i++) {
+      const cx = W / 2 + 34 + i * 20, cy = 29;
+      ctx.fillStyle = "#ffe14a"; ctx.beginPath(); ctx.arc(cx, cy, 7, 0.42, 5.55); ctx.lineTo(cx, cy); ctx.fill();
+    }
+  }
+
+  function panel(t, s, sub2) {
+    ctx.fillStyle = "rgba(3,2,10,0.62)"; ctx.fillRect(0, HUD, W, H - HUD);
+    const w = 520, h = 210, x = (W - w) / 2, y = H / 2 - h / 2;
+    ctx.fillStyle = "rgba(16,12,38,0.92)";
+    ctx.strokeStyle = "rgba(122,90,200,0.6)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 18) : ctx.rect(x, y, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "800 34px 'Noto Sans KR', sans-serif";
+    ctx.fillText(t, W / 2, y + 68);
+    ctx.fillStyle = "#ffe14a"; ctx.font = "16px 'Noto Sans KR', sans-serif";
+    ctx.fillText(s, W / 2, y + 110);
+    if (sub2) { ctx.fillStyle = "#c9b8d8"; ctx.font = "13px 'Noto Sans KR', sans-serif"; ctx.fillText(sub2, W / 2, y + 142); }
+    const hint = IS_TOUCH_UI() ? "아래 버튼을 누르세요" : "SPACE / 탭";
+    ctx.globalAlpha = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(performance.now() / 260));
+    ctx.fillStyle = "#fff"; ctx.font = "12px 'Press Start 2P', monospace";
+    ctx.fillText(hint, W / 2, y + h - 22);
+    ctx.globalAlpha = 1;
+  }
+
+  // 타이틀 난이도 버튼 좌표
+  const PILL_W = 168, PILL_H = 88, PILL_GAP = 14;
+  const PILL_X = (W - (PILL_W * 3 + PILL_GAP * 2)) / 2;
+  const PILL_Y = 520;
+  const pillRect = (i) => ({ x: PILL_X + i * (PILL_W + PILL_GAP), y: PILL_Y, w: PILL_W, h: PILL_H });
+
+  function drawTitle(now) {
+    if (imgs.cover) ctx.drawImage(imgs.cover, 0, 0, W, H);
+    else { ctx.fillStyle = "#0b0820"; ctx.fillRect(0, 0, W, H); }
+    ctx.fillStyle = "rgba(5,3,16,0.66)"; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffe14a"; ctx.font = "10px 'Press Start 2P', monospace";
+    ctx.fillText("NIGHT ARCADE", W / 2, 70);
+    ctx.fillStyle = "#fff"; ctx.font = "800 52px 'Noto Sans KR', sans-serif";
+    ctx.shadowColor = "#ffb000"; ctx.shadowBlur = 18; ctx.fillText("팩맨", W / 2, 148); ctx.shadowBlur = 0;
+    ctx.fillStyle = "#c9b8d8"; ctx.font = "16px 'Noto Sans KR', sans-serif";
+    ctx.fillText("3D 미로 " + MAZE_COUNT + "스테이지 · 유령 4마리", W / 2, 188);
+
+    // 데모: 팩맨 + 유령 (장식)
+    const bx = 150 + Math.sin(now / 900) * 110, by = 268;
+    ctx.fillStyle = "#ffe14a"; ctx.beginPath(); ctx.arc(bx, by, 20, 0.5 + Math.abs(Math.sin(now / 260)) * 0.5, 5.6 - Math.abs(Math.sin(now / 260)) * 0.5); ctx.lineTo(bx, by); ctx.fill();
+    [["#ff5a6a", 300], ["#ff9ad6", 360], ["#6ae2ff", 420], ["#ffb15a", 480]].forEach(([c, ox]) => {
+      const gx = ox + Math.cos(now / 620 + ox) * 18, gy = by + Math.sin(now / 420 + ox) * 14;
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.arc(gx, gy, 15, Math.PI, 0); ctx.lineTo(gx + 15, gy + 12); ctx.lineTo(gx, gy + 6); ctx.lineTo(gx - 15, gy + 12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(gx - 5, gy - 3, 4.5, 0, 6.3); ctx.arc(gx + 5, gy - 3, 4.5, 0, 6.3); ctx.fill();
+      ctx.fillStyle = "#203"; ctx.beginPath(); ctx.arc(gx - 4, gy - 3, 2, 0, 6.3); ctx.arc(gx + 6, gy - 3, 2, 0, 6.3); ctx.fill();
+    });
+
+    ctx.fillStyle = "#c9b8d8"; ctx.font = "700 15px 'Noto Sans KR', sans-serif";
+    ctx.fillText("난이도 선택", W / 2, 480);
+    DIFFS.forEach((d, i) => {
+      const r = pillRect(i), on = i === diffIdx;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(r.x, r.y, r.w, r.h, 16); else ctx.rect(r.x, r.y, r.w, r.h);
+      if (on) { ctx.fillStyle = "rgba(40,28,90,0.95)"; ctx.fill(); ctx.strokeStyle = d.color; ctx.lineWidth = 3; ctx.shadowColor = d.color; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0; }
+      else { ctx.fillStyle = "rgba(12,10,26,0.72)"; ctx.fill(); ctx.strokeStyle = "rgba(140,120,190,0.45)"; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.fillStyle = on ? "#fff" : "#b8aed0";
+      ctx.font = "800 22px 'Noto Sans KR', sans-serif";
+      ctx.fillText(d.label, r.x + r.w / 2, r.y + 38);
+      ctx.font = "10px 'Press Start 2P', monospace";
+      ctx.fillStyle = on ? d.color : "rgba(160,150,190,0.8)";
+      ctx.fillText(d.tag, r.x + r.w / 2, r.y + 60);
+      ctx.font = "11px 'Noto Sans KR', sans-serif";
+      ctx.fillStyle = on ? "#cfc6e8" : "rgba(150,140,180,0.75)";
+      ctx.fillText("라이프 " + d.lives + " · 점수 x" + d.mult, r.x + r.w / 2, r.y + 78);
+    });
+
+    ctx.globalAlpha = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(now / 280));
+    ctx.fillStyle = "#fff"; ctx.font = "12px 'Press Start 2P', monospace";
+    ctx.fillText(IS_TOUCH_UI() ? "TAP TO START" : "PRESS SPACE", W / 2, 700);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#9a93a8"; ctx.font = "12px 'Noto Sans KR', sans-serif";
+    ctx.fillText("HI " + String(high).padStart(6, "0") + "  ·  " + (IS_TOUCH_UI() ? "탭으로 시작" : "←→ 난이도 · SPACE 시작"), W / 2, 736);
+  }
+
+  function drawScene(now) {
+    ctx.fillStyle = "#07061a"; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    drawMaze(now);
+    drawActors(now);
+    drawFx();
+    ctx.restore();
+    drawHUD();
+    if (G.mode === STATE.PAUSE) panel("일시정지", "P 또는 버튼으로 계속");
+    if (G.mode === STATE.CLEAR) panel("STAGE " + (G.stage + 1) + " CLEAR", "스페이스로 다음 미로", "남은 미로 " + (MAZE_COUNT - G.stage - 1) + "개");
+    if (G.mode === STATE.OVER) panel("GAME OVER", "점수 " + G.score + " · 최고 " + high, "난이도 " + diff().label + " · 스테이지 " + (G.stage + 1));
+    if (G.mode === STATE.WIN) panel("ALL CLEAR", MAZE_COUNT + "개 미로를 모두 깼습니다", "점수 " + G.score + " · 최고 " + high);
+    if (G.mode === STATE.DEAD) panel("잡혔다!", "스페이스로 이 스테이지 계속", "남은 라이프 " + G.lives);
+  }
+
+  // ── 입력 ────────────────────────────────────────────────
+  function togglePause() {
+    if (G.mode === STATE.PLAY) { G.mode = STATE.PAUSE; SFX.pause(); }
+    else if (G.mode === STATE.PAUSE) { G.mode = STATE.PLAY; SFX.pause(); }
+  }
+
+  function onAction() {
+    SFX.unlock();
+    if (G.mode === STATE.TITLE) startGame();
+    else if (G.mode === STATE.DEAD) { resetActors(1600); G.mode = STATE.PLAY; }
+    else if (G.mode === STATE.CLEAR) { loadStage(G.stage + 1); G.mode = STATE.PLAY; }
+    else if (G.mode === STATE.OVER || G.mode === STATE.WIN) G.mode = STATE.TITLE;
+    else if (G.mode === STATE.PLAY || G.mode === STATE.PAUSE) togglePause();
+  }
+
+  function canvasPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  }
+
+  function pickDifficultyAt(p) {
+    for (let i = 0; i < 3; i++) {
+      const r = pillRect(i);
+      if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
+        if (diffIdx !== i) { diffIdx = i; localStorage.setItem(DS, String(i)); SFX.tone(660, 0.06, "sine", 0.04); }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  window.addEventListener("keydown", (e) => {
+    const map = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down" };
+    if (G.mode === STATE.TITLE && (e.code === "ArrowLeft" || e.code === "ArrowRight")) {
+      e.preventDefault();
+      diffIdx = (diffIdx + (e.code === "ArrowLeft" ? 2 : 1)) % 3;
+      localStorage.setItem(DS, String(diffIdx));
+      SFX.unlock(); SFX.tone(660, 0.06, "sine", 0.04);
+      return;
+    }
+    if (G.mode === STATE.TITLE && ["Digit1", "Digit2", "Digit3"].includes(e.code)) {
+      diffIdx = Number(e.code.slice(5)) - 1; localStorage.setItem(DS, String(diffIdx)); return;
+    }
+    if (map[e.code]) { e.preventDefault(); want = map[e.code]; hold[map[e.code]] = 1; }
+    if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); onAction(); }
+    if (e.code === "KeyP" || e.code === "Escape") togglePause();
+    if (e.code === "KeyM") muted = !muted;
+  });
+  window.addEventListener("keyup", (e) => {
+    const map = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down" };
+    if (map[e.code]) hold[map[e.code]] = 0;
+  });
+
+  // 캔버스: 탭=시작/계속, 스와이프=이동, 타이틀에서는 난이도 버튼
+  let swipe = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    SFX.unlock();
+    const p = canvasPos(e);
+    if (G.mode === STATE.TITLE) {
+      if (!pickDifficultyAt(p)) onAction();
+      return;
+    }
+    swipe = { x: p.x, y: p.y, sx: e.clientX, sy: e.clientY, moved: false };
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!swipe || G.mode !== STATE.PLAY) return;
+    const dx = e.clientX - swipe.sx, dy = e.clientY - swipe.sy;
+    if (Math.hypot(dx, dy) > 22) {
+      swipe.moved = true;
+      want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+      swipe.sx = e.clientX; swipe.sy = e.clientY;
+    }
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (G.mode === STATE.TITLE) { swipe = null; return; }
+    if (swipe && !swipe.moved) onAction();
+    swipe = null;
+  });
+
+  document.querySelectorAll("[data-d]").forEach((b) => {
+    const set = (e) => {
+      e.preventDefault();
+      SFX.unlock();
+      want = b.dataset.d;
+      b.classList.add("on");
+      if (G.mode === STATE.TITLE) onAction();
+    };
+    b.addEventListener("pointerdown", set);
+    b.addEventListener("pointerup", () => b.classList.remove("on"));
+    b.addEventListener("pointercancel", () => b.classList.remove("on"));
+    b.addEventListener("pointerleave", () => b.classList.remove("on"));
+  });
+  const actBtn = document.getElementById("actBtn");
+  actBtn.addEventListener("click", onAction);
+
+  let lastAct = "";
+  function syncMobile() {
+    let label = "시작";
+    if (G.mode === STATE.PLAY) label = "Ⅱ 일시정지";
+    else if (G.mode === STATE.PAUSE) label = "▶ 계속";
+    else if (G.mode === STATE.DEAD) label = "계속 (" + G.lives + ")";
+    else if (G.mode === STATE.CLEAR) label = "다음 미로";
+    else if (G.mode === STATE.OVER || G.mode === STATE.WIN) label = "타이틀";
+    if (label !== lastAct) { actBtn.textContent = label; lastAct = label; }
+  }
+
+  window.PACMAN_DEBUG = () => ({ mode: G.mode, stage: G.stage, stageTotal: MAZE_COUNT, lives: G.lives, score: G.score,
+    dotsLeft: G.dotsLeft, dotsTotal: G.dotsTotal, fright: Math.round(G.fright), diff: diff().key,
+    ghosts: (G.ghosts || []).map((g) => g.mode), gpos: (G.ghosts || []).map((g) => [Math.round(g.x), Math.round(g.y), g.dir]), global: G.global, want: want, pac: G.pac ? [Math.round(G.pac.x), Math.round(G.pac.y)] : null, fruit: !!G.fruit });
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(34, now - last); last = now;
+    if (G.mode === STATE.TITLE) drawTitle(now);
+    else {
+      update(dt);
+      updateFx(dt);
+      drawScene(now);
+    }
+    syncMobile();
+    requestAnimationFrame(frame);
+  }
 
   loadAll().then(() => {
     if (location.hash.startsWith("#play")) {
       startGame();
       const n = parseInt(location.hash.replace("#play", "").replace("-", ""), 10);
-      if (n >= 1) { G.stage = n - 1; loadStage(G.stage); G.mode = STATE.PLAY; }
+      if (n >= 1) { loadStage(Math.min(n - 1, MAZE_COUNT - 1)); G.mode = STATE.PLAY; }
     }
     requestAnimationFrame(frame);
   });

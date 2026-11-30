@@ -17,21 +17,23 @@
 html,
 body {
   margin: 0;
-  height: 100%;
+  min-height: 100%;
   background: radial-gradient(1200px 600px at 50% -10%, #32284a, var(--bg));
   color: var(--ink);
   font-family: Galmuri11, Galmuri, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 8px 0;
 }
 
 #app {
   width: min(1120px, 100vw);
-  min-height: 640px;
+  min-height: 600px;
 }
 
 .screen {
@@ -48,13 +50,14 @@ body {
   background: var(--panel);
 }
 
+/* ---------- 타이틀 ---------- */
 #screen-title {
   text-align: center;
-  padding-top: 48px;
+  padding-top: 40px;
 }
 
 #screen-title h1 {
-  font-size: 52px;
+  font-size: clamp(34px, 7vw, 52px);
   letter-spacing: 0.08em;
   margin: 0 0 8px;
   color: var(--gold);
@@ -63,31 +66,83 @@ body {
 
 #screen-title .sub {
   color: var(--muted);
-  margin-bottom: 28px;
+  margin-bottom: 20px;
 }
 
 .party-row {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 10px;
-  margin: 22px 0 32px;
+  margin: 18px 0 22px;
 }
 
 .party-row img {
-  width: 92px;
-  height: 92px;
+  width: clamp(56px, 15vw, 92px);
+  height: clamp(56px, 15vw, 92px);
   image-rendering: pixelated;
   background: #211a2c;
   border: 2px solid var(--frame);
+  box-shadow: 0 6px 0 #0d0b14;
+}
+
+.diff-block {
+  margin: 0 auto 20px;
+  max-width: 700px;
+}
+
+.diff-label {
+  color: var(--muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.1em;
+}
+
+.diff-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button.diff {
+  flex: 1 1 0;
+  min-width: 96px;
+  max-width: 210px;
+  padding: 10px 8px;
+  background: #241d33;
+  color: var(--ink);
+  border: 2px solid #6d647c;
+  box-shadow: 0 3px 0 #0d0b14;
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+button.diff small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: "Noto Sans KR", sans-serif;
+}
+
+button.diff.on {
+  background: linear-gradient(#f0d78a, #c9a24e);
+  color: #2a1d08;
+  border-color: #fff3c0;
+}
+
+button.diff.on small {
+  color: #4a3410;
 }
 
 .howto {
-  max-width: 560px;
-  margin: 0 auto 28px;
+  max-width: 620px;
+  margin: 0 auto 22px;
   text-align: left;
-  padding: 16px 20px;
+  padding: 14px 18px;
   color: var(--muted);
   line-height: 1.6;
+  font-size: 14px;
 }
 
 .howto b {
@@ -103,15 +158,22 @@ button {
   box-shadow: 0 3px 0 #6a4e16;
   padding: 8px 18px;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 button:hover {
   filter: brightness(1.08);
 }
 
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #6a4e16;
+}
+
 button:disabled {
-  filter: grayscale(0.6);
+  filter: grayscale(0.6) brightness(0.8);
   cursor: default;
+  transform: none;
 }
 
 button.ghost {
@@ -121,6 +183,19 @@ button.ghost {
   box-shadow: 0 3px 0 #1a1622;
 }
 
+#btn-start {
+  font-size: 20px;
+  padding: 12px 44px;
+  letter-spacing: 0.1em;
+}
+
+.title-foot {
+  margin-top: 14px;
+  color: #7d7391;
+  font-size: 12px;
+}
+
+/* ---------- 전투 ---------- */
 #screen-battle {
   display: grid;
   grid-template-columns: 624px 1fr;
@@ -133,19 +208,32 @@ button.ghost {
   padding: 8px 12px;
   color: var(--gold);
   letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#stage-banner .chip {
+  color: var(--muted);
+  font-size: 13px;
 }
 
 #playfield {
   position: relative;
   width: 624px;
+  max-width: 100%;
 }
 
 #map {
   width: 624px;
-  height: 520px;
+  max-width: 100%;
+  height: auto;
   display: block;
   background: #111;
   cursor: pointer;
+  touch-action: manipulation;
+  image-rendering: pixelated;
 }
 
 #cmd {
@@ -171,6 +259,17 @@ button.ghost {
 #meta {
   color: var(--gold);
   font-size: 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#meta .tag {
+  background: #211a2c;
+  border: 1px solid #4a4158;
+  padding: 1px 7px;
+  color: var(--ink);
+  font-size: 12px;
 }
 
 #unit-box {
@@ -200,6 +299,7 @@ button.ghost {
   display: block;
   height: 100%;
   background: var(--hp);
+  transition: width 0.25s;
 }
 
 .statgrid {
@@ -226,6 +326,11 @@ button.ghost {
   font-size: 13px;
   color: var(--muted);
   line-height: 1.5;
+  max-height: 220px;
+}
+
+#log div:first-child {
+  color: var(--gold);
 }
 
 #panel .actions {
@@ -233,6 +338,94 @@ button.ghost {
   gap: 8px;
 }
 
+#party-strip {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.pchip {
+  flex: 1 1 60px;
+  min-width: 56px;
+  background: #211a2c;
+  border: 1px solid #4a4158;
+  padding: 3px 5px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.pchip.dead {
+  opacity: 0.4;
+}
+
+.pchip.acting {
+  border-color: var(--gold);
+}
+
+.pchip .pname {
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.pchip .pbar {
+  height: 4px;
+  background: #3a3148;
+  margin-top: 3px;
+}
+
+.pchip .pbar span {
+  display: block;
+  height: 100%;
+  background: var(--hp);
+}
+
+/* ---------- 모바일 하단 명령 바 ---------- */
+.mobile-cmd {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  gap: 6px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: rgba(18, 15, 26, 0.96);
+  border-top: 2px solid #4a4158;
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.mobile-cmd button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 10px 4px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.mobile-cmd button.end {
+  flex: 1.4 1 0;
+  background: linear-gradient(#8fa6d8, #4a5f96);
+  color: #fff;
+  border-color: #c8d6ff;
+  box-shadow: 0 3px 0 #1e2a4a;
+}
+
+.mobile-cmd button[data-cmd="attack"]:not(:disabled) {
+  background: linear-gradient(#f0a08a, #c0543e);
+  color: #fff;
+  border-color: #ffd2c4;
+}
+
+.mobile-cmd button[data-cmd="heal"]:not(:disabled) {
+  background: linear-gradient(#8ee0a8, #3f9a60);
+  color: #08240f;
+  border-color: #d4ffe0;
+}
+
+/* ---------- 모달 ---------- */
 #modal {
   position: fixed;
   inset: 0;
@@ -241,17 +434,43 @@ button.ghost {
   align-items: center;
   justify-content: center;
   z-index: 10;
+  animation: fadeIn 0.18s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .dialog {
-  width: min(420px, 90vw);
+  width: min(440px, 92vw);
   padding: 22px 24px;
   text-align: center;
+  border: 3px solid var(--frame);
+  background: var(--panel);
+  box-shadow: inset 2px 2px 0 #fff1c4, inset -2px -2px 0 var(--gold-dark), 0 12px 0 #0d0b14;
+  animation: pop 0.22s cubic-bezier(0.2, 1.4, 0.5, 1);
+}
+
+@keyframes pop {
+  from { transform: scale(0.86); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
 
 .dialog h2 {
   margin: 0 0 8px;
   color: var(--gold);
+}
+
+.dialog p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.dialog .stars {
+  color: var(--gold);
+  letter-spacing: 0.3em;
+  margin: 6px 0 10px;
 }
 
 .dialog button {
@@ -283,6 +502,7 @@ button.ghost {
 
 .alloc-card.on {
   border-color: var(--gold);
+  background: #2e2540;
 }
 
 .alloc-card .name {
@@ -295,6 +515,7 @@ button.ghost {
   justify-content: center;
   gap: 8px;
   margin: 12px 0 18px;
+  flex-wrap: wrap;
 }
 
 #alloc-hint {
@@ -310,7 +531,7 @@ button.ghost {
 
 #screen-ending {
   text-align: center;
-  padding-top: 80px;
+  padding-top: 60px;
 }
 
 #screen-ending p {
@@ -319,15 +540,93 @@ button.ghost {
 }
 
 @media (max-width: 980px) {
+  body {
+    display: block;
+    padding: 0;
+  }
+  #app {
+    min-height: 0;
+  }
+  .screen {
+    padding: 10px;
+  }
+  #screen-title {
+    padding-top: 22px;
+  }
+  #screen-title .sub {
+    margin-bottom: 12px;
+  }
+  .party-row {
+    margin: 12px 0 16px;
+    gap: 6px;
+  }
+  .diff-row {
+    gap: 6px;
+  }
+  button.diff {
+    min-width: 0;
+    font-size: 15px;
+  }
+  .howto {
+    font-size: 12.5px;
+    padding: 10px 12px;
+    line-height: 1.5;
+  }
   #screen-battle {
     grid-template-columns: 1fr;
+    padding-bottom: 78px;
   }
-  #playfield,
-  #map {
+  #playfield {
     width: 100%;
-    height: auto;
+  }
+  #panel {
+    min-height: 0;
+  }
+  #log {
+    max-height: 120px;
+  }
+  #cmd {
+    display: none !important;
+  }
+  #unit-box {
+    min-height: 0;
+    padding: 8px;
+  }
+  #panel {
+    padding: 8px;
+    gap: 8px;
+  }
+  .statgrid {
+    font-size: 13px;
+    margin: 6px 0;
+  }
+  #panel .actions {
+    display: none;
+  }
+  .pchip {
+    flex: 1 1 30%;
+    font-size: 10.5px;
   }
   #alloc-grid {
     grid-template-columns: 1fr 1fr;
+  }
+  .mobile-cmd {
+    display: flex;
+  }
+  .mobile-cmd.hidden {
+    display: none !important;
+  }
+  .dialog {
+    padding: 18px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .party-row img {
+    width: 58px;
+    height: 58px;
+  }
+  button.diff small {
+    font-size: 10px;
   }
 }

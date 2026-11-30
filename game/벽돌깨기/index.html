@@ -46,10 +46,58 @@
       display: inline-block; padding: 1px 6px; border: 1px solid #5a4a70; border-bottom-width: 2px;
       border-radius: 4px; background: #1a1224; color: #e8d8ff; font-size: 11px;
     }
-    @media (max-width: 700px) {
-      .cabinet { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    /* 모바일 조작 패드 — 캔버스 아래 전용 바 (게임 화면을 덮지 않음) */
+    .pad {
+      display: none;
+      flex: 0 0 auto;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, #1b1226 0%, #0a0810 100%);
+      border-top: 2px solid #3a2a55;
+      box-shadow: 0 -8px 22px rgba(0,0,0,.55);
+      touch-action: none;
+    }
+    .pad .grp { display: flex; gap: 10px; }
+    .pad button {
+      font-family: "Press Start 2P", monospace;
+      color: #d8f4ff;
+      font-size: 20px;
+      width: 74px; height: 74px;
+      border: 2px solid rgba(130,205,255,.5);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(38,52,78,.95), rgba(16,22,34,.95));
+      box-shadow: 0 3px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pad button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.5); background: linear-gradient(180deg, rgba(70,140,205,.95), rgba(24,64,104,.95)); }
+    .pad button.fire {
+      width: 150px;
+      border-radius: 22px;
+      font-family: "Noto Sans KR", sans-serif;
+      font-weight: 800;
+      font-size: 19px;
+      color: #fff;
+      border-color: #ffb27a;
+      background: radial-gradient(circle at 34% 28%, #ff9a55, #c2481a 62%, #7c2a0c 100%);
+      box-shadow: 0 4px 0 #5a1e06, inset 0 2px 0 rgba(255,220,180,.35);
+    }
+    .pad button.fire:active { background: radial-gradient(circle at 34% 28%, #ffc08a, #d85c26 60%, #8a300e 100%); }
+    .pad.idle button { opacity: .45; }
+    @media (pointer: coarse), (max-width: 860px) {
+      html, body { height: 100dvh; }
+      body { display: block; background: #050308; }
+      .cabinet {
+        display: flex; flex-direction: column;
+        width: 100vw; height: 100dvh;
+        padding: 0; border-radius: 0; background: none; box-shadow: none;
+      }
       .marquee, .hint { display: none; }
-      canvas { width: 100vw; height: auto; max-height: 100vh; }
+      .screen { flex: 1 1 auto; min-height: 0; border-radius: 0; background: #08060e; }
+      canvas { width: 100%; height: 100%; max-height: none; }
+      .pad { display: flex; }
     }
   </style>
 </head>
@@ -66,15 +114,61 @@
       <kbd>마우스</kbd> / <kbd>트랙패드</kbd> 또는 <kbd>←</kbd> <kbd>→</kbd>
       <kbd>SPACE</kbd> 발사 · 레이저
     </div>
+    <div class="pad" id="pad">
+      <div class="grp">
+        <button data-pad="-1" aria-label="왼쪽">◀</button>
+        <button data-pad="1" aria-label="오른쪽">▶</button>
+      </div>
+      <button class="fire" id="btn-fire">발사</button>
+    </div>
   </div>
   <script>
 (() => {
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
-  const W = 720, H = 800;
-  const COLS = 11, BW = 60, BH = 24, GAP = 4, DEPTH = 8;
+  const screenEl = document.querySelector(".screen");
+  const padEl = document.getElementById("pad");
+  const fireBtn = document.getElementById("btn-fire");
+  const coarseQuery = window.matchMedia("(pointer: coarse)");
+
+  let W = 720, H = 800;
+  const COLS = 11, BW = 60, GAP = 4, DEPTH = 8;
+  let BH = 24;
   const FIELD_X = 10, FIELD_W = COLS * (BW + GAP) - GAP;
+  let HUD_H = 52, FIELD_TOP = 58, BRICK_TOP = 90, PAD_OFF = 70, SPEED_SCALE = 1, MOBILE = false;
   const HS_KEY = "simya-breakout-hs";
+  const DIFF_KEY = "simya-breakout-difficulty-v1";
+  const DIFFS = {
+    easy: { key: "easy", label: "쉬움", speed: 0.84, padW: 132, lives: 4, hint: "느림 · 넓은 패들", color: "#7dff9a" },
+    normal: { key: "normal", label: "보통", speed: 1.0, padW: 96, lives: 3, hint: "표준 · 보통 패들", color: "#3df0ff" },
+    hard: { key: "hard", label: "어려움", speed: 1.16, padW: 74, lives: 2, hint: "빠름 · 좁은 패들", color: "#ff6b8a" }
+  };
+  let diffKey = DIFFS[localStorage.getItem(DIFF_KEY)] ? localStorage.getItem(DIFF_KEY) : "normal";
+  function diff() { return DIFFS[diffKey] || DIFFS.normal; }
+  function padWidth() { return Math.round(diff().padW * (MOBILE ? 1.45 : 1)); }
+  function ballRadius() { return MOBILE ? 12 : 8; }
+
+  // 모바일 세로 화면: 필드를 화면 높이에 맞춰 늘려 레터박스를 없앴다.
+  function layout() {
+    MOBILE = coarseQuery.matches || window.innerWidth <= 860;
+    const cw = screenEl.clientWidth || window.innerWidth || 390;
+    const ch = screenEl.clientHeight || Math.round(window.innerHeight * 0.86);
+    if (MOBILE) {
+      const aspect = cw / Math.max(1, ch);
+      W = 720;
+      H = Math.max(900, Math.round(W / aspect));
+      HUD_H = 84;
+      FIELD_TOP = HUD_H + 8;
+      BRICK_TOP = 128;
+      PAD_OFF = 200;
+      BH = 34;
+      SPEED_SCALE = Math.max(1, Math.min(1.55, H / 800));
+    } else {
+      W = 720; H = 800; HUD_H = 52; FIELD_TOP = 58; BRICK_TOP = 90; PAD_OFF = 70; SPEED_SCALE = 1; BH = 24;
+    }
+    canvas.width = W;
+    canvas.height = H;
+  }
   let high = Number(localStorage.getItem(HS_KEY) || 0);
   let muted = false;
 
@@ -112,8 +206,15 @@
     ["xxxx...xxxx","x.GGGGGGG.x","x.sssssss.x","x.ccccccc.x","x.rrrrrrr.x","xxxx...xxxx"],
     ["G.s.G.s.G.s","s.G.s.G.s.G","m.c.m.c.m.c","c.m.c.m.c.m","r.o.r.o.r.o"],
     ["sssssssssss","GGGGGGGGGGG","mmmmmmmmmmm","ccccccccccc","yyyyyyyyyyy","rrrrrrrrrrr"],
-    null
+    null,
+    [".....y.....","....yyy....","...ggggg...","..ccccccc..",".mmmmmmmmm.","rrrrrrrrrrr"],
+    ["ss.......ss",".ss.....ss.","..ss...ss..","...yyyyy...","..GG...GG..",".GG.....GG."],
+    ["x.x.x.x.x.x","sssssssssss","....m....m.","ccccccccccc","..G.....G..","rrrrrrrrrrr"],
+    [".rr...rr...","rmmm.mmmr..","rmmmmmmmr..",".rmmmmmr...","..rmmmr....","...rrr....."]
   ];
+
+  const LAST_STAGE = LAYOUTS.length - 1;
+  const NORMAL_STAGES = LAYOUTS.filter(function (l) { return !!l; }).length;
 
   const BONUS = [
     ["GGGGGGGGGGG","yyyyyyyyyyy","GGGGGGGGGGG","yyyyyyyyyyy"],
@@ -147,18 +248,25 @@
   const SFX = {
     ctx: null,
     unlock() {
-      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (this.ctx.state === "suspended") this.ctx.resume();
+      try {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+      } catch (e) {
+        this.ctx = null;
+      }
     },
     tone(f, d, type = "square", v = 0.06, slide = 0) {
       if (muted || !this.ctx) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = type; o.frequency.setValueAtTime(f, t);
-      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
-      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + d + 0.02);
+      try {
+        const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+        g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + d + 0.02);
+      } catch (e) {}
     },
     bounce() { this.tone(520, 0.05, "square", 0.04); },
+    move() { this.tone(420, 0.05, "square", 0.04); },
     brick() { this.tone(880, 0.07, "square", 0.05, -300); },
     metal() { this.tone(240, 0.08, "sawtooth", 0.05); },
     paddle() { this.tone(180, 0.06, "triangle", 0.05); },
@@ -169,9 +277,20 @@
     start() { this.tone(392, 0.08); setTimeout(() => this.tone(523, 0.12), 90); }
   };
 
-  let G = { mode: STATE.TITLE, ctrl: "mouse" };
+  let G = { mode: STATE.TITLE, ctrl: coarseQuery.matches ? "touch" : "mouse" };
   const keys = new Set();
   let mouseX = W / 2, usingMouse = false;
+  let padDir = 0;
+  let shake = 0;
+  let comboT = 0, comboN = 0;
+  let titlePills = [];
+
+  function setDiff(k) {
+    if (!DIFFS[k]) return;
+    diffKey = k;
+    try { localStorage.setItem(DIFF_KEY, k); } catch (e) {}
+    SFX.start();
+  }
 
   window.addEventListener("keydown", (e) => {
     if (["ArrowLeft","ArrowRight","Space","KeyA","KeyD","KeyP","KeyM","Enter","Escape"].includes(e.code)) e.preventDefault();
@@ -180,9 +299,12 @@
     SFX.unlock();
     if (e.code === "KeyM") { muted = !muted; return; }
     if (G.mode === STATE.TITLE) {
-      if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "Digit1") pickCtrl("keys");
-      if (e.code === "ArrowRight" || e.code === "KeyD" || e.code === "Digit2") pickCtrl("mouse");
-      if (e.code === "Enter" || e.code === "Space") pickCtrl(G.pick || "mouse");
+      if (e.code === "Digit1") { setDiff("easy"); return; }
+      if (e.code === "Digit2") { setDiff("normal"); return; }
+      if (e.code === "Digit3") { setDiff("hard"); return; }
+      if (e.code === "ArrowLeft" || e.code === "KeyA") { G.pick = "keys"; SFX.move(); return; }
+      if (e.code === "ArrowRight" || e.code === "KeyD") { G.pick = "mouse"; SFX.move(); return; }
+      if (e.code === "Enter" || e.code === "Space") pickCtrl(G.pick || (MOBILE ? "touch" : "mouse"));
       return;
     }
     if (e.code === "KeyP" || e.code === "Escape") {
@@ -193,22 +315,65 @@
     if (e.code === "Space" || e.code === "Enter") onAction();
   });
   window.addEventListener("keyup", (e) => keys.delete(e.code));
-  canvas.addEventListener("pointermove", (e) => {
+
+  function toLogical(e) {
     const r = canvas.getBoundingClientRect();
-    mouseX = (e.clientX - r.left) * (W / r.width);
+    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  }
+
+  canvas.addEventListener("pointermove", (e) => {
+    const p = toLogical(e);
+    mouseX = p.x;
     usingMouse = true;
+    if (G.mode === STATE.TITLE) {
+      if (titleCard && p.x >= titleCard.x && p.x <= titleCard.x + titleCard.w && p.y >= titleCard.y && p.y <= titleCard.y + titleCard.h) {
+        G.pick = MOBILE ? "touch" : (p.x < W / 2 ? "keys" : "mouse");
+      }
+    }
   });
   canvas.addEventListener("pointerdown", (e) => {
     SFX.unlock();
-    const r = canvas.getBoundingClientRect();
-    const x = (e.clientX - r.left) * (W / r.width);
-    const y = (e.clientY - r.top) * (H / r.height);
+    const p = toLogical(e);
+    mouseX = p.x;
+    usingMouse = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     if (G.mode === STATE.TITLE) {
-      if (y > 520 && y < 610) pickCtrl(x < W / 2 ? "keys" : "mouse");
+      const hit = titlePills.find(function (r) {
+        return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+      });
+      if (hit) { setDiff(hit.key); return; }
+      if (titleCard && p.x >= titleCard.x && p.x <= titleCard.x + titleCard.w && p.y >= titleCard.y && p.y <= titleCard.y + titleCard.h) {
+        pickCtrl(MOBILE ? "touch" : (p.x < W / 2 ? "keys" : "mouse"));
+        return;
+      }
+      pickCtrl(MOBILE ? "touch" : (G.pick || "mouse"));
       return;
     }
     onAction();
   });
+  canvas.addEventListener("pointerup", (e) => {
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  function bindPadButton(el, dir) {
+    const on = (ev) => { ev.preventDefault(); SFX.unlock(); padDir = dir; };
+    const off = (ev) => { ev.preventDefault(); if (padDir === dir) padDir = 0; };
+    el.addEventListener("pointerdown", on);
+    el.addEventListener("pointerup", off);
+    el.addEventListener("pointercancel", off);
+    el.addEventListener("pointerleave", off);
+    el.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  }
+  document.querySelectorAll(".pad button[data-pad]").forEach(function (b) {
+    bindPadButton(b, Number(b.dataset.pad));
+  });
+  if (fireBtn) {
+    fireBtn.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault();
+      SFX.unlock();
+      if (G.mode !== STATE.TITLE) onAction();
+    });
+  }
 
   function pickCtrl(mode) {
     G.ctrl = mode;
@@ -226,12 +391,12 @@
   function isBonus(stage) { return stage % 5 === 4; }
 
   function startGame() {
-    G.stage = 0; G.lives = 3; G.score = 0; G.laser = false; G.wide = false;
+    G.stage = 0; G.lives = diff().lives; G.score = 0; G.laser = false; G.wide = false;
     loadStage(0);
     G.mode = STATE.READY;
   }
   function nextStage() {
-    if (G.stage >= 19) { G.mode = STATE.WIN; SFX.bonus(); return; }
+    if (G.stage >= LAST_STAGE) { G.mode = STATE.WIN; SFX.bonus(); return; }
     G.stage++; G.laser = false;
     loadStage(G.stage);
     G.mode = STATE.READY;
@@ -243,7 +408,7 @@
     G.bonusT = bonus ? 18000 : 0;
     const rows = bonus ? BONUS[(n / 5) | 0] : LAYOUTS[n];
     G.bricks = [];
-    const top = 90;
+    const top = BRICK_TOP;
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
         const ch = row[i];
@@ -255,22 +420,22 @@
         });
       }
     });
-    G.balls = []; G.drops = []; G.lasers = []; G.fx = [];
+    G.balls = []; G.drops = []; G.lasers = []; G.fx = []; G.labels = [];
     serve();
   }
 
   function serve() {
     G.wide = false;
-    const pw = G.wide ? 140 : 96;
-    G.pad = { x: W / 2 - pw / 2, y: H - 70, w: pw, h: 16, vx: 0 };
-    G.balls = [{ x: W / 2, y: G.pad.y - 10, vx: 0, vy: 0, r: 8, stuck: true }];
+    const pw = padWidth();
+    G.pad = { x: W / 2 - pw / 2, y: H - PAD_OFF, w: pw, h: MOBILE ? 20 : 16, vx: 0 };
+    G.balls = [{ x: W / 2, y: G.pad.y - 10, vx: 0, vy: 0, r: ballRadius(), stuck: true }];
   }
   function launchBall() {
     G.balls.forEach((b) => {
       if (!b.stuck) return;
       b.stuck = false;
       const a = -0.9 - Math.random() * 1.3;
-      const sp = 4.2 + G.stage * 0.18;
+      const sp = (4.2 + G.stage * 0.18) * diff().speed * SPEED_SCALE;
       b.vx = Math.cos(a) * sp; b.vy = -Math.abs(Math.sin(a) * sp);
     });
     G.mode = G.bonus ? STATE.BONUS : STATE.PLAY;
@@ -296,9 +461,14 @@
   function hitBrick(br, pierce) {
     if (br.solid) { SFX.metal(); return "solid"; }
     br.hp--;
+    br.flash = 1;
     if (br.hp > 0) { SFX.metal(); return "chip"; }
-    addScore(br.score * (G.bonus ? 2 : 1));
+    const gained = br.score * (G.bonus ? 2 : 1);
+    addScore(gained);
     SFX.brick();
+    comboN += 1;
+    comboT = 1400;
+    G.labels.push({ x: br.x + br.w / 2, y: br.y, text: "+" + gained, life: 1, color: br.glow });
     spawnFx(br.x + br.w / 2, br.y + br.h / 2, br.glow);
     if (!G.bonus && Math.random() < 0.16) {
       const types = ["wide", "multi", "slow", "laser", "life"];
@@ -310,15 +480,15 @@
 
   function applyDrop(type) {
     SFX.power();
-    if (type === "wide") { G.wide = true; G.pad.w = 140; }
+    if (type === "wide") { G.wide = true; G.pad.w = Math.round(padWidth() * 1.45); }
     if (type === "life") G.lives = Math.min(5, G.lives + 1);
     if (type === "slow") G.balls.forEach((b) => { b.vx *= 0.7; b.vy *= 0.7; });
     if (type === "laser") G.laser = true;
     if (type === "multi") {
       const src = G.balls[0];
       if (!src) return;
-      G.balls.push({ x: src.x, y: src.y, vx: src.vx * 0.7 + 1.6, vy: src.vy, r: 8, stuck: false });
-      G.balls.push({ x: src.x, y: src.y, vx: src.vx * 0.7 - 1.6, vy: src.vy, r: 8, stuck: false });
+      G.balls.push({ x: src.x, y: src.y, vx: src.vx * 0.7 + 1.6, vy: src.vy, r: ballRadius(), stuck: false });
+      G.balls.push({ x: src.x, y: src.y, vx: src.vx * 0.7 - 1.6, vy: src.vy, r: ballRadius(), stuck: false });
     }
   }
 
@@ -332,14 +502,18 @@
   }
 
   function updatePad(dt) {
-    const speed = 9.5;
-    if (G.ctrl === "keys") {
+    const speed = 9.5 * (MOBILE ? 1.35 : 1);
+    if (padDir) {
+      G.pad.x += padDir * speed * (dt / 16);
+    } else if (G.ctrl === "keys") {
       let v = 0;
       if (keys.has("ArrowLeft") || keys.has("KeyA")) v -= speed;
       if (keys.has("ArrowRight") || keys.has("KeyD")) v += speed;
       G.pad.x += v * (dt / 16);
     } else {
-      G.pad.x += ((mouseX - G.pad.w / 2) - G.pad.x) * Math.min(1, dt * 0.04);
+      const target = mouseX - G.pad.w / 2;
+      if (MOBILE || G.ctrl === "touch") G.pad.x = target;
+      else G.pad.x += (target - G.pad.x) * Math.min(1, dt * 0.04);
     }
     G.pad.x = Math.max(FIELD_X, Math.min(FIELD_X + FIELD_W - G.pad.w, G.pad.x));
   }
@@ -347,6 +521,15 @@
   function update(dt) {
     G.fx.forEach((p) => { p.x += p.vx; p.y += p.vy; p.life -= dt / 420; });
     G.fx = G.fx.filter((p) => p.life > 0);
+    G.bricks.forEach((br) => { if (br.flash > 0) br.flash = Math.max(0, br.flash - dt / 160); });
+    G.labels.forEach((l) => { l.y -= dt * 0.045; l.life -= dt / 800; });
+    G.labels = G.labels.filter((l) => l.life > 0);
+    if (comboT > 0) {
+      comboT -= dt;
+      if (comboT <= 0) comboN = 0;
+    }
+    if (shake > 0.3) shake *= 0.88;
+    else shake = 0;
     if (G.mode !== STATE.PLAY && G.mode !== STATE.BONUS && G.mode !== STATE.READY) return;
     updatePad(dt);
     G.balls.forEach((b) => {
@@ -386,14 +569,16 @@
       b.y += b.vy * (dt / 16);
       if (b.x < FIELD_X + b.r) { b.x = FIELD_X + b.r; b.vx = Math.abs(b.vx); SFX.bounce(); }
       if (b.x > FIELD_X + FIELD_W - b.r) { b.x = FIELD_X + FIELD_W - b.r; b.vx = -Math.abs(b.vx); SFX.bounce(); }
-      if (b.y < 58 + b.r) { b.y = 58 + b.r; b.vy = Math.abs(b.vy); SFX.bounce(); }
+      if (b.y < FIELD_TOP + b.r) { b.y = FIELD_TOP + b.r; b.vy = Math.abs(b.vy); SFX.bounce(); }
       if (b.y > G.pad.y - b.r && b.y < G.pad.y + G.pad.h && b.x > G.pad.x - 4 && b.x < G.pad.x + G.pad.w + 4 && b.vy > 0) {
         const t = (b.x - G.pad.x) / G.pad.w;
         const ang = -2.6 + t * 1.6;
-        const sp = Math.min(8.2, Math.hypot(b.vx, b.vy) * 1.02);
+        const cap = 8.2 * SPEED_SCALE * diff().speed;
+        const sp = Math.min(cap, Math.hypot(b.vx, b.vy) * 1.02);
         b.vx = Math.cos(ang) * sp;
         b.vy = -Math.abs(Math.sin(ang) * sp);
         b.y = G.pad.y - b.r - 0.5;
+        comboN = 0;
         SFX.paddle();
       }
       for (const br of G.bricks) {
@@ -411,15 +596,19 @@
     const remain = G.bricks.filter((br) => !br.solid).length;
     if (remain === 0) {
       addScore(G.bonus ? Math.floor(G.bonusT / 10) : 200);
-      G.mode = G.stage >= 19 ? STATE.WIN : STATE.CLEAR;
+      G.mode = G.stage >= LAST_STAGE ? STATE.WIN : STATE.CLEAR;
+      shake = 10;
       SFX.bonus();
       return;
     }
     if (!G.bonus && G.balls.length === 0) {
       G.lives--;
       SFX.die();
+      shake = 12;
+      comboN = 0;
       G.laser = false; G.wide = false;
       G.mode = G.lives <= 0 ? STATE.OVER : STATE.DEAD;
+      if (MOBILE && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
     }
   }
 
@@ -435,8 +624,7 @@
 
   function drawBrick(br) {
     const img = imgs[br.tex];
-    const x = br.x, y = br.y, w = br.w, h = br.h, d = DEPTH;
-    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    const x = br.x, y = br.y, w = br.w, h = br.h, d = DEPTH;    ctx.fillStyle = "rgba(0,0,0,0.45)";
     ctx.fillRect(x + 3, y + d + 2, w, h);
     ctx.fillStyle = shade(br.glow, -70);
     ctx.beginPath();
@@ -455,6 +643,13 @@
     }
     ctx.strokeStyle = "rgba(255,255,255,0.22)";
     ctx.lineWidth = 1.2; roundRect(x, y, w, h, 4); ctx.stroke();
+    if (br.flash > 0) {
+      ctx.save();
+      ctx.globalAlpha = br.flash * 0.75;
+      ctx.fillStyle = "#fff";
+      roundRect(x, y, w, h, 4); ctx.fill();
+      ctx.restore();
+    }
     if (br.hp < br.max) {
       ctx.fillStyle = "rgba(0,0,0,0.28)";
       ctx.fillRect(x, y, w, h);
@@ -487,6 +682,14 @@
   }
 
   function drawBall(b) {
+    for (let i = 3; i >= 1; i--) {
+      ctx.globalAlpha = 0.1 * (4 - i);
+      ctx.fillStyle = "#7fd4ff";
+      ctx.beginPath();
+      ctx.arc(b.x - b.vx * i * 0.9, b.y - b.vy * i * 0.9, b.r * (1 - i * 0.14), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     const grd = ctx.createRadialGradient(b.x - 2, b.y - 2, 1, b.x, b.y, b.r);
     grd.addColorStop(0, "#fff"); grd.addColorStop(0.4, "#d8f6ff"); grd.addColorStop(1, "#3aa0ff");
     ctx.fillStyle = grd;
@@ -495,95 +698,186 @@
     ctx.beginPath(); ctx.arc(b.x - 2, b.y - 2, 2.2, 0, Math.PI * 2); ctx.fill();
   }
 
+  function drawHeart(cx, cy, s, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + s * 0.32);
+    ctx.bezierCurveTo(cx, cy, cx - s * 0.5, cy, cx - s * 0.5, cy + s * 0.32);
+    ctx.bezierCurveTo(cx - s * 0.5, cy + s * 0.62, cx, cy + s * 0.82, cx, cy + s);
+    ctx.bezierCurveTo(cx, cy + s * 0.82, cx + s * 0.5, cy + s * 0.62, cx + s * 0.5, cy + s * 0.32);
+    ctx.bezierCurveTo(cx + s * 0.5, cy, cx, cy, cx, cy + s * 0.32);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawHUD() {
-    ctx.fillStyle = "#0c0a14"; ctx.fillRect(0, 0, W, 52);
-    ctx.fillStyle = "#9ae7ff"; ctx.font = "800 16px 'Noto Sans KR', sans-serif"; ctx.textAlign = "left";
-    ctx.fillText(G.bonus ? "BONUS" : "벽돌깨기", 16, 22);
-    ctx.fillStyle = "#c9b8d8"; ctx.font = "13px 'Noto Sans KR', sans-serif";
-    ctx.fillText("STAGE " + String(G.stage + 1).padStart(2, "0") + " / 20", 16, 42);
+    const fs = MOBILE ? 1.4 : 1;
+    ctx.fillStyle = "#0c0a14"; ctx.fillRect(0, 0, W, HUD_H);
+    ctx.strokeStyle = "rgba(90,220,255,0.25)";
+    ctx.beginPath(); ctx.moveTo(0, HUD_H + 0.5); ctx.lineTo(W, HUD_H + 0.5); ctx.stroke();
+    ctx.textAlign = "left";
+    ctx.fillStyle = G.bonus ? "#ffd44a" : "#9ae7ff";
+    ctx.font = "800 " + Math.round(16 * fs) + "px 'Noto Sans KR', sans-serif";
+    ctx.fillText(G.bonus ? "BONUS TIME" : "벽돌깨기", 16, Math.round(24 * fs));
+    ctx.fillStyle = "#c9b8d8"; ctx.font = Math.round(13 * fs) + "px 'Noto Sans KR', sans-serif";
+    ctx.fillText("STAGE " + String(G.stage + 1).padStart(2, "0") + " / " + (LAST_STAGE + 1)
+      + "   " + diff().label, 16, Math.round(46 * fs));
+
     ctx.textAlign = "right";
-    ctx.fillStyle = "#fff"; ctx.font = "12px 'Press Start 2P', monospace";
-    ctx.fillText(String(G.score).padStart(6, "0"), W - 16, 24);
-    ctx.font = "11px 'Noto Sans KR', sans-serif"; ctx.fillStyle = "#c9b8d8";
-    ctx.fillText("HI " + String(high).padStart(6, "0"), W - 16, 44);
+    ctx.fillStyle = "#fff"; ctx.font = Math.round(12 * fs) + "px 'Press Start 2P', monospace";
+    ctx.fillText(String(G.score).padStart(6, "0"), W - 16, Math.round(24 * fs));
+    ctx.font = Math.round(11 * fs) + "px 'Noto Sans KR', sans-serif"; ctx.fillStyle = "#c9b8d8";
+    ctx.fillText("HI " + String(high).padStart(6, "0"), W - 16, Math.round(46 * fs));
+
+    const hs = Math.round(20 * fs);
+    const lifeW = G.lives * (hs + 8);
     for (let i = 0; i < G.lives; i++) {
-      ctx.fillStyle = "#5ad0ff"; ctx.fillRect(W / 2 - 40 + i * 18, 18, 14, 6);
+      drawHeart(W / 2 - lifeW / 2 + i * (hs + 8) + hs / 2, Math.round(14 * fs), hs, "#ff5a7a");
+    }
+    if (comboN >= 3) {
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd44a";
+      ctx.font = "800 " + Math.round(14 * fs) + "px 'Noto Sans KR', sans-serif";
+      ctx.fillText("COMBO x" + comboN, W / 2, Math.round(62 * fs));
     }
     if (G.bonus) {
-      const w = Math.max(0, G.bonusT / 18000) * 200;
-      ctx.fillStyle = "#222"; ctx.fillRect(W / 2 - 100, 36, 200, 8);
-      ctx.fillStyle = "#ffd44a"; ctx.fillRect(W / 2 - 100, 36, w, 8);
+      const bw = 260 * fs;
+      const w = Math.max(0, G.bonusT / 18000) * bw;
+      ctx.fillStyle = "#222"; ctx.fillRect(W / 2 - bw / 2, HUD_H - 12, bw, 7);
+      ctx.fillStyle = "#ffd44a"; ctx.fillRect(W / 2 - bw / 2, HUD_H - 12, w, 7);
     }
   }
 
-  function overlay(t, s) {
-    ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(0, 52, W, H - 52);
+  function overlay(t, s, s2, dim) {
+    ctx.fillStyle = "rgba(4,3,8," + (dim === undefined ? 0.66 : dim) + ")";
+    ctx.fillRect(0, HUD_H, W, H - HUD_H);
     ctx.textAlign = "center"; ctx.fillStyle = "#fff";
-    ctx.font = "800 32px 'Noto Sans KR', sans-serif";
-    ctx.fillText(t, W / 2, H / 2 - 8);
-    ctx.fillStyle = "#9ae7ff"; ctx.font = "15px 'Noto Sans KR', sans-serif";
+    ctx.font = "800 " + (MOBILE ? 44 : 32) + "px 'Noto Sans KR', sans-serif";
+    ctx.shadowColor = "#3df0ff"; ctx.shadowBlur = 18;
+    ctx.fillText(t, W / 2, H / 2 - 14);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#9ae7ff"; ctx.font = (MOBILE ? 20 : 15) + "px 'Noto Sans KR', sans-serif";
     ctx.fillText(s, W / 2, H / 2 + 26);
+    if (s2) {
+      ctx.fillStyle = "#ffd44a"; ctx.font = (MOBILE ? 17 : 14) + "px 'Noto Sans KR', sans-serif";
+      ctx.fillText(s2, W / 2, H / 2 + 56);
+    }
   }
 
+  let titleCard = null;
+
   function drawTitle() {
+    const oy = MOBILE ? Math.max(0, Math.round((H - 760) / 2)) : 0;
+    const ts = MOBILE ? 1.5 : 1;
     if (imgs.cover) ctx.drawImage(imgs.cover, 0, 0, W, H);
     else { ctx.fillStyle = "#050308"; ctx.fillRect(0, 0, W, H); }
-    ctx.fillStyle = "rgba(5,3,8,0.45)"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#9ae7ff"; ctx.font = "10px 'Press Start 2P', monospace";
-    ctx.fillText("NIGHT ARCADE", W / 2, 70);
-    ctx.fillStyle = "#fff"; ctx.font = "800 46px 'Noto Sans KR', sans-serif";
-    ctx.shadowColor = "#3df0ff"; ctx.shadowBlur = 16;
-    ctx.fillText("벽돌깨기", W / 2, 140);
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#c9b8d8"; ctx.font = "16px 'Noto Sans KR', sans-serif";
-    ctx.fillText("3D 벽돌 · 20스테이지 · 5단계마다 보너스", W / 2, 178);
-    ctx.fillStyle = "#ffd44a"; ctx.font = "10px 'Press Start 2P', monospace";
-    ctx.fillText("HI  " + String(high).padStart(6, "0"), W / 2, 220);
+    ctx.fillStyle = "rgba(5,3,8,0.52)"; ctx.fillRect(0, 0, W, H);
 
-    const cards = [
-      { x: 70, title: "키보드", sub: "←  →  로 막대 이동", tag: "keys" },
-      { x: 390, title: "마우스", sub: "마우스 · 트랙패드", tag: "mouse" }
-    ];
-    G.pick = G.pick || "mouse";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#9ae7ff"; ctx.font = Math.round(10 * ts) + "px 'Press Start 2P', monospace";
+    ctx.shadowColor = "#3df0ff"; ctx.shadowBlur = 12;
+    ctx.fillText("NIGHT ARCADE", W / 2, 70 + oy);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fff"; ctx.font = "800 " + Math.round(46 * ts) + "px 'Noto Sans KR', sans-serif";
+    ctx.shadowColor = "#3df0ff"; ctx.shadowBlur = 16;
+    ctx.fillText("벽돌깨기", W / 2, 140 + oy);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#c9b8d8"; ctx.font = Math.round(16 * ts) + "px 'Noto Sans KR', sans-serif";
+    ctx.fillText("3D 벽돌 · " + (LAST_STAGE + 1) + "스테이지 · 5단계마다 보너스", W / 2, 180 + oy);
+    ctx.fillStyle = "#ffd44a"; ctx.font = Math.round(10 * ts) + "px 'Press Start 2P', monospace";
+    ctx.fillText("HI  " + String(high).padStart(6, "0"), W / 2, 220 + oy);
+
+    // 난이도 선택
+    ctx.fillStyle = "#8ad8ff"; ctx.font = Math.round(13 * ts) + "px 'Noto Sans KR', sans-serif";
+    ctx.fillText("난이도", W / 2, 286 + oy);
+    titlePills = [];
+    const keysD = ["easy", "normal", "hard"];
+    const pw = MOBILE ? 180 : 182, gap = MOBILE ? 12 : 14, ph = MOBILE ? 98 : 68;
+    const startX = Math.round((W - (pw * 3 + gap * 2)) / 2);
+    keysD.forEach(function (k, i) {
+      const d = DIFFS[k];
+      const x = startX + i * (pw + gap), y = 304 + oy;
+      const on = k === diffKey;
+      roundRect(x, y, pw, ph, 14);
+      ctx.fillStyle = on ? "rgba(61,240,255,0.18)" : "rgba(10,8,16,0.72)";
+      ctx.fill();
+      ctx.strokeStyle = on ? d.color : "rgba(120,110,150,0.45)";
+      ctx.lineWidth = on ? 2.5 : 1.5;
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillStyle = on ? "#fff" : "#b6adc6";
+      ctx.font = "800 " + Math.round(20 * ts) + "px 'Noto Sans KR', sans-serif";
+      ctx.fillText(d.label, x + pw / 2, y + ph * 0.42);
+      ctx.fillStyle = on ? d.color : "#7f7694";
+      ctx.font = Math.round(12 * ts) + "px 'Noto Sans KR', sans-serif";
+      ctx.fillText(d.hint, x + pw / 2, y + ph * 0.74);
+      titlePills.push({ x: x, y: y, w: pw, h: ph, key: k });
+    });
+
+    // 조작 카드
+    const cards = MOBILE
+      ? [{ x: 110, y: 500 + oy, w: 500, h: 100, title: "터치로 조작", sub: "화면을 드래그해 막대 이동 · 눌러서 발사", tag: "touch" }]
+      : [
+          { x: 70, y: 500 + oy, w: 260, h: 90, title: "키보드", sub: "←  →  로 막대 이동", tag: "keys" },
+          { x: 390, y: 500 + oy, w: 260, h: 90, title: "마우스", sub: "마우스 · 트랙패드", tag: "mouse" }
+        ];
+    G.pick = G.pick || (MOBILE ? "touch" : "mouse");
+    if (MOBILE) G.pick = "touch";
+    titleCard = cards[0];
     cards.forEach((c) => {
-      const on = G.pick === c.tag;
-      roundRect(c.x, 520, 260, 90, 16);
-      ctx.fillStyle = on ? "rgba(61,240,255,0.18)" : "rgba(12,10,20,0.75)";
+      const on = G.pick === c.tag || (MOBILE && c.tag === "touch");
+      roundRect(c.x, c.y, c.w, c.h, 16);
+      ctx.fillStyle = on ? "rgba(61,240,255,0.18)" : "rgba(12,10,20,0.78)";
       ctx.fill();
       ctx.strokeStyle = on ? "#3df0ff" : "#3a3348";
       ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = "#fff"; ctx.font = "800 22px 'Noto Sans KR', sans-serif";
-      ctx.fillText(c.title, c.x + 130, 560);
-      ctx.fillStyle = "#9a93a8"; ctx.font = "14px 'Noto Sans KR', sans-serif";
-      ctx.fillText(c.sub, c.x + 130, 586);
+      ctx.fillStyle = "#fff"; ctx.font = "800 " + Math.round(22 * ts) + "px 'Noto Sans KR', sans-serif";
+      ctx.fillText(c.title, c.x + c.w / 2, c.y + c.h * 0.44);
+      ctx.fillStyle = "#9a93a8"; ctx.font = Math.round(14 * ts) + "px 'Noto Sans KR', sans-serif";
+      ctx.fillText(c.sub, c.x + c.w / 2, c.y + c.h * 0.78);
     });
-    ctx.fillStyle = "#efeaf6"; ctx.font = "14px 'Noto Sans KR', sans-serif";
-    ctx.fillText("카드를 누르거나 1 키보드 / 2 마우스로 고르세요", W / 2, 660);
+    ctx.fillStyle = "#efeaf6"; ctx.font = Math.round(14 * ts) + "px 'Noto Sans KR', sans-serif";
+    ctx.fillText(MOBILE ? "카드를 눌러 시작하세요" : "카드를 누르거나 1/2/3 난이도 후 Enter", W / 2, 646 + oy);
     ctx.globalAlpha = 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(performance.now() / 300));
-    ctx.font = "12px 'Press Start 2P', monospace"; ctx.fillStyle = "#fff";
-    ctx.fillText("SELECT CONTROL", W / 2, 700);
+    ctx.font = Math.round(12 * ts) + "px 'Press Start 2P', monospace"; ctx.fillStyle = "#fff";
+    ctx.fillText("SELECT CONTROL", W / 2, 690 + oy);
     ctx.globalAlpha = 1;
   }
-
-  canvas.addEventListener("pointermove", (e) => {
-    if (G.mode !== STATE.TITLE) return;
-    const r = canvas.getBoundingClientRect();
-    const x = (e.clientX - r.left) * (W / r.width);
-    const y = (e.clientY - r.top) * (H / r.height);
-    if (y > 520 && y < 610) G.pick = x < W / 2 ? "keys" : "mouse";
-  });
 
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(32, now - last); last = now;
-    if (G.mode === STATE.TITLE) { drawTitle(); requestAnimationFrame(frame); return; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (shake > 0.3) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    if (G.mode === STATE.TITLE) {
+      if (padEl) padEl.classList.add("idle");
+      drawTitle();
+      requestAnimationFrame(frame);
+      return;
+    }
     update(dt);
+    if (padEl) padEl.classList.toggle("idle", !(G.mode === STATE.PLAY || G.mode === STATE.BONUS || G.mode === STATE.READY));
+    if (fireBtn) {
+      const txt = G.mode === STATE.READY ? "발사" : G.mode === STATE.DEAD ? "다시"
+        : G.mode === STATE.CLEAR ? "다음" : (G.mode === STATE.OVER || G.mode === STATE.WIN) ? "타이틀"
+        : G.laser ? "레이저" : "발사";
+      if (fireBtn.textContent !== txt) fireBtn.textContent = txt;
+    }
     ctx.fillStyle = "#08060e"; ctx.fillRect(0, 0, W, H);
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#141022"); bg.addColorStop(1, "#07060a");
+    bg.addColorStop(0, "#171130"); bg.addColorStop(0.55, "#0b0916"); bg.addColorStop(1, "#07060a");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(90,220,255,0.25)"; ctx.strokeRect(FIELD_X - 2, 54, FIELD_W + 4, H - 58);
+    const glow = ctx.createRadialGradient(W / 2, H * 0.75, 30, W / 2, H * 0.75, H * 0.6);
+    glow.addColorStop(0, "rgba(80,50,160,0.20)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, HUD_H, W, H - HUD_H);
+    ctx.strokeStyle = "rgba(90,220,255,0.28)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(FIELD_X - 2, FIELD_TOP - 1, FIELD_W + 4, H - FIELD_TOP - 1);
+
     G.bricks.forEach(drawBrick);
     G.drops.forEach((d) => {
       ctx.fillStyle = d.type === "life" ? "#ff5a7a" : d.type === "laser" ? "#ffd44a" : "#3df0ff";
@@ -591,20 +885,62 @@
       ctx.fillStyle = "#081014"; ctx.font = "9px 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
       ctx.fillText(d.type === "wide" ? "W" : d.type === "multi" ? "M" : d.type === "slow" ? "S" : d.type === "laser" ? "L" : "1", d.x, d.y + 10);
     });
-    G.lasers.forEach((z) => { ctx.fillStyle = "#ff8aa8"; ctx.fillRect(z.x - 1, z.y, 3, 14); });
+    G.lasers.forEach((z) => {
+      ctx.fillStyle = "rgba(255,138,168,0.35)"; ctx.fillRect(z.x - 3, z.y, 7, 20);
+      ctx.fillStyle = "#ff8aa8"; ctx.fillRect(z.x - 1, z.y, 3, 14);
+    });
     drawPad();
     G.balls.forEach(drawBall);
     G.fx.forEach((p) => { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 3, 3); });
     ctx.globalAlpha = 1;
+    (G.labels || []).forEach((l) => {
+      ctx.globalAlpha = Math.max(0, Math.min(1, l.life * 1.4));
+      ctx.fillStyle = l.color;
+      ctx.font = "bold " + (MOBILE ? 20 : 15) + "px 'Noto Sans KR', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(l.text, l.x, l.y);
+    });
+    ctx.globalAlpha = 1;
     drawHUD();
-    if (G.mode === STATE.READY) overlay(G.bonus ? "BONUS STAGE" : "STAGE " + (G.stage + 1), G.ctrl === "mouse" ? "클릭 또는 스페이스로 발사" : "스페이스로 발사");
-    if (G.mode === STATE.PAUSE) overlay("일시정지", "P 로 계속");
-    if (G.mode === STATE.DEAD) overlay("공을 놓쳤다", "스페이스로 다시 발사");
-    if (G.mode === STATE.CLEAR) overlay(G.bonus ? "BONUS CLEAR" : "STAGE CLEAR", "스페이스로 다음 스테이지");
-    if (G.mode === STATE.OVER) overlay("GAME OVER", "스페이스로 타이틀");
-    if (G.mode === STATE.WIN) overlay("ALL CLEAR", "20스테이지를 모두 깼습니다");
+    if (comboN >= 6) {
+      ctx.globalAlpha = Math.min(1, comboT / 600);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd44a";
+      ctx.font = "800 " + (MOBILE ? 30 : 22) + "px 'Noto Sans KR', sans-serif";
+      ctx.fillText("COMBO x" + comboN, W / 2, FIELD_TOP + 70);
+      ctx.globalAlpha = 1;
+    }
+    if (G.mode === STATE.READY) {
+      overlay(G.bonus ? "BONUS STAGE" : "STAGE " + (G.stage + 1),
+        MOBILE ? "발사 버튼을 누르세요" : (G.ctrl === "mouse" ? "클릭 또는 스페이스로 발사" : "스페이스로 발사"),
+        G.bonus ? "제한 시간 안에 벽돌을 모두 부수세요" : "벽돌 " + G.bricks.filter((b) => !b.solid).length + "개 · 목숨 " + G.lives, 0.42);
+    }
+    if (G.mode === STATE.PAUSE) overlay("일시정지", "P 로 계속", "");
+    if (G.mode === STATE.DEAD) overlay("공을 놓쳤다", MOBILE ? "다시 버튼으로 재발사" : "스페이스로 다시 발사", "목숨 " + G.lives + " 남음");
+    if (G.mode === STATE.CLEAR) overlay(G.bonus ? "BONUS CLEAR" : "STAGE CLEAR", MOBILE ? "다음 버튼으로 계속" : "스페이스로 다음 스테이지", "+200 보너스 점수", 0.5);
+    if (G.mode === STATE.OVER) overlay("GAME OVER", "SCORE " + G.score, G.score >= high && G.score > 0 ? "NEW RECORD!" : MOBILE ? "발사 버튼으로 타이틀" : "스페이스로 타이틀");
+    if (G.mode === STATE.WIN) overlay("ALL CLEAR", "모든 스테이지를 깼습니다", "SCORE " + G.score);
     requestAnimationFrame(frame);
   }
+
+  window.addEventListener("resize", layout);
+  window.addEventListener("orientationchange", () => setTimeout(layout, 150));
+  layout();
+  const marquee = document.querySelector(".marquee");
+  if (marquee) marquee.textContent = "ARCADE  ·  BREAKOUT  ·  " + (LAST_STAGE + 1) + " STAGES";
+  window.__breakout = {
+    get: () => ({
+      mode: G.mode, stage: G.stage, last: LAST_STAGE, lives: G.lives, score: G.score,
+      bricks: (G.bricks || []).length, balls: (G.balls || []).length,
+      padW: G.pad && G.pad.w, padX: G.pad && Math.round(G.pad.x), diff: diffKey,
+      mobile: MOBILE, W: W, H: H, hud: HUD_H, brickTop: BRICK_TOP, fieldTop: FIELD_TOP,
+      ballV: G.balls && G.balls[0] ? Math.round(Math.hypot(G.balls[0].vx, G.balls[0].vy) * 10) / 10 : 0
+    }),
+    setDiff: setDiff,
+    gotoStage: (n) => { G.stage = n; loadStage(n); G.mode = STATE.READY; },
+    start: (d) => { diffKey = d || diffKey; G.ctrl = "touch"; startGame(); },
+    launch: () => launchBall()
+  };
 
   loadAll().then(() => {
     if (location.hash.startsWith("#play")) {
