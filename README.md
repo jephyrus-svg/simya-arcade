@@ -12,7 +12,9 @@
 ![HTML5](https://img.shields.io/badge/HTML5-canvas-9a93a8)
 ![site](https://img.shields.io/website?url=https%3A%2F%2Fjephyrus-svg.github.io%2Fsimya-arcade%2F&label=live)
 
-![게임 플레이 미리보기](assets/demo.gif)
+<p align="center">
+  <img src="assets/demo.gif" alt="모바일 게임 플레이 미리보기" width="320" />
+</p>
 
 공개 주소: **https://jephyrus-svg.github.io/simya-arcade/**
 
