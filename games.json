@@ -3,6 +3,17 @@
   "tagline": "들어오면 바로 플레이. 게임은 계속 늘어납니다.",
   "games": [
     {
+      "id": "neonbeat",
+      "title": "네온 비트 러시",
+      "entry": "game/neonbeat/index.html",
+      "cover": "assets/covers/neonbeat.jpg",
+      "genre": "리듬",
+      "players": "1인",
+      "controls": "PC D F J K / 방향키 · 모바일 4레인 터치(멀티터치) · ESC/P 일시정지 · R 재시작 · M 음소거 · 메뉴 ↑↓ 곡 / ←→ 난이도",
+      "blurb": "4레인 낙하 노트 리듬 아케이드. 6곡을 Web Audio로 실시간 합성하고, 판정 S/A/B/MISS·콤보 배수·피버 ×2로 점수를 쌓는다. 난이도 3단계와 캘리브레이션(-300~+300ms)으로 폰 지연까지 맞춘다.",
+      "featured": true
+    },
+    {
       "id": "simya-fight",
       "title": "투혼격투",
       "entry": "game/simya-fight/index.html",
