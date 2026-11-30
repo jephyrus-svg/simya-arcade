@@ -3,6 +3,17 @@
   "tagline": "들어오면 바로 플레이. 게임은 계속 늘어납니다.",
   "games": [
     {
+      "id": "simya-fight",
+      "title": "투혼격투",
+      "entry": "game/simya-fight/index.html",
+      "cover": "assets/covers/simya-fight.jpg",
+      "genre": "격투",
+      "players": "1~2인",
+      "controls": "1P 방향키 + A/S/D/F(약P·강P·약K·강K) + Shift 가드 + Space 슈퍼 · 2P WASD + J/K/L/; + U/I · 필살기 ↓↘→P / →↓↘P / ↓↙←K · 모바일 가상 스틱 + 6버튼",
+      "blurb": "6명의 오리지널 파이터가 맞붙는 90년대 오락실풍 1대1 대전격투. 권법가·창술가·술법가·괴력·암살자·중장갑 기사가 각자의 필살기 3종과 초필살기로 싸운다. 히트스톱·가드 브레이크·콤보 보정·잡기·2선취 라운드, 3개 스테이지.",
+      "featured": true
+    },
+    {
       "id": "neondefense",
       "title": "네온 타워 디펜스",
       "entry": "game/네온타워디펜스/index.html",
