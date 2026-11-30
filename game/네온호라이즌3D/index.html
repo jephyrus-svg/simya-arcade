@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#05030c" />
-<title>네온 호라이즌 3D · 심야오락실</title>
+<title data-i18n="meta.doc">네온 호라이즌 3D · 심야오락실</title>
 <style>
   :root{
     --cy:#25e7ff; --cy2:#7ff3ff; --mg:#ff53d4; --vi:#a274ff; --gd:#ffd166;
@@ -173,6 +173,20 @@
   .course .en{font-size:clamp(7px,1.15vmin,10px); letter-spacing:.2em; color:#7fa3bb;}
   .course .rec{font-size:clamp(8px,1.2vmin,10px); color:#ffd166; font-weight:800; margin-top:.4em; letter-spacing:.04em;}
 
+  /* ---------- difficulty ---------- */
+  .diffs{width:100%; display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(6px,1.3vmin,12px);}
+  .diff{
+    position:relative; cursor:pointer; text-align:left; font-family:inherit; color:#dbeefb;
+    border:1px solid rgba(120,170,210,.25); border-radius:12px; padding:clamp(6px,1.2vmin,11px) clamp(8px,1.4vmin,14px);
+    background:linear-gradient(170deg, rgba(16,20,44,.92), rgba(8,7,20,.94));
+    transition:transform .14s, box-shadow .18s, border-color .18s;
+  }
+  .diff:hover{transform:translateY(-1px); border-color:rgba(37,231,255,.55);}
+  .diff.sel{border-color:var(--cy); box-shadow:0 0 0 1px rgba(37,231,255,.45) inset, 0 0 20px rgba(37,231,255,.3);}
+  .diff .dn{font-size:clamp(11px,1.8vmin,15px); font-weight:900; color:#fff; letter-spacing:.04em;}
+  .diff .dd{font-size:clamp(8px,1.2vmin,10px); color:#8fb0c6; letter-spacing:.02em; margin-top:.2em;}
+  .diff[data-diff="2"].sel{border-color:var(--mg); box-shadow:0 0 0 1px rgba(255,83,212,.45) inset, 0 0 20px rgba(255,83,212,.3);}
+
   .gostart{
     appearance:none; cursor:pointer; font-family:inherit; font-weight:900; letter-spacing:.24em;
     font-size:clamp(13px,2.4vmin,19px); color:#04131a; padding:.72em 2.2em; border:0; border-radius:12px;
@@ -337,6 +351,8 @@
 </style>
 </head>
 <body>
+<script src="../../assets/i18n/game-i18n.js"></script>
+<script>window.T=function(k,fb,v){return window.I18N?I18N.tOr(k,fb,v):(fb==null?k:fb)};I18N.load(['_common','neonhorizon']);</script>
 <canvas id="cv" aria-label="네온 호라이즌 3D 게임 화면"></canvas>
 <div id="vignette"></div>
 <div id="scan"></div>
@@ -345,58 +361,58 @@
 <div id="touch" class="hidden">
   <div class="tbar">
     <div class="tgrpL">
-      <button class="tmini on" id="t-autogas" aria-pressed="true" aria-label="자동 가속 전환">AUTO GAS · ON</button>
+      <button class="tmini on" id="t-autogas" aria-pressed="true" aria-label="자동 가속 전환" data-i18n-attr="aria-label=aria.autogas">AUTO GAS · ON</button>
     </div>
     <div class="tgrpR">
-      <button class="tmini pause" id="t-pause" aria-label="일시정지">❚❚ 일시정지</button>
+      <button class="tmini pause" id="t-pause" aria-label="일시정지" data-i18n-attr="aria-label=ui.pause">❚❚ 일시정지</button>
     </div>
   </div>
   <div class="tleft">
-    <button class="tbtn dir" data-k="left" aria-label="좌회전">◀</button>
-    <button class="tbtn dir" data-k="right" aria-label="우회전">▶</button>
+    <button class="tbtn dir" data-k="left" aria-label="좌회전" data-i18n-attr="aria-label=aria.left">◀</button>
+    <button class="tbtn dir" data-k="right" aria-label="우회전" data-i18n-attr="aria-label=aria.right">▶</button>
   </div>
   <div class="tright">
     <div class="trow">
-      <button class="tbtn drift" data-k="drift" aria-label="드리프트">DRIFT</button>
-      <button class="tbtn boost" data-k="boost" aria-label="니트로">NITRO</button>
+      <button class="tbtn drift" data-k="drift" aria-label="드리프트" data-i18n-attr="aria-label=key.drift">DRIFT</button>
+      <button class="tbtn boost" data-k="boost" aria-label="니트로" data-i18n-attr="aria-label=key.nitro">NITRO</button>
     </div>
-    <button class="tbtn gas brake" id="t-gas" data-k="brake" aria-label="브레이크">브레이크</button>
+    <button class="tbtn gas brake" id="t-gas" data-k="brake" aria-label="브레이크" data-i18n-attr="aria-label=key.brake" data-i18n="key.brake">브레이크</button>
   </div>
 </div>
 
 <!-- ---------- TITLE ---------- -->
 <section class="screen" id="scr-title">
   <div class="wrap">
-    <div class="eyebrow">심야오락실 PRESENTS</div>
+    <div class="eyebrow" data-i18n="eyebrow">심야오락실 PRESENTS</div>
     <h1 class="logo">NEON<span class="badge">3D</span><span class="l2">HORIZON</span></h1>
-    <div class="kr">네온 호라이즌 3D</div>
-    <p class="tagline">
+    <div class="kr" data-i18n="meta.title">네온 호라이즌 3D</div>
+    <p class="tagline" data-i18n-html="tagline">
       세그먼트 원근 투영으로 달리는 <b>60fps 의사 3D 레이싱</b>. 언덕·급커브·터널·네온 아치를 넘고<br />
       4개 코스의 그랑프리에 도전하라. 드리프트로 니트로를 충전하고, 라이벌을 스치면 니어미스 보너스.
     </p>
     <div class="modes">
       <button class="mode" id="btn-gp">
-        <span class="t">그랑프리</span>
-        <span class="d">4개 코스 연속 · 2랩 · 종합 순위</span>
+        <span class="t" data-i18n="menu.gp">그랑프리</span>
+        <span class="d" data-i18n="menu.gp.sub">4개 코스 연속 · 2랩 · 종합 순위</span>
       </button>
       <button class="mode alt" id="btn-ta">
-        <span class="t">타임어택</span>
-        <span class="d">코스 선택 · 2랩 · 최고 기록 갱신</span>
+        <span class="t" data-i18n="menu.ta">타임어택</span>
+        <span class="d" data-i18n="menu.ta.sub">코스 선택 · 2랩 · 최고 기록 갱신</span>
       </button>
       <button class="mode gold" id="btn-help">
-        <span class="t">조작법</span>
-        <span class="d">키보드 · 터치 · 팁</span>
+        <span class="t" data-i18n="menu.help">조작법</span>
+        <span class="d" data-i18n="menu.help.sub">키보드 · 터치 · 팁</span>
       </button>
     </div>
     <div class="best" id="title-best"></div>
     <div class="foot">
-      <span><span class="key">← →</span>조향</span>
-      <span><span class="key">↑</span>가속</span>
-      <span><span class="key">↓</span>브레이크</span>
-      <span><span class="key">SHIFT</span>드리프트</span>
-      <span><span class="key">SPACE</span>니트로</span>
-      <span><span class="key">P</span>일시정지</span>
-      <span><span class="key">M</span>음소거</span>
+      <span><span class="key">← →</span><span data-i18n="key.steer">조향</span></span>
+      <span><span class="key">↑</span><span data-i18n="key.gas">가속</span></span>
+      <span><span class="key">↓</span><span data-i18n="key.brake">브레이크</span></span>
+      <span><span class="key">SHIFT</span><span data-i18n="key.drift">드리프트</span></span>
+      <span><span class="key">SPACE</span><span data-i18n="key.nitro">니트로</span></span>
+      <span><span class="key">P</span><span data-i18n="ui.pause">일시정지</span></span>
+      <span><span class="key">M</span><span data-i18n="ui.mute">음소거</span></span>
     </div>
   </div>
 </section>
@@ -405,18 +421,23 @@
 <section class="screen hidden" id="scr-select">
   <div class="wrap">
     <div class="shead">
-      <h2 id="sel-title">머신 &amp; 코스</h2>
-      <button class="back" id="sel-back">← 뒤로</button>
+      <h2 id="sel-title" data-i18n="sel.title">머신 &amp; 코스</h2>
+      <button class="back" id="sel-back" data-i18n="sel.back">← 뒤로</button>
     </div>
     <div class="gpnote" id="sel-note"></div>
     <div class="cars" id="cars"></div>
     <div class="shead" id="course-head">
-      <h2 style="font-size:clamp(13px,2.2vmin,18px)">코스 선택</h2>
+      <h2 style="font-size:clamp(13px,2.2vmin,18px)" data-i18n="sel.course">코스 선택</h2>
       <span class="hintline" id="course-hint"></span>
     </div>
     <div class="courses" id="courses"></div>
+    <div class="shead">
+      <h2 style="font-size:clamp(13px,2.2vmin,18px)">DIFFICULTY</h2>
+      <span class="hintline" id="diff-hint"></span>
+    </div>
+    <div class="diffs" id="diffs"></div>
     <button class="gostart" id="btn-start">START</button>
-    <div class="hintline" id="sel-hint">탭/클릭으로 선택 · Enter 로 출발</div>
+    <div class="hintline" id="sel-hint" data-i18n="sel.hint">탭/클릭으로 선택 · Enter 로 출발</div>
   </div>
 </section>
 
@@ -427,9 +448,9 @@
     <div class="hintline" id="res-sub"></div>
     <div class="rtable" id="res-table"></div>
     <div class="rbtns">
-      <button class="gostart" id="res-next">다음</button>
-      <button class="back" id="res-retry">재시작</button>
-      <button class="back" id="res-menu">메뉴</button>
+      <button class="gostart" id="res-next" data-i18n="ui.next">다음</button>
+      <button class="back" id="res-retry" data-i18n="ui.restart">재시작</button>
+      <button class="back" id="res-menu" data-i18n="ui.menu">메뉴</button>
     </div>
   </div>
 </section>
@@ -438,11 +459,11 @@
 <section class="screen hidden" id="scr-pause">
   <div class="wrap">
     <div class="ptit">PAUSED</div>
-    <div class="hintline" id="pz-hint">일시정지 · P 또는 ESC 로 계속</div>
+    <div class="hintline" id="pz-hint" data-i18n="pause.hint">일시정지 · P 또는 ESC 로 계속</div>
     <div class="rbtns">
-      <button class="gostart" id="pz-resume">계속하기</button>
-      <button class="back" id="pz-restart">재시작</button>
-      <button class="back" id="pz-menu">메뉴로</button>
+      <button class="gostart" id="pz-resume" data-i18n="ui.resume">계속하기</button>
+      <button class="back" id="pz-restart" data-i18n="ui.restart">재시작</button>
+      <button class="back" id="pz-menu" data-i18n="btn.back">메뉴로</button>
     </div>
     <div class="hintline" id="pz-mute"></div>
   </div>
@@ -452,8 +473,8 @@
 <section class="screen hidden" id="scr-help">
   <div class="wrap">
     <div class="shead">
-      <h2>조작법</h2>
-      <button class="back" id="help-back">← 뒤로</button>
+      <h2 data-i18n="menu.help">조작법</h2>
+      <button class="back" id="help-back" data-i18n="sel.back">← 뒤로</button>
     </div>
     <div class="rtable" id="help-table"></div>
     <div class="hintline">드리프트로 게이지를 채우고, 가득 차면 니트로. 체크포인트를 통과하면 남은 시간이 늘어납니다.</div>
@@ -509,37 +530,71 @@ const START_TIME = 30;                    // seconds on the clock at race start
 const CPS = [0.12, 0.30, 0.48, 0.66, 0.84];  // checkpoint position on the lap
 const STEP = 1 / 60;
 
-const CAR_NAME = { 1: 'VX-9', 2: '팬텀 GT', 3: '드리프트 킹' };
+/* ---- 차체 기하: 화면에 그리는 크기와 충돌 박스를 같은 값에서 뽑는다 ----
+   플레이어 차는 근접 평면(playerZ = CAM_H*CAM_DEPTH)에 그려지므로,
+   화면 폭 playerPx 가 되는 월드 실폭을 구해 상대 차도 같은 값으로 그린다.
+   → 어떤 화면 크기에서든 "보이는 크기 = 맞는 크기" */
+let CAR_W_WORLD = 464;                          // 차체 실폭 (월드 단위)
+let CAR_HALF_X = CAR_W_WORLD / 2 / ROAD_W;      // off 단위 반폭 (≈0.110)
+const HIT_Z = 780;                              // 접촉 종거리 (월드 단위, 앞뒤 대칭)
+const HIT_X_PAD = 0.018;                        // 측면 접촉 여유 (off 단위)
+let PLAYER_CAR_PX = 275;
+function computeCarMetrics() {
+  PLAYER_CAR_PX = clamp(W * 0.215, 128, 300);
+  CAR_W_WORLD = PLAYER_CAR_PX * CAM_H * 2 / W;  // 근접 평면에서 playerPx 로 보이는 실폭
+  CAR_HALF_X = (CAR_W_WORLD / 2) / ROAD_W;
+}
+
+/* ---- 난이도: 충돌 감속·넉백·회복·교통량 ---- */
+const DIFFS = [
+  { key: 'easy', name: '쉬움', en: 'EASY', rivals: 6, obstacles: 64,
+    slow: 0.74, fast: 0.94, knock: 0.03, knockV: 0.85, cool: 1.5,
+    recovery: 0.26, shake: 0.55, rivalTop: 0.93 },
+  { key: 'normal', name: '보통', en: 'NORMAL', rivals: 8, obstacles: 86,
+    slow: 0.58, fast: 0.92, knock: 0.05, knockV: 1.25, cool: 1.15,
+    recovery: 0.42, shake: 0.72, rivalTop: 1.0 },
+  { key: 'hard', name: '어려움', en: 'HARD', rivals: 10, obstacles: 108,
+    slow: 0.44, fast: 0.88, knock: 0.10, knockV: 1.80, cool: 0.85,
+    recovery: 0.62, shake: 0.92, rivalTop: 1.07 }
+];
+let DIFF_IDX = 1;
+try {
+  const sv = localStorage.getItem('nh3d:difficulty');
+  if (sv === 'easy') DIFF_IDX = 0; else if (sv === 'hard') DIFF_IDX = 2; else if (sv === 'normal') DIFF_IDX = 1;
+} catch (e) {}
+const DIFF = () => DIFFS[DIFF_IDX];
+
+const CAR_NAME = { 1: T('car.vx9.name','VX-9'), 2: T('car.phantom.name','팬텀 GT'), 3: T('car.driftking.name','드리프트 킹') };
 
 /* ---------------- cars ---------------- */
 const CARS = [
   {
-    id: 'vx9', name: 'VX-9', en: 'BALANCED', role: '밸런서',
+    id: 'vx9', name: T('car.vx9.name','VX-9'), en: 'BALANCED', role: T('car.vx9.role','밸런서'),
     top: 1.0, accel: 1.0, grip: 1.0, drift: 1.0,
     body: '#25e7ff', body2: '#0f6c8c', trim: '#bff6ff', glow: '#25e7ff', flame: '#7ff3ff',
     stats: [4, 4, 4],
-    desc: '가속·최고속·그립의 균형. 처음 달리기 좋은 올라운더.'
+    desc: T('car.vx9.desc','가속·최고속·그립의 균형. 처음 달리기 좋은 올라운더.')
   },
   {
-    id: 'phantom', name: '팬텀 GT', en: 'TOP SPEED', role: '최고속',
+    id: 'phantom', name: T('car.phantom.name','팬텀 GT'), en: 'TOP SPEED', role: T('car.phantom.role','최고속'),
     top: 1.09, accel: 0.9, grip: 0.82, drift: 0.92,
     body: '#ff4fd8', body2: '#7a1350', trim: '#ffd6f6', glow: '#ff53d4', flame: '#ff9de8',
     stats: [5, 3, 2],
-    desc: '직선에서 폭발하는 최고속. 코너에서는 확실히 밀려난다.'
+    desc: T('car.phantom.desc','직선에서 폭발하는 최고속. 코너에서는 확실히 밀려난다.')
   },
   {
-    id: 'driftking', name: '드리프트 킹', en: 'DRIFT', role: '드리프트',
+    id: 'driftking', name: T('car.driftking.name','드리프트 킹'), en: 'DRIFT', role: T('key.drift','드리프트'),
     top: 0.97, accel: 1.04, grip: 0.95, drift: 1.7,
     body: '#ffd166', body2: '#7d5410', trim: '#fff0c2', glow: '#ffd166', flame: '#ffe9a8',
     stats: [3, 4, 5],
-    desc: '드리프트 충전 1.7배. 니트로를 자주 터뜨리는 기술형 머신.'
+    desc: T('car.driftking.desc','드리프트 충전 1.7배. 니트로를 자주 터뜨리는 기술형 머신.')
   }
 ];
 
 /* ---------------- courses ---------------- */
 const COURSES = [
   {
-    id: 'metro', name: '네온 메트로', en: 'NEON METRO', tag: '야경 도심 고속도로',
+    id: 'metro', name: T('course.metro','네온 메트로'), en: 'NEON METRO', tag: T('course.metro.tag','야경 도심 고속도로'),
     accent: '#25e7ff', accent2: '#ff53d4',
     theme: {
       bg: 'city',
@@ -561,7 +616,7 @@ const COURSES = [
     ]
   },
   {
-    id: 'coast', name: '사이버 코스트', en: 'CYBER COAST', tag: '해안 · 야자수 · 바다 반사',
+    id: 'coast', name: T('course.coast','사이버 코스트'), en: 'CYBER COAST', tag: T('course.coast.tag','해안 · 야자수 · 바다 반사'),
     accent: '#ffd166', accent2: '#25e7ff',
     theme: {
       bg: 'coast',
@@ -583,7 +638,7 @@ const COURSES = [
     ]
   },
   {
-    id: 'canyon', name: '크리스탈 캐년', en: 'CRYSTAL CANYON', tag: '협곡 · 터널 · 수정',
+    id: 'canyon', name: T('course.canyon','크리스탈 캐년'), en: 'CRYSTAL CANYON', tag: T('course.canyon.tag','협곡 · 터널 · 수정'),
     accent: '#a274ff', accent2: '#ffd166',
     theme: {
       bg: 'canyon',
@@ -605,7 +660,7 @@ const COURSES = [
     ]
   },
   {
-    id: 'orbit', name: '오비탈 하이웨이', en: 'ORBITAL HIGHWAY', tag: '우주 궤도 · 무지개 그리드',
+    id: 'orbit', name: T('course.orbit','오비탈 하이웨이'), en: 'ORBITAL HIGHWAY', tag: T('course.orbit.tag','우주 궤도 · 무지개 그리드'),
     accent: '#25e7ff', accent2: '#ff53d4',
     theme: {
       bg: 'orbit',
@@ -675,6 +730,11 @@ const S = window.S = {
   speedLines: [],
   shake: 0,
   hitCool: 0,
+  knockX: 0,
+  crashT: 0,
+  crashSide: 0,
+  impacts: [],
+  diff: 1,
   oilTime: 0,
   offroad: false,
   muted: false,
@@ -934,6 +994,13 @@ const AU = {
   },
   near() { this.noise(0.22, 0.14, 'bandpass', 2400, 1.6); this.tone(880, 0.12, 'triangle', 0.07, 1500); },
   hit() { this.noise(0.3, 0.28, 'lowpass', 500, 0.8); this.tone(120, 0.22, 'sawtooth', 0.16, 55); },
+  crash(power) {
+    const p = clamp(power == null ? 1 : power, 0.5, 1.4);
+    this.noise(0.14, 0.34 * p, 'lowpass', 1100, 0.9);   // 금속 부딪히는 소리
+    this.tone(92, 0.30, 'sawtooth', 0.22 * p, 38);      // 둔탁한 타격
+    this.tone(232, 0.10, 'square', 0.11 * p, 128);      // 짧은 금속음
+    this.noise(0.34, 0.12 * p, 'bandpass', 2800, 1.5);  // 스파크 지직
+  },
   boostStart() { this.noise(0.45, 0.2, 'highpass', 1400, 0.7); this.tone(180, 0.4, 'sawtooth', 0.10, 620); },
   lap() {
     const t = this.ctx ? this.ctx.currentTime : 0;
@@ -1060,7 +1127,7 @@ const AU = {
 /* audio is a nice extra: a WebView that refuses Web Audio must never stop the race */
 {
   const NAMES = ['init', 'resume', 'setMuted', 'engine', 'killEngine', 'tone', 'noise', 'ui', 'checkpoint',
-    'near', 'hit', 'boostStart', 'lap', 'finish', 'gameover', 'countBeep', 'playStep', 'startMusic',
+    'near', 'hit', 'crash', 'boostStart', 'lap', 'finish', 'gameover', 'countBeep', 'playStep', 'startMusic',
     'stopMusic', 'schedule'];
   for (const n of NAMES) {
     const fn = AU[n];
@@ -1110,6 +1177,7 @@ function resize() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingEnabled = true;
   playerZ = CAM_H * CAM_DEPTH;
+  computeCarMetrics();
   drawDist = W < 620 ? 102 : W < 1000 ? 148 : 172;
   HUD_S = clamp(Math.min(W / 1180, H / 760), 0.66, 1.28);
   HORIZON = H * 0.5;
@@ -1763,7 +1831,7 @@ function drawSprites(t) {
 
 function drawGroundItem(it, seg, sc, clipY, t) {
   const p = seg.p1.screen;
-  const wUnits = it.kind === 'car' ? 780 : it.kind === 'oil' ? 620 : 230;
+  const wUnits = it.kind === 'car' ? CAR_W_WORLD * (it.size || 1) : it.kind === 'oil' ? 620 : 230;
   const w = wUnits * sc * (W / 2);
   if (w < 1) return;
   const cx = p.x + it.off * p.w;
@@ -1873,7 +1941,7 @@ function drawPlayerCar(t) {
   const car = CARS[S.carIdx];
   const sp = S.speed / MAX_SPEED;
   const bob = Math.sin(t * 16) * sp * 1.2 + Math.sin(t * 7.3) * 0.5;
-  const carW = clamp(W * 0.215, 128, 300);
+  const carW = PLAYER_CAR_PX;
   const carH = carW * 0.60;
   const cx = W / 2 + S.steer * carW * 0.075;
   const baseY = H - (touchActive ? touchPad + 4 : Math.max(H * 0.035, 16)) - 2 + bob;
@@ -1882,6 +1950,8 @@ function drawPlayerCar(t) {
   ctx.save();
   ctx.translate(cx, baseY);
   ctx.rotate(tilt);
+  // 충돌 직후 차체 깜빡임
+  if (S.crashT > 0) ctx.globalAlpha = 0.80 + 0.20 * Math.abs(Math.sin(S.crashT * 24));
 
   // contact shadow
   const shg = ctx.createRadialGradient(0, 0, 0, 0, 0, carW * 0.8);
@@ -2039,17 +2109,65 @@ function spawnSpark(x, y, dir, col) {
 }
 
 function drawEffects(t) {
-  // sparks
-  for (let i = S.sparks.length - 1; i >= 0; i--) {
-    const p = S.sparks[i];
-    p.life -= STEP;
-    if (p.life <= 0) { S.sparks.splice(i, 1); continue; }
-    p.x += p.vx * STEP * 6;
-    p.y += p.vy * STEP * 6;
-    p.vy += 420 * STEP * 6;
-    const a = clamp(p.life / p.max, 0, 1);
-    ctx.fillStyle = hexA(p.col, a);
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + a), 0, 6.2832); ctx.fill();
+  // sparks (가산 혼합 네온 스파크)
+  if (S.sparks.length) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = S.sparks.length - 1; i >= 0; i--) {
+      const p = S.sparks[i];
+      p.life -= STEP;
+      if (p.life <= 0) { S.sparks.splice(i, 1); continue; }
+      p.x += p.vx * STEP * 6;
+      p.y += p.vy * STEP * 6;
+      p.vy += 420 * STEP * 6;
+      const a = clamp(p.life / p.max, 0, 1);
+      // 잔상(스트리크) + 코어
+      ctx.strokeStyle = hexA(p.col, a * 0.75);
+      ctx.lineWidth = Math.max(1.2, p.r * 0.8);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.028, p.y - p.vy * 0.028);
+      ctx.stroke();
+      ctx.fillStyle = hexA(p.col, a * 0.95);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.55 + a * 0.8), 0, 6.2832); ctx.fill();
+      if (a > 0.45) {
+        ctx.fillStyle = hexA('#ffffff', Math.min(1, (a - 0.45) * 1.8));
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.45, 0, 6.2832); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // 충돌 임팩트 링 (네온 섬광 + 퍼지는 충격파)
+  for (let i = S.impacts.length - 1; i >= 0; i--) {
+    const im = S.impacts[i];
+    im.t += STEP;
+    if (im.t >= im.life) { S.impacts.splice(i, 1); continue; }
+    const k = im.t / im.life;
+    const a = 1 - k;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // 초반 강한 섬광
+    const core = Math.max(0, 1 - k * 2.0);
+    if (core > 0.01) {
+      const cg = ctx.createRadialGradient(im.x, im.y, 0, im.x, im.y, im.size * 1.15);
+      cg.addColorStop(0, hexA('#ffffff', 0.62 * core));
+      cg.addColorStop(0.35, hexA('#ffe9a8', 0.42 * core));
+      cg.addColorStop(1, hexA('#ff8a5c', 0));
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(im.x, im.y, im.size * 1.15, 0, 6.2832); ctx.fill();
+    }
+    const rr2 = im.size * (0.45 + k * 2.0);
+    const g = ctx.createRadialGradient(im.x, im.y, rr2 * 0.25, im.x, im.y, rr2);
+    g.addColorStop(0, hexA('#fff6d8', 0.15 * a));
+    g.addColorStop(0.62, hexA('#ffd166', 0.30 * a));
+    g.addColorStop(1, hexA('#ff53d4', 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(im.x, im.y, rr2, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = hexA('#dffbff', a);
+    ctx.lineWidth = Math.max(2.0, 5.5 * (1 - k));
+    ctx.beginPath(); ctx.arc(im.x, im.y, rr2, 0, 6.2832); ctx.stroke();
+    ctx.restore();
   }
 
   // speed lines during boost / high speed
@@ -2179,6 +2297,8 @@ function drawHUD(t) {
   txt('P' + S.rivalIdx, prX + 9 * s, pad + 33 * s, 21 * s, '#ffd166', 'left', 900);
   txt('SCORE', prX + prW - 9 * s, pad + 14 * s, small - 0.5, '#9fd8ea', 'right', 800);
   txt(String(Math.floor(S.score)), prX + prW - 9 * s, pad + 33 * s, 14 * s, '#e8f7ff', 'right', 900);
+  const dnl = DIFFS[clamp(S.diff, 0, DIFFS.length - 1)].en;
+  txt(dnl, prX + prW - 9 * s, pad + 50 * s, small - 1.5, hexA(course.accent, 0.75), 'right', 800);
   ctx.restore();
 
   // ---------- bottom-left: nitro gauge ----------
@@ -2219,8 +2339,10 @@ function drawHUD(t) {
   ctx.strokeStyle = 'rgba(255,255,255,.10)';
   ctx.beginPath(); ctx.arc(acx, acy, arcR, Math.PI * 0.75, Math.PI * 2.25); ctx.stroke();
   const spF = clamp(S.speed / (MAX_SPEED * 1.2), 0, 1);
+  const crashed = S.crashT > 0;
   const sg = ctx.createLinearGradient(gX, 0, gX + gW, 0);
-  sg.addColorStop(0, '#25e7ff'); sg.addColorStop(0.7, '#7ff3ff'); sg.addColorStop(1, '#ff53d4');
+  if (crashed) { sg.addColorStop(0, '#ff5566'); sg.addColorStop(0.7, '#ff8a5c'); sg.addColorStop(1, '#ffd166'); }
+  else { sg.addColorStop(0, '#25e7ff'); sg.addColorStop(0.7, '#7ff3ff'); sg.addColorStop(1, '#ff53d4'); }
   ctx.strokeStyle = sg;
   ctx.beginPath(); ctx.arc(acx, acy, arcR, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * spF); ctx.stroke();
   for (let i = 0; i <= 8; i++) {
@@ -2233,10 +2355,10 @@ function drawHUD(t) {
     ctx.lineTo(acx + Math.cos(a) * r1, acy + Math.sin(a) * r1);
     ctx.stroke();
   }
-  txt(String(kmh), acx, acy - arcR * 0.28, 27 * s, '#ffffff', 'center', 900);
+  txt(String(kmh), acx, acy - arcR * 0.28, 27 * s, crashed ? '#ff8090' : '#ffffff', 'center', 900);
   txt('km/h', acx, acy + arcR * 0.66, 9.5 * s, '#9fd8ea', 'center', 700);
   const gear = clamp(Math.ceil(spF * 6), 1, 6);
-  txt('GEAR ' + gear, acx, gY + gH - 11 * s, 10 * s, '#ffd166', 'center', 900);
+  txt('GEAR ' + gear, acx, gY + gH - 11 * s, 10 * s, crashed ? '#ff8090' : '#ffd166', 'center', 900);
   ctx.restore();
 
   // ---------- boost ready chip ----------
@@ -2360,7 +2482,7 @@ function prepareDrawItems() {
     if (z < 0) z += trackLength;
     const seg = VIS_MAP.get(Math.floor(z / SEG_LEN) % segments.length);
     if (seg) {
-      (seg.drawList || (seg.drawList = [])).push({ kind: 'car', off: r.off, color: r.color, trim: r.trim, brake: false });
+      (seg.drawList || (seg.drawList = [])).push({ kind: 'car', off: r.off, color: r.color, trim: r.trim, size: r.size || 1, brake: false });
     }
   }
   // obstacles
@@ -2392,16 +2514,19 @@ function toast(msg, col, dur) {
 function makeRivals() {
   const arr = [];
   const colors = ['#ff4fd8', '#ffd166', '#7ff3ff', '#a274ff', '#7cff9b', '#ff8a5c', '#f2f8ff', '#25e7ff'];
-  const n = 8;
+  const n = DIFF().rivals;
   const lanes = [-0.62, -0.21, 0.21, 0.62];
+  // 차종별 크기(경차·세단·대형) — 그리는 폭도 충돌 박스도 같은 size 를 따른다
+  const sizes = [0.90, 1.0, 1.0, 1.10];
   for (let i = 0; i < n; i++) {
     // grid start: a staggered pack just ahead of the player
     const z = 1500 + i * 520 + rnd(-60, 60);
-    const speed = MAX_SPEED * (0.505 + i * 0.032 + rnd(-0.02, 0.02));
+    const speed = MAX_SPEED * (0.505 + i * 0.032 + rnd(-0.02, 0.02)) * DIFF().rivalTop;
     arr.push({
       z: z % trackLength,
       startZ: z,
       off: lanes[i % 4] + rnd(-0.05, 0.05),
+      size: sizes[i % sizes.length],
       speed: speed,
       baseSpeed: speed,
       color: colors[i % colors.length],
@@ -2417,7 +2542,7 @@ function makeRivals() {
 
 function makeObstacles() {
   const arr = [];
-  const total = 86;
+  const total = DIFF().obstacles;
   for (let i = 0; i < total; i++) {
     const z = ((i + 0.5) / total) * trackLength + rnd(-1200, 1200);
 
@@ -2506,10 +2631,15 @@ function startRace(courseIdx, laps, opts) {
   S.lap = 1;
   S.laps = laps || 2;
   S.sparks = [];
+  S.impacts = [];
   S.shake = 0;
   S.flash = 0;
   S.oilTime = 0;
   S.hitCool = 0;
+  S.knockX = 0;
+  S.crashT = 0;
+  S.crashSide = 0;
+  S.diff = DIFF_IDX;
   S.offroad = false;
   S.countdown = 4.0;
   S.msgT = 0;
@@ -2618,7 +2748,7 @@ function update(dt) {
       if (pendingTouchHint) {
         pendingTouchHint = false;
         setTimeout(() => {
-          if (S.phase === 'race') toast(autoGas ? 'AUTO GAS ON · ◀▶ 조향' : '◀▶ 조향 · 가속 유지', '#25e7ff', 2.4);
+          if (S.phase === 'race') toast(autoGas ? T('toast.autogas','AUTO GAS ON · ◀▶ 조향') : T('toast.manual','◀▶ 조향 · 가속 유지'), '#25e7ff', 2.4);
         }, 1100);
       }
     }
@@ -2648,6 +2778,12 @@ function update(dt) {
   if (S.oilTime > 0) {
     S.oilTime -= dt;
     S.playerX += Math.sin(S.raceTime * 11) * dx * 1.15;
+  }
+  /* ---- 충돌 넉백(횡방향으로 밀려나는 속도) ---- */
+  if (S.knockX !== 0) {
+    S.playerX += S.knockX * dt;
+    S.knockX *= Math.max(0, 1 - dt * 7.5);
+    if (Math.abs(S.knockX) < 0.02) S.knockX = 0;
   }
   S.playerX = clamp(S.playerX, -2.6, 2.6);
   S.offroad = Math.abs(S.playerX) > 1.02;
@@ -2680,7 +2816,8 @@ function update(dt) {
   /* ---- speed ---- */
   const gas = K.accel || (autoGas && !K.brake);
   const topSpeed = MAX_SPEED * car.top * (S.boosting ? 1.17 : 1);
-  if (gas) S.speed += ACCEL * car.accel * dt;
+  const recover = S.crashT > 0 ? 0.26 : 1;      // 충돌 직후 잠깐 가속이 늦다
+  if (gas) S.speed += ACCEL * car.accel * dt * recover;
   else if (K.brake) S.speed += BRAKING * dt;
   else S.speed += DECEL * dt;
   if (drifting) S.speed += DECEL * 0.45 * dt;
@@ -2714,7 +2851,7 @@ function update(dt) {
   S.timeLeft -= dt;
   if (S.timeLeft <= 0) { S.timeLeft = 0; timeUp(); return; }
 
-  /* ---- rivals ---- */
+  /* ---- rivals: 주행 + 충돌(감속 · 횡넉백 · 위치 분리) ---- */
   const playerWorld = (S.position + playerZ) % trackLength;
   for (let i = 0; i < S.rivals.length; i++) {
     const r = S.rivals[i];
@@ -2727,16 +2864,21 @@ function update(dt) {
     let dz = r.z - playerWorld;
     if (dz > trackLength / 2) dz -= trackLength;
     if (dz < -trackLength / 2) dz += trackLength;
-    const d = Math.abs(S.playerX - r.off);
-    if (dz > -280 && dz < 400 && S.speed > 300) {
-      if (d < 0.60 && S.hitCool <= 0) {
-        hitRival(r);
-      } else if (d < 1.12 && !r.near) {
-        r.near = true;
-        nearMiss();
-      }
+    const d = S.playerX - r.off;
+    const ax = Math.abs(d);
+    const az = Math.abs(dz);
+    // 차체 실폭에서 바로 나온 접촉 박스 (보이는 크기 = 맞는 크기)
+    const xTol = CAR_HALF_X * (1 + (r.size || 1)) + HIT_X_PAD;
+    const zTol = HIT_Z * (0.94 + 0.06 * (r.size || 1));
+    const touching = az < zTol && ax < xTol;
+    if (touching && S.speed > 260) {
+      if (r.cool <= 0 && S.hitCool <= 0) hitRival(r, dz, d, xTol, zTol);
+      else separateRival(r, dz, d, xTol);
+    } else if (!touching && r.cool <= 0 && S.crashT <= 0 && ax < xTol + 0.26 && az < zTol * 1.15) {
+      if (!r.near) { r.near = true; nearMiss(); }
+    } else if (az > 1500 || ax > xTol + 0.55) {
+      r.near = false;
     }
-    if (Math.abs(dz) > 1400) r.near = false;
   }
   S.hitCool -= dt;
 
@@ -2753,14 +2895,14 @@ function update(dt) {
         if (o.kind === 'oil') {
           S.oilTime = 1.7;
           S.speed *= 0.9;
-          toast('OIL SLICK!', '#c9a6ff', 1.1);
+          if (S.crashT <= 0.05) toast('OIL SLICK!', '#c9a6ff', 1.1);
           AU.noise(0.3, 0.16, 'lowpass', 700, 1);
         } else {
           S.speed *= 0.74;
           S.shake = Math.max(S.shake, 0.35);
           S.flash = 0.5;
           S.score = Math.max(0, S.score - 40);
-          toast('CONE HIT', '#ffb08a', 1.0);
+          if (S.crashT <= 0.05) toast('CONE HIT', '#ffb08a', 1.0);
           AU.hit();
         }
       }
@@ -2776,20 +2918,104 @@ function update(dt) {
   /* ---- decay ---- */
   if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 2.6);
   if (S.flash > 0) S.flash = Math.max(0, S.flash - dt * 3.2);
+  if (S.crashT > 0) S.crashT = Math.max(0, S.crashT - dt);
   if (S.msgT > 0) S.msgT -= dt;
 }
 
-function hitRival(r) {
-  S.speed *= 0.55;
-  S.shake = 0.75;
-  S.flash = 0.65;
+/* =========================================================
+   COLLISION  —  감속 + 횡방향 넉백 + 위치 분리 + 이펙트
+   ========================================================= */
+/* 충돌 지점의 화면 좌표 (플레이어 근접 평면 기준 근사) */
+function impactScreenPos(r, dz, atX) {
+  // 그려진 상대 차 위치와 정확히 맞춘다 (drawGroundItem 과 같은 식)
+  const seg = findSegment(r.z);
+  const p = seg && seg.p1 && seg.p1.screen;
+  if (p && p.scale > 0) {
+    const w = CAR_W_WORLD * (r.size || 1) * p.scale * (W / 2);
+    const x = p.x + r.off * p.w;
+    const y = p.y - w * 0.66 * 0.32;
+    return { x: clamp(x, 6, W - 6), y: clamp(y, H * 0.10, H * 0.95) };
+  }
+  const camZ = Math.max(CAM_DEPTH + 1, playerZ + dz);
+  const sc = camDepth / camZ;
+  const wPx = CAR_W_WORLD * (r.size || 1) * sc * (W / 2);
+  const x = W / 2 + (r.off - (atX == null ? S.playerX : atX)) * sc * ROAD_W * (W / 2);
+  const y = H / 2 + sc * CAM_H * (H / 2) - wPx * 0.34;
+  return { x: clamp(x, 6, W - 6), y: clamp(y, H * 0.12, H * 0.94) };
+}
+
+/* 네온 스파크 폭발 + 충격 링 */
+function crashBurst(x, y, side, power) {
+  const n = Math.round(20 + 18 * power);
+  for (let i = 0; i < n; i++) {
+    if (S.sparks.length > 170) break;
+    S.sparks.push({
+      x: x + rnd(-9, 9), y: y + rnd(-7, 7),
+      vx: (rnd(-140, 140) - side * rnd(40, 190)) * 0.75,
+      vy: (rnd(-260, -60) - 60 * power) * 0.75,
+      life: rnd(0.30, 0.9), max: 0.9,
+      col: pick(['#ffd166', '#ff8a5c', '#fff3c4', '#ff53d4', '#7ff3ff', '#ffffff']),
+      r: rnd(1.8, 4.6)
+    });
+  }
+  if (S.impacts.length > 6) S.impacts.shift();
+  const uiScale = clamp(W / 1280, 0.55, 1.15);   // 좌은 화면에서 섬광이 화면을 다 덮지 않게
+  S.impacts.push({ x, y, t: 0, life: 0.5, size: (16 + 30 * power) * uiScale, side });
+}
+
+/* 정면 추돌 / 측면 스치기 / 뒤에서 받히기 — 모두 즉시 감속 + 횡방향 넉백 */
+function hitRival(r, dz, d, xTol, zTol) {
+  const D = DIFF();
+  const sizeF = r.size || 1;
+  const kind = Math.abs(dz) < zTol * 0.55 ? 'side' : (dz > 0 ? 'front' : 'rear');
+  let side = Math.abs(d) > 0.012 ? Math.sign(d) : (r.off > 0.02 ? -1 : r.off < -0.02 ? 1 : (Math.random() < 0.5 ? -1 : 1));
+  const knockAmt = D.knock * (kind === 'front' ? 1 : kind === 'side' ? 0.8 : 0.9);
+  // 도로 밖으로 튕겨나가지 않도록 반대쪽이 더 안전하면 뒤집는다
+  if (Math.abs(r.off + side * (xTol + knockAmt)) > 1.04) {
+    const other = r.off - side * (xTol + knockAmt);
+    if (Math.abs(other) < Math.abs(r.off + side * (xTol + knockAmt))) side = -side;
+  }
+  const power = clamp(0.55 + Math.abs(r.speed - S.speed) / MAX_SPEED, 0.55, 1.35);
+  const preX = S.playerX;   // 넉백 전 위치 — 이펙트는 부딪힌 자리에 남긴다
+
+  /* 1) 감속 */
+  const fac = kind === 'front' ? D.slow : kind === 'side' ? D.slow + 0.26 : 1;
+  S.speed = Math.max(0, S.speed * fac);
+  // 앞차에 들이박은 뒤 앞차 속도 아래로 묶어 두어 차체를 뚫고 지나가지 않게 한다
+  if (kind === 'front' && r.speed > 500) S.speed = Math.min(S.speed, r.speed * (0.95 + 0.30 * D.slow));
+  // 뒤에서 받히면 살짝 앞으로 튕겨나간다
+  if (kind === 'rear') S.speed = Math.min(MAX_SPEED * 1.04, S.speed * D.fast + 320);
+
+  /* 2) 횡방향 넉백: 맞은 즉시 겹평을 풀고, 남은 밀림은 속도로 이어간다 */
+  S.playerX = clamp(r.off + side * (xTol + knockAmt * 0.5), -2.55, 2.55);
+  S.knockX = side * (D.knockV + knockAmt * 3);
+
+  /* 3) 피드백: 카메라 쉐이크 · 화면 플래시 · 차체 깜빡임 · 스파크 · 타격음 */
+  S.crashT = Math.max(S.crashT, D.recovery);
+  S.crashSide = side;
+  S.shake = Math.max(S.shake, D.shake * power);
+  S.flash = Math.max(S.flash, 0.42 + 0.24 * power);
   S.hits++;
-  S.hitCool = 1.1;
+  S.hitCool = 0.12;
+  r.cool = D.cool;
   S.score = Math.max(0, S.score - 80);
-  r.cool = 1.6;
-  toast('CRASH!', '#ff7a90', 1.1);
-  AU.hit();
-  for (let i = 0; i < 14; i++) spawnSpark(W / 2 + rnd(-60, 60), H - H * 0.09, rnd(-1, 1), '#ff8a5c');
+  r.off = clamp(r.off - side * 0.03, -0.86, 0.86);
+  const p = impactScreenPos(r, dz, preX);
+  crashBurst(p.x, p.y, side, power);
+  toast(kind === 'front' ? 'CRASH!' : kind === 'side' ? 'SIDE HIT' : 'BUMPED', '#ff7a90', 0.95);
+  AU.crash(power);
+}
+
+/* 충돌 직후(쿨다운)에도 겹친 채 끌려가지 않게 매 프레임 분리 */
+function separateRival(r, dz, d, xTol) {
+  const side = Math.abs(d) > 0.008 ? Math.sign(d) : (r.off > 0 ? -1 : 1);
+  const need = xTol - Math.abs(d) + 0.004;
+  if (need > 0) {
+    const target = r.off + side * (Math.abs(d) + need);
+    S.playerX = clamp(target, -2.55, 2.55);
+    if (S.knockX * side < 0) S.knockX = 0;
+  }
+  if (dz > 0 && S.speed > r.speed) S.speed = Math.max(r.speed * 0.98, 300);
 }
 
 function nearMiss() {
@@ -2897,8 +3123,8 @@ function buildSelect() {
       <div class="role">${car.en} · ${car.role}</div>
       <div class="stats">
         <div class="stat"><span>속도</span><div class="bar"><i style="width:${car.stats[0] * 20}%"></i></div></div>
-        <div class="stat"><span>가속</span><div class="bar"><i style="width:${car.stats[1] * 20}%"></i></div></div>
-        <div class="stat"><span>드리프트</span><div class="bar"><i style="width:${car.stats[2] * 20}%"></i></div></div>
+        <div class="stat"><span data-i18n="key.gas">가속</span><div class="bar"><i style="width:${car.stats[1] * 20}%"></i></div></div>
+        <div class="stat"><span data-i18n="key.drift">드리프트</span><div class="bar"><i style="width:${car.stats[2] * 20}%"></i></div></div>
       </div>
     </button>`).join('');
   cars.querySelectorAll('.car').forEach((btn) => {
@@ -2910,9 +3136,9 @@ function buildSelect() {
   const isTA = S.mode === 'ta';
   $('#course-head').classList.toggle('hidden', !isTA);
   $('#courses').classList.toggle('hidden', !isTA);
-  $('#sel-hint').textContent = isTA ? '코스 선택 후 START' : '4개 코스를 2랩씩 연속 주행 · 종합 점수';
-  $('#sel-note').textContent = isTA ? '타임어택 · 최고 기록에 도전' : '그랑프리 · 4개 코스 연속';
-  $('#sel-title').textContent = isTA ? '머신 & 코스' : '머신 선택';
+  $('#sel-hint').textContent = isTA ? T('sel.hint.ta','코스 선택 후 START') : T('sel.hint.gp','4개 코스를 2랩씩 연속 주행 · 종합 점수');
+  $('#sel-note').textContent = isTA ? T('sel.note.ta','타임어택 · 최고 기록에 도전') : T('sel.note.gp','그랑프리 · 4개 코스 연속');
+  $('#sel-title').textContent = isTA ? T('sel.title','머신 & 코스') : T('sel.title.car','머신 선택');
   if (isTA) {
     $('#courses').innerHTML = COURSES.map((c, i) => {
       const r = getRec(c.id);
@@ -2930,6 +3156,27 @@ function buildSelect() {
     });
   }
   updateSelectStart();
+
+  // 난이도 3단계 (충돌 감속·넉백 강도 · 교통량)
+  const diffs = $('#diffs');
+  if (diffs) {
+    const dots = ['●○○', '●●○', '●●●'];
+    diffs.innerHTML = DIFFS.map((d, i) => `
+      <button class="diff ${i === DIFF_IDX ? 'sel' : ''}" data-diff="${i}" aria-pressed="${i === DIFF_IDX}" aria-label="${d.name}">
+        <span class="dn">${d.en}</span>
+        <span class="dd">${dots[i]}</span>
+      </button>`).join('');
+    const hint = $('#diff-hint');
+    if (hint) hint.textContent = 'RIVALS ' + DIFFS[DIFF_IDX].rivals + ' · HAZARDS ' + DIFFS[DIFF_IDX].obstacles;
+    diffs.querySelectorAll('.diff').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        DIFF_IDX = +btn.dataset.diff;
+        try { localStorage.setItem('nh3d:difficulty', DIFFS[DIFF_IDX].key); } catch (e) {}
+        AU.ui();
+        buildSelect();
+      });
+    });
+  }
 }
 function updateSelectStart() {
   const b = $('#btn-start');
@@ -2978,13 +3225,13 @@ function showResult() {
     title.style.textShadow = '0 0 12px #fff, 0 0 44px #ff5566, 0 0 90px rgba(255,60,90,.6)';
     sub.textContent = course.name + ' · 기록 달성 실패 (' + Math.round((R.progress || 0) * 100) + '%)';
     table.innerHTML = `
-      <div class="rrow"><span>남은 거리</span><span>${Math.round((1 - (R.progress || 0)) * 100)}%</span></div>
-      <div class="rrow"><span>주행 시간</span><span>${fmtTime(R.time)}</span></div>
-      <div class="rrow"><span>베스트 랩</span><span>${fmtTime(R.bestLap)}</span></div>
-      <div class="rrow"><span>스코어</span><span>${R.score.toLocaleString()}</span></div>`;
+      <div class="rrow"><span data-i18n="res.dist">남은 거리</span><span>${Math.round((1 - (R.progress || 0)) * 100)}%</span></div>
+      <div class="rrow"><span data-i18n="res.time">주행 시간</span><span>${fmtTime(R.time)}</span></div>
+      <div class="rrow"><span data-i18n="res.bestlap">베스트 랩</span><span>${fmtTime(R.bestLap)}</span></div>
+      <div class="rrow"><span data-i18n="res.score">스코어</span><span>${R.score.toLocaleString()}</span></div>`;
     nextBtn.classList.add('hidden');
     retryBtn.classList.remove('hidden');
-    retryBtn.textContent = '다시 도전';
+    retryBtn.textContent = T('ui.retry','다시 도전');
     retryBtn.onclick = () => { startRace(S.courseIdx, S.laps); };
     menuBtn.classList.remove('hidden');
     menuBtn.onclick = () => { openTitle(); };
@@ -3000,22 +3247,22 @@ function showResult() {
       GP.races.forEach((r, i) => {
         rows += `<div class="rrow"><span>0${i + 1} ${COURSES[r.courseIdx].name}</span><span>${r.pos}위 · ${fmtTime(r.time)} · ${r.points}P</span></div>`;
       });
-      rows += `<div class="rrow hi"><span>합계</span><span>${points} POINTS</span></div>`;
+      rows += `<div class="rrow hi"><span data-i18n="res.sum">합계</span><span>${points} POINTS</span></div>`;
       table.innerHTML = rows;
       nextBtn.classList.add('hidden');
       retryBtn.classList.remove('hidden');
-      retryBtn.textContent = '그랑프리 다시';
+      retryBtn.textContent = T('res.gpagain','그랑프리 다시');
       retryBtn.onclick = () => { GP.races = []; startRace(0, 2); };
       menuBtn.classList.remove('hidden');
       menuBtn.onclick = () => { openTitle(); };
     } else {
       sub.textContent = course.name + ' · ' + R.pos + '위 / 9';
       table.innerHTML = `
-        <div class="rrow hi"><span>순위</span><span>${R.pos}위 (+${R.points}P)</span></div>
-        <div class="rrow"><span>레이스 타임</span><span>${fmtTime(R.time)}</span></div>
-        <div class="rrow"><span>베스트 랩</span><span>${fmtTime(R.bestLap)}${R.newLap ? ' ★' : ''}</span></div>
-        <div class="rrow"><span>니어미스 / 충돌</span><span>${R.nearMiss} / ${R.hits}</span></div>
-        <div class="rrow"><span>스코어</span><span>${R.score.toLocaleString()}</span></div>`;
+        <div class="rrow hi"><span data-i18n="res.rank">순위</span><span>${R.pos}위 (+${R.points}P)</span></div>
+        <div class="rrow"><span data-i18n="res.racetime">레이스 타임</span><span>${fmtTime(R.time)}</span></div>
+        <div class="rrow"><span data-i18n="res.bestlap">베스트 랩</span><span>${fmtTime(R.bestLap)}${R.newLap ? ' ★' : ''}</span></div>
+        <div class="rrow"><span data-i18n="res.nearmiss">니어미스 / 충돌</span><span>${R.nearMiss} / ${R.hits}</span></div>
+        <div class="rrow"><span data-i18n="res.score">스코어</span><span>${R.score.toLocaleString()}</span></div>`;
       nextBtn.classList.remove('hidden');
       nextBtn.textContent = '다음 코스 · ' + COURSES[GP.races.length].name;
       nextBtn.onclick = () => { startRace(GP.races.length, 2); };
@@ -3029,17 +3276,17 @@ function showResult() {
     sub.textContent = course.name + ' · 타임어택 ' + S.laps + '랩';
     const r = getRec(course.id) || {};
     table.innerHTML = `
-      <div class="rrow hi"><span>레이스 타임</span><span>${fmtTime(R.time)}${R.newRace ? ' ★NEW' : ''}</span></div>
-      <div class="rrow"><span>베스트 랩</span><span>${fmtTime(R.bestLap)}${R.newLap ? ' ★NEW' : ''}</span></div>
-      <div class="rrow"><span>기록 · 베스트 랩</span><span>${fmtTime(r.bestLap)}</span></div>
-      <div class="rrow"><span>기록 · 레이스</span><span>${fmtTime(r.bestRace)}</span></div>
-      <div class="rrow"><span>니어미스 / 충돌</span><span>${R.nearMiss} / ${R.hits}</span></div>
-      <div class="rrow"><span>스코어</span><span>${R.score.toLocaleString()}</span></div>`;
+      <div class="rrow hi"><span data-i18n="res.racetime">레이스 타임</span><span>${fmtTime(R.time)}${R.newRace ? ' ★NEW' : ''}</span></div>
+      <div class="rrow"><span data-i18n="res.bestlap">베스트 랩</span><span>${fmtTime(R.bestLap)}${R.newLap ? ' ★NEW' : ''}</span></div>
+      <div class="rrow"><span data-i18n="res.record">기록 · 베스트 랩</span><span>${fmtTime(r.bestLap)}</span></div>
+      <div class="rrow"><span data-i18n="res.recordrace">기록 · 레이스</span><span>${fmtTime(r.bestRace)}</span></div>
+      <div class="rrow"><span data-i18n="res.nearmiss">니어미스 / 충돌</span><span>${R.nearMiss} / ${R.hits}</span></div>
+      <div class="rrow"><span data-i18n="res.score">스코어</span><span>${R.score.toLocaleString()}</span></div>`;
     nextBtn.classList.remove('hidden');
-    nextBtn.textContent = '다른 코스';
+    nextBtn.textContent = T('res.other','다른 코스');
     nextBtn.onclick = () => { S.phase = 'select'; S.mode = 'ta'; buildSelect(); showScreen('select'); };
     retryBtn.classList.remove('hidden');
-    retryBtn.textContent = '재시작';
+    retryBtn.textContent = T('ui.restart','재시작');
     retryBtn.onclick = () => { startRace(S.courseIdx, S.laps); };
     menuBtn.classList.remove('hidden');
     menuBtn.onclick = () => { openTitle(); };
@@ -3055,7 +3302,7 @@ function pauseRace() {
   showScreen('pause');
   AU.killEngine();
   const ph = $('#pz-hint');
-  if (ph) ph.textContent = touchActive ? '일시정지 · 계속하기를 누르면 이어서 달립니다' : '일시정지 · P 또는 ESC 로 계속';
+  if (ph) ph.textContent = touchActive ? T('pause.hint.touch','일시정지 · 계속하기를 누르면 이어서 달립니다') : T('pause.hint','일시정지 · P 또는 ESC 로 계속');
   $('#pz-mute').textContent = '음소거: ' + (AU.muted ? 'ON (M)' : 'OFF (M)');
 }
 function resumeRace() {
@@ -3164,8 +3411,8 @@ function applyAutoGas() {
   if (g) {
     g.dataset.k = autoGas ? 'brake' : 'accel';
     g.classList.toggle('brake', autoGas);
-    g.textContent = autoGas ? '브레이크' : '가속';
-    g.setAttribute('aria-label', autoGas ? '브레이크' : '가속');
+    g.textContent = autoGas ? T('key.brake','브레이크') : T('key.gas','가속');
+    g.setAttribute('aria-label', autoGas ? T('key.brake','브레이크') : T('key.gas','가속'));
   }
 }
 function setAutoGas(v) {
@@ -3277,18 +3524,20 @@ $('#btn-help').addEventListener('click', () => {
   safeAudio(() => AU.ui());
   const rows = [
     ['← → / A D', '좌우 조향'],
-    ['↑ / W', '가속'],
-    ['↓ / S', '브레이크'],
+    ['↑ / W', T('key.gas','가속')],
+    ['↓ / S', T('key.brake','브레이크')],
     ['SHIFT (길게)', '드리프트 · 니트로 충전 · 코너에서 타이어 스파크'],
     ['SPACE (길게)', '니트로 부스터 · FOV 확대 + 스피드라인'],
-    ['P / ESC', '일시정지'],
-    ['M', '음소거'],
+    ['P / ESC', T('ui.pause','일시정지')],
+    ['M', T('ui.mute','음소거')],
     ['R', '즉시 재시작'],
     ['모바일 조향', '화면 아래 좌측 ◀ ▶ 큰 패드를 엄지로 누르고 있으면 좌우 조향'],
     ['AUTO GAS', '자동 가속 ON/OFF (모바일 기본 ON) · 끄면 우측 큰 버튼이 가속이 됩니다'],
     ['모바일 DRIFT / NITRO', '드리프트는 누르고 있는 동안, NITRO는 탭하면 발동'],
     ['모바일 ❚❚', '일시정지 · 재시작 · 메뉴'],
     ['니어미스', '라이벌을 아슬아슬하게 스치면 보너스 점수'],
+    ['충돌', '앞차·옆차에 부딪히면 속도가 줄고 옆 차선으로 튕겨나갑니다'],
+    ['난이도', '쉬움 / 보통 / 어려움 — 충돌 감속·넉백 강도와 교통량이 달라집니다'],
     ['체크포인트', '12% · 30% · 48% · 66% · 84% 지점 통과 시 시간 +18초']
   ];
   $('#help-table').innerHTML = rows.map((r) => `<div class="rrow"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
@@ -3334,6 +3583,16 @@ decorTrack(COURSES[0]);
 S.rivals = makeRivals();
 S.obstacles = makeObstacles();
 S.phase = 'title';
+
+/* 사전이 늦게 도착하면 머신·코스 이름표를 다시 계산 */
+document.addEventListener('i18n:ready', function () {
+  try {
+    for (var i = 0; i < CARS.length; i++) { var c = CARS[i]; c.name = T('car.' + c.id + '.name', c.name); c.role = T('car.' + c.id + '.role', c.role); c.desc = T('car.' + c.id + '.desc', c.desc); }
+    for (var j = 0; j < COURSES.length; j++) { var k = COURSES[j]; k.name = T('course.' + k.id, k.name); k.tag = T('course.' + k.id + '.tag', k.tag); }
+    for (var m = 0; m < CARS.length; m++) CAR_NAME[m + 1] = CARS[m].name;
+    if (typeof S !== 'undefined' && S.phase === 'select' && typeof buildSelect === 'function') buildSelect();
+  } catch (e) {}
+});
 showScreen('title');
 updateTitleBest();
 requestAnimationFrame(frame);
@@ -3360,6 +3619,9 @@ window.NH = {
   get curve() { return findSegment(S.position + playerZ).curve; },
   get laps() { return S.laps; },
   setLaps(n) { S.laps = n; },
+  get diff() { return DIFF_IDX; },
+  setDiff(i) { DIFF_IDX = clamp(i | 0, 0, DIFFS.length - 1); },
+  get geo() { return { carW: CAR_W_WORLD, halfX: CAR_HALF_X, hitZ: HIT_Z, playerZ: playerZ, camDepth: camDepth }; },
   get autoGas() { return autoGas; },
   setAutoGas(v) { setAutoGas(v); },
   get touchActive() { return touchActive; },
