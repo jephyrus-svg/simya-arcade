@@ -18,8 +18,10 @@
   }
   body{
     font-family:'Pretendard','Noto Sans KR',system-ui,-apple-system,'Malgun Gothic',sans-serif;
-    color:#e6f7ff; touch-action:none; user-select:none; -webkit-user-select:none;
+    color:#e6f7ff; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none;
   }
+  button{touch-action:manipulation;}
   #cv{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; z-index:1;}
   #vignette{
     position:fixed; inset:0; z-index:2; pointer-events:none;
@@ -43,7 +45,7 @@
       radial-gradient(ellipse at 50% 28%, rgba(58,18,92,.40) 0%, rgba(5,3,14,.18) 60%, rgba(2,2,8,.42) 100%),
       linear-gradient(180deg, rgba(4,3,12,.90) 0%, rgba(4,3,12,.58) 40%, rgba(4,3,12,.46) 64%, rgba(3,2,9,.82) 100%);
     backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
-    overflow-y:auto; overscroll-behavior:contain;
+    overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch;
   }
   .screen::before{
     content:''; position:absolute; inset:0; pointer-events:none; z-index:-1;
@@ -54,7 +56,7 @@
     -webkit-mask-image:radial-gradient(circle at 50% 42%, #000 0%, transparent 74%);
             mask-image:radial-gradient(circle at 50% 42%, #000 0%, transparent 74%);
   }
-  .wrap{width:min(1000px, 96vw); display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.6vmin,16px);}
+  .wrap{width:min(1000px, 96vw); display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.6vmin,16px); margin-block:auto;}
 
   .eyebrow{
     font-size:clamp(9px,1.5vmin,12px); letter-spacing:.42em; color:#8be9ff; opacity:.85;
@@ -220,27 +222,103 @@
     100%{opacity:0; transform:translateY(-16px) scale(.98);}
   }
 
-  /* ---------- touch controls ---------- */
-  #touch{position:fixed; inset:0; z-index:12; pointer-events:none;}
-  #touch .grp{position:absolute; bottom:max(10px, env(safe-area-inset-bottom)); display:flex; gap:10px; align-items:flex-end;}
-  #touch .gl{left:max(10px, env(safe-area-inset-left));}
-  #touch .gr{right:max(10px, env(safe-area-inset-right));}
+  /* ---------- touch controls (mobile) ---------- */
+  #touch{position:fixed; inset:0; z-index:12; pointer-events:none; touch-action:none;}
+  #touch .tbar{
+    position:absolute; top:calc(env(safe-area-inset-top,0px) + 54px);
+    left:max(8px, env(safe-area-inset-left)); right:max(8px, env(safe-area-inset-right));
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    pointer-events:none;
+  }
+  #touch .tbar .tgrpL,#touch .tbar .tgrpR{display:flex; gap:6px; pointer-events:none;}
+  .tmini{
+    pointer-events:auto; appearance:none; font-family:inherit; font-weight:900; letter-spacing:.06em;
+    font-size:clamp(9px,2.5vw,12px); color:#bff4ff; background:rgba(6,12,26,.66);
+    border:1px solid rgba(37,231,255,.45); border-radius:999px;
+    padding:7px 13px; min-height:34px; display:inline-flex; align-items:center; gap:6px;
+    touch-action:none; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+    box-shadow:0 2px 10px rgba(0,0,0,.45);
+  }
+  .tmini.on{
+    background:rgba(37,231,255,.26); color:#eafcff; border-color:rgba(37,231,255,.95);
+    box-shadow:0 0 18px rgba(37,231,255,.5), 0 2px 10px rgba(0,0,0,.45);
+  }
+  .tmini.pause{border-color:rgba(255,83,212,.6); color:#ffd6f6; padding:7px 16px;}
+  .tmini.press{transform:scale(.95);}
+
+  #touch .tleft{
+    position:absolute; display:flex; gap:8px; align-items:flex-end;
+    left:max(6px, env(safe-area-inset-left));
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 24px);
+  }
+  #touch .tright{
+    position:absolute; display:flex; flex-direction:column; align-items:stretch; gap:8px;
+    right:max(6px, env(safe-area-inset-right));
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 24px);
+  }
+  #touch .trow{display:flex; gap:8px;}
+  #touch .trow .tbtn.drift{flex:0 0 auto;}
+  #touch .trow .tbtn.boost{flex:1 1 auto;}
   .tbtn{
     pointer-events:auto; appearance:none; font-family:inherit; font-weight:900; letter-spacing:.06em;
-    color:#bff4ff; border:1px solid rgba(37,231,255,.55); border-radius:50%;
-    background:rgba(8,16,30,.52); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
-    width:clamp(58px,15vmin,88px); height:clamp(58px,15vmin,88px);
-    display:flex; align-items:center; justify-content:center; font-size:clamp(11px,2.3vmin,15px);
+    color:#bff4ff; border:1px solid rgba(37,231,255,.55); border-radius:20px;
+    background:rgba(8,16,30,.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+    display:flex; align-items:center; justify-content:center; text-align:center;
     text-shadow:0 0 10px rgba(37,231,255,.9);
     box-shadow:inset 0 0 18px rgba(37,231,255,.14), 0 4px 16px rgba(0,0,0,.5);
-    touch-action:none; transition:transform .06s, background .1s, box-shadow .12s;
+    touch-action:none; -webkit-touch-callout:none;
+    transition:transform .06s, background .1s, box-shadow .12s, border-color .12s;
   }
-  .tbtn.wide{width:clamp(80px,21vmin,124px); border-radius:24px;}
+  .tbtn.dir{
+    width:clamp(68px,18.5vw,112px); height:clamp(88px,25vw,150px);
+    font-size:clamp(22px,6vw,34px); border-radius:22px;
+  }
+  .tbtn.drift{
+    width:clamp(56px,15vw,88px); height:clamp(54px,14vw,78px);
+    border-radius:16px; font-size:clamp(9px,2.6vw,13px);
+    border-color:rgba(255,209,102,.55); color:#ffe9b0; text-shadow:0 0 10px rgba(255,209,102,.8);
+    box-shadow:inset 0 0 18px rgba(255,209,102,.14), 0 4px 16px rgba(0,0,0,.5);
+  }
+  .tbtn.boost{
+    width:clamp(68px,18vw,104px); height:clamp(54px,14vw,78px);
+    border-radius:16px; font-size:clamp(10px,2.9vw,14px);
+    border-color:rgba(255,83,212,.65); color:#ffd6f6; text-shadow:0 0 10px rgba(255,83,212,.9);
+    box-shadow:inset 0 0 18px rgba(255,83,212,.18), 0 4px 16px rgba(0,0,0,.5);
+  }
+  .tbtn.gas{
+    width:100%; height:clamp(58px,15vw,84px); border-radius:16px;
+    font-size:clamp(12px,3.3vw,16px); letter-spacing:.14em;
+    white-space:nowrap;
+  }
+  .tbtn.gas.brake{
+    border-color:rgba(255,120,150,.62); color:#ffd9e2; text-shadow:0 0 10px rgba(255,120,150,.85);
+    box-shadow:inset 0 0 18px rgba(255,120,150,.16), 0 4px 16px rgba(0,0,0,.5);
+  }
   .tbtn.press{transform:scale(.94); background:rgba(37,231,255,.26); box-shadow:inset 0 0 26px rgba(37,231,255,.5), 0 0 24px rgba(37,231,255,.5);}
-  .tbtn.boost{border-color:rgba(255,83,212,.65); color:#ffd6f6; text-shadow:0 0 10px rgba(255,83,212,.9);
-    box-shadow:inset 0 0 18px rgba(255,83,212,.18), 0 4px 16px rgba(0,0,0,.5);}
   .tbtn.boost.press{background:rgba(255,83,212,.3); box-shadow:inset 0 0 26px rgba(255,83,212,.55), 0 0 26px rgba(255,83,212,.55);}
-  .tbtn.drift{border-color:rgba(255,209,102,.55); color:#ffe9b0; text-shadow:0 0 10px rgba(255,209,102,.8); width:clamp(48px,12vmin,72px); height:clamp(48px,12vmin,72px); font-size:clamp(9px,1.8vmin,12px);}
+  .tbtn.drift.press{background:rgba(255,209,102,.3); box-shadow:inset 0 0 26px rgba(255,209,102,.5), 0 0 24px rgba(255,209,102,.5);}
+  .tbtn.gas.brake.press{background:rgba(255,120,150,.3); box-shadow:inset 0 0 26px rgba(255,120,150,.5), 0 0 24px rgba(255,120,150,.5);}
+
+  /* landscape phones: controls in one row along the bottom corners */
+  @media (orientation:landscape) and (max-height:560px){
+    #touch .tbar{display:contents;}
+    #touch .tbar .tgrpL{
+      display:flex; position:absolute; left:50%; transform:translateX(-50%);
+      bottom:calc(env(safe-area-inset-bottom, 0px) + 18px);
+    }
+    #touch .tbar .tgrpR{
+      position:absolute; right:max(8px, env(safe-area-inset-right));
+      top:calc(env(safe-area-inset-top,0px) + 60px);
+    }
+    #touch .tleft{bottom:calc(env(safe-area-inset-bottom, 0px) + 16px);}
+    #touch .tright{flex-direction:row; align-items:flex-end; bottom:calc(env(safe-area-inset-bottom, 0px) + 16px);}
+    #touch .tright .trow{display:contents;}
+    .tbtn.dir{width:clamp(60px,15vh,92px); height:clamp(70px,30vh,116px); font-size:clamp(20px,5vh,30px);}
+    .tbtn.drift{width:clamp(56px,14vh,86px); height:clamp(58px,26vh,100px);}
+    .tbtn.boost{width:clamp(64px,17vh,100px); height:clamp(58px,26vh,100px);}
+    .tbtn.gas{width:clamp(70px,19vh,110px); height:clamp(58px,26vh,100px); font-size:clamp(10px,3.0vh,14px); letter-spacing:0;}
+    .tbtn.drift{letter-spacing:0;}
+  }
 
   @media (max-height:520px){
     .logo{font-size:clamp(26px,7.4vmin,54px);}
@@ -265,14 +343,24 @@
 <div id="toast"></div>
 
 <div id="touch" class="hidden">
-  <div class="grp gl">
-    <button class="tbtn" data-k="left" aria-label="좌회전">◀</button>
-    <button class="tbtn" data-k="right" aria-label="우회전">▶</button>
+  <div class="tbar">
+    <div class="tgrpL">
+      <button class="tmini on" id="t-autogas" aria-pressed="true" aria-label="자동 가속 전환">AUTO GAS · ON</button>
+    </div>
+    <div class="tgrpR">
+      <button class="tmini pause" id="t-pause" aria-label="일시정지">❚❚ 일시정지</button>
+    </div>
   </div>
-  <div class="grp gr">
-    <button class="tbtn drift" data-k="drift" aria-label="드리프트">DRIFT</button>
-    <button class="tbtn wide" data-k="accel" aria-label="가속">가속</button>
-    <button class="tbtn boost" data-k="boost" aria-label="니트로">NITRO</button>
+  <div class="tleft">
+    <button class="tbtn dir" data-k="left" aria-label="좌회전">◀</button>
+    <button class="tbtn dir" data-k="right" aria-label="우회전">▶</button>
+  </div>
+  <div class="tright">
+    <div class="trow">
+      <button class="tbtn drift" data-k="drift" aria-label="드리프트">DRIFT</button>
+      <button class="tbtn boost" data-k="boost" aria-label="니트로">NITRO</button>
+    </div>
+    <button class="tbtn gas brake" id="t-gas" data-k="brake" aria-label="브레이크">브레이크</button>
   </div>
 </div>
 
@@ -350,7 +438,7 @@
 <section class="screen hidden" id="scr-pause">
   <div class="wrap">
     <div class="ptit">PAUSED</div>
-    <div class="hintline">일시정지 · P 또는 ESC 로 계속</div>
+    <div class="hintline" id="pz-hint">일시정지 · P 또는 ESC 로 계속</div>
     <div class="rbtns">
       <button class="gostart" id="pz-resume">계속하기</button>
       <button class="back" id="pz-restart">재시작</button>
@@ -969,6 +1057,17 @@ const AU = {
   }
 };
 
+/* audio is a nice extra: a WebView that refuses Web Audio must never stop the race */
+{
+  const NAMES = ['init', 'resume', 'setMuted', 'engine', 'killEngine', 'tone', 'noise', 'ui', 'checkpoint',
+    'near', 'hit', 'boostStart', 'lap', 'finish', 'gameover', 'countBeep', 'playStep', 'startMusic',
+    'stopMusic', 'schedule'];
+  for (const n of NAMES) {
+    const fn = AU[n];
+    if (typeof fn === 'function') AU[n] = function (...a) { try { return fn.apply(AU, a); } catch (e) { return undefined; } };
+  }
+}
+
 /* =========================================================
    RENDER
    ========================================================= */
@@ -1014,7 +1113,7 @@ function resize() {
   drawDist = W < 620 ? 102 : W < 1000 ? 148 : 172;
   HUD_S = clamp(Math.min(W / 1180, H / 760), 0.66, 1.28);
   HORIZON = H * 0.5;
-  touchPad = touchActive ? clamp(H * 0.135, 84, 130) : 8;
+  measureTouchPad();
   buildBackdrop();
 }
 window.addEventListener('resize', () => { resize(); });
@@ -2421,10 +2520,13 @@ function startRace(courseIdx, laps, opts) {
   S.combo = 0;
   clearKeys();
   showScreen(null);
-  $('.grp.gr').classList.toggle('hidden', false);
   syncTouchVisibility();
-  AU.resume();
-  AU.startMusic(S.courseIdx);
+  safeAudio(() => { AU.resume(); AU.startMusic(S.courseIdx); });
+  if (touchActive && !hintedTouch) {
+    hintedTouch = true;
+    pendingTouchHint = true;
+    try { localStorage.setItem('nh3d:hinted', '1'); } catch (e) {}
+  }
 }
 
 /* ---------------- race progression ---------------- */
@@ -2513,6 +2615,12 @@ function update(dt) {
       S.raceTime = 0;
       S.lapTime = 0;
       toast('GO!', '#25e7ff', 0.9);
+      if (pendingTouchHint) {
+        pendingTouchHint = false;
+        setTimeout(() => {
+          if (S.phase === 'race') toast(autoGas ? 'AUTO GAS ON · ◀▶ 조향' : '◀▶ 조향 · 가속 유지', '#25e7ff', 2.4);
+        }, 1100);
+      }
     }
     return;
   }
@@ -2570,8 +2678,9 @@ function update(dt) {
   camDepth = lerp(camDepth, CAM_DEPTH * (S.boosting ? 0.855 : 1), Math.min(1, dt * 6));
 
   /* ---- speed ---- */
+  const gas = K.accel || (autoGas && !K.brake);
   const topSpeed = MAX_SPEED * car.top * (S.boosting ? 1.17 : 1);
-  if (K.accel) S.speed += ACCEL * car.accel * dt;
+  if (gas) S.speed += ACCEL * car.accel * dt;
   else if (K.brake) S.speed += BRAKING * dt;
   else S.speed += DECEL * dt;
   if (drifting) S.speed += DECEL * 0.45 * dt;
@@ -2579,7 +2688,7 @@ function update(dt) {
     if (S.speed > OFFROAD_LIMIT) S.speed += OFFROAD_DECEL * dt;
     else S.speed = Math.min(S.speed, OFFROAD_LIMIT);
   }
-  if (S.boosting && K.accel) S.speed += ACCEL * 0.55 * dt;
+  if (S.boosting && gas) S.speed += ACCEL * 0.55 * dt;
   S.speed = clamp(S.speed, 0, topSpeed);
 
   /* ---- move ---- */
@@ -2945,6 +3054,8 @@ function pauseRace() {
   S.phase = 'paused';
   showScreen('pause');
   AU.killEngine();
+  const ph = $('#pz-hint');
+  if (ph) ph.textContent = touchActive ? '일시정지 · 계속하기를 누르면 이어서 달립니다' : '일시정지 · P 또는 ESC 로 계속';
   $('#pz-mute').textContent = '음소거: ' + (AU.muted ? 'ON (M)' : 'OFF (M)');
 }
 function resumeRace() {
@@ -3020,50 +3131,150 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('blur', () => { clearKeys(); if (S.phase === 'race') pauseRace(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { clearKeys(); if (S.phase === 'race') pauseRace(); } });
 
-/* touch buttons */
-document.querySelectorAll('.tbtn').forEach((btn) => {
-  const k = btn.dataset.k;
-  const on = (e) => {
+/* ---------------- mobile touch controls ---------------- */
+/* AUTO GAS: on by default on touch devices, remembered per device */
+function isTouchDevice() {
+  return (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) ||
+         (navigator.maxTouchPoints || 0) > 0 ||
+         ('ontouchstart' in window);
+}
+let autoGas = isTouchDevice();
+let hintedTouch = false;
+let pendingTouchHint = false;
+try {
+  hintedTouch = localStorage.getItem('nh3d:hinted') === '1';
+} catch (e) {}
+try {
+  const sv = localStorage.getItem('nh3d:autogas');
+  if (sv === '1') autoGas = true;
+  else if (sv === '0') autoGas = false;
+} catch (e) {}
+
+/* audio must never be able to swallow an input (WebView audio quirks) */
+function safeAudio(fn) { try { fn(); } catch (e) {} }
+
+function applyAutoGas() {
+  const b = $('#t-autogas');
+  if (b) {
+    b.textContent = 'AUTO GAS · ' + (autoGas ? 'ON' : 'OFF');
+    b.classList.toggle('on', autoGas);
+    b.setAttribute('aria-pressed', autoGas ? 'true' : 'false');
+  }
+  const g = $('#t-gas');
+  if (g) {
+    g.dataset.k = autoGas ? 'brake' : 'accel';
+    g.classList.toggle('brake', autoGas);
+    g.textContent = autoGas ? '브레이크' : '가속';
+    g.setAttribute('aria-label', autoGas ? '브레이크' : '가속');
+  }
+}
+function setAutoGas(v) {
+  autoGas = !!v;
+  try { localStorage.setItem('nh3d:autogas', autoGas ? '1' : '0'); } catch (e) {}
+  applyAutoGas();
+  toast(autoGas ? 'AUTO GAS ON' : 'AUTO GAS OFF', autoGas ? '#25e7ff' : '#ffd166', 0.9);
+}
+
+/* per-pointer binding: several fingers (steer + drift + nitro) never cut each other off */
+const touchBtns = [...document.querySelectorAll('.tbtn')];
+function bindTouchButton(btn) {
+  const press = (e) => {
     e.preventDefault();
-    anyGesture();
-    K[k] = true;
+    e.stopPropagation();
+    if (btn._pid !== undefined && btn._pid !== e.pointerId) return; /* one finger per button */
+    btn._pid = e.pointerId;
+    btn._key = btn.dataset.k;
+    if (btn._key) K[btn._key] = true;          /* input first, audio after */
     btn.classList.add('press');
     try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    safeAudio(anyGesture);
   };
-  const off = (e) => {
-    e.preventDefault();
-    K[k] = false;
+  const release = (e) => {
+    if (e && btn._pid !== undefined && e.pointerId !== btn._pid) return;
+    if (btn._key) K[btn._key] = false;
+    btn._key = null;
+    btn._pid = undefined;
     btn.classList.remove('press');
   };
-  btn.addEventListener('pointerdown', on);
-  btn.addEventListener('pointerup', off);
-  btn.addEventListener('pointercancel', off);
-  btn.addEventListener('pointerout', off);
+  btn.addEventListener('pointerdown', press);
+  btn.addEventListener('pointerup', (e) => { e.preventDefault(); release(e); });
+  btn.addEventListener('pointercancel', release);
+  btn.addEventListener('lostpointercapture', release);
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
-});
+  btn.addEventListener('dragstart', (e) => e.preventDefault());
+}
+touchBtns.forEach(bindTouchButton);
+
+function bindMini(btn, fn) {
+  if (!btn) return;
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    btn.classList.add('press');
+    fn();
+    safeAudio(anyGesture);
+  });
+  btn.addEventListener('pointerup', () => btn.classList.remove('press'));
+  btn.addEventListener('pointercancel', () => btn.classList.remove('press'));
+  btn.addEventListener('click', (e) => e.preventDefault());
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+bindMini($('#t-autogas'), () => setAutoGas(!autoGas));
+bindMini($('#t-pause'), () => { if (S.phase === 'race' || S.phase === 'countdown') pauseRace(); });
+
+/* safety net: if a WebView hides its touch capability, the first real touch switches touch mode on */
+window.addEventListener('touchstart', () => {
+  if (touchActive) return;
+  touchActive = true;
+  let stored = null;
+  try { stored = localStorage.getItem('nh3d:autogas'); } catch (e) {}
+  autoGas = stored !== '0';
+  applyAutoGas();
+  measureTouchPad();
+  syncTouchVisibility();
+}, { passive: true });
+
+/* keep the HUD and the player car above the control pads */
+function measureTouchPad() {
+  const el = $('#touch');
+  if (!touchActive || !el) { touchPad = 8; return; }
+  const wasHidden = el.classList.contains('hidden');
+  if (wasHidden) { el.style.visibility = 'hidden'; el.classList.remove('hidden'); }
+  let h = 0;
+  for (const sel of ['.tleft', '.tright']) {
+    const g = el.querySelector(sel);
+    if (!g) continue;
+    const b = g.getBoundingClientRect();
+    if (b.height > 0) h = Math.max(h, H - b.top + 10);
+  }
+  touchPad = h > 0 ? clamp(h, 84, H * 0.46) : clamp(H * 0.135, 84, 130);
+  if (wasHidden) { el.classList.add('hidden'); el.style.visibility = ''; }
+}
 
 function syncTouchVisibility() {
   const el = $('#touch');
   if (!el) return;
-  const show = touchActive && (S.phase === 'race' || S.phase === 'countdown' || S.phase === 'paused' || S.phase === 'result');
+  const show = touchActive && (S.phase === 'race' || S.phase === 'countdown');
+  const wasHidden = el.classList.contains('hidden');
   el.classList.toggle('hidden', !show);
-  touchPad = touchActive ? clamp(H * 0.135, 84, 130) : 8;
+  if (show && wasHidden) measureTouchPad();
 }
+applyAutoGas();
 
 /* ---------------- launch ---------------- */
 function launch() {
   S.carIdx = selCar;
-  anyGesture();
+  safeAudio(anyGesture);
   GP.races = [];
   if (S.mode === 'gp') startRace(0, 2);
   else startRace(selCourse, 2);
 }
 
 /* ---------------- buttons ---------------- */
-$('#btn-gp').addEventListener('click', () => { AU.ui(); openSelect('gp'); });
-$('#btn-ta').addEventListener('click', () => { AU.ui(); openSelect('ta'); });
+$('#btn-gp').addEventListener('click', () => { safeAudio(() => AU.ui()); openSelect('gp'); });
+$('#btn-ta').addEventListener('click', () => { safeAudio(() => AU.ui()); openSelect('ta'); });
 $('#btn-help').addEventListener('click', () => {
-  AU.ui();
+  safeAudio(() => AU.ui());
   const rows = [
     ['← → / A D', '좌우 조향'],
     ['↑ / W', '가속'],
@@ -3073,7 +3284,10 @@ $('#btn-help').addEventListener('click', () => {
     ['P / ESC', '일시정지'],
     ['M', '음소거'],
     ['R', '즉시 재시작'],
-    ['모바일', '좌/우 스티어링 · 가속 · NITRO · DRIFT 버튼'],
+    ['모바일 조향', '화면 아래 좌측 ◀ ▶ 큰 패드를 엄지로 누르고 있으면 좌우 조향'],
+    ['AUTO GAS', '자동 가속 ON/OFF (모바일 기본 ON) · 끄면 우측 큰 버튼이 가속이 됩니다'],
+    ['모바일 DRIFT / NITRO', '드리프트는 누르고 있는 동안, NITRO는 탭하면 발동'],
+    ['모바일 ❚❚', '일시정지 · 재시작 · 메뉴'],
     ['니어미스', '라이벌을 아슬아슬하게 스치면 보너스 점수'],
     ['체크포인트', '12% · 30% · 48% · 66% · 84% 지점 통과 시 시간 +18초']
   ];
@@ -3109,7 +3323,7 @@ function frame(now) {
 }
 
 /* ---------------- boot ---------------- */
-touchActive = (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+touchActive = isTouchDevice();
 resize();
 // attract track behind the title
 S.courseIdx = 0;
@@ -3145,7 +3359,15 @@ window.NH = {
   get drawCalls() { return VIS.length; },
   get curve() { return findSegment(S.position + playerZ).curve; },
   get laps() { return S.laps; },
-  setLaps(n) { S.laps = n; }
+  setLaps(n) { S.laps = n; },
+  get autoGas() { return autoGas; },
+  setAutoGas(v) { setAutoGas(v); },
+  get touchActive() { return touchActive; },
+  get touchPad() { return touchPad; },
+  get audio() { return { state: AU.ctx ? AU.ctx.state : 'none', started: !!AU.started, playing: !!AU.playing, muted: !!AU.muted }; },
+  pause() { pauseRace(); },
+  resume() { resumeRace(); },
+  keys() { return Object.assign({}, K); }
 };
 </script>
 </body>
