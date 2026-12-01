@@ -1426,7 +1426,7 @@ var PA_HERO_H = 92;
    소형 잡몹 72~78px(80~87%), 인간형 92~103px(102~114%), 대형 108~129px(120~143%). */
 var MONV_S = { goblin: 2.05, goblin_archer: 2.05, skeleton: 2.05, skeleton_spear: 2.05,
   orc: 2.05, troll: 2.05, priest: 2.05, imp: 1.95, slime: 2.60, ghost: 1.80,
-  golem: 1.65, spider: 1.75, bat: 1.80, rat: 1.60, rat_giant: 1.55 };
+  golem: 1.72, spider: 1.95, bat: 2.00, rat: 1.85, rat_giant: 1.80 };
 /* 몬스터별 그림자 반폭(world unit) */
 var MONV_SHADOW = { goblin: 12, goblin_archer: 12, skeleton: 12, skeleton_spear: 12, orc: 15,
   troll: 19, priest: 15, imp: 12, slime: 13, ghost: 12, golem: 19, spider: 13,
@@ -7936,8 +7936,9 @@ window.__GAME__ = {
     var list = ['goblin', 'goblin_archer', 'skeleton', 'skeleton_spear', 'orc', 'slime', 'bat', 'rat', 'rat_giant', 'spider', 'imp', 'golem', 'ghost', 'troll', 'priest'];
     var cells = [{ img: paCanvas('w_idle0'), label: 'warrior 90' }];
     list.forEach(function (t) {
+      var img = monSprite(t, 'walk', 0);
       var b = MONV_BOX[t + 'walk0'];
-      cells.push({ img: monSprite(t, 'walk', 0), label: t + ' ' + (b ? b.h : '?') });
+      cells.push({ img: img, label: t + ' ' + (b ? b.h : '?') });
     });
     var cellW = 120, cellH = 200, perRow = 5;
     var rows = Math.ceil(cells.length / perRow);
