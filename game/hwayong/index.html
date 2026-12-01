@@ -3293,59 +3293,59 @@ function drawWyvernBoss(g, pose, f, d) {
 var CLASSES = {
   warrior: {
     id: 'warrior', name: '전사', tag: 'WARRIOR', role: '근접 · 균형',
-    hp: 158, spd: 66, atkMul: 1.15, color: C.met4, accent: C.red2,
-    weapon: '장검', weaponDesc: '3연속 참격, 마무리에 넉다운 · 3타에 파워 업',
+    hp: 158, spd: 66, atkMul: 1.3, color: C.met4, accent: C.red2,
+    weapon: '장검', weaponDesc: '3연속 참격, 마무리에 넉다운 · 10타에 파워 업',
     spell: '회오리 베기', spellDesc: '주위 적을 연속 베어 넘긴다',
-    hint: '3연타를 마치면 잠시 공격력이 크게 오른다.'
+    hint: '10타를 적중하면 4.5초간 공격력이 크게 오른다. 근접 화력 1등.'
   },
   cleric: {
     id: 'cleric', name: '성직자', tag: 'CLERIC', role: '중거리 · 회복',
-    hp: 132, spd: 58, atkMul: 1.0, color: C.bone4, accent: C.gold3,
-    weapon: '성철퇴', weaponDesc: '중거리 성광파를 날린다 · 3타에 즉시 회복',
+    hp: 132, spd: 58, atkMul: 0.9, color: C.bone4, accent: C.gold3,
+    weapon: '성철퇴', weaponDesc: '중거리 성광파 견제 · 10타에 소량 회복',
     spell: '성광', spellDesc: '체력이 낮으면 회복, 아니면 정화 폭발',
-    hint: '중거리에서 빛의 파동을 날리고, 3연타를 마치면 체력을 회복한다.'
+    hint: '중거리에서 빛의 파동으로 견제하고, 10타마다 체력을 조금 회복한다.'
   },
   dwarf: {
     id: 'dwarf', name: '드워프', tag: 'DWARF', role: '강타 · 방어',
-    hp: 190, spd: 48, atkMul: 1.3, color: C.fire3, accent: C.gold3,
-    weapon: '전투 도끼', weaponDesc: '느리지만 강한 3연타 · 3타에 철벽 방어',
+    hp: 190, spd: 48, atkMul: 1.15, color: C.fire3, accent: C.gold3,
+    weapon: '전투 도끼', weaponDesc: '느리지만 강한 3연타 · 10타에 철벽 방어',
     spell: '대지 강타', spellDesc: '땅을 내리쳐 충격파와 함께 넘어뜨린다',
-    hint: '피통과 방어가 압도적. 3연타를 마치면 받는 피해가 크게 줄어든다.'
+    hint: '피통과 방어가 압도적. 10타를 적중하면 받는 피해가 크게 줄어든다.'
   },
   mage: {
     id: 'mage', name: '마법사', tag: 'MAGE', role: '원거리 · 주문',
     hp: 78, spd: 50, atkMul: 0.95, color: C.pur3, accent: C.cy3,
     weapon: '마법 지팡이', weaponDesc: '화염구를 날린다 (근접에 약함)',
     spell: '순환 주문', spellDesc: '화염구 → 얼음창 → 번개를 차례로 시전',
-    hint: '주문 슬롯 4칸. 두루마리로 보충한다. 근접전은 피할 것.'
+    hint: '주문 슬롯 4칸. 두루마리로 보충한다. 10타마다 광역 화염구. 근접전은 피할 것.'
   },
   elf: {
     id: 'elf', name: '엘프', tag: 'ELF', role: '원거리 · 기동',
     hp: 86, spd: 78, atkMul: 0.85, color: C.elfg3, accent: C.cy3,
     weapon: '장궁', weaponDesc: '관통 화살을 멀리서 쏜다',
     spell: '화살비', spellDesc: '하늘에서 화살이 쏟아진다',
-    hint: '거리를 벌려 싸우는 것이 핵심. 종이 체력 주의.'
+    hint: '거리를 벌려 싸우는 것이 핵심. 10타마다 속사. 종이 체력 주의.'
   }
 };
 var CLASS_ORDER = ['warrior', 'cleric', 'dwarf', 'elf', 'mage'];
 
 /* 공격 콤보 정의: start/active/end(프레임)
-   근접 3클래스는 리치를 크게 올리고, 3타째에 고유 필살기(파워 업/철벽 방어/회복)가 붙는다. */
+   3연타 콤보는 그대로 두고, 5클래스 모두 누적 10타 적중마다 고유 필살기가 발동한다. */
 var ATTACKS = {
   warrior: [
     { dmg: 11, reach: 30, hw: 20, hz: 0.13, start: 5, active: 5, end: 13, kb: 38, sfx: 'slash' },
     { dmg: 13, reach: 32, hw: 21, hz: 0.13, start: 5, active: 5, end: 14, kb: 42, sfx: 'slash' },
-    { dmg: 22, reach: 40, hw: 26, hz: 0.15, start: 7, active: 7, end: 24, kb: 110, down: true, sfx: 'hit2', finisher: 'warrior' }
+    { dmg: 22, reach: 40, hw: 26, hz: 0.15, start: 7, active: 7, end: 24, kb: 110, down: true, sfx: 'hit2' }
   ],
   cleric: [
-    { dmg: 11, reach: 0, hw: 0, hz: 0, start: 5, active: 1, end: 15, kb: 30, sfx: 'holy', ranged: true, shot: 'holy', pierce: 2, splash: 10, holy: true },
-    { dmg: 14, reach: 0, hw: 0, hz: 0, start: 6, active: 1, end: 17, kb: 34, sfx: 'holy', ranged: true, shot: 'holy', pierce: 2, splash: 12, holy: true },
-    { dmg: 21, reach: 0, hw: 0, hz: 0, start: 8, active: 1, end: 22, kb: 70, sfx: 'holy', ranged: true, shot: 'holy', pierce: 3, splash: 16, down: true, holy: true, finisher: 'cleric' }
+    { dmg: 9, reach: 0, hw: 0, hz: 0, start: 5, active: 1, end: 15, kb: 30, sfx: 'holy', ranged: true, shot: 'holy', pierce: 1, splash: 6, holy: true },
+    { dmg: 10, reach: 0, hw: 0, hz: 0, start: 6, active: 1, end: 17, kb: 34, sfx: 'holy', ranged: true, shot: 'holy', pierce: 1, splash: 7, holy: true },
+    { dmg: 13, reach: 0, hw: 0, hz: 0, start: 8, active: 1, end: 22, kb: 60, sfx: 'holy', ranged: true, shot: 'holy', pierce: 2, splash: 10, down: true, holy: true }
   ],
   dwarf: [
     { dmg: 15, reach: 30, hw: 22, hz: 0.13, start: 7, active: 6, end: 17, kb: 50, sfx: 'hit2' },
     { dmg: 22, reach: 34, hw: 27, hz: 0.14, start: 9, active: 6, end: 25, kb: 105, down: true, sfx: 'hit2' },
-    { dmg: 30, reach: 42, hw: 33, hz: 0.16, start: 11, active: 7, end: 30, kb: 130, down: true, sfx: 'boom', finisher: 'dwarf' }
+    { dmg: 30, reach: 42, hw: 33, hz: 0.16, start: 11, active: 7, end: 30, kb: 130, down: true, sfx: 'boom' }
   ],
   elf: [
     { dmg: 8, reach: 0, hw: 0, hz: 0, start: 4, active: 1, end: 9, kb: 18, sfx: 'arrow', ranged: true, pierce: 1 },
@@ -3590,6 +3590,7 @@ function createPlayer(cls) {
     grabRef: null, grabHits: 0, hitsTaken: 0, hpUp: 1, legend: false,
     equip: makeEquip(cls), deadTimer: 0, flash: 0, specialTick: 0, buff: 0,
     buffKind: null, buffT: 0, pauseFrom: null, atkBuf: 0,
+    hits: 0, finishLock: 0, rapidT: 0, rapidLeft: 0, rapidAcc: 0,
     charges: cls === 'mage' ? 4 : 0, spellIdx: 0
   };
   calcStats(p); p.hp = p.maxHp;
@@ -3784,36 +3785,88 @@ function useSlotItem(S, p) {
 function atkOf(p) {
   return p.atkMul * (p.buffKind === 'power' && p.buffT > 0 ? 1.45 : 1);
 }
-/* 3타 마무리 — 클래스 고유 필살기/버프 */
-function comboFinisher(S, p, def) {
+/* ---------- 필살기 (10타 적중) ---------- */
+var FINISH_HITS = 10;
+function addFinisherHit(S, p, n) {
+  if (!p || p.state === 'dead') return;
+  if ((p.finishLock || 0) > 0) return;      // 필살기 연출 중에는 게이지가 쌓이지 않는다(연쇄 방지)
+  if (p.hitCounted) return;                 // 한 번의 공격이 적 여러 명을 맞춰도 1타로 친다
+  p.hitCounted = true;
+  p.hits = (p.hits || 0) + 1;
+  if (p.hits >= FINISH_HITS) { p.hits = 0; classFinisher(S, p); }
+}
+/* 10타 적중 시 클래스 고유 필살기 */
+function classFinisher(S, p) {
+  p.finishLock = 1.2;
   var px = S.arena ? arenaX(p.x) : sX(S, p.x);
   var py = S.arena ? arenaY(p.z) : sY(p.z);
+  S.cam.shake = Math.max(S.cam.shake, 4.5);
+  SND.sfx('special');
   if (p.cls === 'warrior') {
-    p.buffKind = 'power'; p.buffT = 6.0;
-    S.cam.shake = Math.max(S.cam.shake, 5);
+    p.buffKind = 'power'; p.buffT = 4.5;
+    S.cam.shake = Math.max(S.cam.shake, 6);
     SND.sfx('buff');
     for (var i = 0; i < 3; i++) burst(S, p.x, 20, p.z, 10, [C.fire4, C.gold4, C.fire3], 80, 'holy');
     ring(px, py - 20, 26, C.gold4, 1);
-    addText(S, p.x, 62, p.z, '파워 업!', C.fire4, 12);
-    message(S, '3연타 완성 — 파워 업! (공격 +45% · 6초)', 1.8);
+    addText(S, p.x, 64, p.z, '파워 업!', C.fire4, 13);
+    message(S, '10타 필살기 — 파워 업! (공격 +45% · 4.5초)', 1.8);
   } else if (p.cls === 'dwarf') {
-    p.buffKind = 'guard'; p.buffT = 8.0;
+    p.buffKind = 'guard'; p.buffT = 7.0;
     S.cam.shake = Math.max(S.cam.shake, 6);
     SND.sfx('guard');
     for (var j = 0; j < 3; j++) burst(S, p.x, 3, p.z, 9, [C.cy4, C.stone4, C.cy3], 70);
     ring(px, py - 4, 30, C.cy4, 1);
-    addText(S, p.x, 62, p.z, '철벽 방어!', C.cy4, 12);
-    message(S, '3연타 완성 — 철벽 방어! (받는 피해 -45% · 8초)', 1.8);
+    addText(S, p.x, 64, p.z, '철벽 방어!', C.cy4, 13);
+    message(S, '10타 필살기 — 철벽 방어! (받는 피해 -45% · 7초)', 1.8);
   } else if (p.cls === 'cleric') {
-    var heal = Math.round(p.maxHp * 0.22);
-    if (p.hp < p.maxHp) {
-      p.hp = Math.min(p.maxHp, p.hp + heal);
-      addText(S, p.x, 66, p.z, '+' + heal, C.grn5, 13);
-    }
+    var heal = Math.max(4, Math.round(p.maxHp * 0.08));
+    var beforeHp = p.hp;
+    p.hp = Math.min(p.maxHp, p.hp + heal);
+    var gained = Math.round(p.hp - beforeHp);
     SND.sfx('heal');
     burst(S, p.x, 16, p.z, 16, [C.gold4, C.bone4, C.grn4], 55, 'holy');
     magicCircle(px, py - 6, 22, C.gold4);
-    addText(S, p.x, 60, p.z, '신성 회복!', C.gold4, 11);
+    if (gained > 0) addText(S, p.x, 62, p.z, '+' + gained, C.grn5, 12);
+    addText(S, p.x, 76, p.z, '신성 회복', C.gold4, 10);
+  } else if (p.cls === 'elf') {
+    p.rapidT = 0.52; p.rapidLeft = 5; p.rapidAcc = 0.2;
+    for (var q = 0; q < 2; q++) ring(px, py - 30, 14 + q * 9, C.cy4, 1);
+    burst(S, p.x + p.face * 12, 34, p.z, 10, [C.gold4, C.cy4, C.white], 55);
+    addText(S, p.x, 64, p.z, '속사!', C.cy4, 13);
+    message(S, '10타 필살기 — 속사! (화살 5발 연사)', 1.6);
+  } else if (p.cls === 'mage') {
+    S.projectiles.push({
+      x: p.x + p.face * 16, z: p.z, y: p.y + 38, vx: p.face * 160, vz: 0, vy: 0,
+      dmg: 46 * atkOf(p), owner: 'p', type: 'bigfire', life: 2.4, kb: 90, down: false,
+      splash: 46, pierce: 1, big: true
+    });
+    S.flash = Math.max(S.flash || 0, 6);
+    for (var k = 0; k < 2; k++) ring(px + p.face * 16, py - 34, 16 + k * 10, C.fire4, 1);
+    burst(S, p.x + p.face * 16, 36, p.z, 14, [C.fire3, C.fire4, C.fire5], 70, 'fire');
+    addText(S, p.x, 64, p.z, '광역 화염구!', C.fire4, 13);
+    message(S, '10타 필살기 — 광역 화염구!', 1.6);
+  }
+}
+/* 엘프 속사 — 짧은 시간 화살을 연사한다 */
+function updateRapidFire(S, p, dt) {
+  if (!(p.rapidT > 0)) return;
+  p.rapidT -= dt;
+  p.rapidAcc = (p.rapidAcc || 0) + dt;
+  var guard = 0;
+  while (p.rapidAcc >= 0.07 && p.rapidLeft > 0 && guard++ < 6) {
+    p.rapidAcc -= 0.07;
+    p.rapidLeft--;
+    var spread = [0.035, -0.02, 0.015, -0.03, 0][p.rapidLeft] || 0;
+    S.projectiles.push({
+      x: p.x + p.face * 12, z: clamp(p.z + spread, 0.12, 0.94), y: p.y + HERO_SHOT_Y,
+      vx: p.face * 320, vz: rnd(-0.03, 0.03), vy: 0, dmg: 9 * atkOf(p), owner: 'p',
+      type: 'arrow', life: 1.4, kb: 24, pierce: 2, rapid: true
+    });
+    SND.sfx('arrow');
+    var px2 = S.arena ? arenaX(p.x) : sX(S, p.x);
+    var py2 = (S.arena ? arenaY(p.z) : sY(p.z)) - (p.y + HERO_SHOT_Y);
+    ring(px2 + p.face * 12, py2, 5, C.cy4, 1);
+    burst(S, p.x + p.face * 12, p.y + HERO_SHOT_Y, p.z, 3, [C.gold4, C.white], 26);
   }
 }
 function playerCanAct(p) {
@@ -3823,6 +3876,7 @@ function startAttack(S, p) {
   var list = ATTACKS[p.cls];
   var step = p.comboT > 0 ? Math.min(p.comboStep, list.length - 1) : 0;
   p.state = 'atk'; p.st = 0; p.atkStep = step; p.swung = false; p.hitSet = [];
+  p.hitCounted = false;
   p.comboT = 30;
 }
 function doMeleeHit(S, p, def) {
@@ -3838,6 +3892,7 @@ function doMeleeHit(S, p, def) {
     if (e.y > 16 && !e.fly) continue;
     p.hitSet.push(e.id);
     damageEnemy(S, e, def.dmg * atkOf(p), p.face, { kb: def.kb, down: def.down, src: p });
+    addFinisherHit(S, p, 1);
     hitAny = true;
   }
   // 보스(용)
@@ -3847,6 +3902,7 @@ function doMeleeHit(S, p, def) {
       if (p.hitSet.indexOf('dragon') < 0) {
         p.hitSet.push('dragon');
         damageDragon(S, def.dmg * atkOf(p) * 1.1, p.face, def.down);
+        addFinisherHit(S, p, 1);
         hitAny = true;
       }
     }
@@ -3938,12 +3994,14 @@ function updatePlayer(S, p, inp, dt) {
   if (p.flash > 0) p.flash -= dt * 60;
   if (p.comboT > 0) { p.comboT--; if (p.comboT === 0) p.comboStep = 0; }
   if (p.buffT > 0) { p.buffT -= dt; if (p.buffT <= 0) { p.buffT = 0; p.buffKind = null; } }
+  if (p.finishLock > 0) p.finishLock -= dt;
   p.st += dt * 60;
 
   if (p.state === 'dead') {
     p.deadTimer += dt;
     return;
   }
+  updateRapidFire(S, p, dt);
   // 넉백
   if (p.kx) { p.x += p.kx * dt; p.kx *= 0.82; if (Math.abs(p.kx) < 3) p.kx = 0; }
 
@@ -3998,13 +4056,12 @@ function updatePlayer(S, p, inp, dt) {
         SND.sfx(def.sfx);
         if (p.cls === 'cleric') burst(S, p.x + p.face * 12, 14, p.z, 5, [C.gold4, C.bone4], 25, 'holy');
       }
-      if (def.finisher) comboFinisher(S, p, def);
     }
     if (p.st >= def.end) {
       var next = p.atkStep + 1;
       if ((inp.atkPressed || (p.atkBuf || 0) > 0) && next < ATTACKS[p.cls].length) {
         p.atkBuf = 0;
-        p.atkStep = next; p.st = 0; p.swung = false; p.hitSet = [];
+        p.atkStep = next; p.st = 0; p.swung = false; p.hitSet = []; p.hitCounted = false;
         p.comboT = 30;
       } else {
         p.atkBuf = 0;
@@ -4142,12 +4199,13 @@ function updatePlayer(S, p, inp, dt) {
     if (inp.y) p.z += 0;
     if (inp.atkPressed) {
       // 점프 공격
-      p.state = 'jatk'; p.st = 0; p.hitSet = []; SND.sfx('slash');
+      p.state = 'jatk'; p.st = 0; p.hitSet = []; p.hitCounted = false; SND.sfx('slash');
       for (var m = 0; m < S.enemies.length; m++) {
         var ee = S.enemies[m];
         if (ee.state === 'die') continue;
         if (Math.abs(ee.x - p.x) < 26 && Math.abs(ee.z - p.z) < 0.16) {
           damageEnemy(S, ee, 11 * atkOf(p), p.face, { kb: 50, down: true, src: p });
+          addFinisherHit(S, p, 1);
         }
       }
       if (S.dragon && S.dragon.alive && Math.abs(S.dragon.x - p.x) < 40) damageDragon(S, 12 * atkOf(p), 1);
@@ -4462,22 +4520,33 @@ function updateProjectiles(S, p, dt) {
     b.life -= dt;
     b.x += b.vx * dt; b.y += (b.vy || 0) * dt; b.z += (b.vz || 0) * dt;
     if (b.type === 'fire' || b.type === 'venom') b.y += Math.sin(b.life * 20) * 0.3;
+    // 광역 화염구: 비행 궤적에 불티를 뿌린다
+    if (b.type === 'bigfire') {
+      for (var tf = 0; tf < 3; tf++) {
+        addParticle(S, b.x - sign(b.vx) * rnd(0, 10), b.y + rnd(-5, 5), b.z + rnd(-0.02, 0.02),
+          rnd(-40, 40), rnd(-20, 30), rnd(-0.06, 0.06), pick([C.fire2, C.fire3, C.fire4, C.fire5]), rnd(0.2, 0.5), rndi(1, 3), 'fire');
+      }
+      if (Math.random() < 0.4) addParticle(S, b.x, b.y + rnd(-4, 6), b.z, rnd(-30, 30), rnd(0, 40), 0, C.fire1, rnd(0.4, 0.8), rndi(1, 3), 'dust');
+    }
     var hit = false;
+    var bR = b.big ? 24 : 9;
     if (b.owner === 'p') {
       for (var j = 0; j < S.enemies.length; j++) {
         var e = S.enemies[j];
         if (e.state === 'die') continue;
-        if (Math.abs(e.x - b.x) < 9 + (e.hw || 8) && Math.abs(e.z - b.z) < 0.12 && b.y > 0 && b.y < ENEMY_HIT_H) {
+        if (Math.abs(e.x - b.x) < bR + (e.hw || 8) && Math.abs(e.z - b.z) < (b.big ? 0.2 : 0.12) && b.y > 0 && b.y < ENEMY_HIT_H) {
           damageEnemy(S, e, b.dmg, sign(b.vx), { kb: b.kb || 20, down: b.down, holy: b.holy });
-          if (b.splash > 0) splashHit(S, b, e);
+          if (!b.big) addFinisherHit(S, p, 1);
+          if (b.splash > 0 && !b.big) splashHit(S, b, e);
           if ((b.pierce || 0) > 1) { b.pierce--; } else hit = true;
           break;
         }
       }
-      if (!hit && S.dragon && S.dragon.alive && Math.abs(S.dragon.x - b.x) < 40 && Math.abs(S.dragon.z - b.z) < 0.24) {
+      if (!hit && S.dragon && S.dragon.alive && Math.abs(S.dragon.x - b.x) < (b.big ? 60 : 40) && Math.abs(S.dragon.z - b.z) < 0.24) {
+        if (!b.big) addFinisherHit(S, p, 1);
         damageDragon(S, b.dmg, sign(b.vx), b.down); hit = true;
       }
-      if (!hit) {
+      if (!hit && !b.big) {
         for (var k = 0; k < S.props.length; k++) {
           var pr = S.props[k];
           if (pr.state === 'broken') continue;
@@ -4494,7 +4563,35 @@ function updateProjectiles(S, p, dt) {
       if (b.type === 'rock' && Math.abs(p.x - b.x) < 20 && Math.abs(p.z - b.z) < 0.15) hurtPlayer(S, p, 12, sign(p.x - b.x));
       hit = true;
     }
-    if (hit || b.life <= 0 || b.x < S.cam.x - 60 || b.x > S.cam.x + VW + 60) S.projectiles.splice(i, 1);
+    var gone = hit || b.life <= 0 || b.x < S.cam.x - 60 || b.x > S.cam.x + VW + 60;
+    if (b.type === 'bigfire' && gone) bigFireExplode(S, b);
+    if (gone) S.projectiles.splice(i, 1);
+  }
+}
+/* 마법사 필살기 — 광역 화염구 착탄 폭발 */
+function bigFireExplode(S, b) {
+  var r = b.splash || 46;
+  var bx = S.arena ? arenaX(b.x) : sX(S, b.x);
+  var by = (S.arena ? arenaY(b.z) : sY(b.z)) - Math.max(4, b.y);
+  S.cam.shake = Math.max(S.cam.shake, 8);
+  S.flash = Math.max(S.flash || 0, 5);
+  SND.sfx('boom');
+  for (var f = 0; f < 4; f++) ring(bx, by, 14 + f * 8, f % 2 ? C.fire4 : C.fire5, 2);
+  ring(bx, by, r, C.fire2, 1);
+  for (var i = 0; i < 48; i++) {
+    addParticle(S, b.x + rnd(-8, 8), Math.max(3, b.y) + rnd(-6, 10), b.z + rnd(-0.03, 0.03),
+      rnd(-150, 150), rnd(20, 170), rnd(-0.14, 0.14), pick([C.fire2, C.fire3, C.fire4, C.fire5, C.white]),
+      rnd(0.35, 0.95), rndi(2, 4), 'fire');
+  }
+  for (var j = 0; j < S.enemies.length; j++) {
+    var e = S.enemies[j];
+    if (e.state === 'die') continue;
+    if (Math.abs(e.x - b.x) > r + (e.hw || 8) * 0.4) continue;
+    if (Math.abs(e.z - b.z) > 0.32) continue;
+    damageEnemy(S, e, Math.max(1, b.dmg * 0.7), sign(b.vx), { kb: 80, down: true });
+  }
+  if (S.dragon && S.dragon.alive && Math.abs(S.dragon.x - b.x) < r + 28 && Math.abs(S.dragon.z - b.z) < 0.36) {
+    damageDragon(S, b.dmg * 0.7, sign(b.vx), true);
   }
 }
 
@@ -5988,7 +6085,10 @@ function drawProjectiles(S) {
     var b = S.projectiles[i];
     if (S.arena) {
       var x = arenaX(b.x), y = arenaY(b.z) - b.y;
-      if (b.type === 'fire') {
+      if (b.type === 'bigfire') {
+        disc(x, y, 12, C.fire1); disc(x, y, 10, C.fire2); disc(x, y, 8, C.fire3);
+        disc(x, y, 5, C.fire4); disc(x, y, 3, C.fire6); R(x - 1, y - 1, 3, 3, C.white);
+      } else if (b.type === 'fire') {
         disc(x, y, 4, C.fire2); disc(x, y, 3, C.fire3); R(x - 1, y - 1, 2, 2, C.fire5);
         if (Math.random() < 0.5) addParticle(S, b.x, b.y, b.z, rnd(-10, 10), rnd(-10, 10), 0, C.fire3, 0.3, 1, 'fire');
       } else if (b.type === 'rainarrow') {
@@ -6007,7 +6107,10 @@ function drawProjectiles(S) {
       continue;
     }
     var px = sX(S, b.x), py = sY(b.z) - b.y;
-    if (b.type === 'arrow' || b.type === 'bone') {
+    if (b.type === 'bigfire') {
+      disc(px, py, 12, C.fire1); disc(px, py, 10, C.fire2); disc(px, py, 8, C.fire3);
+      disc(px, py, 5, C.fire4); disc(px, py, 3, C.fire6); R(px - 1, py - 1, 3, 3, C.white);
+    } else if (b.type === 'arrow' || b.type === 'bone') {
       var d = sign(b.vx || 1);
       pline(px - d * 6, py, px + d * 4, py, b.type === 'bone' ? C.bone4 : C.gold3, 1);
       R(px + d * 4, py - 1, 2, 2, b.type === 'bone' ? C.bone4 : C.met5);
@@ -6106,7 +6209,7 @@ function drawTexts(S) {
 
 /* ---------- HUD ---------- */
 function drawBossBar(S, name, ratio) {
-  var x = 70, y = 27, w = 244, h = 6;
+  var x = 70, y = 44, w = 244, h = 6;
   R(x - 1, y - 1, w + 2, h + 2, C.ink);
   R(x, y, w, h, '#2a0a0a');
   R(x, y, Math.round(w * clamp(ratio, 0, 1)), h, C.red3);
@@ -6124,26 +6227,32 @@ function drawHUD(S) {
   R(3, 3, 15, 9, C.gold2); num('1P', 4, 10, C.ink, 8, 'left');
   txt(CLASSES[p.cls].name, 21, 10, C.bone4, 8);
   // HP
-  hbar(21, 12, 78, 6, p.hp / p.maxHp, p.hp / p.maxHp < 0.3 ? C.red3 : C.grn3, '#1a1014');
+  hbar(21, 12, 68, 6, p.hp / p.maxHp, p.hp / p.maxHp < 0.3 ? C.red3 : C.grn3, '#1a1014');
   // SP
-  hbar(102, 12, 46, 6, p.sp / p.spMax, C.cy3, '#101820');
-  num('SP', 103, 10, C.cy2, 7, 'left');
+  hbar(92, 12, 40, 6, p.sp / p.spMax, C.cy3, '#101820');
+  num('SP', 93, 10, C.cy2, 7, 'left');
   // 목숨
   for (var i = 0; i < Math.min(S.lives, 5); i++) {
-    R(153 + i * 6, 12, 4, 4, C.red3);
-    R(153 + i * 6, 12, 4, 1, C.red4);
+    R(136 + i * 5, 12, 4, 4, C.red3);
+    R(136 + i * 5, 12, 4, 1, C.red4);
   }
   // 점수
-  num('SCORE', 186, 10, C.gold2, 7, 'left');
-  num(pad(S.score, 7), 186, 18, C.gold4, 9, 'left');
-  num('GOLD', 236, 10, C.gold2, 7, 'left');
-  num('' + S.gold, 256, 18, C.gold4, 9, 'left');
-  // 우측 상단: 가방 · 메뉴 (터치용 큰 버튼)
-  hudBtn(300, 1, 40, 19, '가방', 'openbag', C.bone4);
-  hudBtn(342, 1, 38, 19, '메뉴', 'menuopen', C.gold4);
+  num('SCORE', 164, 10, C.gold2, 7, 'left');
+  num(pad(S.score, 7), 164, 18, C.gold4, 9, 'left');
+  num('GOLD', 206, 10, C.gold2, 7, 'left');
+  num('' + S.gold, 206, 18, C.gold4, 9, 'left');
+  // 우측 상단: 가방 · 메뉴 · 메인(캐릭터 선택)
+  hudBtn(264, 1, 36, 19, '가방', 'openbag', C.bone4);
+  hudBtn(302, 1, 32, 19, '메뉴', 'menuopen', C.gold4);
+  hudBtn(336, 1, 44, 19, '메인', 'main', C.bone4);
+  // 좌측 상단: 심야오락실 바로가기 · 전체화면 (1P HUD 아래·퀘스트 위)
+  hudBtn(3, 22, 50, 17, '오락실', 'arcade', C.gold4);
+  if (fullscreenSupported()) hudIconBtn(57, 22, 26, 17, 'full', C.cy4);
+  // 10타 필살기 게이지
+  hudFinisher(S, p, 90, 22);
   // 퀘스트 진행도 (좌측 상단, 반투명)
-  if (S.quests && S.quests.length && S.mode === 'play') {
-    var qy = (S.boss && !S.boss.dead && S.bossSpawned) ? 50 : 33;
+  if (S.quests && S.quests.length && S.mode === 'play' && !S.arena) {
+    var qy = (S.boss && !S.boss.dead && S.bossSpawned) ? 64 : 50;
     for (var qi = 0; qi < Math.min(3, S.quests.length); qi++) {
       var q = S.quests[qi];
       var col = q.done ? C.grn4 : q.failed ? C.red4 : (q.flash > 0 ? C.gold4 : C.bone3);
@@ -6163,8 +6272,8 @@ function drawHUD(S) {
     var qa = clamp(Math.min(qt.t * 5, (qt.dur - qt.t) * 4), 0, 1);
     ctx.globalAlpha = qa;
     var tw = txtW(qt.text, 9);
-    R(VW / 2 - tw / 2 - 6, 44, tw + 12, 14, 'rgba(4,10,6,0.8)');
-    txt(qt.text, VW / 2, 54, C.grn4, 9, 'center');
+    R(VW / 2 - tw / 2 - 6, 72, tw + 12, 14, 'rgba(4,10,6,0.8)');
+    txt(qt.text, VW / 2, 82, C.grn4, 9, 'center');
     ctx.globalAlpha = 1;
   }
   // 콤보
@@ -6215,12 +6324,17 @@ function drawSlotIcon(S, p, slot, x, y) {
   }
 }
 function drawMessages(S) {
-  for (var i = 0; i < S.msgs.length; i++) {
+  var shown = 0;
+  for (var i = S.msgs.length - 1; i >= 0; i--) {
     var m = S.msgs[i];
     if (m.delay > 0) continue;
     var a = clamp(Math.min(m.t * 4, (m.dur - m.t) * 3), 0, 1);
+    if (a <= 0) continue;
+    shown++;
+    // 용 아레나는 상단이 좁아 가장 최근 한 줄만 띄운다
+    if (S.arena && shown > 1) continue;
     ctx.globalAlpha = a;
-    var yy = S.arena ? 54 : 168;
+    var yy = (S.arena ? 76 : 168) - (S.arena ? 0 : (shown - 1) * 13);
     if (m.text.length > 26) {
       R(10, yy - 11, VW - 20, 15, 'rgba(4,3,7,0.72)');
       txt(m.text, VW / 2, yy, C.bone4, 9, 'center');
@@ -7055,6 +7169,9 @@ function doAction(a) {
   else if (a === 'menuopen') { openMenu(); }
   else if (a === 'menuclose') { resumeGame(); }
   else if (a === 'openbag') { openBag(); }
+  else if (a === 'arcade') { exitToArcade(); }
+  else if (a === 'main') { backToClassSelect(); }
+  else if (a === 'full') { toggleFullscreen(); }
   else if (a === 'gearclose') { if (UI.S && UI.S.mode === 'ring') { UI.S.mode = 'play'; SND.sfx('select'); } }
   else if (a.indexOf('pause') === 0) { pauseAction(parseInt(a.slice(5), 10)); }
 }
@@ -7440,10 +7557,7 @@ function pauseAction(i) {
   if (i === 0) { resumeGame(); return; }
   if (i === 1) {
     // 캐릭터 다시 고르기 — 쓰던 크레딧을 돌려주고 클래스 선택으로
-    SND.sfx('select'); SND.stopMusic();
-    UI.clsSel = Math.max(0, CLASS_ORDER.indexOf(S.cls));
-    UI.credits += 1;
-    UI.S = null; UI.mode = 'class';
+    backToClassSelect();
     return;
   }
   exitToArcade();
@@ -7473,6 +7587,16 @@ function resumeGame() {
   if (S.mode === 'clear') S.clearT = Math.max(S.clearT, 1.1);
   UI.mode = 'game';
   SND.resume();
+}
+/* 화룡의 둥지 메인(캐릭터 선택)으로 돌아가기 */
+function backToClassSelect() {
+  var S = UI.S;
+  SND.sfx('select'); SND.stopMusic();
+  if (S) {
+    UI.clsSel = Math.max(0, CLASS_ORDER.indexOf(S.cls));
+    UI.credits += 1;
+  }
+  UI.S = null; UI.mode = 'class';
 }
 /* 심야오락실(아케이드 메인)으로 바로 나가기 */
 function exitToArcade() {
@@ -7643,6 +7767,63 @@ function hudBtn(x, y, w, h, label, action, col) {
   txt(label, x + w / 2, y + h / 2 + 3, col || C.bone4, 9, 'center');
   tap(x, y, w, h, action);
 }
+/* 아이콘 전용 원탭 버튼 (전체화면 ⛶ 모양) */
+function hudIconBtn(x, y, w, h, action, col) {
+  R(x, y, w, h, '#0e0a14');
+  R(x, y, w, 1, '#5a4a2e');
+  R(x + 1, y + 1, w - 2, h - 2, '#241a2e');
+  var cx = x + w / 2, cy = y + h / 2, e = 5;
+  var c = col || C.bone4;
+  // 네 모서리 괄호 (전체화면 아이콘)
+  R(cx - e, cy - e, 4, 1, c); R(cx - e, cy - e, 1, 4, c);
+  R(cx + e - 4, cy - e, 4, 1, c); R(cx + e - 1, cy - e, 1, 4, c);
+  R(cx - e, cy + e - 1, 4, 1, c); R(cx - e, cy + e - 4, 1, 4, c);
+  R(cx + e - 4, cy + e - 1, 4, 1, c); R(cx + e - 1, cy + e - 4, 1, 4, c);
+  if (isFullscreen()) { R(cx - 2, cy - 2, 5, 5, c); R(cx - 1, cy - 1, 3, 3, '#241a2e'); }
+  tap(x, y, w, h, action);
+}
+/* 10타 필살기 게이지 */
+function hudFinisher(S, p, x, y) {
+  var n = p.hits || 0;
+  var label = '필살';
+  txt(label, x, y + 11, n >= 8 ? C.fire4 : C.bone3, 8, 'left');
+  var bx = x + 22;
+  for (var i = 0; i < FINISH_HITS; i++) {
+    var on = i < n;
+    R(bx + i * 8, y + 3, 7, 8, on ? (n >= 8 ? C.fire3 : C.gold2) : '#1a1424');
+    if (on) R(bx + i * 8, y + 3, 7, 2, n >= 8 ? C.fire5 : C.gold4);
+    else R(bx + i * 8, y + 10, 7, 1, '#2c2340');
+  }
+  num(n + '/' + FINISH_HITS, bx + FINISH_HITS * 8 + 2, y + 12, n >= 8 ? C.fire4 : C.bone4, 8, 'left');
+}
+/* 전체화면 토글 */
+function fullscreenSupported() {
+  try {
+    return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled ||
+      document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  } catch (e) { return false; }
+}
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function toggleFullscreen() {
+  try {
+    if (isFullscreen()) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) ex.call(document);
+      return;
+    }
+    var el = document.documentElement;
+    if (el.requestFullscreen) {
+      var pr = el.requestFullscreen({ navigationUI: 'hide' });
+      if (pr && pr.catch) pr.catch(function () { });
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+  } catch (e) { }
+}
+document.addEventListener('fullscreenchange', function () { setTimeout(resize, 60); });
+document.addEventListener('webkitfullscreenchange', function () { setTimeout(resize, 60); });
 function drawRing(UI2, S, t) {
   var p = S.players[0];
   R(0, 0, VW, VH, '#08060d');
@@ -8127,6 +8308,19 @@ window.__GAME__ = {
   warp: function (x) { if (UI.S && UI.S.players[0]) { UI.S.players[0].x = x; UI.S.players[0].invuln = 30; } },
   god: function (on) { if (UI.S) UI.S.players[0].invuln = on ? 999999 : 0; },
   taps: function () { return TAPS.slice(0,6).concat(TAPS.slice(-4)); },
+  allTaps: function () { return TAPS.map(function (t) { return { x: t.x, y: t.y, w: t.w, h: t.h, action: t.action }; }); },
+  consts: function () { return { FINISH_HITS: FINISH_HITS, classes: CLASSES, attacks: ATTACKS }; },
+  /* 검증용 허수아비: 플레이어 앞에 HP 높은 잡몹을 세운다 */
+  dummy: function (n, hp) {
+    if (!UI.S) return 0;
+    var S = UI.S, p = S.players[0];
+    n = n || 3; hp = hp || 99999;
+    for (var i = 0; i < n; i++) {
+      var e = spawnEnemy(S, 'slime', p.x + 22 + i * 2, p.z);
+      if (e) { e.hp = hp; e.maxHp = hp; e.dmg = 0; e.cd = 999; e.armor = 0; e.spd = 0; e.state = 'walk'; }
+    }
+    return n;
+  },
   act: function (a) { doAction(a); },
   bossSprite: function (t, pose, f) { return bossSprite(t, pose, f); },
   monBox: function () { return MONV_BOX; },
