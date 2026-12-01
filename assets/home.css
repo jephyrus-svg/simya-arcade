@@ -470,6 +470,11 @@ footer{background:#04050a;border-top:1px solid #161c2c;padding:56px 0 34px}
 
 /* ---------- 반응형 ---------- */
 @media (max-width:1000px){
+  /* 태블릿 폭(768~1000)에서 헤더 메뉴 + 우측 버튼이 한 줄을 넘지 않도록 압축 */
+  .hdr{gap:16px;padding-inline:18px}
+  .hdr nav{margin-left:0;gap:0}
+  .hdr nav a{padding:8px 9px;font-size:13px}
+  .live{display:none}
   .hero-inner{grid-template-columns:1fr;gap:30px;min-height:0;padding-bottom:36px;padding-top:4px}
   .cabinet-wrap{min-height:0;order:2;margin-top:14px;justify-content:flex-start}
   .cabinet{width:min(330px,84%);transform:none;animation:none}
@@ -480,6 +485,10 @@ footer{background:#04050a;border-top:1px solid #161c2c;padding:56px 0 34px}
   .paper-note{grid-column:1/-1;max-width:420px}
   .longread{grid-template-columns:1fr;gap:30px}
   .f-grid{grid-template-columns:1fr 1fr}
+}
+/* 태블릿(761~1000)은 한 단으로 내려간 캐비닛을 가운데로 모은다 */
+@media (min-width:761px) and (max-width:1000px){
+  .cabinet-wrap{justify-content:center}
 }
 @media (max-width:760px){
   .wrap,.hero-inner{width:calc(100% - 32px)}
