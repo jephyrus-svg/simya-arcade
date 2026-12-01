@@ -100,11 +100,51 @@
     #dpad .kc { left: 45px; top: 45px; }
     #acts { width: 160px; height: 146px; opacity: .85; }
   }
+
+  /* ---------- 상단 [오락실]·[전체화면] — 캔버스 위 네이티브 DOM 버튼 ----------
+     캔버스 도트 버튼 대신 실제 <button>으로 두어 모바일 브라우저에서도
+     click(사용자 제스처) 안에서 requestFullscreen이 그대로 통과한다.
+     위치와 크기는 JS(syncSysbar)가 캔버스 도트 격자에 맞춰 px로 계산한다. */
+  #screen { position: relative; line-height: 0; }
+  #sysbar {
+    position: absolute; z-index: 9; display: flex; align-items: stretch; gap: 2px;
+    pointer-events: none; line-height: 1; opacity: .95;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Dotum, sans-serif;
+  }
+  #sysbar.hide { display: none; }
+  #sysbar button {
+    position: relative;
+    pointer-events: auto; appearance: none; -webkit-appearance: none;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0; padding: 0 2px 1px; border: 1px solid #5a4a2e; border-radius: 2px;
+    background: #241a2e; color: #efe6c8;
+    font: 700 1em/1 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Dotum, sans-serif;
+    letter-spacing: -.3px; white-space: nowrap;
+    text-shadow: 0 1px 0 #000; cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 200, .16), 0 1px 2px rgba(0, 0, 0, .6);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  /* 눈에 보이는 크기는 HUD에 맞게 두고, 손가락 탭 영역만 위아래로 넓힌다 */
+  #sysbar button::after { content: ""; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+  #sysbar button:active { background: #3a2a16; border-color: #b98a22; color: #fff0a8; }
+  #sysbar button.on { background: #2f2110; border-color: #e7bd45; color: #fff0a8; }
+  #sysbar #btnFull { padding: 0 1px 1px; }
+  #sysbar #btnFull svg { display: block; width: 1.2em; height: 1.2em; }
 </style>
 </head>
 <body>
   <div id="wrap">
-    <canvas id="game" width="640" height="360"></canvas>
+    <div id="screen">
+      <canvas id="game" width="640" height="360"></canvas>
+      <div id="sysbar" role="group" aria-label="게임 메뉴">
+        <button type="button" id="btnArcade" title="심야오락실로 나가기">오락실</button>
+        <button type="button" id="btnFull" title="전체화면" aria-label="전체화면" aria-pressed="false">
+          <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+            <path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
   </div>
 
   <div id="pad">
@@ -6245,9 +6285,7 @@ function drawHUD(S) {
   hudBtn(264, 1, 36, 19, '가방', 'openbag', C.bone4);
   hudBtn(302, 1, 32, 19, '메뉴', 'menuopen', C.gold4);
   hudBtn(336, 1, 44, 19, '메인', 'main', C.bone4);
-  // 좌측 상단: 심야오락실 바로가기 · 전체화면 (1P HUD 아래·퀘스트 위)
-  hudBtn(3, 22, 50, 17, '오락실', 'arcade', C.gold4);
-  if (fullscreenSupported()) hudIconBtn(57, 22, 26, 17, 'full', C.cy4);
+  // 좌측 상단: [오락실]·[전체화면]은 캔버스가 아니라 DOM 버튼(#sysbar)이 그린다
   // 10타 필살기 게이지
   hudFinisher(S, p, 90, 22);
   // 퀘스트 진행도 (좌측 상단, 반투명)
@@ -7601,7 +7639,13 @@ function backToClassSelect() {
 /* 심야오락실(아케이드 메인)으로 바로 나가기 */
 function exitToArcade() {
   try { SND.stopMusic(); } catch (e) { }
-  window.location.href = '../../index.html';
+  var url = '../../index.html';
+  try {
+    var abs = new URL(url, location.href).href;
+    // play.html이 게임을 iframe으로 띄운 경우: 오락실이 iframe 속에 중첩되지 않게 최상위 창에서 이동
+    if (window.top && window.top !== window) { window.top.location.href = abs; return; }
+    window.location.href = abs;
+  } catch (e) { window.location.href = url; }
 }
 function continueGame() {
   var S = UI.S;
@@ -7767,21 +7811,6 @@ function hudBtn(x, y, w, h, label, action, col) {
   txt(label, x + w / 2, y + h / 2 + 3, col || C.bone4, 9, 'center');
   tap(x, y, w, h, action);
 }
-/* 아이콘 전용 원탭 버튼 (전체화면 ⛶ 모양) */
-function hudIconBtn(x, y, w, h, action, col) {
-  R(x, y, w, h, '#0e0a14');
-  R(x, y, w, 1, '#5a4a2e');
-  R(x + 1, y + 1, w - 2, h - 2, '#241a2e');
-  var cx = x + w / 2, cy = y + h / 2, e = 5;
-  var c = col || C.bone4;
-  // 네 모서리 괄호 (전체화면 아이콘)
-  R(cx - e, cy - e, 4, 1, c); R(cx - e, cy - e, 1, 4, c);
-  R(cx + e - 4, cy - e, 4, 1, c); R(cx + e - 1, cy - e, 1, 4, c);
-  R(cx - e, cy + e - 1, 4, 1, c); R(cx - e, cy + e - 4, 1, 4, c);
-  R(cx + e - 4, cy + e - 1, 4, 1, c); R(cx + e - 1, cy + e - 4, 1, 4, c);
-  if (isFullscreen()) { R(cx - 2, cy - 2, 5, 5, c); R(cx - 1, cy - 1, 3, 3, '#241a2e'); }
-  tap(x, y, w, h, action);
-}
 /* 10타 필살기 게이지 */
 function hudFinisher(S, p, x, y) {
   var n = p.hits || 0;
@@ -7822,8 +7851,74 @@ function toggleFullscreen() {
     }
   } catch (e) { }
 }
-document.addEventListener('fullscreenchange', function () { setTimeout(resize, 60); });
-document.addEventListener('webkitfullscreenchange', function () { setTimeout(resize, 60); });
+document.addEventListener('fullscreenchange', function () { syncFullBtnState(); setTimeout(resize, 60); });
+document.addEventListener('webkitfullscreenchange', function () { syncFullBtnState(); setTimeout(resize, 60); });
+
+/* ---------- 상단 [오락실]·[전체화면] DOM 버튼 ----------
+   캔버스 도트 버튼을 없애고 네이티브 <button>으로 옮겼다.
+   click 핸들러 안에서 곧바로 requestFullscreen을 부르므로
+   모바일 브라우저(삼성 인터넷·Android Chrome)의 사용자 제스처 정책을 통과한다. */
+var sysbarEl = document.getElementById('sysbar');
+var btnArcadeEl = document.getElementById('btnArcade');
+var btnFullEl = document.getElementById('btnFull');
+var sysbarModeNow = '';
+
+function syncFullBtnState() {
+  if (!btnFullEl) return;
+  var on = isFullscreen();
+  btnFullEl.classList.toggle('on', on);
+  btnFullEl.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btnFullEl.setAttribute('aria-label', on ? '전체화면 종료' : '전체화면');
+  btnFullEl.title = on ? '전체화면 종료' : '전체화면';
+}
+
+/* 화면별 배치: 인게임은 1P HUD 아래 · 타이틀/선택 화면은 좌상단 모서리
+   (상점·가방·일시정지는 좌상단을 이미 쓰므로 숨김) */
+function sysbarMode() {
+  var S = UI.S;
+  if (UI.mode === 'game' && S) {
+    if (S.mode === 'play') return 'hud';
+    if (S.mode === 'shop' || S.mode === 'ring' || S.mode === 'paused') return 'none';
+  }
+  return 'corner';
+}
+
+function syncSysbar() {
+  if (!sysbarEl) return;
+  var mode = sysbarMode();
+  if (mode === sysbarModeNow) return;
+  sysbarModeNow = mode;
+  if (mode === 'none') { sysbarEl.classList.add('hide'); return; }
+  sysbarEl.classList.remove('hide');
+  var u = (canvas.clientWidth || VW) / VW;      // 논리 1도트 = u px
+  var top = mode === 'hud' ? 21 : 3;
+  var hgt = mode === 'hud' ? 20 : 17;            // 타이틀·선택 화면은 카드와 띄우기
+  var pu = Math.max(19, Math.round(hgt * u));
+  sysbarEl.style.left = (3 * u).toFixed(1) + 'px';
+  sysbarEl.style.top = (top * u).toFixed(1) + 'px';
+  sysbarEl.style.fontSize = Math.max(9, 10 * u).toFixed(1) + 'px';
+  btnArcadeEl.style.width = Math.max(44, Math.round(50 * u)) + 'px';
+  btnFullEl.style.width = Math.max(26, Math.round(30 * u)) + 'px';
+  btnArcadeEl.style.height = pu + 'px';
+  btnFullEl.style.height = pu + 'px';
+}
+
+if (sysbarEl && btnArcadeEl && btnFullEl) {
+  btnArcadeEl.addEventListener('click', function (ev) {
+    ev.preventDefault(); ev.stopPropagation();
+    exitToArcade();
+  });
+  btnFullEl.addEventListener('click', function (ev) {
+    ev.preventDefault(); ev.stopPropagation();
+    toggleFullscreen();
+    setTimeout(syncFullBtnState, 120);
+  });
+  // 게임 탭(줍기·메뉴 선택)으로 새지 않게
+  sysbarEl.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+  if (!fullscreenSupported()) { btnFullEl.style.display = 'none'; }
+  syncFullBtnState();
+  syncSysbar();
+}
 function drawRing(UI2, S, t) {
   var p = S.players[0];
   R(0, 0, VW, VH, '#08060d');
@@ -8198,6 +8293,7 @@ function frame(now) {
   }
   if (acc > STEP) acc = 0;
   renderAll();
+  syncSysbar();
   UI.tapP = false;
   requestAnimationFrame(frame);
 }
@@ -8235,6 +8331,8 @@ function resize() {
     canvas.style.width = '';
     canvas.style.height = '';
   }
+  sysbarModeNow = '';        // 캔버스 크기가 바뀌면 버튼 위치를 다시 맞춘다
+  syncSysbar();
   var rot = document.getElementById('rotate');
   var coarse = window.matchMedia('(pointer: coarse)').matches;
   var portrait = window.innerHeight > window.innerWidth;
