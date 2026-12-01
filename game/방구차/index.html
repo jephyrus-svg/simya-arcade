@@ -11,13 +11,14 @@
     :root { color-scheme: dark; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
+      width: 100%; min-height: 100%; overflow: hidden;
       background: #081018;
-      font-family: "Noto Sans KR", sans-serif;
+      font-family: "Trebuchet MS", "Malgun Gothic", system-ui, sans-serif;
       touch-action: none; user-select: none; -webkit-user-select: none;
     }
     body {
-      display: grid; place-items: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; height: 100%;
       background: radial-gradient(ellipse at 50% 30%, #163050 0%, #081018 55%, #000 100%);
     }
     .cabinet {
@@ -36,9 +37,9 @@
     canvas {
       display: block; background: #000;
       image-rendering: pixelated; image-rendering: crisp-edges;
-      width: min(94vw, calc(88vh * 640 / 480));
-      height: min(calc(94vw * 480 / 640), 88vh);
-      max-height: calc(100vh - 120px);
+      width: min(94vw, calc((100vh - 210px) * 640 / 480));
+      height: auto; aspect-ratio: 640 / 480;
+      max-height: calc(100vh - 210px);
     }
     .scanlines, .vignette { pointer-events: none; position: absolute; inset: 0; }
     .scanlines {
@@ -52,27 +53,32 @@
       border: 1px solid #4a6080; border-bottom-width: 2px; border-radius: 4px;
       background: #122030; color: #d0e8ff; font-size: 11px;
     }
-    .touch { display: none; position: absolute; inset: 0; pointer-events: none; }
-    .touch .btn {
-      pointer-events: auto; position: absolute;
-      border: 2px solid rgba(140,200,255,.35); background: rgba(10,20,40,.4);
-      color: #d8eeff; font-family: "Press Start 2P", monospace; font-size: 10px; border-radius: 12px;
-    }
-    .dpad { position: absolute; left: 12px; bottom: 12px; width: 138px; height: 138px; pointer-events: none; }
-    .dpad .btn { width: 44px; height: 44px; }
-    .dpad .up { left: 47px; top: 0; }
-    .dpad .down { left: 47px; bottom: 0; }
-    .dpad .left { left: 0; top: 47px; }
-    .dpad .right { right: 0; top: 47px; }
-    .smoke-btn {
-      right: 18px; bottom: 28px; width: 96px; height: 96px; border-radius: 50%; font-size: 10px;
-    }
+    /* 모바일 조작 — 캔버스 아래 */
+    #touch { display: none; width: 100%; max-width: 520px;
+      justify-content: space-between; align-items: center; padding: 6px 10px 0; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 46px); gap: 5px; }
+    .tbtn { border: 2px solid rgba(140,200,255,.45); border-radius: 12px;
+      background: linear-gradient(180deg, rgba(28,52,84,.95), rgba(10,18,30,.95));
+      color: #d8eeff; font: 700 16px/1 "Courier New", monospace;
+      box-shadow: 0 3px 0 #04080e; }
+    .tbtn:active, .tbtn.press { transform: translateY(2px); box-shadow: none; filter: brightness(1.4); }
+    .up { grid-area: 1 / 2; } .left { grid-area: 2 / 1; } .right { grid-area: 2 / 3; } .down { grid-area: 3 / 2; }
+    .tbtn.smoke { width: 104px; height: 104px; border-radius: 50%; font-size: 15px;
+      background: radial-gradient(circle at 35% 30%, #6ab4e8, #16518a); border-color: #a8e0ff; }
+    #titlebar { display: none; align-items: center; gap: 8px; padding: 4px 6px 0; }
+    #titlebar #startbtn { font: 800 13px "Trebuchet MS", sans-serif; padding: 9px 18px;
+      border-radius: 10px; border: 2px solid #7ec8ff; background: #16304e; color: #d8eeff; }
+    #mobhint { display: none; color: #a8c0d8; font-size: 11.5px; text-align: center; line-height: 1.5; }
     @media (pointer: coarse), (max-width: 860px) {
-      .touch { display: block; }
+      body { justify-content: center; }
+      #touch { display: flex; }
+      #titlebar { display: flex; }
+      #mobhint { display: block; }
       .hint { display: none; }
       .cabinet { padding: 0; border-radius: 0; background: none; box-shadow: none; }
       .marquee { display: none; }
-      canvas { width: 100vw; height: auto; max-height: 100vh; }
+      canvas { width: min(100vw, calc((100dvh - 250px) * 640 / 480)); max-height: none; }
     }
   </style>
 </head>
@@ -83,15 +89,6 @@
       <canvas id="game" width="640" height="480"></canvas>
       <div class="scanlines"></div>
       <div class="vignette"></div>
-      <div class="touch" id="touch">
-        <div class="dpad">
-          <button class="btn up" data-k="ArrowUp">▲</button>
-          <button class="btn down" data-k="ArrowDown">▼</button>
-          <button class="btn left" data-k="ArrowLeft">◀</button>
-          <button class="btn right" data-k="ArrowRight">▶</button>
-        </div>
-        <button class="btn smoke-btn" data-k=" ">방구</button>
-      </div>
     </div>
     <div class="hint">
       <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> 운전
@@ -100,6 +97,17 @@
       <kbd>M</kbd> 음소거
     </div>
   </div>
+  <div id="titlebar"><button id="startbtn" type="button">시작 ▶</button></div>
+  <div id="touch">
+    <div class="dpad">
+      <button class="tbtn up" data-k="ArrowUp">▲</button>
+      <button class="tbtn left" data-k="ArrowLeft">◀</button>
+      <button class="tbtn right" data-k="ArrowRight">▶</button>
+      <button class="tbtn down" data-k="ArrowDown">▼</button>
+    </div>
+    <button class="tbtn smoke" data-k=" ">방구</button>
+  </div>
+  <div id="mobhint">깃발 10개를 모으면 클리어 · 방구로 빨간 차를 밀어냅니다</div>
   <script>
 (() => {
   const canvas = document.getElementById("game");
@@ -650,21 +658,33 @@
 
   function drawCar(x, y, dir, color, spin) {
     const s = worldToScreen(x, y);
+    const enemy = color === "#ff3355" || color === "#ff8a8a";
     ctx.save();
     ctx.translate(s.x, s.y);
     ctx.rotate((dir + (spin || 0)) * Math.PI / 2);
+    /* 그림자 */
+    ctx.fillStyle = "rgba(0,0,0,.5)";
+    ctx.fillRect(-9, -5, 19, 12);
+    /* 바퀴 */
+    ctx.fillStyle = "#090a0e";
+    ctx.fillRect(-7, -8, 6, 3); ctx.fillRect(-7, 5, 6, 3);
+    ctx.fillRect(2, -8, 6, 3); ctx.fillRect(2, 5, 6, 3);
+    /* 차체 */
     ctx.fillStyle = color;
-    ctx.fillRect(-7, -5, 14, 10);
-    ctx.fillStyle = "#111";
-    ctx.fillRect(-6, -6, 4, 2);
-    ctx.fillRect(-6, 4, 4, 2);
-    ctx.fillRect(2, -6, 4, 2);
-    ctx.fillRect(2, 4, 4, 2);
-    ctx.fillStyle = "#ffe14a";
-    ctx.fillRect(5, -3, 3, 2);
-    ctx.fillRect(5, 1, 3, 2);
-    ctx.fillStyle = "#9cf";
-    ctx.fillRect(-3, -2, 5, 4);
+    ctx.fillRect(-9, -6, 18, 12);
+    ctx.fillStyle = enemy ? "#b02040" : "#1b8ac0";
+    ctx.fillRect(-9, -6, 18, 2);
+    /* 지붕 + 유리 */
+    ctx.fillStyle = enemy ? "#70101f" : "#0e5c86";
+    ctx.fillRect(-4, -4, 9, 8);
+    ctx.fillStyle = "#d8f0ff";
+    ctx.fillRect(1, -3, 3, 6);
+    /* 헤드라이트 */
+    ctx.fillStyle = "#fff3b0";
+    ctx.fillRect(8, -5, 2, 3); ctx.fillRect(8, 2, 2, 3);
+    /* 적 차 표식 */
+    if (enemy) { ctx.fillStyle = "#fff"; ctx.fillRect(-2, -1, 3, 3); }
+    else { ctx.fillStyle = "#ffe14a"; ctx.fillRect(-8, -1, 2, 3); }
     ctx.restore();
   }
 
@@ -889,12 +909,28 @@
   }
 
   let last = performance.now();
+  let lastBarState = "";
   function loop(now) {
     const dt = Math.min(32, now - last) / 16.666;
     last = now;
     update(dt);
     draw();
+    const barOn = G.state === STATE.TITLE || G.state === STATE.GAMEOVER || G.state === STATE.WIN;
+    const tag = barOn ? "on" : "off";
+    if (tag !== lastBarState) {
+      lastBarState = tag;
+      const bar = document.getElementById("titlebar");
+      const btn = document.getElementById("startbtn");
+      if (bar) bar.style.display = barOn && isCoarse ? "flex" : "none";
+      if (btn) btn.textContent = G.state === STATE.TITLE ? "시작 ▶" : "다시하기 ↻";
+    }
     requestAnimationFrame(loop);
+  }
+
+  const isCoarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  {
+    const sb = document.getElementById("startbtn");
+    if (sb) sb.addEventListener("click", (e) => { e.preventDefault(); tryStart(); sb.blur(); });
   }
 
   function unlock() { SFX.unlock(); }

@@ -9,30 +9,40 @@
   * { box-sizing:border-box; user-select:none; -webkit-user-select:none; }
   html,body { margin:0; height:100%; background:#050605; color:var(--ink);
     font-family:"Lucida Console","Courier New",monospace; overflow:hidden; touch-action:none; }
-  #wrap { position:relative; width:100%; height:100%; max-width:1100px; margin:0 auto;
-    background:#000; }
-  #view { position:absolute; inset:0; width:100%; height:100%;
+  #wrap { position:relative; width:100%; height:100%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:8px; background:radial-gradient(ellipse at 50% 40%,#101710,#050605 70%); }
+  #stage { position:relative; line-height:0; background:#000;
+    box-shadow:0 0 0 2px #2c3a26; }
+  #view { display:block; width:100%; height:100%;
     image-rendering:pixelated; image-rendering:crisp-edges;
-    background:#102018; display:block; cursor:crosshair; }
+    background:#102018; cursor:crosshair; }
   #scan { pointer-events:none; position:absolute; inset:0;
     background:repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
     mix-blend-mode:multiply; }
-  #hud { position:absolute; top:0; left:0; right:0; height:28px; display:none;
-    align-items:center; justify-content:space-between; padding:0 10px;
-    background:linear-gradient(#1a221c,#0e1410); color:#b8d0a8; font-size:12px;
+  #hud { position:absolute; top:0; left:0; right:0; height:26px; display:none;
+    align-items:center; justify-content:space-between; padding:0 8px;
+    background:linear-gradient(#1a221c,#0e1410); color:#b8d0a8; font-size:11px;
     border-bottom:2px solid #3a4a3a; letter-spacing:1px; }
   #hud b { color:#e8d080; }
-  #touch { display:none; position:absolute; inset:0; pointer-events:none; }
-  .stick-base { position:absolute; left:18px; bottom:18px; width:110px; height:110px;
-    border:2px solid rgba(180,200,160,.35); border-radius:50%; pointer-events:auto;
-    background:rgba(0,0,0,.25); }
+  #snd { margin-left:6px; padding:0 4px; cursor:pointer; pointer-events:auto; user-select:none;
+    font-size:12px; filter:grayscale(0); }
+  #snd.off { opacity:.5; }
+  #touch { display:none; width:100%; max-width:560px; justify-content:space-between;
+    align-items:center; padding:0 6px; }
+  .stick-base { position:relative; width:112px; height:112px;
+    border:2px solid rgba(180,200,160,.35); border-radius:50%;
+    background:rgba(0,0,0,.35); touch-action:none; }
   .stick-knob { position:absolute; width:44px; height:44px; margin:-22px 0 0 -22px;
-    left:55px; top:55px; border-radius:50%; background:rgba(180,200,160,.4); }
-  .btn { pointer-events:auto; position:absolute; border:2px solid rgba(180,200,160,.45);
-    background:rgba(20,30,24,.55); color:#d0e0c8; font:14px monospace; }
-  #btn-fire { right:18px; bottom:22px; width:84px; height:84px; border-radius:50%; }
-  #btn-use { right:112px; bottom:28px; width:56px; height:56px; border-radius:8px; }
-  #btn-map { right:18px; top:36px; padding:6px 10px; }
+    left:56px; top:56px; border-radius:50%; background:rgba(180,200,160,.45);
+    border:2px solid rgba(220,240,200,.5); }
+  .btn { position:relative; border:2px solid rgba(180,200,160,.45);
+    background:linear-gradient(180deg,rgba(40,56,38,.9),rgba(16,24,18,.9)); color:#d0e0c8;
+    font:700 14px "Courier New",monospace; border-radius:12px; box-shadow:0 3px 0 #08100a; }
+  .btn.press { transform:translateY(2px); box-shadow:none; filter:brightness(1.3); }
+  #btn-fire { width:86px; height:86px; border-radius:50%; }
+  #btn-use { width:58px; height:58px; }
+  #btn-map { width:52px; height:44px; }
+  .rgrp { display:flex; align-items:center; gap:10px; }
   #overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     background:rgba(0,0,0,.72); }
   #panel { width:min(420px,92%); padding:22px 20px; background:#10160f;
@@ -44,26 +54,34 @@
   #panel button { margin:6px 4px 0; padding:8px 16px; font:14px monospace; cursor:pointer;
     background:#2a3a28; color:#e8e0c0; border:2px solid #8a9a60; }
   #panel button:hover { background:#3a4e34; }
+  #panel .row-diff { display:flex; gap:6px; justify-content:center; margin:0 0 10px; }
+  #panel .row-diff button { margin:0; padding:7px 12px; font-size:13px; }
+  #panel .row-diff button.on { background:#c8a040; color:#1a1408; border-color:#f0d080; }
   #boot { white-space:pre; text-align:left; color:#3d8a4a; font-size:13px; line-height:1.5; }
   #flash { pointer-events:none; position:absolute; inset:0; background:#801010; opacity:0; }
 </style>
 </head>
 <body>
 <div id="wrap">
-  <canvas id="view" width="320" height="200"></canvas>
-  <div id="scan"></div>
-  <div id="flash"></div>
-  <div id="hud">
-    <span>HP <b id="hp">100</b></span>
-    <span>AMMO <b id="ammo">28</b></span>
-    <span>FLOOR <b id="floor">1</b></span>
-    <span>HOSTILES <b id="host">0</b></span>
+  <div id="stage">
+    <canvas id="view" width="320" height="200"></canvas>
+    <div id="scan"></div>
+    <div id="flash"></div>
+    <div id="hud">
+      <span>HP <b id="hp">100</b></span>
+      <span>AMMO <b id="ammo">28</b></span>
+      <span>FLOOR <b id="floor">1</b></span>
+      <span>HOSTILES <b id="host">0</b></span>
+      <span id="snd" title="음소거 (M)" role="button" aria-label="음소거 전환">🔊</span>
+    </div>
   </div>
   <div id="touch">
     <div class="stick-base" id="stick"><div class="stick-knob" id="knob"></div></div>
-    <button class="btn" id="btn-fire">FIRE</button>
-    <button class="btn" id="btn-use">USE</button>
-    <button class="btn" id="btn-map">MAP</button>
+    <div class="rgrp">
+      <button class="btn" id="btn-map">MAP</button>
+      <button class="btn" id="btn-use">USE</button>
+      <button class="btn" id="btn-fire">FIRE</button>
+    </div>
   </div>
   <div id="overlay"><div id="panel"></div></div>
 </div>
@@ -90,7 +108,45 @@
   var hud = document.getElementById("hud");
   var touchUI = document.getElementById("touch");
   var flashEl = document.getElementById("flash");
+  var stageEl = document.getElementById("stage");
   var isTouch = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
+
+  /* 무대 크기를 320:200 비율로 고정 (화면 왜곡 방지) */
+  function fit() {
+    var touchOn = getComputedStyle(touchUI).display !== "none";
+    var touchH = touchOn ? 126 : 0;
+    var aw = window.innerWidth - 16;
+    var ah = window.innerHeight - touchH - 24;
+    var w = aw, h = w * H / W;
+    if (h > ah) { h = ah; w = h * W / H; }
+    if (w < 200) { w = 200; h = w * H / W; }
+    if (w > 1000) { w = 1000; h = w * H / W; }
+    w = Math.round(w); h = Math.round(h);
+    stageEl.style.width = w + "px";
+    stageEl.style.height = h + "px";
+  }
+  window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", function () { setTimeout(fit, 220); });
+
+  /* 난이도 */
+  var DK_KEY = "sector486-diff-v1";
+  var DIFFS = {
+    easy:   { name: "쉬움",   spd: 0.80, dmg: 0.70, hp: 0.85, ammo: 36 },
+    normal: { name: "보통",   spd: 1.00, dmg: 1.00, hp: 1.00, ammo: 28 },
+    hard:   { name: "어려움", spd: 1.22, dmg: 1.35, hp: 1.15, ammo: 20 }
+  };
+  var diff = "normal";
+  try { var sd = localStorage.getItem(DK_KEY); if (sd && DIFFS[sd]) diff = sd; } catch (e) {}
+  function D() { return DIFFS[diff]; }
+  function setDiff(k) {
+    if (!DIFFS[k] || k === diff) return;
+    diff = k;
+    try { localStorage.setItem(DK_KEY, k); } catch (e) {}
+    beep("square", 520, 0.08, 0.05);
+    setMode("title");
+  }
+
+  var muted = false;
 
   var AC = null;
   function audioCtx() {
@@ -99,6 +155,7 @@
     return AC;
   }
   function beep(type, freq, dur, vol) {
+    if (muted) return;
     try {
       var ac = audioCtx();
       var t = ac.currentTime;
@@ -113,6 +170,7 @@
     } catch (e) {}
   }
   function noise(dur, vol) {
+    if (muted) return;
     try {
       var ac = audioCtx();
       var n = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
@@ -270,6 +328,78 @@
       "#..A.#.S..#.A..#",
       "#+...#....#....#",
       "################"
+    ].join("\n") },
+    { src: [
+      "################",
+      "#*...C.....C..X#",
+      "#....C.....C...#",
+      "##D#####D#######",
+      "#......#.......#",
+      "#..g...#...r...#",
+      "#......D.......#",
+      "####D###.......#",
+      "#......#..ZZZ..#",
+      "#..S...#.......#",
+      "#......####D####",
+      "#..A...#.......#",
+      "#####D###..+...#",
+      "#......#.......#",
+      "#..r...#....g..#",
+      "################"
+    ].join("\n") },
+    { src: [
+      "################",
+      "#*..g........X.#",
+      "#....####......#",
+      "#....#..#..C...#",
+      "#ZZ##....##ZZ###",
+      "#....D...D.....#",
+      "#..r.#...#..g..#",
+      "#....#.S.#.....#",
+      "#..###...###...#",
+      "#..............#",
+      "#..g......r....#",
+      "####D######D####",
+      "#....#....#....#",
+      "#.+..#.S..#..A.#",
+      "#....#....#....#",
+      "################"
+    ].join("\n") },
+    { src: [
+      "################",
+      "#*..C.#...#....#",
+      "#....#.#..#.A..#",
+      "#..g.#.#..#....#",
+      "#....#.#..#..X.#",
+      "#ZZD##.###D#####",
+      "#..............#",
+      "#..r......g....#",
+      "#####D#####D####",
+      "#....#......#..#",
+      "#.S..#..ZZ..#..#",
+      "#....#......#..#",
+      "##D###..C...#..#",
+      "#...........#..#",
+      "#..A..g.....#+.#",
+      "################"
+    ].join("\n") },
+    { src: [
+      "################",
+      "#*.C....C....X.#",
+      "#..C....C......#",
+      "#=============##",
+      "#....#....#....#",
+      "#..r.#.S..#.g..#",
+      "#....#....#....#",
+      "#ZZ##===##==##Z#",
+      "#..............#",
+      "#..g....C..r...#",
+      "#.......#......#",
+      "###D####D######D",
+      "#....#....#....#",
+      "#.A..#.+..#..S.#",
+      "#....#....#....#",
+      "################"
     ].join("\n") }
   ];
 
@@ -304,8 +434,8 @@
   function makeEnemy(x, y, kind) {
     return {
       x: x, y: y, kind: kind,
-      hp: kind === "shooter" ? 3 : 2,
-      speed: kind === "shooter" ? 1.55 : 1.15,
+      hp: Math.max(1, Math.round((kind === "shooter" ? 3 : 2) * D().hp)),
+      speed: (kind === "shooter" ? 1.55 : 1.15) * D().spd,
       dead: false, hurt: 0, shootT: 0.8 + Math.random(), frame: 0
     };
   }
@@ -340,7 +470,7 @@
 
   function resetRun() {
     floorIdx = 0;
-    hp = 100; ammo = 28;
+    hp = 100; ammo = D().ammo;
     startFloor(0);
   }
   function startFloor(i) {
@@ -350,6 +480,7 @@
     px = level.spawn.x; py = level.spawn.y; dir = level.spawn.dir;
     bullets = [];
     invuln = 0.4; cool = 0; recoil = 0;
+    for (var k = 0; k < level.enemies.length; k++) level.enemies[k].wake = 2.4;
     if (!isFinite(px + py + dir)) { px = 1.5; py = 1.5; dir = 0; }
   }
 
@@ -404,7 +535,7 @@
 
   function hitPlayer(dmg) {
     if (invuln > 0) return;
-    hp -= dmg;
+    hp -= Math.max(1, Math.round(dmg * D().dmg));
     invuln = 0.55;
     hurtFlash = 1;
     shake = 4;
@@ -492,6 +623,7 @@
       e = level.enemies[i];
       e.hurt = Math.max(0, e.hurt - dt);
       if (e.dead) continue;
+      if (e.wake > 0) { e.wake -= dt; continue; }
       var sees = los(e.x, e.y, px, py);
       var dx = px - e.x, dy = py - e.y;
       var dist = Math.hypot(dx, dy) || 0.001;
@@ -526,13 +658,13 @@
     }
 
     if (Math.hypot(px - level.exit.x, py - level.exit.y) < 0.65) {
-      if (floorIdx === 0) setMode("floorclear");
-      else setMode("win");
+      if (floorIdx >= MAPS.length - 1) setMode("win");
+      else setMode("floorclear");
     }
 
     document.getElementById("hp").textContent = hp | 0;
     document.getElementById("ammo").textContent = ammo | 0;
-    document.getElementById("floor").textContent = (floorIdx + 1);
+    document.getElementById("floor").textContent = (floorIdx + 1) + "/" + MAPS.length;
     var live = 0;
     for (i = 0; i < level.enemies.length; i++) if (!level.enemies[i].dead) live++;
     document.getElementById("host").textContent = live;
@@ -660,21 +792,96 @@
   }
 
   function drawWeapon() {
-    var t = Date.now() / 180;
-    var bx = 210 + Math.sin(bob) * 6;
-    var by = 148 + Math.abs(Math.cos(bob)) * 3 + recoil;
-    ctx.fillStyle = "#2a2a28";
-    ctx.fillRect(bx, by + 18, 70, 40);
-    ctx.fillStyle = "#3a3a36";
-    ctx.fillRect(bx + 8, by, 48, 28);
-    ctx.fillStyle = "#111";
-    ctx.fillRect(bx + 18, by + 8, 36, 8);
-    ctx.fillStyle = "#c8b060";
-    ctx.fillRect(bx + 52, by + 10, 18, 5);
-    if (recoil > 4) {
-      ctx.fillStyle = "#ffe8a0";
-      ctx.fillRect(bx + 68, by + 4, 16, 10);
+    var bobX = Math.sin(bob) * 3;
+    var bobY = Math.abs(Math.cos(bob)) * 2;
+    ctx.save();
+    ctx.translate(194 + bobX, 84 + bobY + recoil * 0.8);
+    ctx.scale(1.55, 1.55);
+    var x = 0, y = 0;
+
+    /* 슬라이드 (앞쪽=위, 원근으로 좁아짐) */
+    ctx.fillStyle = "#1b2129";
+    ctx.beginPath();
+    ctx.moveTo(x + 7, y + 1); ctx.lineTo(x + 25, y + 1);
+    ctx.lineTo(x + 31, y + 32); ctx.lineTo(x + 1, y + 32);
+    ctx.closePath(); ctx.fill();
+    /* 슬라이드 상단면 */
+    ctx.fillStyle = "#3b4551";
+    ctx.beginPath();
+    ctx.moveTo(x + 7, y + 1); ctx.lineTo(x + 25, y + 1);
+    ctx.lineTo(x + 26, y + 7); ctx.lineTo(x + 6, y + 7);
+    ctx.closePath(); ctx.fill();
+    /* 좌측 빛 */
+    ctx.fillStyle = "rgba(255,255,255,.20)";
+    ctx.beginPath();
+    ctx.moveTo(x + 7, y + 2); ctx.lineTo(x + 5, y + 30);
+    ctx.lineTo(x + 10, y + 30); ctx.lineTo(x + 11, y + 2);
+    ctx.closePath(); ctx.fill();
+    /* 총구 */
+    ctx.fillStyle = "#05070a";
+    ctx.beginPath(); ctx.ellipse(x + 16, y + 2, 8, 3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#0d1116";
+    ctx.beginPath(); ctx.ellipse(x + 16, y + 2, 4.6, 1.6, 0, 0, 7); ctx.fill();
+    /* 가늠자 */
+    ctx.fillStyle = "#4a5560";
+    ctx.fillRect(x + 15.2, y - 1.5, 1.8, 2);
+    /* 프레임 */
+    ctx.fillStyle = "#242b34";
+    ctx.beginPath();
+    ctx.moveTo(x + 1, y + 30); ctx.lineTo(x + 31, y + 30);
+    ctx.lineTo(x + 33, y + 42); ctx.lineTo(x - 1, y + 42);
+    ctx.closePath(); ctx.fill();
+    /* 탄창/방아쇠울 */
+    ctx.strokeStyle = "#2f3944"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x + 17, y + 43, 7.5, 0.15, Math.PI - 0.15); ctx.stroke();
+    /* 그립 */
+    ctx.fillStyle = "#12161b";
+    ctx.beginPath();
+    ctx.moveTo(x + 7, y + 42); ctx.lineTo(x + 31, y + 42);
+    ctx.lineTo(x + 35, y + 78); ctx.lineTo(x + 6, y + 80);
+    ctx.closePath(); ctx.fill();
+    /* 손잡이 홈 */
+    ctx.fillStyle = "#1e242c";
+    for (var gi = 0; gi < 4; gi++) {
+      ctx.fillRect(x + 14, y + 50 + gi * 7, 14, 2);
     }
+    /* 장갑 (그립 감싼 손) */
+    ctx.fillStyle = "#3f4c35";
+    ctx.beginPath();
+    ctx.moveTo(x + 4, y + 46); ctx.lineTo(x + 27, y + 46);
+    ctx.lineTo(x + 31, y + 74); ctx.lineTo(x + 3, y + 76);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#4f6042";
+    ctx.fillRect(x + 6, y + 48, 20, 3);
+    ctx.fillRect(x + 6, y + 58, 20, 2.5);
+    ctx.fillRect(x + 6, y + 68, 20, 2.5);
+    /* 손등 */
+    ctx.fillStyle = "#4a5840";
+    ctx.beginPath();
+    ctx.moveTo(x + 22, y + 48); ctx.lineTo(x + 34, y + 50);
+    ctx.lineTo(x + 36, y + 70); ctx.lineTo(x + 24, y + 68);
+    ctx.closePath(); ctx.fill();
+    /* 소매 */
+    ctx.fillStyle = "#22303f";
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y + 74); ctx.lineTo(x + 34, y + 72);
+    ctx.lineTo(x + 44, y + 106); ctx.lineTo(x - 16, y + 106);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#2c3d50";
+    ctx.fillRect(x - 10, y + 84, 46, 5);
+    /* 반동 불꽃 */
+    if (recoil > 4) {
+      var f = Math.min(1, (recoil - 4) / 5);
+      ctx.globalAlpha = f;
+      ctx.fillStyle = "#ffe8a0";
+      ctx.beginPath(); ctx.arc(x + 16, y - 1, 7, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ffb03a";
+      ctx.beginPath(); ctx.arc(x + 16, y - 4, 4.5, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = "rgba(0,0,0,.25)";
+    ctx.fillRect(-200, 120, 400, 60);
+    ctx.restore();
   }
 
   function drawMinimap() {
@@ -712,7 +919,8 @@
     mode = m;
     paused = m === "pause";
     hud.style.display = (m === "game" || m === "pause") ? "flex" : "none";
-    touchUI.style.display = (isTouch && m === "game") ? "block" : "none";
+    touchUI.style.display = (isTouch && m === "game") ? "flex" : "none";
+    setTimeout(fit, 0);
     if (m === "boot") {
       overlay.style.display = "flex";
       panel.innerHTML = '<div id="boot"></div>';
@@ -723,12 +931,22 @@
       overlay.style.display = "flex";
       panel.innerHTML =
         "<h1>SECTOR 486</h1><div class='sub'>MINI RAYCASTER</div>" +
+        "<div style='font-size:11px;color:#8aa878;letter-spacing:2px;margin-bottom:6px'>난이도</div>" +
+        "<div class='row-diff'>" +
+          "<button data-diff='easy' class='" + (diff === "easy" ? "on" : "") + "'>쉬움</button>" +
+          "<button data-diff='normal' class='" + (diff === "normal" ? "on" : "") + "'>보통</button>" +
+          "<button data-diff='hard' class='" + (diff === "hard" ? "on" : "") + "'>어려움</button>" +
+        "</div>" +
         "<button id='b-start'>게임 시작</button>" +
         "<button id='b-help'>조작법</button>" +
-        "<button id='b-full'>전체화면</button>";
+        "<button id='b-full'>전체화면</button>" +
+        "<div style='margin-top:10px;font-size:11px;color:#8aa878;letter-spacing:1px'>ENTER / SPACE 로도 시작</div>";
       document.getElementById("b-start").onclick = startGame;
       document.getElementById("b-help").onclick = function () { setMode("help"); };
       document.getElementById("b-full").onclick = goFull;
+      panel.querySelectorAll("[data-diff]").forEach(function (b) {
+        b.onclick = function () { setDiff(b.getAttribute("data-diff")); };
+      });
       return;
     }
     if (m === "help") {
@@ -750,7 +968,7 @@
     if (m === "floorclear") { title = "FLOOR CLEAR"; msg = "ELEVATOR UP"; }
     if (m === "win") { title = "SECTOR SECURE"; msg = "486 UNIT STANDING BY"; document.exitPointerLock && document.exitPointerLock(); }
     var extra = "";
-    if (m === "floorclear") extra = "<button id='b-next'>2층으로</button>";
+    if (m === "floorclear") extra = "<button id='b-next'>" + Math.min(MAPS.length, floorIdx + 2) + "층으로</button>";
     else extra = "<button id='b-retry'>다시하기</button>";
     panel.innerHTML = "<h1>" + title + "</h1><div class='sub'>" + msg + "</div>" + extra +
       "<button id='b-title'>타이틀</button>";
@@ -764,7 +982,7 @@
     var nt = document.getElementById("b-title");
     if (nt) nt.onclick = function () { setMode("title"); };
     var nx = document.getElementById("b-next");
-    if (nx) nx.onclick = function () { startFloor(1); setMode("game"); };
+    if (nx) nx.onclick = function () { startFloor(floorIdx + 1); setMode("game"); };
   }
 
   function runBoot() {
@@ -783,7 +1001,7 @@
       el.textContent = lines.slice(0, n).join("\n");
       n++;
       if (n <= lines.length) setTimeout(step, 220);
-      else setTimeout(function () { setMode("title"); }, 500);
+      else setTimeout(function () { if (mode === "boot") setMode("title"); }, 500);
     }
     step();
   }
@@ -799,6 +1017,16 @@
     else document.exitFullscreen && document.exitFullscreen();
   }
 
+  var sndEl = document.getElementById("snd");
+  function toggleMute() {
+    muted = !muted;
+    if (sndEl) { sndEl.textContent = muted ? "🔇" : "🔊"; sndEl.classList.toggle("off", muted); }
+    beep("square", 660, 0.06, 0.05);
+  }
+  if (sndEl) {
+    sndEl.addEventListener("pointerdown", function (e) { e.stopPropagation(); e.preventDefault(); toggleMute(); });
+  }
+
   window.addEventListener("keydown", function (e) {
     keys[e.code] = true;
     if (e.code === "Tab") { e.preventDefault(); showMap = !showMap; }
@@ -806,12 +1034,26 @@
       if (mode === "game") { document.exitPointerLock && document.exitPointerLock(); setMode("pause"); }
       else if (mode === "pause") setMode("game");
     }
-    if (e.code === "KeyM") showMap = !showMap;
+    if (e.code === "KeyM") { toggleMute(); }
+    if (e.code === "KeyQ") showMap = !showMap;
     if (e.code === "Space") e.preventDefault();
+    if (mode === "boot" && (e.code === "Enter" || e.code === "Space")) {
+      e.preventDefault();
+      setMode("title");
+      return;
+    }
+    if (mode === "title" && (e.code === "Enter" || e.code === "Space" || e.code === "KeyE")) {
+      e.preventDefault();
+      startGame();
+    }
+    if (mode === "title" && ["Digit1", "Digit2", "Digit3"].indexOf(e.code) >= 0) {
+      setDiff({ Digit1: "easy", Digit2: "normal", Digit3: "hard" }[e.code]);
+    }
   });
   window.addEventListener("keyup", function (e) { keys[e.code] = false; });
 
   canvas.addEventListener("click", function () {
+    if (mode === "title") { startGame(); return; }
     if (mode !== "game") return;
     if (!isTouch && canvas.requestPointerLock) canvas.requestPointerLock();
     fireHeld = true;
@@ -840,10 +1082,11 @@
     mvy = -dy / max;
   }
   touchUI.addEventListener("touchstart", function (e) {
+    if (e.target.closest && e.target.closest("button")) return;
     for (var i = 0; i < e.changedTouches.length; i++) {
       var t = e.changedTouches[i];
       var r = document.getElementById("stick").getBoundingClientRect();
-      if (t.clientX < r.right + 20 && t.clientY > r.top - 20) { joyId = t.identifier; stickPos(t.clientX, t.clientY); }
+      if (t.clientX < r.right + 24 && t.clientY > r.top - 24) { joyId = t.identifier; stickPos(t.clientX, t.clientY); }
       else lookId = t.identifier;
     }
   }, { passive: true });
@@ -870,10 +1113,37 @@
       if (id === lookId) { lookId = null; touchLookLast = null; }
     }
   });
-  document.getElementById("btn-fire").addEventListener("touchstart", function (e) { e.preventDefault(); fireHeld = true; shoot(); }, { passive: false });
-  document.getElementById("btn-fire").addEventListener("touchend", function () { fireHeld = false; });
-  document.getElementById("btn-use").addEventListener("touchstart", function (e) { e.preventDefault(); tryUse(); }, { passive: false });
-  document.getElementById("btn-map").addEventListener("click", function () { showMap = !showMap; });
+  window.addEventListener("touchcancel", function () {
+    joyId = null; lookId = null; mvx = 0; mvy = 0; touchLookLast = null;
+    fireHeld = false; useHeld = false;
+    document.getElementById("knob").style.left = "55px";
+    document.getElementById("knob").style.top = "55px";
+    document.querySelectorAll("#touch .btn").forEach(function (b) { b.classList.remove("press"); });
+  });
+
+  function bindBtn(id, down, up) {
+    var el = document.getElementById(id);
+    el.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) {} }
+      el.classList.add("press");
+      audioCtx();
+      down();
+    }, { passive: false });
+    var u = function (e) { if (e) e.preventDefault(); el.classList.remove("press"); if (up) up(); };
+    el.addEventListener("pointerup", u, { passive: false });
+    el.addEventListener("pointercancel", u, { passive: false });
+    el.addEventListener("pointerleave", u);
+    el.addEventListener("lostpointercapture", u);
+    el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  bindBtn("btn-fire", function () { fireHeld = true; shoot(); }, function () { fireHeld = false; });
+  bindBtn("btn-use", function () { tryUse(); });
+  bindBtn("btn-map", function () { showMap = !showMap; });
+  window.addEventListener("blur", function () {
+    fireHeld = false; useHeld = false; mvx = 0; mvy = 0; joyId = null; lookId = null;
+    for (var k in keys) keys[k] = false;
+  });
 
   var last = performance.now();
   function loop(t) {
@@ -883,7 +1153,20 @@
     if (mode === "game" || mode === "pause") render();
     requestAnimationFrame(loop);
   }
+  var bootQ = new URLSearchParams(location.search);
+  if (bootQ.has("debug")) {
+    window.__sectorWarp = function () { px = level.exit.x; py = level.exit.y; };
+    window.__sectorState = function () { return { mode: mode, floor: floorIdx, hp: hp, ammo: ammo, maps: MAPS.length }; };
+  }
+  if (bootQ.get("diff") && DIFFS[bootQ.get("diff")]) diff = bootQ.get("diff");
+  fit();
   setMode("boot");
+  var bootFloor = parseInt(bootQ.get("stage") || bootQ.get("floor") || "0", 10);
+  if (bootQ.has("play") || (bootFloor >= 1 && bootFloor <= MAPS.length)) {
+    resetRun();
+    if (bootFloor >= 1 && bootFloor <= MAPS.length) startFloor(bootFloor - 1);
+    setMode("game");
+  }
   requestAnimationFrame(loop);
 })();
 </script>

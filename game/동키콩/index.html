@@ -10,27 +10,32 @@
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #100808; font-family: "Noto Sans KR", sans-serif; touch-action: none; user-select: none; }
-    body { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 20%, #3a1810 0%, #100808 55%, #000 100%); }
+    html, body { width: 100%; min-height: 100%; overflow: hidden; background: #100808; font-family: "Trebuchet MS", "Malgun Gothic", system-ui, sans-serif; touch-action: none; user-select: none; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; background: radial-gradient(ellipse at 50% 20%, #3a1810 0%, #100808 55%, #000 100%); }
     .cabinet { position: relative; padding: 16px; border-radius: 26px; background: linear-gradient(180deg, #5a2018 0%, #1c0c0a 45%, #100808 100%); box-shadow: 0 0 0 3px #c04030, 0 0 0 8px #1a0808, 0 30px 80px rgba(0,0,0,.65); }
     .marquee { text-align: center; color: #ffb45a; font-family: "Press Start 2P", monospace; font-size: 10px; letter-spacing: 2px; margin-bottom: 10px; text-shadow: 0 0 12px #ff3d2a; }
     .screen { position: relative; line-height: 0; border-radius: 6px; overflow: hidden; }
-    canvas { display: block; background: #000; width: min(94vw, calc(88vh * 720 / 800)); height: min(calc(94vw * 800 / 720), 88vh); max-height: calc(100vh - 120px); }
+    canvas { display: block; background: #000; width: min(94vw, calc((100vh - 210px) * 720 / 800)); height: auto; aspect-ratio: 720 / 800; max-height: calc(100vh - 210px); }
     .scanlines, .vignette { pointer-events: none; position: absolute; inset: 0; }
     .scanlines { background: repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 3px); mix-blend-mode: overlay; }
     .vignette { box-shadow: inset 0 0 80px rgba(0,0,0,.4); }
     .hint { margin-top: 10px; text-align: center; color: #e0c0b0; font-size: 12px; }
     .hint kbd { display: inline-block; padding: 1px 6px; border: 1px solid #6a4038; border-bottom-width: 2px; border-radius: 4px; background: #2a1210; color: #ffd0b0; font-size: 11px; }
-    .touch { display: none; position: absolute; inset: 0; pointer-events: none; }
-    .touch .btn { pointer-events: auto; position: absolute; border: 2px solid rgba(255,180,80,.35); background: rgba(40,10,10,.4); color: #ffd0a0; border-radius: 12px; width: 46px; height: 46px; }
-    .dpad { position: absolute; left: 10px; bottom: 10px; width: 148px; height: 148px; }
-    .up { left: 51px; top: 0; } .down { left: 51px; bottom: 0; } .left { left: 0; top: 51px; } .right { right: 0; top: 51px; }
-    .jump { right: 18px; bottom: 18px; width: 78px; height: 78px; border-radius: 50%; }
+    /* 모바일 조작 — 캔버스 아래 */
+    .touch { display: none; width: 100%; max-width: 520px; justify-content: space-between; align-items: center; padding: 6px 10px 0; }
+    .touch .btn { border: 2px solid rgba(255,180,80,.45); background: linear-gradient(180deg, rgba(74,24,18,.95), rgba(34,10,8,.95)); color: #ffd0a0; border-radius: 12px; width: 56px; height: 46px; font: 700 16px/1 "Courier New", monospace; box-shadow: 0 3px 0 #0a0302; }
+    .touch .btn:active, .touch .btn.press { transform: translateY(2px); box-shadow: none; filter: brightness(1.4); }
+    .dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 46px); gap: 5px; }
+    .dpad .up { grid-area: 1 / 2; } .dpad .left { grid-area: 2 / 1; } .dpad .right { grid-area: 2 / 3; } .dpad .down { grid-area: 3 / 2; }
+    .touch .jump { width: 104px; height: 104px; border-radius: 50%; font-size: 15px; background: radial-gradient(circle at 35% 30%, #d05030, #6a1a10); border-color: #ffb070; }
+    #mobhint { display: none; color: #e0c0b0; font-size: 11.5px; text-align: center; line-height: 1.5; }
     @media (pointer: coarse), (max-width: 860px) {
-      .touch { display: block; } .hint { display: none; }
+      body { justify-content: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 44px); }
+      .hint { display: none; }
+      #mobhint { display: block; }
       .cabinet { padding: 0; border-radius: 0; background: none; box-shadow: none; }
       .marquee { display: none; }
-      canvas { width: 100vw; height: auto; max-height: 100vh; }
+      canvas { width: min(100vw, calc((100dvh - 300px) * 720 / 800)); max-height: none; }
     }
   </style>
 </head>
@@ -41,18 +46,19 @@
       <canvas id="game" width="720" height="800"></canvas>
       <div class="scanlines"></div>
       <div class="vignette"></div>
-      <div class="touch">
-        <div class="dpad">
-          <button class="btn up" data-k="up">▲</button>
-          <button class="btn down" data-k="down">▼</button>
-          <button class="btn left" data-k="left">◀</button>
-          <button class="btn right" data-k="right">▶</button>
-        </div>
-        <button class="btn jump" data-k="jump">JUMP</button>
-      </div>
     </div>
-    <div class="hint"><kbd>←→</kbd> 이동 · <kbd>↑↓</kbd> 사다리 · <kbd>SPACE</kbd> 점프 · <kbd>M</kbd> 음악</div>
+    <div class="hint"><kbd>←→</kbd> 이동 · <kbd>↑↓</kbd> 사다리 · <kbd>SPACE</kbd> 점프 · <kbd>P</kbd> 일시정지 · <kbd>M</kbd> 음악</div>
   </div>
+  <div class="touch">
+    <div class="dpad">
+      <button class="btn up" data-k="up">▲</button>
+      <button class="btn left" data-k="left">◀</button>
+      <button class="btn right" data-k="right">▶</button>
+      <button class="btn down" data-k="down">▼</button>
+    </div>
+    <button class="btn jump" data-k="jump">JUMP</button>
+  </div>
+  <div id="mobhint">사다리로 층을 오르고 · 통을 넘고 · 여성을 구하세요</div>
   <script>
 (() => {
   const canvas = document.getElementById("game");
@@ -900,11 +906,20 @@
     ctx.fillText("10스테이지 · 점프는 통만 · 층은 사다리", W / 2, 172);
     ctx.fillStyle = "#c0a090";
     ctx.font = "13px 'Noto Sans KR', sans-serif";
+    ctx.fillStyle = "rgba(12,4,4,.6)";
+    ctx.fillRect(120, 178, W - 240, 36);
+    ctx.fillStyle = "#e8d0c0";
     ctx.fillText("마지막 100m에서 리벳을 뽑아 킹콩을 떨어뜨리고 여성을 구한다", W / 2, 198);
     ctx.globalAlpha = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(performance.now() / 280));
     ctx.fillStyle = "#fff";
-    ctx.font = "12px 'Press Start 2P', monospace";
-    ctx.fillText("PRESS SPACE", W / 2, 740);
+    ctx.font = "12px 'Press Start 2P', 'Courier New', monospace";
+    const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    ctx.fillText(coarse ? "TAP TO START" : "PRESS SPACE", W / 2, 740);
+    if (coarse) {
+      ctx.font = "800 18px 'Noto Sans KR', sans-serif";
+      ctx.fillStyle = "#ffd0a0";
+      ctx.fillText("화면을 탭하거나 아래 버튼으로 시작", W / 2, 772);
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -960,7 +975,7 @@
     last = now;
     const touch = document.querySelector(".touch");
     if (touch) {
-      touch.style.display = (G.mode === STATE.PLAY && matchMedia("(pointer: coarse), (max-width: 860px)").matches) ? "block" : "none";
+      touch.style.display = matchMedia("(pointer: coarse), (max-width: 860px)").matches ? "flex" : "none";
     }
     if (G.mode === STATE.TITLE) {
       drawTitle();

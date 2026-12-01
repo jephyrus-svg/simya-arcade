@@ -11,18 +11,19 @@
     :root { color-scheme: dark; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%; height: 100%;
+      width: 100%; min-height: 100%;
       overflow: hidden;
       background: #140808;
-      font-family: "Noto Sans KR", sans-serif;
+      font-family: "Trebuchet MS", "Malgun Gothic", system-ui, sans-serif;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
     body {
-      display: grid;
-      place-items: center;
-      background: radial-gradient(ellipse at 50% 30%, #3a1a10 0%, #120808 55%, #000 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 6px; height: 100%;
+      background: radial-gradient(ellipse at 50% 26%, #33200f 0%, #140b08 55%, #000 100%);
     }
     .cabinet {
       position: relative;
@@ -50,9 +51,10 @@
       background: #000;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
-      width: min(94vw, calc(88vh * 640 / 480));
-      height: min(calc(94vw * 480 / 640), 88vh);
-      max-height: calc(100vh - 120px);
+      width: min(94vw, calc((100vh - 210px) * 640 / 480));
+      height: auto;
+      aspect-ratio: 640 / 480;
+      max-height: calc(100vh - 210px);
     }
     .scanlines, .vignette { pointer-events: none; position: absolute; inset: 0; }
     .scanlines {
@@ -78,59 +80,42 @@
       color: #ffe0b0;
       font-size: 11px;
     }
-    .touch {
-      display: none;
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-    .touch .btn {
-      pointer-events: auto;
-      position: absolute;
-      border: 2px solid rgba(255,210,140,.35);
-      background: rgba(40,20,10,.35);
-      color: #ffe6c0;
-      font-family: "Press Start 2P", monospace;
-      font-size: 10px;
-      border-radius: 12px;
-    }
-    .dpad { position: absolute; left: 12px; bottom: 12px; width: 138px; height: 138px; pointer-events: none; }
-    .dpad .btn { width: 44px; height: 44px; }
-    .dpad .up { left: 47px; top: 0; }
-    .dpad .down { left: 47px; bottom: 0; }
-    .dpad .left { left: 0; top: 47px; }
-    .dpad .right { right: 0; top: 47px; }
-    .jump {
-      right: 18px; bottom: 28px;
-      width: 92px; height: 92px;
-      border-radius: 50%;
-      font-size: 11px;
-    }
+    /* 모바일 조작 — 캔버스 '아래'. 플레이 화면을 가리지 않는다 */
+    #touch { display: none; width: 100%; max-width: 520px;
+      justify-content: space-between; align-items: center; padding: 6px 10px 0; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 46px); gap: 5px; }
+    .tbtn { border: 2px solid rgba(255,210,140,.45); border-radius: 12px;
+      background: linear-gradient(180deg, rgba(74,46,24,.95), rgba(38,22,10,.95));
+      color: #ffe6c0; font: 700 16px/1 "Courier New", monospace;
+      box-shadow: 0 3px 0 #0c0602; }
+    .tbtn:active, .tbtn.press { transform: translateY(2px); box-shadow: none; filter: brightness(1.35); }
+    .up { grid-area: 1 / 2; } .left { grid-area: 2 / 1; } .right { grid-area: 2 / 3; } .down { grid-area: 3 / 2; }
+    .tbtn.jump { width: 104px; height: 104px; border-radius: 50%; font-size: 15px;
+      background: radial-gradient(circle at 35% 30%, #e0a03a, #8a4810); border-color: #ffd08a; }
+    #titlebar { display: none; align-items: center; gap: 8px; padding: 4px 6px 0; }
+    #titlebar #startbtn { font: 800 13px "Trebuchet MS", sans-serif; padding: 9px 18px;
+      border-radius: 10px; border: 2px solid #ffd257; background: #4a2c12; color: #ffe6c0; }
+    #mobhint { display: none; color: #d8c0a0; font-size: 11.5px; text-align: center; line-height: 1.5; }
     @media (pointer: coarse), (max-width: 860px) {
-      .touch { display: block; }
+      body { justify-content: center; padding-top: 0; }
+      #touch { display: flex; }
+      #titlebar { display: flex; }
+      #mobhint { display: block; }
       .hint { display: none; }
       .cabinet { padding: 0; border-radius: 0; background: none; box-shadow: none; }
       .marquee { display: none; }
-      canvas { width: 100vw; height: auto; max-height: 100vh; }
+      canvas { width: min(100vw, calc((100dvh - 250px) * 640 / 480)); max-height: none; }
     }
   </style>
 </head>
 <body>
   <div class="cabinet">
-    <div class="marquee">ARCADE  ·  PONPOKO  ·  너구리</div>
+    <div class="marquee">ARCADE  ·  NEOGURI  ·  너구리</div>
     <div class="screen">
       <canvas id="game" width="640" height="480"></canvas>
       <div class="scanlines"></div>
       <div class="vignette"></div>
-      <div class="touch" id="touch">
-        <div class="dpad">
-          <button class="btn up" data-k="ArrowUp">▲</button>
-          <button class="btn down" data-k="ArrowDown">▼</button>
-          <button class="btn left" data-k="ArrowLeft">◀</button>
-          <button class="btn right" data-k="ArrowRight">▶</button>
-        </div>
-        <button class="btn jump" data-k=" ">JUMP</button>
-      </div>
     </div>
     <div class="hint">
       <kbd>←</kbd> <kbd>→</kbd> 이동
@@ -140,6 +125,17 @@
       <kbd>M</kbd> 음소거
     </div>
   </div>
+  <div id="titlebar"><button id="startbtn" type="button">시작 ▶</button></div>
+  <div id="touch">
+    <div class="dpad">
+      <button class="tbtn up" data-k="ArrowUp">▲</button>
+      <button class="tbtn left" data-k="ArrowLeft">◀</button>
+      <button class="tbtn right" data-k="ArrowRight">▶</button>
+      <button class="tbtn down" data-k="ArrowDown">▼</button>
+    </div>
+    <button class="tbtn jump" data-k=" ">JUMP</button>
+  </div>
+  <div id="mobhint">사다리로 층을 오르고 · 과일을 모두 먹으면 클리어</div>
   <script>
 (() => {
   const canvas = document.getElementById("game");
@@ -738,21 +734,25 @@
       "3.3.3.3",
     ],
     catG: [
-      ".11..11..11.",
-      "1.111.111.11",
-      ".11..11..11.",
+      ".2........2.",
+      "..2......2..",
+      ".1111111111.",
+      "111111111111",
+      ".1.1.1.1.1.1",
     ],
     snake: [
-      "..11...",
-      ".11111.",
-      "11..111",
+      "..........1111",
+      "........111111",
+      "..1111111111..",
+      ".1111111111...",
+      "..1..1..1.....",
     ],
   };
-  const PAL_R = { "1": "#fff4d8", "3": "#ff6a3a" };
-  const PAL_G = { "1": "#5dcc55", "2": "#1e5" };
-  const PAL_B = { "1": "#4aa0ff", "2": "#cdf" };
-  const PAL_P = { "1": "#ff6ab0", "2": "#fff" };
-  const PAL_S = { "1": "#f2d44a" };
+  const PAL_R = { "1": "#fff4d8", "3": "#e2562a" };
+  const PAL_G = { "1": "#8ad45c", "2": "#2b6b28" };
+  const PAL_B = { "1": "#6ab4ff", "2": "#1b4a8a" };
+  const PAL_P = { "1": "#ff86c0", "2": "#a02a60" };
+  const PAL_S = { "1": "#e8c04a", "2": "#7a4a10" };
 
   function drawFruit(kind, x, y) {
     const t = (kind - 1) % 20;
@@ -803,31 +803,50 @@
       }
     }
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#081028");
-    sky.addColorStop(1, "#120810");
+    sky.addColorStop(0, "#0d1b2a");
+    sky.addColorStop(0.55, "#1b2432");
+    sky.addColorStop(1, "#241a14");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = "rgba(255,255,255,.35)";
+    /* 달 */
+    const moonX = 78, moonY = 74;
+    ctx.fillStyle = "rgba(255,238,190,.16)";
+    ctx.beginPath(); ctx.arc(moonX, moonY, 30, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f6e8bf";
+    ctx.beginPath(); ctx.arc(moonX, moonY, 17, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(190,175,140,.5)";
+    ctx.beginPath(); ctx.arc(moonX - 5, moonY - 4, 3.4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(moonX + 6, moonY + 5, 2.4, 0, 7); ctx.fill();
+
+    ctx.fillStyle = "rgba(255,255,255,.5)";
     for (let i = 0; i < 40; i++) {
       const sx = (i * 73 + G.attract * 0.02) % W;
       const sy = (i * 47) % 70;
       ctx.fillRect(sx, 8 + sy, 1, 1);
     }
 
+    /* 집 마당 벽지 바탕 — 창고 느낌의 나무 결 */
+    ctx.fillStyle = "rgba(70,44,28,.55)";
+    ctx.fillRect(0, 48, W, H - 48);
+    ctx.fillStyle = "rgba(0,0,0,.16)";
+    for (let y = 56; y < H; y += 24) ctx.fillRect(0, y, W, 1);
+
     for (let f = 0; f < FLOORS; f++) {
       for (let c = 0; c < COLS; c++) {
         if (!G.bricks[f][c]) continue;
         const x = c * TILE, y = FLOOR_Y[f];
-        ctx.fillStyle = (c + f) % 2 ? "#d24a8c" : "#e868a8";
+        /* 벽돌: 따뜻한 적갈색 + 위쪽 하이라이트, 아래쪽 그림자 */
+        ctx.fillStyle = (c + f) % 2 ? "#b2482f" : "#c4553a";
         ctx.fillRect(x, y, TILE, 8);
-        ctx.fillStyle = "#ffb0d0";
+        ctx.fillStyle = "#e08d68";
         ctx.fillRect(x, y, TILE, 2);
-        ctx.fillStyle = "#8a2058";
+        ctx.fillStyle = "#6d2517";
         ctx.fillRect(x, y + 6, TILE, 2);
       }
     }
-    ctx.strokeStyle = "#f0d24a";
+    /* 사다리 — 놋쇠빛 */
+    ctx.strokeStyle = "#c8a24e";
     ctx.lineWidth = 2;
     for (const l of G.ladders) {
       const x = colX(l.col);
@@ -835,9 +854,13 @@
       const bot = FLOOR_Y[l.b];
       ctx.beginPath(); ctx.moveTo(x - 5, top); ctx.lineTo(x - 5, bot); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(x + 5, top); ctx.lineTo(x + 5, bot); ctx.stroke();
+      ctx.strokeStyle = "#e2c078";
+      ctx.lineWidth = 1.5;
       for (let y = top + 6; y < bot; y += 8) {
         ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.stroke();
       }
+      ctx.strokeStyle = "#c8a24e";
+      ctx.lineWidth = 2;
     }
   }
 
@@ -863,8 +886,8 @@
     }
     for (const s of G.snakes) {
       drawSprite(SPR.snake, PAL_S, s.x, s.y, 2, s.dir < 0);
-      ctx.fillStyle = "#d22";
-      ctx.fillRect(s.x + s.dir * 8, s.y - 4, 3, 3);
+      ctx.fillStyle = "#ff3b22";
+      ctx.fillRect(s.x + s.dir * 9, s.y - 3, 3, 3);
     }
 
     const p = G.player;
@@ -874,7 +897,7 @@
                   : (!p.onGround ? SPR.raccoonJ
                   : (Math.abs(p.vx) > 0.1 ? (((p.anim | 0) % 2) ? SPR.raccoon1 : SPR.raccoon0)
                   : (((p.idle / 10) | 0) % 2 ? SPR.raccoon1 : SPR.raccoon0)));
-      drawSprite(frame, PAL_R, p.x, p.y + 8, 2.4, p.facing < 0);
+      drawSprite(frame, PAL_R, p.x, p.y + 7, 3, p.facing < 0);
     }
   }
 
@@ -918,7 +941,7 @@
   function drawTitle() {
     drawWorld();
     const bob = Math.sin(G.attract * 0.06) * 6;
-    pix("PONPOKO", W / 2, 86 + bob, 22, "#ffe14a");
+    pix("NEOGURI", W / 2, 86 + bob, 22, "#ffe14a");
     kr("너 구 리", W / 2, 128 + bob, 34, "#fff");
     kr("20 스테이지  ·  5단계마다 보너스", W / 2, 168, 16, "#9cf");
     drawSprite(SPR.raccoon0, PAL_R, W / 2, 230, 5);
@@ -927,9 +950,9 @@
     if (((G.attract / 28) | 0) % 2 === 0) kr("SPACE / 터치하여 시작", W / 2, 292, 16, "#ffe14a");
     ctx.fillStyle = "rgba(0,0,0,.55)";
     ctx.fillRect(70, 318, W - 140, 92);
-    kr("과일을 모두 먹고, 애벌레와 뱀을 피하세요", W / 2, 340, 15, "#cde");
-    kr("가만히 점프는 짧게, 달리며 점프는 멀리 뜁니다", W / 2, 366, 14, "#9ab");
-    kr("물음표 항아리는 점수일 수도, 뱀일 수도 있습니다", W / 2, 392, 14, "#9ab");
+    kr("과일을 모두 먹고, 애벌레와 뱀을 피하세요", W / 2, 340, 15, "#e6d6c2");
+    kr("사다리로 층을 오르고, 점프로 적을 피합니다", W / 2, 366, 14, "#b9a68f");
+    kr("물음표 항아리는 점수일 수도, 뱀일 수도 있습니다", W / 2, 392, 14, "#b9a68f");
     pix("HIGH  " + String(highScore).padStart(6, "0"), W / 2, 444, 10, "#ff5a5a");
   }
 
@@ -980,12 +1003,29 @@
   }
 
   let last = performance.now();
+  let lastBarState = "";
   function loop(now) {
     const dt = Math.min(32, now - last) / 16.666;
     last = now;
     update(dt);
     draw();
+    /* 타이틀·게임오버에서만 '시작' 버튼을 보여 준다 */
+    const barOn = G.state === STATE.TITLE || G.state === STATE.GAMEOVER || G.state === STATE.WIN;
+    const tag = barOn ? "on" : "off";
+    if (tag !== lastBarState) {
+      lastBarState = tag;
+      const bar = document.getElementById("titlebar");
+      const btn = document.getElementById("startbtn");
+      if (bar) bar.style.display = barOn && isCoarse ? "flex" : "none";
+      if (btn) btn.textContent = G.state === STATE.TITLE ? "시작 ▶" : "다시하기 ↻";
+    }
     requestAnimationFrame(loop);
+  }
+
+  const isCoarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  {
+    const sb = document.getElementById("startbtn");
+    if (sb) sb.addEventListener("click", (e) => { e.preventDefault(); tryStart(); sb.blur(); });
   }
 
   function unlock() { SFX.unlock(); }

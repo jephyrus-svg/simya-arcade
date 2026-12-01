@@ -1642,6 +1642,8 @@
     shake = 0;
     flash = 0;
     drag = null;
+    autofire = true;
+    if (btnAuto) btnAuto.classList.add('on');
     player = makePlayer();
     startStage(0);
     updateHud();
@@ -2484,13 +2486,15 @@
 
   function drawCanvasHud() {
     if (mode === 'title') return;
-    // 자동발사 표시
-    ctx.fillStyle = 'rgba(6,5,14,0.55)';
-    rr(10, H - 26, 74, 18, 5);
-    ctx.fill();
-    ctx.fillStyle = autofire ? 'rgba(110,231,183,0.95)' : 'rgba(148,163,184,0.9)';
-    ctx.font = '800 10px system-ui, sans-serif';
-    ctx.fillText(autofire ? 'AUTO FIRE' : 'MANUAL', 17, H - 13);
+    // 자동발사가 꺼졌을 때만 표시(기본값 ON — 플레이 화면을 가리치 않게)
+    if (!autofire) {
+      ctx.fillStyle = 'rgba(6,5,14,0.55)';
+      rr(10, H - 26, 74, 18, 5);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(148,163,184,0.9)';
+      ctx.font = '800 10px system-ui, sans-serif';
+      ctx.fillText('MANUAL', 17, H - 13);
+    }
     if (Sound.isMuted()) {
       ctx.fillStyle = 'rgba(148,163,184,0.9)';
       ctx.textAlign = 'right';
@@ -2647,7 +2651,15 @@
     if (code === 'Space' || code.indexOf('Arrow') === 0) e.preventDefault();
     if (MOVE_KEYS[code]) { keys[code] = true; return; }
     if (e.repeat) return;
-    if (code === 'Space') { toggleAuto(); return; }
+    if (code === 'Space') {
+      /* 타이틀·일시정지·클리어에서는 '시작/계속'으로, 플레이 중에는 자동발사 토글로 */
+      if (mode === 'title' || mode === 'over' || mode === 'victory' || mode === 'clear' || mode === 'paused') {
+        onEnter();
+        return;
+      }
+      toggleAuto();
+      return;
+    }
     if (code === 'KeyB' || code === 'ShiftLeft' || code === 'ShiftRight') { useBomb(); return; }
     if (code === 'KeyM') { toggleMute(); return; }
     if (code === 'KeyP' || code === 'Escape') { togglePause(); return; }

@@ -99,15 +99,34 @@
       font-family: inherit;
       font-size: 11px;
     }
+    .touch-hint { display: none; }
     @media (max-width: 700px) {
+      /* 가로:세로 = 480:640 비율 유지(object-fit 과 같은 효과). 늘려 그리지 않는다. */
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: calc(env(safe-area-inset-top, 0px) + 42px);
+      }
       .cabinet { padding: 0; border-radius: 0; background: none; box-shadow: none; }
       .marquee, .hint { display: none; }
       canvas {
-        width: 100vw;
-        height: 100vh;
-        max-height: 100vh;
+        width: min(100vw, calc((100dvh - 118px) * 480 / 640));
+        height: auto;
+        aspect-ratio: 480 / 640;
+        max-height: none;
       }
-      .screen { border-radius: 0; }
+      .screen { border-radius: 10px; }
+      .touch-hint {
+        display: block;
+        margin-top: 10px;
+        color: #9fb2c8;
+        font-size: 12px;
+        text-align: center;
+        line-height: 1.6;
+      }
+      .touch-hint b { color: #ffe14a; font-weight: 800; }
     }
   </style>
 </head>
@@ -124,6 +143,10 @@
       <kbd>SPACE</kbd> 발사
       <kbd>P</kbd> 일시정지
       <kbd>M</kbd> 음소거
+    </div>
+    <div class="touch-hint">
+      화면을 <b>탭</b>해 시작 · <b>손가락으로 끌어</b> 기체 이동<br />
+      발사는 자동입니다
     </div>
   </div>
   <script>
