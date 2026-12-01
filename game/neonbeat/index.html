@@ -7,6 +7,12 @@
 <meta name="color-scheme" content="dark" />
 <title>네온 비트 러시 · 심야오락실</title>
 <style>
+  :root{
+    /* 모바일 브라우저의 주소창·툴바를 뺀 '실제로 보이는 영역'.
+       JS(applyViewportBox)가 visualViewport 기준 px 로 덮어쓴다. */
+    --vp-w: 100vw; --vp-h: 100vh; --vp-x: 0px; --vp-y: 0px;
+  }
+  @supports (height: 100dvh) { :root { --vp-h: 100dvh; } }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
     background: #07060a; overflow: hidden;
@@ -15,11 +21,47 @@
     overscroll-behavior: none;
     font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
-  #cv { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  @supports (height: 100dvh) { html, body { height: 100dvh; } }
+  /* 캔버스는 '보이는 영역'에 정확히 맞춘다(주소창이 떠 있어도 하단 레인/판정선이 잘리지 않도록) */
+  #cv {
+    position: fixed; top: var(--vp-y); left: var(--vp-x);
+    width: var(--vp-w); height: var(--vp-h);
+    display: block; touch-action: none; z-index: 1;
+  }
+
+  /* ---------- 좌상단 바 (오락실 바로가기 + 전체화면) ---------- */
+  #topbar{
+    position: fixed; z-index: 30;
+    top: calc(var(--vp-y) + env(safe-area-inset-top, 0px) + 12px);
+    left: calc(var(--vp-x) + env(safe-area-inset-left, 0px) + 10px);
+    display: flex; align-items: center; gap: 6px;
+  }
+  #topbar a, #topbar button{
+    appearance: none; -webkit-appearance: none; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-family: inherit; font-weight: 800; letter-spacing: .02em; white-space: nowrap;
+    font-size: 11.5px; color: #cfe9ff; height: 30px; padding: 0 10px;
+    background: rgba(13, 11, 20, .74);
+    border: 1px solid rgba(61, 240, 255, .45); border-radius: 9px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .5);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    touch-action: manipulation; cursor: pointer;
+  }
+  #topbar a:active, #topbar button:active { transform: scale(.96); }
+  #topbar .ico { font-size: 13px; line-height: 1; }
+  #fsbtn { padding: 0 8px; min-width: 30px; }
+  #fsbtn .lbl { display: none; }
+  #fsbtn.wide { padding: 0 12px; }
+  #fsbtn.wide .lbl { display: inline; }
+  #fsbtn.hidden { display: none !important; }
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="topbar">
+  <a id="homelnk" href="../../index.html" title="심야오락실로 돌아가기"><span class="ico">⌂</span><span>오락실</span></a>
+  <button id="fsbtn" class="hidden" type="button" aria-label="전체화면으로 보기" title="전체화면으로 보기"><span class="ico">⛶</span><span class="lbl">전체화면</span></button>
+</div>
 <script>
 (function () {
 'use strict';
@@ -771,7 +813,9 @@ function computeLayout() {
   L.cx = W / 2;
   L.laneW = fw / 4;
   L.top = Math.max(64, Math.min(H * 0.105, 96));
-  L.bottom = H - Math.max(12, H * 0.03);
+  /* 화면 아래 여백 + 홈 인디케이터(env(safe-area-inset-bottom))까지 빼서
+     터치 패드·판정선이 항상 보이는 영역 안에 들어오게 한다. */
+  L.bottom = H - Math.max(12, H * 0.03) - (safeB || 0);
   L.padH = clamp(H * 0.085, 46, 92);
   L.judgeY = L.bottom - L.padH - 10;
 }
@@ -968,7 +1012,37 @@ function spectrum(n) {
 /* =========================================================
    10. UI 요소
    ========================================================= */
-function hot(id, x, y, w, h) { hits.push({ id: id, x: x, y: y, w: w, h: h }); }
+/* 짧은 화면(모바일 가로)에서 내용이 화면 밖으로 나가지 않도록
+   내용 영역 [a,b] 를 화면 중앙에 맞춰 균등 축소한다.
+   그리는 좌표계와 함께 터치 영역(hot)도 같이 줄어들므로 탭 위치는 그대로 맞는다. */
+let hitK = 1, hitPivotX = 0, hitPivotY = 0;
+function beginFit(a, b, pad) {
+  const p = (pad == null ? 10 : pad);
+  const len = Math.max(1, b - a);
+  const k = Math.min(1, (H - p * 2) / len);
+  if (k >= 1) return false;
+  const cy = (a + b) / 2;
+  hitK = k; hitPivotX = W / 2; hitPivotY = cy;
+  g.save();
+  g.translate(W / 2, H / 2);
+  g.scale(k, k);
+  g.translate(-W / 2, -cy);
+  return true;
+}
+function endFit(scaled) {
+  if (scaled) g.restore();
+  hitK = 1;
+}
+
+function hot(id, x, y, w, h) {
+  if (hitK !== 1) {
+    const k = hitK;
+    const x2 = W / 2 + (x - hitPivotX) * k, y2 = H / 2 + (y - hitPivotY) * k;
+    hits.push({ id: id, x: x2, y: y2, w: w * k, h: h * k });
+    return;
+  }
+  hits.push({ id: id, x: x, y: y, w: w, h: h });
+}
 function hitAt(x, y) {
   for (let i = hits.length - 1; i >= 0; i--) {
     const h = hits[i];
@@ -1071,7 +1145,7 @@ function drawTitle(t) {
    ========================================================= */
 function selectLayout() {
   const pad = clamp(W * 0.035, 12, 30);
-  const top = 76;
+  const top = topbarW ? 100 : 76;   /* 좌상단 바가 있으면 제목이 그 아래로 내려간다 */
   const cols = (W >= 620 || H < 620) ? 2 : 1;
   const rows = Math.ceil(SONGS.length / cols);
   const gapX = 10, gapY = 8;
@@ -1111,10 +1185,13 @@ function diffBars(xRight, yCenter, level, rowH) {
 function drawSelect(t) {
   drawBg(t, 0.25);
   const K = selectLayout();
+  const fit = beginFit(0, K.startY + K.startH + 22, 8);
   const pad = K.pad;
 
-  txt('곡 선택', pad, 30, { size: clamp(W * 0.05, 17, 22), weight: 900, color: COLOR.text, glow: 14, glowColor: 'rgba(255,61,142,0.55)' });
-  txt('NEON BEAT RUSH', pad + 2, 52, { size: 9.5, weight: 800, color: COLOR.dim });
+  /* 제목 (좌상단 바 아래) */
+  const hy = topbarW ? 62 : 30;
+  txt('곡 선택', pad, hy, { size: clamp(W * 0.05, 17, 22), weight: 900, color: COLOR.text, glow: 14, glowColor: 'rgba(255,61,142,0.55)' });
+  txt('NEON BEAT RUSH', pad + 2, hy + 22, { size: 9.5, weight: 800, color: COLOR.dim });
 
   /* 캘리브레이션 버튼 */
   const cw = Math.min(150, W * 0.4), chh = 28;
@@ -1220,6 +1297,7 @@ function drawSelect(t) {
   txt('↑↓ 곡 · ←→ 난이도 · ENTER 시작 · M 음소거', W / 2, by + bh + 16, {
     size: 9.5, weight: 700, align: 'center', color: COLOR.dim
   });
+  endFit(fit);
 }
 
 /* =========================================================
@@ -1652,9 +1730,9 @@ function drawHUD(now, tt) {
   const pad = Math.max(12, (W - L.fieldW) / 2 * 0.5);
   const lx = Math.max(12, L.fieldX - pad);
 
-  /* 일시정지 / 음소거 (좌측 상단) */
+  /* 일시정지 / 음소거 (좌상단 바 옆에 이어서) */
   const bs = 30;
-  const bx = 10;
+  const bx = hudLeft;
   bevel(bx, 14, bs, bs, 8, '#3df0ff', hoverId === 'pause');
   txt('❚❚', bx + bs / 2, 15 + bs / 2, { size: 10, weight: 900, align: 'center', color: '#cfe9ff' });
   hot('pause', bx, 14, bs, bs);
@@ -1664,10 +1742,12 @@ function drawHUD(now, tt) {
   txt(settings.muted ? '🔇' : '🔊', mx + bs / 2, 15 + bs / 2, { size: 12, weight: 700, align: 'center', color: '#ffd7e6' });
   hot('mute2', mx, 14, bs, bs);
 
-  /* 곡 정보 */
-  const tx = W / 2;
+  /* 곡 정보 — 좌상단 버튼들과 겹치지 않게 필요하면 오른쪽으로 밀어 중심을 잡는다 */
+  const tSize = clamp(W * 0.03, 12, 16);
+  const clusterEnd = hudLeft + bs * 2 + 6;
+  const tx = Math.max(W / 2, clusterEnd + 8 + measure(play.song.title, tSize, 900) / 2);
   txt(play.song.title, tx, 24, {
-    size: clamp(W * 0.03, 12, 16), weight: 900, align: 'center', color: '#fff',
+    size: tSize, weight: 900, align: 'center', color: '#fff',
     glow: 10, glowColor: 'rgba(255,61,142,0.6)'
   });
   txt(play.song.bpm + ' BPM · ' + DIFFS[play.diff].label, tx, 43, {
@@ -1774,6 +1854,7 @@ function drawPlay(now) {
 function drawPause() {
   g.fillStyle = 'rgba(4,3,8,0.78)';
   g.fillRect(0, 0, W, H);
+  const fit = beginFit(H / 2 - 150, H / 2 + 150, 10);
   const cx = W / 2;
   const bw = Math.min(W - 48, 360);
   const bh = 300;
@@ -1792,6 +1873,7 @@ function drawPause() {
     hot(items[i][0], x, y, w, h);
   }
   txt('ESC 계속 · R 처음부터', cx, by + bh - 22, { size: 9.5, weight: 700, align: 'center', color: COLOR.dim });
+  endFit(fit);
 }
 
 function drawResult(now) {
@@ -1805,6 +1887,7 @@ function drawResult(now) {
   const scoreSize = clamp(W * 0.08, 30, 56);
   const total = 18 + 30 + 16 + g1 + (rs * 2 + 8) + 18 + (R.fc ? 16 : 0) + g2 + scoreSize + 22 + g3 + 50 + g4 + 20 + g4 + 48;
   let y = Math.max(18, (H - total) / 2);
+  const fit = beginFit(y, y + total, 10);
 
   txt('RESULT', cx, y + 9, { size: clamp(W * 0.032, 11, 14), weight: 900, align: 'center', color: COLOR.dim });
   y += 18;
@@ -1874,6 +1957,7 @@ function drawResult(now) {
   bevel(bx + halfW + 10, y, halfW, bh, 11, '#ff3d8e', hoverId === 'toselect');
   txt('곡 선택 (ESC)', bx + halfW + 10 + halfW / 2, y + bh / 2, { size: 14, weight: 900, align: 'center', color: '#ffd7e6' });
   hot('toselect', bx + halfW + 10, y, halfW, bh);
+  endFit(fit);
 }
 
 /* =========================================================
@@ -1890,6 +1974,7 @@ function drawCalib(now) {
   const showResult = cal.result != null && !cal.active;
   const blockH = 26 + 18 + 84 + 34 + 22 + 44 + 18 + 52 + (showResult ? 22 : 0) + 22 + 44;
   let y = Math.max(20, (H - blockH) / 2);
+  const fit = beginFit(y, y + blockH, 12);
 
   txt('캘리브레이션', cx, y + 13, { size: clamp(W * 0.05, 17, 22), weight: 900, align: 'center', color: '#fff', glow: 14, glowColor: 'rgba(167,139,250,0.7)' });
   y += 26;
@@ -1960,6 +2045,7 @@ function drawCalib(now) {
   bevel(cx - 90, y + 8, 180, 42, 10, '#ff3d8e', hoverId === 'back');
   txt('뒤로 (ESC)', cx, y + 29, { size: 13, weight: 900, align: 'center', color: '#ffd7e6' });
   hot('back', cx - 90, y + 8, 180, 42);
+  endFit(fit);
 
   txt('음소거 M · 설정은 기기에 저장됩니다', cx, H - 20, { size: 9, weight: 700, align: 'center', color: COLOR.dim });
 }
@@ -2207,6 +2293,12 @@ function touchMode() {
   return ('ontouchstart' in window) && Math.min(window.innerWidth, window.innerHeight) < 900;
 }
 
+/* 화면(클라이언트) 좌표 → 캔버스 좌표 */
+function pointerPos(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
 function laneFromPoint(x, y) {
   if (y < L.top - 20 || y > L.top + (L.judgeY - L.top) + L.padH + 30) return -1;
   if (x < L.fieldX - 6 || x > L.fieldX + L.fieldW + 6) return -1;
@@ -2220,7 +2312,8 @@ function laneFromPoint(x, y) {
 function onPointerDown(e) {
   AE.ensure();
   if (settings.muted === undefined) settings.muted = false;
-  const x = e.clientX, y = e.clientY;
+  const p = pointerPos(e);
+  const x = p.x, y = p.y;
   pointerDownIds[e.pointerId] = true;
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
 
@@ -2251,7 +2344,8 @@ function onPointerDown(e) {
 }
 
 function onPointerMove(e) {
-  const x = e.clientX, y = e.clientY;
+  const p = pointerPos(e);
+  const x = p.x, y = p.y;
   hoverId = hitAt(x, y);
   if (cal.dragging && state === 'calib') calSetFromX(x);
 }
@@ -2261,6 +2355,7 @@ function onPointerUp(e) {
 }
 
 function calSetFromX(x) {
+  /* x 는 이미 캔버스 좌표(pointerPos)로 변한 값이다 */
   const sw = Math.min(W - clamp(W * 0.06, 16, 40) * 2, 460);
   const sx = W / 2 - sw / 2;
   const k = clamp((x - sx) / sw, 0, 1);
@@ -2477,6 +2572,7 @@ function frame(ts) {
 
   seqTick();
   hits.length = 0;
+  hitK = 1;
 
   if (state === 'play') {
     if (!play.paused && !play.over) updatePlay(dt);
@@ -2504,12 +2600,130 @@ function fpsTick(dt) {
 }
 
 /* =========================================================
+   20b. 좌상단 바: 오락실 바로가기 + 전체화면 토글
+   ========================================================= */
+const fsRootEl = document.documentElement;
+const fsReqFn = fsRootEl.requestFullscreen || fsRootEl.webkitRequestFullscreen;
+const fsSupported = !!(fsReqFn && document.fullscreenEnabled !== false);
+const fsBtn = document.getElementById('fsbtn');
+const topbarEl = document.getElementById('topbar');
+let topbarW = 0;        /* 좌상단 바 전체 폭(px) */
+let hudLeft = 10;       /* 인게임 HUD(일시정지·음소거)가 시작할 x 좌표 */
+
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function toggleFullscreen() {
+  try {
+    if (!isFullscreen()) {
+      if (!fsReqFn) return;
+      const pr = fsReqFn.call(fsRootEl, { navigationUI: 'hide' });
+      if (pr && pr.catch) pr.catch(function () {});
+    } else {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { const pr = ex.call(document); if (pr && pr.catch) pr.catch(function () {}); }
+    }
+  } catch (e) {}
+  /* 전체화면 전환 뒤 보이는 영역이 바뀌므로 바로 다시 맞춘다 */
+  setTimeout(resize, 90);
+  setTimeout(resize, 320);
+}
+function syncFullscreenUI() {
+  if (!fsBtn) return;
+  const on = isFullscreen();
+  const lbl = fsBtn.querySelector('.lbl');
+  if (lbl) lbl.textContent = on ? '나가기' : '전체화면';
+  const al = on ? '전체화면 나가기' : '전체화면으로 보기';
+  fsBtn.setAttribute('aria-label', al);
+  fsBtn.setAttribute('title', al);
+}
+/* 좌상단 바 폭을 재서 인게임 HUD(일시정지·음소거)가 겹치지 않게 밀어 준다 */
+function measureTopbar() {
+  try {
+    const r = topbarEl ? topbarEl.getBoundingClientRect() : null;
+    topbarW = r ? Math.round(r.width) : 0;
+    hudLeft = r ? Math.round(r.right) + 6 : 10;
+  } catch (e) { topbarW = 0; hudLeft = 10; }
+  /* 폰 세로(400px) 이상에서도 전체화면 버튼에 글자를 같이 보여 준다 (그보다 좀으면 아이콘만) */
+  if (fsBtn && fsSupported) fsBtn.classList.toggle('wide', W >= 400);
+  syncFullscreenUI();
+}
+if (fsBtn) {
+  if (!fsSupported) {
+    fsBtn.classList.add('hidden');
+  } else {
+    fsBtn.classList.remove('hidden');
+    fsBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    fsBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleFullscreen(); });
+    fsBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+}
+document.addEventListener('fullscreenchange', function () {
+  syncFullscreenUI(); measureTopbar(); setTimeout(resize, 60); setTimeout(resize, 260);
+});
+document.addEventListener('webkitfullscreenchange', function () {
+  syncFullscreenUI(); measureTopbar(); setTimeout(resize, 60); setTimeout(resize, 260);
+});
+window.addEventListener('load', function () { measureTopbar(); });
+if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+  document.fonts.ready.then(function () { measureTopbar(); }).catch(function () {});
+}
+
+/* =========================================================
    21. 리사이즈 / 시작
    ========================================================= */
+let vpX = 0, vpY = 0, safeB = 0;
+
+/* 모바일 브라우저의 주소창·툴바를 뺀 실제 보이는 영역 */
+let dvhProbe = null;
+function dvhHeight() {
+  /* visualViewport 가 없는 브라우저는 100dvh 프로브로 보이는 높이를 잰다 */
+  try {
+    if (!dvhProbe) {
+      dvhProbe = document.createElement('div');
+      dvhProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100dvh;visibility:hidden;pointer-events:none;';
+      document.body.appendChild(dvhProbe);
+    }
+    return dvhProbe.getBoundingClientRect().height || 0;
+  } catch (e) { return 0; }
+}
+function viewportBox() {
+  const vv = window.visualViewport;
+  let w = (vv && vv.width) ? vv.width : window.innerWidth;
+  let h = (vv && vv.height) ? vv.height : (dvhHeight() || window.innerHeight);
+  const x = Math.round((vv && vv.offsetLeft) || 0);
+  const y = Math.round((vv && vv.offsetTop) || 0);
+  return { w: Math.max(240, Math.round(w)), h: Math.max(220, Math.round(h)), x: x, y: y };
+}
+function applyViewportBox(vb) {
+  const st = document.documentElement.style;
+  st.setProperty('--vp-w', vb.w + 'px');
+  st.setProperty('--vp-h', vb.h + 'px');
+  st.setProperty('--vp-x', vb.x + 'px');
+  st.setProperty('--vp-y', vb.y + 'px');
+}
+/* env(safe-area-inset-bottom) 을 JS 에서 읽기 위한 프로브 */
+let safeProbe = null;
+function readSafeBottom() {
+  try {
+    if (!safeProbe) {
+      safeProbe = document.createElement('div');
+      safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px);';
+      document.body.appendChild(safeProbe);
+    }
+    const v = parseFloat(getComputedStyle(safeProbe).paddingBottom);
+    return isFinite(v) ? v : 0;
+  } catch (e) { return 0; }
+}
+
 function resize() {
+  const vb = viewportBox();
+  applyViewportBox(vb);
+  vpX = vb.x; vpY = vb.y;
+  safeB = readSafeBottom();
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = Math.max(320, window.innerWidth);
-  H = Math.max(320, window.innerHeight);
+  W = vb.w;
+  H = vb.h;
   cv.width = Math.round(W * DPR);
   cv.height = Math.round(H * DPR);
   cv.style.width = W + 'px';
@@ -2519,10 +2733,22 @@ function resize() {
   bgCache = null; fieldCache = null; padSprites = null; trailSpriteCache = {};
   bakeBackground();
   bakeField();
+  measureTopbar();
 }
 
-window.addEventListener('resize', function () { resize(); });
+let rsRaf = 0;
+function onViewportChange() {
+  if (rsRaf) return;
+  rsRaf = requestAnimationFrame(function () { rsRaf = 0; resize(); });
+}
+window.addEventListener('resize', onViewportChange);
 window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
+window.addEventListener('pageshow', function () { setTimeout(resize, 60); });
+if (window.visualViewport) {
+  /* 주소창 접힘/펼침, 스크롤로 보이는 영역이 바뀔 때마다 캔버스를 다시 맞춘다 */
+  window.visualViewport.addEventListener('resize', onViewportChange);
+  window.visualViewport.addEventListener('scroll', onViewportChange);
+}
 document.addEventListener('visibilitychange', function () {
   if (document.hidden && state === 'play' && !play.paused && !play.over) pausePlay();
 });
@@ -2567,7 +2793,33 @@ window.__nb = {
   start: function (songId, diff) { startPlay(SONG_BY_ID[songId || 'garage'], diff || 'normal'); },
   clock: function () { return clockNow(); },
   fps: function () { return fpsVal; },
-  layout: function () { return { W: W, H: H, fieldX: L.fieldX, fieldW: L.fieldW, top: L.top, judgeY: L.judgeY, padH: L.padH, laneW: L.laneW }; },
+  layout: function () {
+    return {
+      W: W, H: H, fieldX: L.fieldX, fieldW: L.fieldW, top: L.top, judgeY: L.judgeY, padH: L.padH, laneW: L.laneW,
+      vpX: vpX, vpY: vpY, safeB: safeB, vvW: window.visualViewport ? window.visualViewport.width : null,
+      vvH: window.visualViewport ? window.visualViewport.height : null,
+      padBottom: L.judgeY + 2 + L.padH, bottom: L.bottom
+    };
+  },
+  fs: function () {
+    const r = fsBtn ? fsBtn.getBoundingClientRect() : null;
+    return {
+      supported: fsSupported, active: isFullscreen(),
+      label: fsBtn ? fsBtn.textContent.replace(/\s+/g, ' ').trim() : null,
+      hidden: fsBtn ? fsBtn.classList.contains('hidden') : null,
+      wide: fsBtn ? fsBtn.classList.contains('wide') : null,
+      rect: r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } : null,
+      topbarW: topbarW, hudLeft: hudLeft
+    };
+  },
+  toggleFs: function () { toggleFullscreen(); },
+  hits: function () {
+    return hits.map(function (h) {
+      return { id: h.id, x: Math.round(h.x), y: Math.round(h.y), w: Math.round(h.w), h: Math.round(h.h),
+               inside: h.x >= -1 && h.y >= -1 && h.x + h.w <= W + 1 && h.y + h.h <= H + 1 };
+    });
+  },
+  pads: function () { return pads.map(function (p) { return +p.on.toFixed(3); }); },
   audio: function () { return { ok: AE.ok, state: AE.ctx ? AE.ctx.state : 'none' }; },
   level: function () {
     if (!AE.ok || !AE.analyser) return -1;
