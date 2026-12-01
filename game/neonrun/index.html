@@ -210,12 +210,12 @@
   body.pads-off #chaser{bottom:calc(var(--safe-b) + 10px);}
 
   /* hint that fades */
-  #hint{position:absolute; left:50%; transform:translateX(-50%); bottom:calc(var(--safe-b) + 92px); pointer-events:none;
+  #hint{position:absolute; left:50%; transform:translateX(-50%); bottom:calc(var(--safe-b) + 128px); pointer-events:none;
     font-size:11px; font-weight:800; letter-spacing:.06em; color:#cfe8f8; text-align:center; opacity:0; transition:opacity .5s ease;
     text-shadow:0 0 10px rgba(0,0,0,.9); white-space:nowrap;}
-  body.pads-off #hint{bottom:calc(var(--safe-b) + 44px);}
+  body.pads-off #hint{bottom:calc(var(--safe-b) + 128px);}
   #hint.on{opacity:.9;}
-  body:not(.pads-off) #hint{bottom:calc(var(--safe-b) + 158px);}
+  body:not(.pads-off) #hint{bottom:calc(var(--safe-b) + 200px);}
 
   /* very short screens (가로 폰) */
   @media (max-height:470px){
@@ -1851,26 +1851,18 @@ function drawPlayer(t) {
 function drawChaser(t) {
   const p = 1 - clamp(G.gap / CHASE_MAX, 0, 1);
   G.danger = p;
-  if (p < 0.085 && G.phase !== 'dying') {
-    const g = ctx.createRadialGradient(cx, H + 40, 10, cx, H + 40, H * 0.45);
-    g.addColorStop(0, 'rgba(255,40,90,' + (0.05 + p * 0.5) + ')');
-    g.addColorStop(1, 'rgba(255,40,90,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, H * 0.55, W, H * 0.45);
-    return;
-  }
-  const s = sstep(clamp((p - 0.07) / 0.93, 0, 1));
+  const s = sstep(clamp(p / 0.93, 0, 1));
   const lunge = G.phase === 'dying' ? clamp(G.dieT / 0.6, 0, 1) : 0;
   let grow = clamp(s + lunge * 0.4, 0, 1.15);
   if (G.phase === 'over') grow = Math.min(grow, 0.42);
-  const hgt = H * (0.15 + 0.34 * grow);
+  const hgt = H * (0.125 + 0.335 * grow);
   const k = hgt / 344;
   const xc = cx + Math.sin(t * 1.5) * W * 0.01;
   const bob = Math.sin(t * 7.2) * 3 * k;
 
   // 붉은 기운
   const g = ctx.createRadialGradient(xc, H * 0.95, 10, xc, H * 0.95, H * 0.8);
-  g.addColorStop(0, 'rgba(255,30,80,' + (0.10 + 0.28 * grow) + ')');
+  g.addColorStop(0, 'rgba(255,30,80,' + (0.13 + 0.28 * grow) + ')');
   g.addColorStop(0.5, 'rgba(170,10,60,' + (0.04 + 0.12 * grow) + ')');
   g.addColorStop(1, 'rgba(70,0,30,0)');
   ctx.fillStyle = g;
