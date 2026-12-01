@@ -14,6 +14,17 @@
       "featured": true
     },
     {
+      "id": "neonrun",
+      "title": "네온 러너",
+      "entry": "game/neonrun/index.html",
+      "cover": "assets/covers/neonrun.jpg",
+      "genre": "액션",
+      "players": "1인",
+      "controls": "← → 차선 · ↑/W 점프 · ↓/S 슬라이드 · Space/Enter 시작 · P/ESC 일시정지 · R 재시작 · M 음소거 · 모바일 스와이프 + 좌우/점프/슬라이드 버튼",
+      "blurb": "3차선 네온 하이웨이를 끝없이 달리는 의사 3D 무한 러너. 점프로 허들을 넘고 슬라이드로 레이저 게이트를 통과하며 코인을 모은다. 뒤에서 쫓아오는 추격자는 걸릴 때마다 거리를 좁혀 오고, 두 번 연속 걸리거나 장벽에 정면으로 부딪히면 잡힌다. 네온 스트리트→사이버 터널→스카이 브리지→용광로 데이터센터→오비탈 하이웨이→글리치 코어 6개 구간, 난이도 3단계, 자석·실드·부스트 아이템.",
+      "featured": true
+    },
+    {
       "id": "neonbeat",
       "title": "네온 비트 러시",
       "entry": "game/neonbeat/index.html",
