@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#07060a" />
-  <title>심야오락실</title>
-  <meta name="description" content="설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 31개 게임을 클릭하면 바로 시작됩니다." />
+  <title>심야오락실 — 설치 없이 바로 하는 무료 HTML 게임 오락실</title>
+  <meta name="description" content="설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 화룡의 둥지·투혼격투·네온 시리즈부터 추억의 클래식까지 33종을 클릭하면 바로 시작됩니다." />
   <link rel="canonical" href="https://jephyrus-svg.github.io/simya-arcade/" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 
@@ -15,7 +15,7 @@
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:url" content="https://jephyrus-svg.github.io/simya-arcade/" />
   <meta property="og:title" content="심야오락실 — 설치 없이 바로 하는 무료 HTML 게임 오락실" />
-  <meta property="og:description" content="폰·PC 브라우저에서 클릭하면 바로 시작. 타워 디펜스·슈팅·핀볼·퍼즐까지 31개 게임." />
+  <meta property="og:description" content="폰·PC 브라우저에서 클릭하면 바로 시작. 화룡의 둥지·투혼격투·타워 디펜스·슈팅·핀볼·퍼즐까지 33종의 게임." />
   <meta property="og:image" content="https://jephyrus-svg.github.io/simya-arcade/assets/og-image.png" />
   <meta property="og:image:secure_url" content="https://jephyrus-svg.github.io/simya-arcade/assets/og-image.png" />
   <meta property="og:image:type" content="image/png" />
@@ -26,64 +26,310 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="심야오락실 — 설치 없이 바로 하는 무료 HTML 게임 오락실" />
-  <meta name="twitter:description" content="폰·PC 브라우저에서 클릭하면 바로 시작. 타워 디펜스·슈팅·핀볼·퍼즐까지 31개 게임." />
+  <meta name="twitter:description" content="폰·PC 브라우저에서 클릭하면 바로 시작. 화룡의 둥지·투혼격투·타워 디펜스·슈팅·핀볼·퍼즐까지 33종의 게임." />
   <meta name="twitter:image" content="https://jephyrus-svg.github.io/simya-arcade/assets/og-image.png" />
   <meta name="twitter:image:alt" content="심야오락실 — 네온 게임 화면들이 겹쳐진 미리보기 이미지" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/arcade.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;800&family=Noto+Serif+KR:wght@700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/home.css" />
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebSite","name":"심야오락실","alternateName":"SIMYA ARCADE","url":"https://jephyrus-svg.github.io/simya-arcade/","description":"설치 없이 브라우저에서 바로 하는 무료 HTML 게임 오락실. 90년대 오락실 감성의 네온 게임과 추억의 클래식 게임을 한곳에 모았습니다.","inLanguage":"ko"}
+  </script>
 </head>
-<body>
-  <div class="scan"></div>
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="index.html">
-        <b>심야오락실</b>
-        <span>FREE PLAY</span>
-      </a>
-      <div class="top-right">
-        <nav class="nav">
-          <a href="submit.html" class="cta">게임 올리기</a>
-        </nav>
-        <div class="live"><i></i><span id="game-count">OPEN</span></div>
-      </div>
-    </header>
+<body class="home">
+<div class="grain" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
 
-    <section class="hero">
-      <img src="assets/hero.jpg" alt="" />
-      <div class="veil"></div>
-      <div class="hero-copy">
-        <p class="kicker">NIGHT ARCADE</p>
-        <h1>누구라도 들어와서<br>바로 플레이</h1>
-        <p>만든 게임을 한곳에 모아 둔 오락실입니다. 설치 없이 클릭하면 시작되고, 새 게임은 목록만 추가하면 늘어납니다.</p>
-      </div>
-    </section>
+<header class="hdr" id="hdr">
+  <a class="logo" href="index.html" aria-label="심야오락실 홈">
+    <span class="mark" aria-hidden="true"><span>S</span></span>
+    <span><b>심야오락실</b><i>SIMYA ARCADE</i></span>
+  </a>
+  <nav aria-label="주요 메뉴">
+    <a href="#featured">추천</a>
+    <a href="#games">게임 목록</a>
+    <a href="#read">읽을거리</a>
+    <a href="#about">소개·이용 안내</a>
+  </nav>
+  <div class="hdr-right">
+    <span class="live"><i aria-hidden="true"></i><span id="topCount">영업 중</span></span>
+    <a class="btn-line" id="hdrPlay" href="#games">바로 입장 →</a>
+  </div>
+</header>
 
-    <div class="toolbar">
-      <nav class="filters" id="filters" aria-label="장르"></nav>
-      <div class="count" id="count">0개</div>
+<main>
+  <!-- ===================== 대문(히어로) ===================== -->
+  <section class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="sky"></div>
+      <div class="grid-floor"></div>
+      <div class="horizon"></div>
+      <div class="stars" id="stars"></div>
     </div>
 
-    <main class="grid" id="grid"></main>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="kicker">무설치 · 무료 · 24시간 영업 중</p>
+        <h1>불 꺼진 골목,<br><em>오락실</em>이 열렸다.</h1>
+        <p class="lead">설치도, 회원가입도 없습니다. 마음에 드는 캐비닛을 누르면 그 자리에서 게임이 시작됩니다. 폰에서도 같은 화면 그대로.</p>
+        <div class="cta-row">
+          <a class="btn-main" id="heroPlay" href="#games">▶ 바로 플레이 <span class="arw" aria-hidden="true">→</span></a>
+          <a class="btn-ghost" href="#games">게임 둘러보기 ↓</a>
+        </div>
+        <ul class="stats">
+          <li><b id="stGames">—</b><span>GAMES</span></li>
+          <li><b id="stGenres">—</b><span>장르</span></li>
+          <li><b>0</b><span>설치</span></li>
+          <li><b>100%</b><span>무료</span></li>
+        </ul>
+      </div>
 
-    <section class="add">
-      <h3>내가 만든 게임 올리기</h3>
-      <p>누구나 제출할 수 있습니다. 관리자가 승인하면 오락실 목록에 바로 올라갑니다.</p>
-      <p style="margin-top:12px;"><a class="btn primary" href="submit.html">게임 제출하기</a></p>
-      <ol style="margin-top:16px;">
-        <li><a href="submit.html" style="color:#3df0ff;">제출 페이지</a>에서 제목과 HTML 파일을 넣습니다.</li>
-        <li>GitHub 이슈가 열리면 zip을 첨부합니다.</li>
-        <li>관리자가 <code>approved</code> 하면 약 1분 뒤 로비에 공개됩니다.</li>
-      </ol>
-    </section>
+      <div class="cabinet-wrap">
+        <a class="cabinet" id="cabinet" href="#games" aria-label="추천 게임 바로 플레이">
+          <div class="marquee">
+            <span class="star" aria-hidden="true">★</span>
+            <span class="txt">SIMYA</span>
+            <span class="star" aria-hidden="true">★</span>
+          </div>
+          <div class="screen" id="cabScreen">
+            <div class="crt" aria-hidden="true"></div>
+            <div class="shine" aria-hidden="true"></div>
+            <div class="hud"><span class="nm" id="cabTitle">불러오는 중…</span><span class="coin">INSERT COIN</span></div>
+          </div>
+          <div class="panel" aria-hidden="true">
+            <div class="stick"></div>
+            <span class="p1">1P</span>
+            <div class="btns"><i></i><i></i><i></i></div>
+          </div>
+          <div class="sidestrip" aria-hidden="true"><span>SIMYA ARCADE · FREE PLAY · 2026</span></div>
+        </a>
+        <div class="reflect" aria-hidden="true"></div>
+      </div>
+    </div>
 
-    <footer class="foot">
-      <span>심야오락실 · 다크 테마 · 무료 플레이</span>
-      <span><a href="submit.html" style="color:#9a93a8;text-decoration:none;">게임 올리기</a> · <a href="admin.html" style="color:#9a93a8;text-decoration:none;">관리</a></span>
-    </footer>
+    <!-- 어트랙트 모드 티커 -->
+    <div class="ticker" aria-label="전체 게임 제목">
+      <div class="run" id="ticker"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 추천 캐비닛 ===================== -->
+  <section class="block" id="featured" style="padding-top:64px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="t">
+          <span class="no">01 — NOW PLAYING</span>
+          <h2>오늘의 추천 캐비닛</h2>
+          <p>먼저 손이 가는 다섯 대. 전부 지금 바로 실행됩니다. 옆으로 넘겨서 골라 보세요.</p>
+        </div>
+        <a class="more" href="#games" id="featAllLink">전체 목록 보기 →</a>
+      </div>
+      <div class="feat-rail" id="featRail">
+        <p class="shelf-msg">게임 목록을 불러오는 중…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 게임 진열장 ===================== -->
+  <section class="block" id="games" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="t">
+          <span class="no">02 — GAME SHELF</span>
+          <h2>게임 진열장</h2>
+          <p>장르를 골라 진열장을 훑어보세요. 카드를 누르면 바로 플레이 화면으로 넘어갑니다.</p>
+        </div>
+      </div>
+      <div class="shelf-top">
+        <div class="chips" id="chips" role="group" aria-label="장르 필터"></div>
+        <span class="count"><b id="cCount">—</b> / <span id="cTotal">—</span> TITLES</span>
+      </div>
+      <div class="shelf" id="shelf" aria-busy="true">
+        <p class="shelf-msg">게임 목록을 불러오는 중…</p>
+      </div>
+      <p class="shelf-note" id="shelfNote"></p>
+    </div>
+  </section>
+
+  <!-- ===================== 읽을거리 (시안 B 편집 리듬) ===================== -->
+  <section class="block read" id="read">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="t">
+          <span class="no">03 — READING</span>
+          <h2>읽을거리</h2>
+          <p>오락실이 어떻게 만들어졌는지, 어떤 게임부터 시작하면 좋은지. 한 판 사이에 읽기 좋은 글을 모았습니다.</p>
+        </div>
+        <a class="more" href="#about">이용 안내 보기 →</a>
+      </div>
+
+      <div class="read-grid">
+        <figure class="paper-note">
+          <span class="k">OPERATOR'S NOTE</span>
+          <blockquote>“동전 하나로 한 판. 그 한 판이 길게 느껴지던 시절의 감각을, 지금의 브라우저에 옮겨 두고 싶었습니다.”</blockquote>
+          <cite>— 심야오락실 운영자 노트</cite>
+          <div class="barcode" aria-hidden="true">
+            <i style="height:24px"></i><i style="height:16px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:20px"></i><i style="height:26px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:18px"></i><i style="height:24px"></i><i style="height:12px"></i><i style="height:20px"></i><i style="height:26px"></i><i style="height:16px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:24px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i>
+          </div>
+        </figure>
+
+        <article class="piece">
+          <span class="k">ABOUT</span>
+          <h3>심야오락실은 어떤 곳인가요</h3>
+          <p>설치도 회원가입도 없이, 주소만 열면 게임이 진열된 오락실이 문을 엽니다. 1990년대 동네 오락실의 불빛과 기계 소리를 그대로 옮겨 놓되, 지금 쓰는 폰과 PC에서 매끄럽게 돌아가도록 새로 만든 게임들입니다.</p>
+          <p>진열장에는 <b>액션·슈팅·퍼즐·전략·RPG·레이싱·리듬·격투·탐험</b>이 함께 서 있습니다. 네온 감성의 신작과 추억의 클래식이 같은 선반에 나란히 놓이는 것이 이 오락실의 방식입니다.</p>
+          <a class="go" href="#about">소개 더 읽기 →</a>
+        </article>
+
+        <article class="piece">
+          <span class="k">GUIDE</span>
+          <h3>첫 방문이라면 이 세 대부터</h3>
+          <p><b>화룡의 둥지</b>는 전사·성직자·드워프·엘프·마법사 다섯 클래스로 성문과 폐허를 지나 용의 둥지까지 가는 벨트스크롤 액션입니다. 코인을 넣고 이어하는 90년대 감각이 그대로 살아 있습니다.</p>
+          <p>사람과 붙고 싶다면 <b>투혼격투</b>, 30초 안에 손맛을 보고 싶다면 <b>네온 비트 러시</b>가 좋습니다. 처음 하는 게임은 조작법이 세 줄을 넘지 않도록 골라 두었습니다.</p>
+          <a class="go" href="#games">추천 게임 보기 →</a>
+        </article>
+      </div>
+
+      <div class="longread">
+        <article>
+          <h3>웹 오락실은 어떻게 만들어지나</h3>
+          <p class="byline">BEHIND · 게임을 진열장에 올리기까지 지킨 세 가지</p>
+          <div class="body">
+            <h4>하나. 조작은 세 개면 충분하다</h4>
+            <p>브라우저 게임이 오래 살아남으려면 첫 10초가 중요합니다. 설명을 읽지 않고도 움직일 수 있어야 해서, 대부분의 게임은 <b>이동·공격·점프</b> 세 가지 입력 안에서 끝나도록 설계했습니다. 폰에서는 그 세 가지가 화면 아래 버튼과 스와이프로 그대로 옮겨집니다.</p>
+            <p>키보드를 쓰는 사람과 손가락만 쓰는 사람이 같은 게임을 다르게 느끼지 않도록, 조작 안내는 카드가 아니라 게임 화면 위쪽에 짧게 띄웁니다. 읽고 외우는 것이 아니라, 하다 보면 손이 먼저 익는 쪽입니다.</p>
+
+            <h4>둘. 난이도는 세 단계로 열어 둔다</h4>
+            <p>클래식 게임을 그대로 옮기면 요즘 화면에서는 지나치게 가혹합니다. 그래서 대부분의 게임에 <b>쉬움·보통·어려움</b> 세 단계를 두고, 쉬움에서는 적의 속도와 체력을 낮추고 목숨을 늘렸습니다. 반대로 어려움은 원작의 손맛에 가깝게 조여 두었습니다.</p>
+            <p>점수 배수는 난이도에 따라 달라집니다. 쉬움에서 오래 버티는 것도, 어려움에서 짧게 높은 점수를 뽑는 것도 각자의 기록으로 남습니다.</p>
+
+            <h4>셋. 기록은 이 기기에 남긴다</h4>
+            <p>최고 점수와 이어하기 정보는 계정이 아니라 <b>브라우저 저장 공간</b>에 남깁니다. 그래서 로그인 없이 바로 시작할 수 있고, 대신 기기를 바꾸거나 저장 공간을 지우면 기록도 사라집니다. 시크릿 모드에서 기록이 남지 않는 것도 같은 이유입니다.</p>
+            <p>새 게임을 올리는 방법도 단순합니다. 게임 파일과 표지 그림을 목록에 한 줄 추가하면 그날로 진열장에 오릅니다. 어제 없던 캐비닛이 오늘 문을 열고 있을 수도 있는 이유입니다.</p>
+
+            <h4>그리고, 90초</h4>
+            <p>이 오락실의 게임은 대부분 한 판이 1~3분입니다. 길게 앉아 있을 시간이 없어도, 버스가 오기 전에 한 판을 끝내고 나올 수 있는 길이를 기준으로 잡았습니다. 오래 붙잡는 게임보다 <b>짧게 여러 번</b> 하는 쪽을 택한 것입니다.</p>
+          </div>
+        </article>
+
+        <aside class="side">
+          <h4>KEPT IN MIND</h4>
+          <ol>
+            <li><span>01</span><div><b>설치 없이</b>파일을 내려받거나 앱을 깔지 않아도, 주소만 열면 바로 시작됩니다.</div></li>
+            <li><span>02</span><div><b>폰에서도 같은 화면</b>세로 화면에 맞춘 버튼이 아래에 나타나고, 가로로 돌리면 더 넓게 플레이합니다.</div></li>
+            <li><span>03</span><div><b>기록은 기기에</b>로그인 없이, 이 브라우저에 최고 점수와 이어하기가 남습니다.</div></li>
+          </ol>
+          <div class="toc-min">
+            <a href="#games"><span>게임 진열장</span><span aria-hidden="true">→</span></a>
+            <a href="#about"><span>오락실 소개</span><span aria-hidden="true">→</span></a>
+            <a href="#how"><span>이용 안내</span><span aria-hidden="true">→</span></a>
+            <a href="#faq"><span>자주 묻는 질문</span><span aria-hidden="true">→</span></a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 소개 / 이용 안내 / FAQ ===================== -->
+  <section class="block about" id="about">
+    <div class="wrap about-grid">
+      <div>
+        <span class="no" style="font-family:var(--en);font-size:10px;letter-spacing:.24em;color:var(--pink)">04 — ABOUT</span>
+        <h2>심야오락실은<br>어떤 곳인가요?</h2>
+        <div class="body">
+          <p><strong>심야오락실</strong>은 설치 없이 브라우저에서 바로 즐기는 무료 게임 오락실입니다. 1990년대 동네 오락실의 불빛과 기계 소리를 그대로 옮겨 놓되, 지금 쓰는 폰과 PC에서 매끄럽게 돌아가도록 새로 만든 게임들을 모았습니다.</p>
+          <p>진열장에 서 있는 게임은 모두 <strong id="aboutCount">33종</strong>. 슈팅·퍼즐·레이싱·전략·RPG·탐험·리듬·격투까지 골고루 있고, 네온 감성의 신작과 추억의 클래식이 같은 자리에 놓입니다. 회원가입도, 결제도, 앱 설치도 필요 없습니다.</p>
+          <p>새 게임은 계속 늘어납니다. 목록에 한 줄 추가하면 그날로 진열장에 올라가는 구조라, 어제 없던 캐비닛이 오늘 문을 열고 있을 수도 있습니다.</p>
+        </div>
+        <div class="note">
+          <b>운영자 노트</b>
+          게임은 모두 키보드와 터치를 함께 지원합니다. 출퇴근길 폰에서는 한 손으로, 집 PC에서는 키보드로 — 같은 게임을 달리 즐겨 보세요.
+        </div>
+      </div>
+
+      <div id="how">
+        <div class="steps">
+          <div class="step"><span class="n" aria-hidden="true">01</span><div><h3>캐비닛을 고른다</h3><p>진열장에서 마음에 드는 커버를 누릅니다. 설명과 인원수는 카드에서 미리 확인할 수 있습니다.</p></div></div>
+          <div class="step"><span class="n" aria-hidden="true">02</span><div><h3>바로 시작된다</h3><p>별도 로딩 없이 게임 화면이 열립니다. 첫 판은 설명 없이도 대부분 시작할 수 있게 만들어져 있습니다.</p></div></div>
+          <div class="step"><span class="n" aria-hidden="true">03</span><div><h3>기록은 이 기기에 남는다</h3><p>최고 점수와 이어하기 정보는 브라우저에 저장됩니다. 시크릿 모드에서는 저장되지 않습니다.</p></div></div>
+        </div>
+
+        <details class="faq" open>
+          <summary>휴대폰에서도 할 수 있나요?</summary>
+          <p>네. 모든 게임이 터치 조작을 지원합니다. 세로 화면에 맞춘 버튼이 화면 아래에 나타나고, 가로로 돌리면 더 넓게 플레이할 수 있습니다.</p>
+        </details>
+        <details class="faq">
+          <summary>설치나 결제가 필요한가요?</summary>
+          <p>아니요. 전부 무료이며 설치 파일도 없습니다. 브라우저 주소만 열면 끝입니다. 사이트 운영을 위해 광고가 붙을 수 있지만 게임 진행을 막지는 않습니다.</p>
+        </details>
+        <details class="faq">
+          <summary>점수가 저장되지 않아요.</summary>
+          <p>브라우저의 시크릿(비공개) 모드이거나 쿠키·저장 공간이 차단된 경우입니다. 일반 창에서 다시 열어 주세요.</p>
+        </details>
+        <details class="faq">
+          <summary>게임 화면이 작거나 마우스가 안 먹어요.</summary>
+          <p>플레이 화면 오른쪽 위의 <b>전체화면</b> 버튼을 눌러 보세요. 게임을 누르면 키보드 입력이 게임으로 넘어갑니다. 그래도 안 되면 새로고침 후 다시 시도해 주세요.</p>
+        </details>
+        <details class="faq" id="faq">
+          <summary>내가 만든 게임도 올릴 수 있나요?</summary>
+          <p>가능합니다. HTML 한 파일로 만든 게임이면 <a href="submit.html" style="color:var(--cyan)">게임 올리기</a> 페이지를 통해 제출할 수 있고, 검수를 거쳐 진열장에 추가됩니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div class="f-brand">
+        <b>심야오락실</b>
+        <p>설치 없이 브라우저에서 바로 하는 무료 게임 오락실. 폰과 PC 어디서든 같은 게임을.</p>
+        <span class="f-dom">SIMYA ARCADE · FREE PLAY</span>
+      </div>
+      <div>
+        <h2>게임</h2>
+        <ul>
+          <li><a href="#featured">추천 캐비닛</a></li>
+          <li><a href="#games">전체 게임 목록</a></li>
+          <li><a href="#games">장르별 보기</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>사이트</h2>
+        <ul>
+          <li><a href="#about">오락실 소개</a></li>
+          <li><a href="#how">이용 안내</a></li>
+          <li><a href="#read">읽을거리</a></li>
+          <li><a href="#faq">자주 묻는 질문</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>함께하기</h2>
+        <ul>
+          <li><a href="submit.html">게임 올리기</a></li>
+          <li><a href="https://github.com/jephyrus-svg/simya-arcade" target="_blank" rel="noopener">GitHub 저장소</a></li>
+          <li><a href="admin.html">관리자</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="f-bot">
+      <span>© 2026 SIMYA ARCADE. ALL GAMES FREE TO PLAY.</span>
+      <span>MADE FOR BROWSER · NO INSTALL · NO SIGN-UP</span>
+    </div>
   </div>
-  <script src="assets/arcade.js"></script>
-  <script>Arcade.bootLobby();</script>
+</footer>
+
+<div class="mobile-cta" id="mobileCta">
+  <a class="sec" href="#games">게임 고르기</a>
+  <a id="mobPlay" href="#games">▶ 바로 플레이</a>
+</div>
+
+<script src="assets/home.js"></script>
 </body>
 </html>

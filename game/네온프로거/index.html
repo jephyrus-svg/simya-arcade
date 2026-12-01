@@ -296,6 +296,23 @@
   function saveBest() { try { localStorage.setItem(HS_KEY, String(store.best)); } catch (e) {} }
   function saveMute() { try { localStorage.setItem(MUTE_KEY, store.muted ? '1' : '0'); } catch (e) {} }
 
+  /* 점수가 오르는 그 자리에서 BEST 를 갱신·저장한다.
+     예전에는 게임오버/스테이지클리어 때만 저장해서, 중간에 R 로 재시작하면
+     그 판에서 세운 기록이 통째로 날아갔다. 이제는 획득 시점마다 남는다. */
+  function bumpBest() {
+    if (G.score > store.best) {
+      store.best = G.score;
+      G.newBest = true;
+      saveBest();
+      return true;
+    }
+    return false;
+  }
+  function addScore(n) {
+    G.score += n;
+    bumpBest();
+  }
+
   /* ================= 상태 ================= */
   var G = {
     mode: 'start',           // start | play | dying | clear | over | pause
@@ -700,8 +717,7 @@
     var timeBonus = Math.round(G.time) * 10;
     var clearBonus = 1000;
     var total = timeBonus + clearBonus;
-    G.score += total;
-    if (G.score > store.best) { store.best = G.score; G.newBest = true; saveBest(); }
+    addScore(total);
     G.flash = 0.6; G.flashColor = '#eafff2';
     for (var i = 0; i < SLOT_COLS.length; i++) {
       spawnParticles(SLOT_COLS[i] + 0.5, 0.5, 12, [LIME, CYAN, '#ffffff'], { speed: 2.5, g: 2, life: 0.8, kind: 'confetti' });
@@ -784,7 +800,7 @@
     Snd.hop();
 
     if (ty < G.bestRow) {
-      G.score += 10;
+      addScore(10);
       G.bestRow = ty;
       Snd.point();
       updateHud();
@@ -824,7 +840,7 @@
         Snd.fly();
         spawnParticles(SLOT_COLS[idx] + 0.5, 0.35, 14, [AMBER, '#ffe9a8', '#ffffff'], { speed: 2.6, up: 1.5, g: 2.5, life: 0.7 });
       }
-      G.score += gained + flyBonus;
+      addScore(gained + flyBonus);
       G.flash = 0.42; G.flashColor = '#d8ffec';
       spawnParticles(SLOT_COLS[idx] + 0.5, 0.5, 18, [LIME, CYAN, '#ffffff'], { speed: 3.2, up: 1.5, g: 3, life: 0.75 });
       Snd.goal();
@@ -858,7 +874,7 @@
     if (G.frog.row !== ROW_MEDIAN) return;
     if (G.hopLock > 0.02) return;
     if (Math.abs((G.frog.x + 0.5) - (G.gem.col + 0.5)) < 0.7) {
-      G.score += 150;
+      addScore(150);
       spawnParticles(G.gem.col + 0.5, ROW_MEDIAN + 0.5, 16, ['#ff8ec4', '#ffd9ec', '#ffffff'], { speed: 3, up: 1.6, g: 2, life: 0.7 });
       Snd.gem();
       G.gem = null;
