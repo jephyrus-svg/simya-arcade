@@ -237,6 +237,9 @@
   .fsbtn.press{transform:scale(.96);}
   .tmini.fs{padding:7px 11px; min-width:38px; justify-content:center; font-size:clamp(12px,3vw,15px);}
 
+  /* 전체화면은 좌상단 공통 버튼(assets/arcade-topbar.js)으로 통일 — 이 게임의 자체 버튼은 숨긴다 */
+  .fsbtn, .tmini.fs{display:none !important;}
+
   /* ---------- toast ---------- */
   #toast{
     position:fixed; left:calc(var(--vp-x) + var(--vp-w) / 2); top:calc(var(--vp-y) + var(--vp-h) * 0.16);
@@ -3761,5 +3764,6 @@ window.NH = {
   keys() { return Object.assign({}, K); }
 };
 </script>
+<script src="../../assets/arcade-topbar.js"></script>
 </body>
 </html>
