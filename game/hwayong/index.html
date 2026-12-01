@@ -153,6 +153,9 @@
 var VW = 384, VH = 216;
 var CW = 640, CH = 360, SC = CW / VW;         // 실제 도트 캔버스 · 배율(5/3)
 var FLOOR_TOP = 132, FLOOR_BOTTOM = 197;      // z: 0(far) ~ 1(near) 발 위치
+/* 전후(깊이) 이동 속도. 좌우 이동 속도(spd px/s)의 80%가 화면 세로 속도가 되게 잡은 값.
+   화면 세로 이동량 = spd × ZSPD × (FLOOR_BOTTOM - FLOOR_TOP) */
+var ZSPD = 0.80 / (FLOOR_BOTTOM - FLOOR_TOP);
 var STEP = 1 / 60;
 
 var canvas = document.getElementById('game');
@@ -1314,16 +1317,127 @@ function paBlitSil(key, x, y, flip, uh, alpha) {
   ctx.restore();
   ctx.imageSmoothingEnabled = false;
 }
+
+/* ---------- 잡몹 벡터 스프라이트 (전사 도트 밀도) ---------- */
+var MONV_W = 180, MONV_H = 180, MONV_FX = 90, MONV_FY = 172;
+var MONV_CV = {}, MONV_BOX = {}, MONV_SIL = {};
+/* 도트 헬퍼(fR/fE/fD/fL)는 모두 fillRect로 귀결된다.
+   좌표를 (ox,oy) 기준으로 확대하는 얇은 대역 컨텍스트 — 전용 드로어(슬라임·박쥐 등)를
+   전사와 같은 픽셀 크기로 키울 때 쓴다. */
+function monScaleCtx(g, ox, oy, s) {
+  var w = { _c: '#000' };
+  Object.defineProperty(w, 'fillStyle', {
+    get: function () { return w._c; },
+    set: function (v) { w._c = v; }
+  });
+  w.fillRect = function (x, y, ww, hh) {
+    g.fillStyle = w._c;
+    g.fillRect(Math.round(ox + (x - ox) * s), Math.round(oy + (y - oy) * s),
+      Math.max(1, Math.round(ww * s)), Math.max(1, Math.round(hh * s)));
+  };
+  return w;
+}
+/* 인간형은 치수를 직접 키워 그린다(도트 밀도 유지, 사각 픽셀 없음) */
+function monScaleCfg(base, s) {
+  var cfg = {};
+  for (var k in base) cfg[k] = base[k];
+  cfg.h = Math.round(base.h * s);
+  cfg.halfW = Math.max(3, Math.round((base.halfW || 6) * s));
+  cfg.hipHalf = Math.max(2, Math.round((base.hipHalf || 4) * s));
+  cfg.shoeW = Math.max(4, Math.round((base.shoeW || 7) * s));
+  if (base.stance) cfg.stance = Math.max(1, Math.round(base.stance * s));
+  cfg.wscale = s;
+  return cfg;
+}
+function monSprite(type, pose, f) {
+  var key = type + pose + f;
+  if (MONV_CV[key]) return MONV_CV[key];
+  var s = MONV_S[type] || 2.0;
+  var o = offCanvas(MONV_W, MONV_H);
+  var ox = FAX, oy = FAY;
+  FAX = MONV_FX; FAY = MONV_FY;
+  var draw = monDrawer(type, pose, f);
+  if (MON_CFG[type]) {
+    var org = MON_CFG[type];
+    MON_CFG[type] = monScaleCfg(org, s);
+    try { draw(o.g); } catch (e) { }
+    MON_CFG[type] = org;
+  } else {
+    try { draw(monScaleCtx(o.g, MONV_FX, MONV_FY, s)); } catch (e) { }
+  }
+  FAX = ox; FAY = oy;
+  // 외곽선 + 아트 경계(머리 위 표식 위치 계산용)
+  var d = o.g.getImageData(0, 0, MONV_W, MONV_H).data;
+  var ol = offCanvas(MONV_W, MONV_H);
+  var od = ol.g.createImageData(MONV_W, MONV_H), odt = od.data;
+  var x0 = MONV_W, y0 = MONV_H, x1 = -1, y1 = -1;
+  for (var yy = 0; yy < MONV_H; yy++) for (var xx = 0; xx < MONV_W; xx++) {
+    var i = (yy * MONV_W + xx) * 4;
+    if (d[i + 3] > 24) {
+      if (xx < x0) x0 = xx; if (xx > x1) x1 = xx;
+      if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+      continue;
+    }
+    var near = false;
+    if (xx > 0 && d[i - 3] > 60) near = true;
+    else if (xx < MONV_W - 1 && d[i + 7] > 60) near = true;
+    else if (yy > 0 && d[i - MONV_W * 4 + 3] > 60) near = true;
+    else if (yy < MONV_H - 1 && d[i + MONV_W * 4 + 3] > 60) near = true;
+    if (near) { odt[i] = 6; odt[i + 1] = 5; odt[i + 2] = 11; odt[i + 3] = 255; }
+  }
+  ol.g.putImageData(od, 0, 0);
+  ol.g.drawImage(o.c, 0, 0);
+  MONV_CV[key] = ol.c;
+  MONV_BOX[key] = { x0: x0, y0: y0, x1: x1, y1: y1, h: MONV_FY - y0 };
+  return ol.c;
+}
+function monSil(type, pose, f) {
+  var key = type + pose + f;
+  if (MONV_SIL[key]) return MONV_SIL[key];
+  var src = monSprite(type, pose, f);
+  var c = document.createElement('canvas');
+  c.width = src.width; c.height = src.height;
+  var g = c.getContext('2d');
+  g.drawImage(src, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  MONV_SIL[key] = c;
+  return c;
+}
+function monBlit(img, x, y, flip, scale) {
+  if (!img) return;
+  var s = scale === undefined ? 1 : scale;
+  ctx.save();
+  ctx.translate(Math.round(x * SC), Math.round(y * SC));
+  if (flip) ctx.scale(-1, 1);
+  ctx.scale(s, s);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, -MONV_FX, -MONV_FY);
+  ctx.restore();
+  ctx.imageSmoothingEnabled = false;
+}
 /* 클래스별 화면 크기(world unit) */
 var PA_HERO_H = 92;
-var PA_MON_H = { slime: 24, bat: 20, rat: 16, rat_giant: 22, goblin: 26,
-  goblin_archer: 26, skeleton: 28, skeleton_spear: 28, orc: 34, spider: 22,
-  imp: 24, golem: 40, ghost: 30, troll: 40, priest: 34 };
+
+/* 잡몹은 벡터 드로어(monDrawer)를 전사와 같은 도트 밀도로 그려 캐시한다.
+   예전 32x32 미니 스프라이트(고블린 아트 17px = 전사의 19%)는 닭처럼 작아 보여서
+   MONV_S 배율로 다시 그린다. 전사 아트 90px 기준:
+   소형 잡몹 72~78px(80~87%), 인간형 92~103px(102~114%), 대형 108~129px(120~143%). */
+var MONV_S = { goblin: 2.05, goblin_archer: 2.05, skeleton: 2.05, skeleton_spear: 2.05,
+  orc: 2.05, troll: 2.05, priest: 2.05, imp: 1.95, slime: 2.60, ghost: 1.38,
+  golem: 1.65, spider: 1.75, bat: 1.80, rat: 1.60, rat_giant: 1.55 };
+/* 몬스터별 그림자 반폭(world unit) */
+var MONV_SHADOW = { goblin: 12, goblin_archer: 12, skeleton: 12, skeleton_spear: 12, orc: 15,
+  troll: 19, priest: 15, imp: 12, slime: 13, ghost: 12, golem: 19, spider: 13,
+  bat: 9, rat: 10, rat_giant: 14 };
 /* 보스별 화면 세로 크기(실제 640x360 캔버스 픽셀, sS(z)=1.11 이 곱해진다).
-   orc 140→155px(43%) … dragon 246→273px(76%). 전사(92px)의 1.7~3배. */
+   잡몹을 크게 키운 만큼 보스도 한 단계 더 크게 잡아 위압감을 유지한다.
+   실효 아트 높이: 오크 두목 155 · 해골 기사 145 · 동굴 트롤 175 · 수문 골렘 152
+   · 봉인 사제 160 · 미노타우로스 145 · 와이번 146 · 용 246. 전사(90)의 1.6~2.7배. */
 var PA_BOSS_H = {
-  orc_chief: 140, golem: 150, skel_knight: 138, troll: 146,
-  seal_priest: 136, minotaur: 148, wyvern: 132, dragon: 246
+  orc_chief: 155, golem: 165, skel_knight: 145, troll: 230,
+  seal_priest: 205, minotaur: 150, wyvern: 190, dragon: 246
 };
 
 /* ===================== 도트 스프라이트 (640x360 재작성) =====================
@@ -1657,7 +1771,7 @@ function fig(g, c, pose, f) {
     // 머리카락
     fR(g, hx - hwid, fc - 1, 3, 3, c.hair || C.bone3);
     fR(g, hx + hwid - 2, fc - 1, 2, 2, c.hair || C.bone3);
-  } else {
+  } else if (!c.bald) {
     fE(g, hx, hy + Math.round(hh * 0.30), hwid + 1, Math.round(hh * 0.26), c.hair || C.ink2);
     fR(g, hx - hwid - 1, hy + Math.round(hh * 0.24), (hwid + 1) * 2, Math.round(hh * 0.18), c.hair || C.ink2);
     fR(g, hx - hwid - 1, hy + Math.round(hh * 0.24), 3, Math.round(hh * 0.30), c.hairHi || c.hair);
@@ -1701,6 +1815,14 @@ function fig(g, c, pose, f) {
 
 /* 무기 그리기 */
 function drawWeapon(g, c, pose, f, hx, hy, cx, shoY, hipY) {
+  /* 몬스터를 크게 그릴 때 무기도 같은 비율로 키운다(손 위치 hx,hy 기준) */
+  if (c.wscale && c.wscale !== 1) {
+    var wc2x = {};
+    for (var wk in c) wc2x[wk] = c[wk];
+    wc2x.wscale = 1;
+    drawWeapon(monScaleCtx(g, hx, hy, c.wscale), wc2x, pose, f, hx, hy, cx, shoY, hipY);
+    return;
+  }
   var ang = -0.9;
   if (pose === 'atk') ang = [-2.5, -0.15, 0.9, 0.35][f % 4];
   else if (pose === 'walk') ang = -0.85;
@@ -2038,7 +2160,7 @@ var MON_CFG = {
     cloth: C.skin0, clothHi: C.skin1, clothD: C.skinD,
     pants: C.skin0, pantsD: C.skinD, boot: C.grn1, bootSh: C.grnD,
     belt: C.skin1, beltHi: C.skin2,
-    weapon: 'club', pauldron: false, headOff: 1
+    weapon: 'club', pauldron: false, headOff: 1, hair: C.grn1, hairHi: C.grn2
   },
   goblin_archer: {
     h: 35, halfW: 6, hipHalf: 4, shoeW: 7,
@@ -2068,7 +2190,7 @@ var MON_CFG = {
     belt: C.bone1, beltHi: C.bone2, buckle: C.met2,
     weapon: 'sword', weaponCol: C.met3, weaponCol2: C.met4,
     shield: true, shield: C.met2, shieldHi: C.met3, shieldBd: C.met1, shieldEm: C.bone3,
-    pauldron: false, ribcage: true
+    pauldron: false, ribcage: true, bald: true
   },
   skeleton_spear: {
     h: 47, halfW: 6, hipHalf: 5, shoeW: 7,
@@ -2078,13 +2200,13 @@ var MON_CFG = {
     pants: C.bone2, pantsD: C.bone1, boot: C.bone1, bootSh: C.boneD,
     belt: C.bone1, beltHi: C.bone2,
     weapon: 'spear', weaponCol: C.met4, weaponCol2: C.met5,
-    pauldron: false, ribcage: true
+    pauldron: false, ribcage: true, bald: true
   },
   troll: {
     h: 63, halfW: 14, hipHalf: 10, shoeW: 13,
     skin: C.grn2, skinSh: C.grn1, skinHi: C.grn3, eye: C.fire3,
-    cloth: C.skin0, clothHi: C.skin1, clothD: C.skinD,
-    pants: C.skin0, pantsD: C.skinD, boot: C.skin0, bootSh: C.skinD,
+    cloth: C.grn2, clothHi: C.grn3, clothD: C.grn1,
+    pants: C.grn1, pantsD: C.grnD, boot: C.skin0, bootSh: C.skinD,
     hair: C.grn1, hairHi: C.grn2,
     belt: C.skin1, beltHi: C.skin2,
     weapon: 'club', pauldron: false, hunch: true
@@ -3237,21 +3359,21 @@ var ATTACKS = {
 
 /* 몬스터 */
 var MONS = {
-  goblin: { name: '고블린', hp: 26, spd: 40, dmg: 6, score: 100, gold: [2, 7], hw: 9, hz: 0.10, ai: 'melee', reach: 16, windup: 0.42, atkDur: 0.18, cd: 0.75, drops: ['coin', 'coin', 'potion'] },
-  goblin_archer: { name: '고블린 궁수', hp: 22, spd: 34, dmg: 5, score: 140, gold: [3, 8], hw: 9, hz: 0.10, ai: 'ranged', reach: 150, windup: 0.6, atkDur: 0.2, cd: 1.5, shot: 'arrow', drops: ['coin', 'coin'] },
-  orc: { name: '오크', hp: 62, spd: 32, dmg: 11, score: 220, gold: [5, 12], hw: 12, hz: 0.12, ai: 'melee', reach: 19, windup: 0.55, atkDur: 0.22, cd: 0.9, armor: 0.12, drops: ['coin', 'coin', 'coin', 'potion'] },
-  skeleton: { name: '스켈레톤', hp: 34, spd: 38, dmg: 8, score: 160, gold: [3, 9], hw: 10, hz: 0.10, ai: 'melee', reach: 17, windup: 0.45, atkDur: 0.18, cd: 0.8, drops: ['coin', 'potion'] },
-  skeleton_spear: { name: '스켈레톤 창병', hp: 38, spd: 34, dmg: 9, score: 180, gold: [3, 9], hw: 10, hz: 0.10, ai: 'melee', reach: 28, windup: 0.55, atkDur: 0.2, cd: 0.95, drops: ['coin', 'coin'] },
-  slime: { name: '슬라임', hp: 30, spd: 28, dmg: 5, score: 90, gold: [2, 6], hw: 11, hz: 0.12, ai: 'hop', reach: 13, windup: 0.5, atkDur: 0.3, cd: 1.2, drops: ['coin', 'potion'] },
-  bat: { name: '거대 박쥐', hp: 18, spd: 58, dmg: 5, score: 110, gold: [2, 6], hw: 9, hz: 0.12, ai: 'flyer', reach: 14, windup: 0.4, atkDur: 0.18, cd: 1.1, drops: ['coin'], fly: true },
-  spider: { name: '독거미', hp: 28, spd: 46, dmg: 6, score: 130, gold: [2, 7], hw: 11, hz: 0.12, ai: 'ranged', reach: 110, windup: 0.5, atkDur: 0.2, cd: 1.4, shot: 'venom', drops: ['coin', 'potion'] },
-  imp: { name: '임프', hp: 26, spd: 52, dmg: 7, score: 150, gold: [4, 9], hw: 9, hz: 0.10, ai: 'ranged', reach: 130, windup: 0.55, atkDur: 0.2, cd: 1.3, shot: 'fire', fly: true, drops: ['coin', 'coin'] },
-  golem: { name: '돌 골렘', hp: 130, spd: 22, dmg: 14, score: 320, gold: [8, 16], hw: 15, hz: 0.13, ai: 'melee', reach: 22, windup: 0.8, atkDur: 0.3, cd: 1.2, armor: 0.25, heavy: true, drops: ['coin', 'coin', 'coin', 'potion'] },
-  ghost: { name: '망령', hp: 26, spd: 40, dmg: 7, score: 170, gold: [3, 9], hw: 10, hz: 0.14, ai: 'chase', fly: true, reach: 16, windup: 0.5, atkDur: 0.2, cd: 1.0, drops: ['coin', 'sp'] },
-  troll: { name: '트롤', hp: 88, spd: 30, dmg: 13, score: 260, gold: [6, 14], hw: 14, hz: 0.13, ai: 'melee', reach: 24, windup: 0.65, atkDur: 0.25, cd: 1.0, armor: 0.1, heavy: true, drops: ['coin', 'coin', 'potion'] },
-  rat: { name: '수로 쥐', hp: 16, spd: 62, dmg: 4, score: 80, gold: [1, 5], hw: 8, hz: 0.09, ai: 'melee', reach: 12, windup: 0.3, atkDur: 0.14, cd: 0.55, drops: ['coin'] },
-  rat_giant: { name: '거대 수로 쥐', hp: 44, spd: 55, dmg: 9, score: 200, gold: [4, 10], hw: 12, hz: 0.11, ai: 'melee', reach: 16, windup: 0.42, atkDur: 0.18, cd: 0.8, drops: ['coin', 'potion'] },
-  priest: { name: '봉인의 사제', hp: 70, spd: 30, dmg: 11, score: 320, gold: [8, 15], hw: 10, hz: 0.11, ai: 'ranged', reach: 140, windup: 0.7, atkDur: 0.2, cd: 1.4, shot: 'bone', drops: ['coin', 'coin', 'sp'] }
+  goblin: { name: '고블린', hp: 26, spd: 40, dmg: 6, score: 100, gold: [2, 7], hw: 12, hz: 0.12, ai: 'melee', reach: 16, windup: 0.42, atkDur: 0.18, cd: 0.75, drops: ['coin', 'coin', 'potion'] },
+  goblin_archer: { name: '고블린 궁수', hp: 22, spd: 34, dmg: 5, score: 140, gold: [3, 8], hw: 12, hz: 0.12, ai: 'ranged', reach: 150, windup: 0.6, atkDur: 0.2, cd: 1.5, shot: 'arrow', drops: ['coin', 'coin'] },
+  orc: { name: '오크', hp: 62, spd: 32, dmg: 11, score: 220, gold: [5, 12], hw: 15, hz: 0.14, ai: 'melee', reach: 19, windup: 0.55, atkDur: 0.22, cd: 0.9, armor: 0.12, drops: ['coin', 'coin', 'coin', 'potion'] },
+  skeleton: { name: '스켈레톤', hp: 34, spd: 38, dmg: 8, score: 160, gold: [3, 9], hw: 12, hz: 0.12, ai: 'melee', reach: 17, windup: 0.45, atkDur: 0.18, cd: 0.8, drops: ['coin', 'potion'] },
+  skeleton_spear: { name: '스켈레톤 창병', hp: 38, spd: 34, dmg: 9, score: 180, gold: [3, 9], hw: 12, hz: 0.12, ai: 'melee', reach: 28, windup: 0.55, atkDur: 0.2, cd: 0.95, drops: ['coin', 'coin'] },
+  slime: { name: '슬라임', hp: 30, spd: 28, dmg: 5, score: 90, gold: [2, 6], hw: 13, hz: 0.14, ai: 'hop', reach: 13, windup: 0.5, atkDur: 0.3, cd: 1.2, drops: ['coin', 'potion'] },
+  bat: { name: '거대 박쥐', hp: 18, spd: 58, dmg: 5, score: 110, gold: [2, 6], hw: 10, hz: 0.13, ai: 'flyer', reach: 14, windup: 0.4, atkDur: 0.18, cd: 1.1, drops: ['coin'], fly: true },
+  spider: { name: '독거미', hp: 28, spd: 46, dmg: 6, score: 130, gold: [2, 7], hw: 13, hz: 0.14, ai: 'ranged', reach: 110, windup: 0.5, atkDur: 0.2, cd: 1.4, shot: 'venom', drops: ['coin', 'potion'] },
+  imp: { name: '임프', hp: 26, spd: 52, dmg: 7, score: 150, gold: [4, 9], hw: 12, hz: 0.12, ai: 'ranged', reach: 130, windup: 0.55, atkDur: 0.2, cd: 1.3, shot: 'fire', fly: true, drops: ['coin', 'coin'] },
+  golem: { name: '돌 골렘', hp: 130, spd: 22, dmg: 14, score: 320, gold: [8, 16], hw: 18, hz: 0.15, ai: 'melee', reach: 22, windup: 0.8, atkDur: 0.3, cd: 1.2, armor: 0.25, heavy: true, drops: ['coin', 'coin', 'coin', 'potion'] },
+  ghost: { name: '망령', hp: 26, spd: 40, dmg: 7, score: 170, gold: [3, 9], hw: 12, hz: 0.16, ai: 'chase', fly: true, reach: 16, windup: 0.5, atkDur: 0.2, cd: 1.0, drops: ['coin', 'sp'] },
+  troll: { name: '트롤', hp: 88, spd: 30, dmg: 13, score: 260, gold: [6, 14], hw: 18, hz: 0.15, ai: 'melee', reach: 24, windup: 0.65, atkDur: 0.25, cd: 1.0, armor: 0.1, heavy: true, drops: ['coin', 'coin', 'potion'] },
+  rat: { name: '수로 쥐', hp: 16, spd: 62, dmg: 4, score: 80, gold: [1, 5], hw: 9, hz: 0.1, ai: 'melee', reach: 12, windup: 0.3, atkDur: 0.14, cd: 0.55, drops: ['coin'] },
+  rat_giant: { name: '거대 수로 쥐', hp: 44, spd: 55, dmg: 9, score: 200, gold: [4, 10], hw: 14, hz: 0.13, ai: 'melee', reach: 16, windup: 0.42, atkDur: 0.18, cd: 0.8, drops: ['coin', 'potion'] },
+  priest: { name: '봉인의 사제', hp: 70, spd: 30, dmg: 11, score: 320, gold: [8, 15], hw: 13, hz: 0.13, ai: 'ranged', reach: 140, windup: 0.7, atkDur: 0.2, cd: 1.4, shot: 'bone', drops: ['coin', 'coin', 'sp'] }
 };
 
 /* 보스 */
@@ -3947,7 +4069,8 @@ function updatePlayer(S, p, inp, dt) {
     if (mvx || mvz) {
       if (mvx) p.face = sign(mvx);
       p.x += mvx * spd * dt;
-      p.z += mvz * spd * 0.0032 * dt * 60 / 60 * 1.0;
+      // 깊이(z) 이동: 화면 세로 이동량 = z이동 × 65px. 좌우 대비 80%가 되도록 ZSPD를 잡았다.
+      p.z += mvz * spd * ZSPD * dt;
       p.state = 'walk'; p.st = 0;
     } else if (p.state === 'walk') {
       p.state = 'idle';
@@ -3965,7 +4088,7 @@ function updatePlayer(S, p, inp, dt) {
   if (p.state === 'jump') {
     p.vy -= 520 * dt; p.y += p.vy * dt;
     p.x += inp.x * CLASSES[p.cls].spd * 0.9 * dt;
-    p.z += inp.y * CLASSES[p.cls].spd * 0.0022;
+    p.z += inp.y * CLASSES[p.cls].spd * ZSPD * 0.9 * dt;
     if (inp.y) p.z += 0;
     if (inp.atkPressed) {
       // 점프 공격
@@ -5287,11 +5410,8 @@ function enemyPose(e) {
   return ['walk', Math.floor(e.anim * 7) % 4];
 }
 function drawEnemy(S, e) {
-  var scale = sS(e.z) * (e.boss ? 1.5 : 1);
-  if (e.type === 'troll' && e.boss) scale *= 1.1;
-  if (e.type === 'wyvern') scale *= 1.2;
   var x = sX(S, e.x), y = sY(e.z) - e.y * sS(e.z);
-  shadow(x, sY(e.z), (e.boss ? 26 : 10) * sS(e.z), 0.36);
+  shadow(x, sY(e.z), (e.boss ? 26 : (MONV_SHADOW[e.type] || 10)) * sS(e.z), 0.36);
   var pose = enemyPose(e);
   if (e.boss) {
     var bkey = 'boss_' + (e.type === 'skull_knight' ? 'skel_knight'
@@ -5317,22 +5437,24 @@ function drawEnemy(S, e) {
     }
     return;
   }
-  var mkey = 'mon_' + e.type;
-  if (!PA_ART[mkey]) mkey = 'mon_goblin';
+  var mscale = sS(e.z) * (e.elite ? 1.12 : 1);
+  var mimg = monSprite(e.type, pose[0], pose[1]);
+  var mbox = MONV_BOX[e.type + pose[0] + pose[1]];
+  /* 스프라이트 높이는 캔버스 px, y는 논리 좌표 → SC로 나눠 머리 위 위치를 잡는다 */
+  var topY = y - ((mbox ? mbox.h : 70) * mscale) / SC;
   if (e.elite) {
     ctx.globalAlpha = 0.20 + Math.sin(S.frame * 0.12) * 0.06;
     disc(x, sY(e.z) - 6, 16 * sS(e.z), C.gold3);
     ctx.globalAlpha = 1;
-    R(x - 2, y - 40 * scale, 4, 3, C.gold4);
-    R(x - 1, y - 44 * scale, 2, 3, C.gold3);
+    R(x - 2, topY - 4, 4, 3, C.gold4);
+    R(x - 1, topY - 8, 2, 3, C.gold3);
   }
   if (e.state === 'die') ctx.globalAlpha = Math.max(0.15, 1 - e.st / 34);
-  var mh = (PA_MON_H[e.type] || 24) * sS(e.z) * (e.elite ? 1.12 : 1);
-  paBlit(mkey, x, y, e.face < 0, mh);
+  monBlit(mimg, x, y, e.face < 0, mscale);
   ctx.globalAlpha = 1;
   if (e.flash > 0) {
     ctx.globalAlpha = 0.45;
-    paBlitSil(mkey, x, y, e.face < 0, mh);
+    monBlit(monSil(e.type, pose[0], pose[1]), x, y, e.face < 0, mscale);
     ctx.globalAlpha = 1;
   }
 }
@@ -5611,14 +5733,19 @@ function drawArenaDown(S, p) {
   R(x - 14, y - 7, 6, 5, C.skin2);
 }
 function drawArenaEnemy(S, e) {
-  var scale = (0.6 + e.z * 0.55) * (e.boss ? 1.3 : 1);
+  var sc = 0.72 + e.z * 0.3;
   var x = arenaX(e.x), y = arenaY(e.z) - (e.y || 0);
-  shadow(x, arenaY(e.z), 9 * scale, 0.35);
+  shadow(x, arenaY(e.z), 9 * sc, 0.35);
   var pose = enemyPose(e);
-  var mkey = 'mon_' + e.type;
-  if (!PA_ART[mkey]) mkey = 'mon_goblin';
-  blit(img, x, y, scale, e.face < 0);
-  if (e.flash > 0) { ctx.globalAlpha = 0.8; blit(sil(key, monDrawer(e.type, pose[0], pose[1])), x, y, scale, e.face < 0); ctx.globalAlpha = 1; }
+  var img = monSprite(e.type, pose[0], pose[1]);
+  if (e.state === 'die') ctx.globalAlpha = Math.max(0.15, 1 - e.st / 34);
+  monBlit(img, x, y, e.face < 0, sc);
+  ctx.globalAlpha = 1;
+  if (e.flash > 0) {
+    ctx.globalAlpha = 0.45;
+    monBlit(monSil(e.type, pose[0], pose[1]), x, y, e.face < 0, sc);
+    ctx.globalAlpha = 1;
+  }
 }
 function pEll(x, y, rx, ry, fill, line) {
   if (line) { ellip(x, y, rx + 1, ry + 1, line); }
@@ -7802,6 +7929,46 @@ window.__GAME__ = {
   taps: function () { return TAPS.slice(0,6).concat(TAPS.slice(-4)); },
   act: function (a) { doAction(a); },
   bossSprite: function (t, pose, f) { return bossSprite(t, pose, f); },
+  monBox: function () { return MONV_BOX; },
+  /* 잡몹 크기 검수용: 전사와 15종 잡몹을 같은 축척으로 나열한 시트 */
+  monSheet: function (zoom) {
+    zoom = zoom || 2;
+    var list = ['goblin', 'goblin_archer', 'skeleton', 'skeleton_spear', 'orc', 'slime', 'bat', 'rat', 'rat_giant', 'spider', 'imp', 'golem', 'ghost', 'troll', 'priest'];
+    var cells = [{ img: paCanvas('w_idle0'), label: 'warrior 90' }];
+    list.forEach(function (t) {
+      var b = MONV_BOX[t + 'walk0'];
+      cells.push({ img: monSprite(t, 'walk', 0), label: t + ' ' + (b ? b.h : '?') });
+    });
+    var cellW = 120, cellH = 200, perRow = 5;
+    var rows = Math.ceil(cells.length / perRow);
+    var cv = document.createElement('canvas');
+    cv.id = 'monsheet';
+    cv.width = cellW * perRow * zoom; cv.height = (cellH + 18) * rows * zoom;
+    cv.style.cssText = 'position:static;display:block;image-rendering:pixelated;background:#20303a';
+    var g = cv.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#20303a'; g.fillRect(0, 0, cv.width, cv.height);
+    var baseY = cellH - 20;
+    cells.forEach(function (c, n) {
+      var i = n % perRow, r = Math.floor(n / perRow);
+      var ox0 = i * cellW * zoom, oy0 = r * (cellH + 18) * zoom;
+      g.fillStyle = (n % 2) ? '#26363f' : '#2b3d47';
+      g.fillRect(ox0, oy0, cellW * zoom - 1, cellH * zoom);
+      // 지면선
+      g.fillStyle = '#4a6a5a';
+      g.fillRect(ox0, oy0 + baseY * zoom, cellW * zoom - 1, zoom);
+      var sw = c.img.width, sh = c.img.height;
+      var dx = ox0 + (cellW * zoom - sw * zoom) / 2;
+      var dy = oy0 + baseY * zoom - ((n === 0) ? sh : MONV_FY) * zoom;
+      g.drawImage(c.img, dx, dy, sw * zoom, sh * zoom);
+      g.fillStyle = '#dfe8d8'; g.font = 'bold ' + (11 * zoom) + 'px monospace';
+      g.fillText(c.label, ox0 + 4, oy0 + (cellH + 13) * zoom);
+    });
+    var old = document.getElementById('monsheet');
+    if (old) old.parentNode.removeChild(old);
+    document.body.appendChild(cv);
+    return { w: cv.width, h: cv.height };
+  },
   bossArt: function () { return BOSS_ART; },
   dbg: function () { return { edge: EDGE, raw: RAW, prev: PREV, mode: UI.mode, credits: UI.credits }; },
   /* 그래픽 검수용: 스프라이트 갤러리 캔버스를 만든다 */
