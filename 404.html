@@ -2,10 +2,73 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0; url=./" />
-  <title>심야오락실</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, follow" />
+  <title>심야오락실 — 주소가 바뀌었습니다</title>
+  <!--
+    404 폴백: 옛 GitHub Pages 프로젝트 주소(…github.io 의 /simya-arcade/ 하위 경로)로 들어온 링크 구제용.
+    GitHub Pages 는 커스텀 도메인을 붙인 뒤 옛 주소를 new 도메인으로 301 하지만,
+    경로 접두사(/simya-arcade/)를 그대로 붙여 넘기는 경우가 있어 그때 이 페이지가 404 로 뜬다.
+      · 경로에 /simya-arcade/ 가 있으면 접두사를 떼고 같은 경로로 보낸다.
+      · 접두사가 없으면 루트로 보낸다.
+    새 도메인에서는 이 파일이 곧 진짜 404 페이지이므로, 검색엔진에는 noindex 로 알린다.
+  -->
+  <script>
+  (function () {
+    var NEW_HOST = 'allnightarcade.com';
+    var OLD_PREFIX = '/simya-arcade';
+    var loc = window.location;
+    var path = loc.pathname || '/';
+    var origin = loc.origin;
+
+    // 옛 github.io 주소에서 직접 열린 경우에만 새 도메인으로 호스트까지 바꾼다.
+    if (/(^|\.)github\.io$/i.test(loc.hostname)) origin = 'https://' + NEW_HOST;
+
+    var target = null;
+    if (path === OLD_PREFIX || path.indexOf(OLD_PREFIX + '/') === 0) {
+      var rest = path.slice(OLD_PREFIX.length) || '/';
+      target = origin + rest + loc.search + loc.hash;
+    } else if (path !== '/' && path !== '/index.html') {
+      target = origin + '/' + loc.search + loc.hash;
+    }
+
+    if (target && target !== loc.href) {
+      loc.replace(target);
+      return;
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      var note = document.getElementById('note');
+      if (note) note.hidden = false;
+    });
+  })();
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=https://allnightarcade.com/" /></noscript>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #07060a; color: #e9e6f2;
+      font-family: system-ui, -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      text-align: center; padding: 24px;
+    }
+    .card { max-width: 34rem; }
+    h1 { font-size: 1.35rem; letter-spacing: .02em; margin: 0 0 .6rem; }
+    p { color: #a9a3ba; line-height: 1.6; margin: .4rem 0 1.2rem; font-size: .95rem; }
+    a.go {
+      display: inline-block; padding: .7rem 1.2rem; border-radius: 999px;
+      border: 1px solid #3df0ff; color: #3df0ff; text-decoration: none; font-weight: 600;
+    }
+    a.go:active { background: #3df0ff22; }
+    .url { color: #ff2e97; font-weight: 600; }
+    #note { color: #6f6a80; font-size: .8rem; margin-top: 1.4rem; }
+  </style>
 </head>
 <body>
-  <p><a href="./">오락실로 돌아가기</a></p>
+  <div class="card">
+    <h1>심야오락실 주소가 바뀌었습니다</h1>
+    <p>새 주소는 <span class="url">allnightarcade.com</span> 입니다.<br />잠시 뒤 자동으로 이동합니다.</p>
+    <a class="go" href="https://allnightarcade.com/">▶ 심야오락실로 가기</a>
+    <p id="note" hidden>자동으로 넘어가지 않으면 위 버튼을 눌러 주세요.</p>
+  </div>
 </body>
 </html>
