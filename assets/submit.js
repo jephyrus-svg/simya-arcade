@@ -12,7 +12,7 @@
   let files = [];
   let cfg = {
     repo: "jephyrus-svg/simya-arcade",
-    pages: "https://jephyrus-svg.github.io/simya-arcade",
+    pages: "https://allnightarcade.com",
     submitLabel: "game-submit",
   };
 
