@@ -5,38 +5,88 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#07060a" />
   <title>플레이 · 심야오락실</title>
-  <meta name="description" content="심야오락실 게임 플레이 화면. 설치 없이 브라우저에서 바로 플레이합니다." />
+  <meta name="description" content="심야오락실 게임 플레이 화면. 설치 없이 브라우저에서 바로 플레이하고, 게임 아래에서 소개·조작법·공략 팁을 확인하세요." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://jephyrus-svg.github.io/simya-arcade/play.html" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 
-  <!-- Open Graph (게임별 동적 값은 없음: 사이트 공통 미리보기) -->
+  <!-- Open Graph (게임별 동적 값은 assets/play-about.js 가 id 에 맞춰 채운다) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="심야오락실" />
   <meta property="og:locale" content="ko_KR" />
+  <meta property="og:url" content="https://jephyrus-svg.github.io/simya-arcade/play.html" />
   <meta property="og:title" content="플레이 · 심야오락실" />
-  <meta property="og:description" content="설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임. 33개 게임을 클릭하면 바로 시작됩니다." />
+  <meta property="og:description" content="설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임. 34개 게임을 클릭하면 바로 시작됩니다." />
   <meta property="og:image" content="https://jephyrus-svg.github.io/simya-arcade/assets/og-image.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="플레이 · 심야오락실" />
-  <meta name="twitter:description" content="설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임. 33개 게임." />
+  <meta name="twitter:description" content="설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임. 34개 게임." />
   <meta name="twitter:image" content="https://jephyrus-svg.github.io/simya-arcade/assets/og-image.png" />
   <meta name="twitter:image:alt" content="심야오락실 — 네온 게임 화면들이 겹쳐진 미리보기 이미지" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/arcade.css" />
+  <link rel="stylesheet" href="assets/arcade-about.css" />
+
+  <!--
+    구글 애드센스 (승인 뒤에만 켠다 — 지금은 주석 상태)
+    pub-0000000000000000 을 실제 퍼블리셔 ID 로 바꾸고 주석을 풀면 된다. ads.txt 도 함께 고친다.
+    게임 화면(iframe)을 가리지 않도록 광고는 이 아래 본문(게임 소개) 영역에만 넣는다.
+  -->
+  <!--
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000" crossorigin="anonymous"></script>
+  -->
 </head>
 <body>
   <header class="playbar">
     <a href="index.html">← 오락실</a>
     <h1 id="title">불러오는 중</h1>
     <span class="hint" id="hint"></span>
+    <a class="playbar-about" href="#arcade-about">게임 소개 ↓</a>
     <button type="button" id="fs">전체화면</button>
   </header>
   <iframe id="stage" title="게임 화면" allow="fullscreen; gamepad; autoplay" tabindex="0"></iframe>
+
+  <main>
+    <article id="arcade-about" class="aa aa-flow">
+      <p class="aa-kicker">SIMYA ARCADE · GAME NOTE</p>
+      <h1>게임 소개</h1>
+      <p class="aa-meta">무료 브라우저 게임 · 심야오락실</p>
+      <p>이 게임의 소개와 조작법, 공략 팁이 곧 여기에 나타납니다. 화면 위쪽에서 게임을 고르면 그 게임의 설명으로 바뀝니다.</p>
+      <p>심야오락실의 게임은 모두 설치 없이 브라우저에서 바로 실행됩니다. 최고 점수와 진행 상황은 서버가 아니라 지금 쓰는 브라우저에 저장되며, 회원가입이나 결제는 필요하지 않습니다.</p>
+      <p class="aa-links">
+        <a href="#top" id="backTop">게임 화면으로 ↑</a><span class="aa-dot">·</span>
+        <a href="index.html">오락실 홈</a><span class="aa-dot">·</span>
+        <a href="guide/">게임 이용 안내</a><span class="aa-dot">·</span>
+        <a href="about/">사이트 소개</a><span class="aa-dot">·</span>
+        <a href="terms/">이용약관</a><span class="aa-dot">·</span>
+        <a href="privacy/">개인정보처리방침</a><span class="aa-dot">·</span>
+        <a href="contact/">문의</a>
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-foot">
+    <div class="site-foot-in">
+      <div class="site-foot-links">
+        <a href="index.html">오락실 홈</a>
+        <a href="guide/">게임 이용 안내</a>
+        <a href="about/">소개</a>
+        <a href="terms/">이용약관</a>
+        <a href="privacy/">개인정보처리방침</a>
+        <a href="contact/">문의</a>
+        <a href="https://github.com/jephyrus-svg/simya-arcade" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <span class="site-foot-copy">© 2026 심야오락실 · 무료로 즐기는 브라우저 게임</span>
+    </div>
+  </footer>
+
   <script src="assets/arcade.js"></script>
+  <script src="assets/play-about.js"></script>
   <script>
     Arcade.bootPlay();
 
@@ -62,6 +112,12 @@
       setTimeout(focusStage, 250);
       setTimeout(focusStage, 900);
       setTimeout(focusStage, 1800);
+
+      /* 소개 글로 내려간 뒤 '게임 화면으로' 를 누르면 맨 위로 올라가며 게임에 다시 포커스를 준다 */
+      window.addEventListener("hashchange", function () {
+        if (location.hash === "#arcade-about") return;
+        setTimeout(focusStage, 60);
+      });
     })();
   </script>
 </body>

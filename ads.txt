@@ -1,0 +1,10 @@
+# 심야오락실 — Google AdSense ads.txt
+#
+# 애드센스 승인 뒤에 아래 두 가지를 하면 이 파일이 그대로 유효해진다.
+#   1) pub-0000000000000000 을 실제 퍼블리셔 ID(예: pub-1234567890123456)로 바꾼다.
+#   2) index.html / play.html 의 애드센스 스크립트 주석을 풀면서 같은 ID를 넣는다.
+#
+# 확인 주소: https://jephyrus-svg.github.io/simya-arcade/ads.txt
+# 공식 문서: https://support.google.com/adsense/answer/12171612
+
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

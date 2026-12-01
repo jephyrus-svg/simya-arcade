@@ -282,6 +282,24 @@ button, a { -webkit-tap-highlight-color: transparent; }
   padding: 0 14px;
   background: #0c0a12;
   border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.playbar-about {
+  margin-left: auto;
+  text-decoration: none;
+  color: var(--muted) !important;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 12px !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.playbar-about:hover { color: var(--text) !important; border-color: var(--cyan); }
+@media (max-width: 700px) {
+  .playbar .hint { display: none; }
 }
 .playbar a {
   text-decoration: none;
@@ -293,7 +311,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .playbar h1 { margin: 0; font-size: 15px; font-weight: 800; }
 .playbar .hint { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .playbar button {
-  margin-left: auto;
+  margin-left: 0;
   background: transparent;
   border: 1px solid var(--line);
   color: var(--text);

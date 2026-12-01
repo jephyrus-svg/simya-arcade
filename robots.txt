@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /arcade.json
+
+Sitemap: https://jephyrus-svg.github.io/simya-arcade/sitemap.xml
