@@ -10,27 +10,32 @@
     --cy:#25e7ff; --cy2:#7ff3ff; --mg:#ff53d4; --vi:#a274ff; --gd:#ffd166;
     --ink:#04030c; --ink2:#0a0718;
     --f:intro;
+    /* 모바일 브라우저의 주소창·툴바를 뺀 '실제로 보이는 영역'.
+       JS(applyViewportBox)가 visualViewport 기준 px 로 덮어쓴다. */
+    --vp-w:100vw; --vp-h:100vh; --vp-x:0px; --vp-y:0px;
   }
+  @supports (height:100dvh){ :root{ --vp-h:100dvh; } }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{
     margin:0; padding:0; width:100%; height:100%; overflow:hidden;
     overscroll-behavior:none; background:#04030c;
   }
+  @supports (height:100dvh){ html,body{ height:100dvh; } }
   body{
     font-family:'Pretendard','Noto Sans KR',system-ui,-apple-system,'Malgun Gothic',sans-serif;
     color:#e6f7ff; touch-action:manipulation; user-select:none; -webkit-user-select:none;
     -webkit-touch-callout:none;
   }
   button{touch-action:manipulation;}
-  #cv{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; z-index:1;}
+  #cv{position:fixed; top:var(--vp-y); left:var(--vp-x); width:var(--vp-w); height:var(--vp-h); display:block; touch-action:none; z-index:1;}
   #vignette{
-    position:fixed; inset:0; z-index:2; pointer-events:none;
+    position:fixed; top:var(--vp-y); left:var(--vp-x); width:var(--vp-w); height:var(--vp-h); z-index:2; pointer-events:none;
     background:
       radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%);
     mix-blend-mode:multiply;
   }
   #scan{
-    position:fixed; inset:0; z-index:3; pointer-events:none; opacity:.16;
+    position:fixed; top:var(--vp-y); left:var(--vp-x); width:var(--vp-w); height:var(--vp-h); z-index:3; pointer-events:none; opacity:.16;
     background:repeating-linear-gradient(180deg, rgba(255,255,255,.10) 0px, rgba(255,255,255,.10) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 4px);
     mix-blend-mode:overlay;
   }
@@ -38,7 +43,7 @@
 
   /* ---------- screens ---------- */
   .screen{
-    position:fixed; inset:0; z-index:20;
+    position:fixed; top:var(--vp-y); left:var(--vp-x); width:var(--vp-w); height:var(--vp-h); z-index:20;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     padding:clamp(12px,3vmin,34px);
     background:
@@ -215,9 +220,27 @@
   .ptit{font-size:clamp(26px,6vmin,56px); font-weight:900; letter-spacing:.3em; color:#fff;
     text-shadow:0 0 30px var(--cy), 0 0 70px rgba(255,83,212,.5);}
 
+  /* ---------- fullscreen toggle ---------- */
+  .fsbtn{
+    position:fixed; z-index:26;
+    top:calc(var(--vp-y) + var(--vp-h) - 58px);
+    right:max(10px, env(safe-area-inset-right));
+    height:40px; appearance:none; cursor:pointer; font-family:inherit; font-weight:800;
+    letter-spacing:.04em; white-space:nowrap;
+    font-size:clamp(10px,1.6vmin,13px); color:#bff4ff;
+    background:rgba(6,12,26,.74); border:1px solid rgba(37,231,255,.5); border-radius:999px;
+    padding:0 14px; display:inline-flex; align-items:center; gap:6px;
+    box-shadow:0 2px 14px rgba(0,0,0,.55);
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  .fsbtn:hover{border-color:var(--cy); color:#eafcff; box-shadow:0 0 18px rgba(37,231,255,.45), 0 2px 14px rgba(0,0,0,.55);}
+  .fsbtn.press{transform:scale(.96);}
+  .tmini.fs{padding:7px 11px; min-width:38px; justify-content:center; font-size:clamp(12px,3vw,15px);}
+
   /* ---------- toast ---------- */
   #toast{
-    position:fixed; left:50%; top:16%; transform:translate(-50%,0); z-index:15;
+    position:fixed; left:calc(var(--vp-x) + var(--vp-w) / 2); top:calc(var(--vp-y) + var(--vp-h) * 0.16);
+    transform:translate(-50%,0); z-index:15;
     display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none; width:100%;
   }
   .tmsg{
@@ -237,7 +260,7 @@
   }
 
   /* ---------- touch controls (mobile) ---------- */
-  #touch{position:fixed; inset:0; z-index:12; pointer-events:none; touch-action:none;}
+  #touch{position:fixed; top:var(--vp-y); left:var(--vp-x); width:var(--vp-w); height:var(--vp-h); z-index:12; pointer-events:none; touch-action:none;}
   #touch .tbar{
     position:absolute; top:calc(env(safe-area-inset-top,0px) + 54px);
     left:max(8px, env(safe-area-inset-left)); right:max(8px, env(safe-area-inset-right));
@@ -357,6 +380,7 @@
 <div id="vignette"></div>
 <div id="scan"></div>
 <div id="toast"></div>
+<button id="fsbtn" class="fsbtn hidden" type="button" aria-label="전체화면 전환">⛶ 전체화면</button>
 
 <div id="touch" class="hidden">
   <div class="tbar">
@@ -364,6 +388,7 @@
       <button class="tmini on" id="t-autogas" aria-pressed="true" aria-label="자동 가속 전환" data-i18n-attr="aria-label=aria.autogas">AUTO GAS · ON</button>
     </div>
     <div class="tgrpR">
+      <button class="tmini fs" id="t-fs" aria-label="전체화면 전환" title="전체화면">⛶</button>
       <button class="tmini pause" id="t-pause" aria-label="일시정지" data-i18n-attr="aria-label=ui.pause">❚❚ 일시정지</button>
     </div>
   </div>
@@ -531,17 +556,30 @@ const CPS = [0.12, 0.30, 0.48, 0.66, 0.84];  // checkpoint position on the lap
 const STEP = 1 / 60;
 
 /* ---- 차체 기하: 화면에 그리는 크기와 충돌 박스를 같은 값에서 뽑는다 ----
-   플레이어 차는 근접 평면(playerZ = CAM_H*CAM_DEPTH)에 그려지므로,
-   화면 폭 playerPx 가 되는 월드 실폭을 구해 상대 차도 같은 값으로 그린다.
-   → 어떤 화면 크기에서든 "보이는 크기 = 맞는 크기" */
-let CAR_W_WORLD = 464;                          // 차체 실폭 (월드 단위)
-let CAR_HALF_X = CAR_W_WORLD / 2 / ROAD_W;      // off 단위 반폭 (≈0.110)
+   차체 실폭(WORLD)은 화면 크기와 무관한 고정값이고, 플레이어 차의 화면 폭은
+   '차가 실제로 놓인 지면 행'의 원근 스케일로 계산한다(computeCarMetrics).
+   라이벌 차도 같은 CAR_W_WORLD × size 를 자기 행의 스케일로 그리므로,
+   같은 거리에 있는 차는 화면에서도 같은 폭이 된다. */
+let CAR_W_WORLD = 690;                          // 차체 실폭 (월드 단위) · 화면 크기와 무관한 고정값
+let CAR_HALF_X = CAR_W_WORLD / 2 / ROAD_W;      // off 단위 반폭 (≈0.164)
 const HIT_Z = 780;                              // 접촉 종거리 (월드 단위, 앞뒤 대칭)
 const HIT_X_PAD = 0.018;                        // 측면 접촉 여유 (off 단위)
-let PLAYER_CAR_PX = 275;
+let PLAYER_CAR_PX = 200;
+/* 플레이어 차가 놓이는 지면 행(차 밑동 y). 컨트롤 패드/HUD 를 비켜 세운다. */
+function playerBaseY() {
+  if (!touchActive) return H - Math.max(H * 0.035, 16) - 2;
+  // 가로 화면: 버튼은 좌우 코너에 있고 가운데 바닥에는 AUTO GAS 알약이 있다 → 그 위에 세운다
+  if (W > H) return H - Math.max(H * 0.27, 76);
+  return H - (touchPad + 4) - 2;
+}
 function computeCarMetrics() {
-  PLAYER_CAR_PX = clamp(W * 0.215, 128, 300);
-  CAR_W_WORLD = PLAYER_CAR_PX * CAM_H * 2 / W;  // 근접 평면에서 playerPx 로 보이는 실폭
+  /* 화면에 그리는 크기를 '차가 실제로 놓인 행의 원근 스케일'에서 뽑는다.
+     → 같은 행에 있는 라이벌 차(size 1.0)와 화면 폭이 정확히 같아진다.
+       (예전엔 근접 평면(playerZ) 기준이라 패드 때문에 차가 위로 올라간 만큼
+        플레이어 차만 최대 1.7~4배 크게 그려졌다) */
+  const baseY = playerBaseY();
+  const scRow = clamp((baseY - H / 2) / (CAM_H * H / 2), 1e-5, 1);
+  PLAYER_CAR_PX = CAR_W_WORLD * scRow * (W / 2);
   CAR_HALF_X = (CAR_W_WORLD / 2) / ROAD_W;
 }
 
@@ -1164,8 +1202,11 @@ function rr(x, y, w, h, r) {
 function fillRR(x, y, w, h, r, fill) { ctx.fillStyle = fill; rr(x, y, w, h, r); ctx.fill(); }
 
 function resize() {
-  W = Math.max(280, window.innerWidth);
-  H = Math.max(320, window.innerHeight);
+  const vb = viewportBox();
+  applyViewportBox(vb);
+  vpY = vb.y;
+  W = Math.max(200, vb.w);
+  H = Math.max(180, vb.h);
   DPR = Math.min(window.devicePixelRatio || 1, W < 620 ? 1.5 : 1.5);
   const maxPix = W < 620 ? 1.1e6 : 2.4e6;
   if (W * H * DPR * DPR > maxPix) DPR = Math.sqrt(maxPix / (W * H));
@@ -1177,15 +1218,44 @@ function resize() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingEnabled = true;
   playerZ = CAM_H * CAM_DEPTH;
+  measureTouchPad();
   computeCarMetrics();
   drawDist = W < 620 ? 102 : W < 1000 ? 148 : 172;
   HUD_S = clamp(Math.min(W / 1180, H / 760), 0.66, 1.28);
   HORIZON = H * 0.5;
-  measureTouchPad();
   buildBackdrop();
 }
-window.addEventListener('resize', () => { resize(); });
+
+/* ---- 모바일 주소창 대응: 실제 보이는 영역(visualViewport)을 CSS 변수로 내보낸다 ---- */
+let vpY = 0;
+function viewportBox() {
+  const vv = window.visualViewport;
+  const w = Math.round((vv && vv.width) ? vv.width : window.innerWidth);
+  const h = Math.round((vv && vv.height) ? vv.height : window.innerHeight);
+  const x = Math.round((vv && vv.offsetLeft) || 0);
+  const y = Math.round((vv && vv.offsetTop) || 0);
+  return { w: w, h: h, x: x, y: y };
+}
+function applyViewportBox(vb) {
+  const st = document.documentElement.style;
+  st.setProperty('--vp-w', vb.w + 'px');
+  st.setProperty('--vp-h', vb.h + 'px');
+  st.setProperty('--vp-x', vb.x + 'px');
+  st.setProperty('--vp-y', vb.y + 'px');
+}
+let vpRaf = 0;
+function onViewportChange() {
+  if (vpRaf) return;
+  vpRaf = requestAnimationFrame(() => { vpRaf = 0; resize(); });
+}
+window.addEventListener('resize', onViewportChange);
 window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+window.addEventListener('pageshow', () => setTimeout(resize, 60));
+if (window.visualViewport) {
+  // 주소창 접힘/펼침, 스크롤로 보이는 영역이 바뀔 때마다 캔버스·UI를 다시 맞춘다
+  window.visualViewport.addEventListener('resize', onViewportChange);
+  window.visualViewport.addEventListener('scroll', onViewportChange);
+}
 
 /* ---------------- backdrop ---------------- */
 function makeCityLayer(seed, maxH, density) {
@@ -1837,6 +1907,15 @@ function drawGroundItem(it, seg, sc, clipY, t) {
   const cx = p.x + it.off * p.w;
   const baseY = p.y;
   let fade = clamp(1 - seg.fog * 0.9, 0, 1);
+  // 플레이어 차 밑동 행보다 아래에 그려질 차는 '내 뒤'에 있는 차다 → 내리막으로 사라진다
+  if (it.kind === 'car') {
+    const limY = playerBaseY() - 1;
+    if (baseY > limY) {
+      const over = baseY - limY;
+      if (over > 24) return;
+      fade *= clamp(1 - over / 24, 0, 1);
+    }
+  }
   if (it.kind !== 'car' && w > W * 0.30) fade *= clamp((W * 0.55 - w) / (W * 0.25), 0, 1);
   if (fade <= 0.03) return;
   ctx.save();
@@ -1944,7 +2023,7 @@ function drawPlayerCar(t) {
   const carW = PLAYER_CAR_PX;
   const carH = carW * 0.60;
   const cx = W / 2 + S.steer * carW * 0.075;
-  const baseY = H - (touchActive ? touchPad + 4 : Math.max(H * 0.035, 16)) - 2 + bob;
+  const baseY = playerBaseY() + bob;
   const tilt = S.steer * 0.030 + (S.drifting ? S.steer * 0.05 : 0);
 
   ctx.save();
@@ -2517,7 +2596,7 @@ function makeRivals() {
   const n = DIFF().rivals;
   const lanes = [-0.62, -0.21, 0.21, 0.62];
   // 차종별 크기(경차·세단·대형) — 그리는 폭도 충돌 박스도 같은 size 를 따른다
-  const sizes = [0.90, 1.0, 1.0, 1.10];
+  const sizes = [0.94, 0.98, 1.0, 1.04];
   for (let i = 0; i < n; i++) {
     // grid start: a staggered pack just ahead of the player
     const z = 1500 + i * 520 + rnd(-60, 60);
@@ -3469,6 +3548,52 @@ function bindMini(btn, fn) {
 bindMini($('#t-autogas'), () => setAutoGas(!autoGas));
 bindMini($('#t-pause'), () => { if (S.phase === 'race' || S.phase === 'countdown') pauseRace(); });
 
+/* ---------------- 전체화면 토글 ---------------- */
+const fsRoot = document.documentElement;
+const fsNative = !!(fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen);
+function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function toggleFullscreen() {
+  try {
+    if (!isFullscreen()) {
+      const req = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
+      if (!req) return;
+      const pr = req.call(fsRoot, { navigationUI: 'hide' });
+      if (pr && pr.catch) pr.catch(() => {});
+    } else {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); }
+    }
+  } catch (e) {}
+  // 전체화면 전환 뒤 보이는 영역이 바뀌므로 바로 다시 맞춘다
+  setTimeout(resize, 90);
+  setTimeout(resize, 320);
+}
+function syncFullscreenUI() {
+  const on = isFullscreen();
+  const label = on ? '전체화면 나가기' : '전체화면으로 보기';
+  const b = $('#fsbtn');
+  if (b) { b.textContent = on ? '⛶ 나가기' : '⛶ 전체화면'; b.setAttribute('aria-label', label); }
+  const t = $('#t-fs');
+  if (t) t.setAttribute('aria-label', label);
+}
+document.addEventListener('fullscreenchange', () => { syncFullscreenUI(); setTimeout(resize, 90); });
+document.addEventListener('webkitfullscreenchange', () => { syncFullscreenUI(); setTimeout(resize, 90); });
+{
+  const fb = $('#fsbtn'), tb = $('#t-fs');
+  if (!fsNative) { if (fb) fb.classList.add('hidden'); if (tb) tb.classList.add('hidden'); }
+  else {
+    if (fb) {
+      fb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fb.classList.add('press'); toggleFullscreen(); });
+      fb.addEventListener('pointerup', () => fb.classList.remove('press'));
+      fb.addEventListener('pointercancel', () => fb.classList.remove('press'));
+      fb.addEventListener('click', (e) => e.preventDefault());
+      fb.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+    bindMini(tb, toggleFullscreen);
+  }
+  syncFullscreenUI();
+}
+
 /* safety net: if a WebView hides its touch capability, the first real touch switches touch mode on */
 window.addEventListener('touchstart', () => {
   if (touchActive) return;
@@ -3478,6 +3603,7 @@ window.addEventListener('touchstart', () => {
   autoGas = stored !== '0';
   applyAutoGas();
   measureTouchPad();
+  computeCarMetrics();
   syncTouchVisibility();
 }, { passive: true });
 
@@ -3492,7 +3618,7 @@ function measureTouchPad() {
     const g = el.querySelector(sel);
     if (!g) continue;
     const b = g.getBoundingClientRect();
-    if (b.height > 0) h = Math.max(h, H - b.top + 10);
+    if (b.height > 0) h = Math.max(h, H - (b.top - vpY) + 10);
   }
   touchPad = h > 0 ? clamp(h, 84, H * 0.46) : clamp(H * 0.135, 84, 130);
   if (wasHidden) { el.classList.add('hidden'); el.style.visibility = ''; }
@@ -3504,7 +3630,10 @@ function syncTouchVisibility() {
   const show = touchActive && (S.phase === 'race' || S.phase === 'countdown');
   const wasHidden = el.classList.contains('hidden');
   el.classList.toggle('hidden', !show);
-  if (show && wasHidden) measureTouchPad();
+  if (show && wasHidden) { measureTouchPad(); computeCarMetrics(); }
+  // 레이스 중에는 HUD·컨트롤과 겹치지 않게 화면 모서리 버튼을 숨긴다(인게임 ⛶ / 일시정지 화면에서 전환)
+  const fb = $('#fsbtn');
+  if (fb && fsNative) fb.classList.toggle('hidden', S.phase === 'race' || S.phase === 'countdown');
 }
 applyAutoGas();
 
@@ -3621,7 +3750,7 @@ window.NH = {
   setLaps(n) { S.laps = n; },
   get diff() { return DIFF_IDX; },
   setDiff(i) { DIFF_IDX = clamp(i | 0, 0, DIFFS.length - 1); },
-  get geo() { return { carW: CAR_W_WORLD, halfX: CAR_HALF_X, hitZ: HIT_Z, playerZ: playerZ, camDepth: camDepth }; },
+  get geo() { return { carW: CAR_W_WORLD, halfX: CAR_HALF_X, hitZ: HIT_Z, playerZ: playerZ, camDepth: camDepth, playerPx: PLAYER_CAR_PX, baseY: playerBaseY() }; },
   get autoGas() { return autoGas; },
   setAutoGas(v) { setAutoGas(v); },
   get touchActive() { return touchActive; },
