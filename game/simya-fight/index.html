@@ -304,16 +304,20 @@ canvas{display:block;}
 .b4{left:1%; bottom:2%;}  /* 약K */
 .b5{left:34%; bottom:1%;} /* 강K */
 .b6{left:67%; bottom:2%;} /* 슈퍼 */
-/* 상단 우측 버튼(전체화면 · 일시정지) */
-#topbtns{position:fixed; top:12px; right:12px; z-index:45; display:flex; align-items:center; gap:clamp(3px,.7vmin,6px);
+/* 상단 좌측 버튼(오락실 · 전체화면 · 일시정지) — P1 체력바 아래 */
+#topbtns{position:fixed; top:12px; left:12px; z-index:45; display:flex; align-items:center; gap:clamp(3px,.7vmin,6px);
   width:max-content; will-change:left,top;}
-#topbtns button{
+#topbtns button, #topbtns a{
   height:clamp(20px,3.6vmin,32px); border-radius:6px; border:1px solid rgba(255,193,74,.35);
   background:rgba(10,7,18,.60); color:#ffd9a0; font-weight:900; letter-spacing:.02em;
   font-size:clamp(9px,1.7vmin,12px); display:flex; align-items:center; justify-content:center; white-space:nowrap;
   backdrop-filter:blur(2px); transition:background .15s, color .15s, transform .08s;}
-#topbtns button:active{transform:scale(.94);}
-#topbtns button:hover{background:rgba(36,20,50,.8); color:#fff1c8;}
+#topbtns button:active, #topbtns a:active{transform:scale(.94);}
+#topbtns button:hover, #topbtns a:hover{background:rgba(36,20,50,.8); color:#fff1c8;}
+#topbtns a{text-decoration:none;}
+#arcadeBtn{padding:0 clamp(7px,1.4vmin,12px); gap:clamp(3px,.6vmin,5px); border-color:rgba(55,224,216,.45); color:#bff6f2;}
+#arcadeBtn:hover{background:rgba(16,50,52,.85); color:#e9fffd; border-color:rgba(120,255,248,.8);}
+#arcadeBtn .ico{font-size:1.1em; line-height:1;}
 #fsBtn{padding:0 clamp(6px,1.3vmin,11px); gap:clamp(2px,.5vmin,4px);}
 #fsBtn .ico{font-size:1.15em; line-height:1;}
 #fsBtn.on{border-color:rgba(255,140,255,.8); color:#ffe6ff; box-shadow:0 0 10px rgba(200,90,255,.45);}
@@ -376,7 +380,24 @@ canvas{display:block;}
 #callout.super .k{color:#f4e6ff; text-shadow:0 0 12px #fff,0 0 34px #b06bff,0 6px 0 #4b1a7a,0 10px 0 #000;}
 
 #scr-result{background:radial-gradient(ellipse at 50% 30%, rgba(44,18,64,.97) 0%, rgba(8,5,16,.98) 62%, rgba(3,2,8,.99) 100%);}
-#scr-result canvas.rc{width:min(34vw,300px); aspect-ratio:3/4; filter:drop-shadow(0 16px 30px rgba(0,0,0,.85));}
+
+/* 결과 화면: 실제 가시 높이(--vh) 안에 [리매치]·[캐릭터 선택]이 항상 들어오게 */
+#scr-result .wrap{max-height:calc(var(--vh,100dvh) - 8px); overflow-y:auto; overflow-x:hidden; gap:clamp(4px,1.1vmin,10px); padding:2px 0;}
+#scr-result .rwrap{flex:0 1 auto; min-height:0; align-items:center; gap:clamp(6px,2vmin,28px);}
+/* 세로 길이를 기준으로 초상화 크기를 잡아 가로 화면(높이 360~430px)에서도 넘치지 않게 */
+#scr-result canvas.rc{height:min(calc(var(--vh,100dvh) * 0.56), 320px); width:auto; aspect-ratio:3/4; object-fit:contain;
+  filter:drop-shadow(0 16px 30px rgba(0,0,0,.85));}
+#scr-result .rtext{min-width:0;}
+#scr-result .rbtns{flex:0 0 auto; margin-top:clamp(4px,1.2vmin,14px);}
+@media (max-height:430px){
+  #scr-result{padding:clamp(5px,1.6vmin,10px);}
+  #scr-result canvas.rc{height:min(calc(var(--vh,100dvh) * 0.58), 230px);}
+  #scr-result .rtext .win{letter-spacing:.26em;}
+  #scr-result .rtext .rq{line-height:1.35;}
+  #scr-result .rbtns{margin-top:6px; gap:6px;}
+  #scr-result .rbtns .mbtn{padding:5px 13px; font-size:11px;}
+  #scr-result .rbtns .mbtn small{display:none;}
+}
 #scr-vs{background:radial-gradient(ellipse at 50% 32%, rgba(52,18,40,.96) 0%, rgba(6,4,12,.99) 70%);}
 </style>
 </head>
@@ -429,6 +450,7 @@ canvas{display:block;}
 </div>
 
 <div id="topbtns">
+  <a id="arcadeBtn" href="../../index.html" target="_top" rel="noopener" aria-label="심야오락실로 돌아가기" title="심야오락실 (아케이드 홈)"><span class="ico">🏠</span><span class="lbl">오락실</span></a>
   <button id="fsBtn" type="button" aria-label="전체화면 전환" title="전체화면 (G)"><span class="ico">⛶</span><span class="lbl">전체화면</span></button>
   <button id="pauseBtn" type="button" aria-label="일시정지">❚❚</button>
 </div>
@@ -545,7 +567,7 @@ canvas{display:block;}
           <div class="krow"><span>약P · 강P</span><kbd>A · S</kbd></div>
           <div class="krow"><span>약K · 강K</span><kbd>D · F</kbd></div>
           <div class="krow"><span>가드 · 슈퍼</span><kbd>Shift · Space</kbd></div>
-          <div class="krow"><span>전체화면</span><kbd>G · 화면 우측 상단 ⛶</kbd></div>
+          <div class="krow"><span>전체화면</span><kbd>G · 화면 좌측 상단 ⛶</kbd></div>
           <div class="krow"><span>필살 커맨드</span><kbd>↓↘→ + P</kbd></div>
           <div class="krow"><span>필살 커맨드 2</span><kbd>→↓↘ + P</kbd></div>
           <div class="krow"><span>필살 커맨드 3</span><kbd>↓↙← + K</kbd></div>
@@ -4394,15 +4416,17 @@ const App = {
     this.syncTopBtns();
     if (this.touch && this.screen==='fight') this.checkRotate();
   },
-  /* 상단 버튼을 게임 화면(프레임) 우상단 모서리에 붙인다 — 오버레이 위(z 45)에서도 눌리게 */
+  /* 상단 버튼을 게임 화면(프레임) 좌상단 — P1 이름/체력바 아래에 붙인다(오버레이 위 z 45) */
   syncTopBtns(){
     const box = $('topbtns'), fr = $('frame');
     if (!box || !fr) return;
     const r = fr.getBoundingClientRect();
     const vw = window.innerWidth, vh = this.vh || window.innerHeight;
-    const w = box.offsetWidth || 90, hh = box.offsetHeight || 26;
-    const left = Math.max(4, Math.min(vw - w - 4, r.right - w - 10));
-    const top  = Math.max(4, Math.min(vh - hh - 4, r.top + r.height*0.225));
+    const w = box.offsetWidth || 130, hh = box.offsetHeight || 26;
+    /* 대전·결과 중에는 P1 체력바(HUD) 아래, 타이틀/선택/일시정지처럼 HUD가 없는 화면에서는 모서리 위쪽 */
+    const hudOn = this.screen==='fight' || this.screen==='result' || this.screen==='vs';
+    const left = Math.max(4, Math.min(vw - w - 4, r.left + Math.max(6, r.width * 0.022)));
+    const top  = Math.max(4, Math.min(vh - hh - 4, r.top + r.height * (hudOn ? 0.235 : 0.025)));
     box.style.left = Math.round(left) + 'px';
     box.style.top = Math.round(top) + 'px';
   },
@@ -4460,6 +4484,7 @@ const App = {
   showScreen(id){
     for (const s of document.querySelectorAll('.screen')) s.classList.add('hide');
     if (id) $('scr-'+id).classList.remove('hide');
+    this.syncTopBtns();
   },
   toTitle(){
     this.screen='title'; this.paused=false; this.st=null; this.resultShown=false;
