@@ -124,8 +124,8 @@
     box-shadow: inset 0 1px 0 rgba(255, 240, 200, .16), 0 1px 2px rgba(0, 0, 0, .6);
     touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
-  /* 눈에 보이는 크기는 HUD에 맞게 두고, 손가락 탭 영역만 위아래로 넓힌다 */
-  #sysbar button::after { content: ""; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+  /* 눈에 보이는 크기는 HUD에 맞게 두고, 손가락 탭 영역만 넓힌다 */
+  #sysbar button::after { content: ""; position: absolute; left: -2px; right: -2px; top: -7px; bottom: -7px; }
   #sysbar button:active { background: #3a2a16; border-color: #b98a22; color: #fff0a8; }
   #sysbar button.on { background: #2f2110; border-color: #e7bd45; color: #fff0a8; }
   #sysbar #btnFull { padding: 0 1px 1px; }
@@ -7898,7 +7898,7 @@ function syncSysbar() {
   sysbarEl.style.top = (top * u).toFixed(1) + 'px';
   sysbarEl.style.fontSize = Math.max(9, 10 * u).toFixed(1) + 'px';
   btnArcadeEl.style.width = Math.max(44, Math.round(50 * u)) + 'px';
-  btnFullEl.style.width = Math.max(26, Math.round(30 * u)) + 'px';
+  btnFullEl.style.width = Math.max(34, Math.round(30 * u)) + 'px';
   btnArcadeEl.style.height = pu + 'px';
   btnFullEl.style.height = pu + 'px';
 }
