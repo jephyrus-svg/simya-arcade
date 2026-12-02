@@ -4,54 +4,54 @@
 
 **설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실.** 클릭하면 시작되고, 새 게임은 계속 추가됩니다.
 
-[▶ 바로 플레이](https://jephyrus-svg.github.io/simya-arcade/) · 게임 30개 · 계정도 설치도 필요 없음
+[▶ 바로 플레이](https://allnightarcade.com/) · 게임 30개 · 계정도 설치도 필요 없음
 
 ![games](https://img.shields.io/badge/games-30-3df0ff)
 ![free](https://img.shields.io/badge/free-play-ff2e97)
 ![no install](https://img.shields.io/badge/no--install-ffd23d)
 ![HTML5](https://img.shields.io/badge/HTML5-canvas-9a93a8)
-![site](https://img.shields.io/website?url=https%3A%2F%2Fjephyrus-svg.github.io%2Fsimya-arcade%2F&label=live)
+![site](https://img.shields.io/website?url=https%3A%2F%2Fallnightarcade.com%2F&label=live)
 
 <p align="center">
   <img src="assets/demo.gif" alt="모바일 게임 플레이 미리보기" width="320" />
 </p>
 
-공개 주소: **https://jephyrus-svg.github.io/simya-arcade/**
+공개 주소: **https://allnightarcade.com/**
 
 ## 게임 목록 (30개)
 
 | # | 게임 | 장르 | 한 줄 소개 |
 |---:|---|---|---|
-| 1 | [네온 타워 디펜스](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neondefense) | 전략 | 코어를 지켜라. 타워 5종·필살기로 15웨이브를 막아낸다 |
-| 2 | [네온 사이버 덱](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neondeck) | RPG | 네온 시티 해커의 카드 배틀 로그라이크 덱빌딩 RPG |
-| 3 | [네온 호라이즌 3D](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neonhorizon) | 레이싱 | 세그먼트 원근 투영으로 달리는 60fps 의사 3D 레이싱 |
-| 4 | [네온 핀볼](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neonpinball) | 액션 | 네온 사이버 아케이드의 진짜 물리 핀볼 |
-| 5 | [네온 탱크 배틀](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neontank) | 액션 | 네온 코어를 지켜라. 8스테이지·2인 협동 |
-| 6 | [네온 서바이버](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neonsurvivor) | 액션 | 몰려오는 네온 몬스터 무리 속에서 5분을 버텨라 |
-| 7 | [네온 에어하키](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neonhockey) | 액션 | 말렛을 휘둘러 강타하면 스매시 |
-| 8 | [네온 아스테로이드](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neonasteroids) | 슈팅 | 360도 관성 비행으로 소행성을 쪼개는 슈팅 |
-| 9 | [네온 2048](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neon2048) | 퍼즐 | 빛나는 타일을 밀어 합쳐 2048을 만드세요 |
-| 10 | [1945 스카이 스트라이크](https://jephyrus-svg.github.io/simya-arcade/play.html?id=sky1945) | 슈팅 | 비행함대를 뚫고 거대 보스를 격추하라 |
-| 11 | [네온 프로거](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neonfrogger) | 액션 | 네온 도로와 강을 건너 연꽃 5개를 채우세요 |
-| 12 | [네온 지뢰찾기](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neonmines) | 퍼즐 | 첫 클릭은 절대 안전 |
-| 13 | [스노우 파이터](https://jephyrus-svg.github.io/simya-arcade/play.html?id=snowfighter) | 액션 | 눈을 쏘아 얼리고 눈덩이로 연쇄 콤보를 터뜨리는 플랫폼 액션 |
-| 14 | [네온 소코반](https://jephyrus-svg.github.io/simya-arcade/play.html?id=sokoban) | 퍼즐 | 상자를 밀어 목표 패드에 올려놓는 24스테이지 창고지기 퍼즐 |
-| 15 | [네온 봄버](https://jephyrus-svg.github.io/simya-arcade/play.html?id=neonbomber) | 액션 | 벽돌을 부수고 숨겨진 출구로 탈출하는 폭탄 액션 |
-| 16 | [동키콩](https://jephyrus-svg.github.io/simya-arcade/play.html?id=dk) | 액션 | 점프로는 다음 층에 못 오른다 |
-| 17 | [퍼즐 버블](https://jephyrus-svg.github.io/simya-arcade/play.html?id=puzzle) | 퍼즐 | 같은 색 구슬 3개가 모이면 터진다 |
-| 18 | [팩맨](https://jephyrus-svg.github.io/simya-arcade/play.html?id=pacman) | 액션 | 3D 미로에서 점을 먹고 유령을 피한다 |
-| 19 | [꼬리까지 도망쳐](https://jephyrus-svg.github.io/simya-arcade/play.html?id=worm) | 액션 | 술래에게 쫓기는 지렁이 |
-| 20 | [벽돌깨기](https://jephyrus-svg.github.io/simya-arcade/play.html?id=breakout) | 액션 | 3D 벽돌을 깨는 20스테이지 |
-| 21 | [페르시아 왕자](https://jephyrus-svg.github.io/simya-arcade/play.html?id=persia) | 액션 | 부드러운 몸놀림으로 궁전 20방을 건넌다 |
-| 22 | [테트리스](https://jephyrus-svg.github.io/simya-arcade/play.html?id=tetris) | 퍼즐 | 빛나는 3D 블록을 쌓아 줄을 지우는 퍼즐 |
-| 23 | [폐광의 심장](https://jephyrus-svg.github.io/simya-arcade/play.html?id=heartmine) | 탐험 | 폐광 깊은 곳의 심장을 찾아가는 탐험 액션 |
-| 24 | [갤러그](https://jephyrus-svg.github.io/simya-arcade/play.html?id=galaga) | 슈팅 | 20스테이지 우주 슈팅 |
-| 25 | [너구리](https://jephyrus-svg.github.io/simya-arcade/play.html?id=nutty) | 액션 | 건물 외벽을 타고 오르며 가방을 던진다 |
-| 26 | [방구차](https://jephyrus-svg.github.io/simya-arcade/play.html?id=fartcar) | 레이싱 | 배기 한 방에 길을 여는 15스테이지 코믹 레이스 |
-| 27 | [디그더그](https://jephyrus-svg.github.io/simya-arcade/play.html?id=digdug) | 액션 | 땅굴을 파고 몬스터를 부풀려 터뜨리는 지하 액션 |
-| 28 | [전장의 기사](https://jephyrus-svg.github.io/simya-arcade/play.html?id=knight) | RPG | 5인 파티로 싸우는 턴제 택티컬 RPG |
-| 29 | [SECTOR 486](https://jephyrus-svg.github.io/simya-arcade/play.html?id=sector486) | 슈팅 | 녹색 CRT 감성의 구역 탐색 슈팅 |
-| 30 | [BOGLE BOGLE](https://jephyrus-svg.github.io/simya-arcade/play.html?id=bogle) | 액션 | 거품으로 적을 가두고 터뜨리는 스테이지 액션 |
+| 1 | [네온 타워 디펜스](https://allnightarcade.com/play.html?id=neondefense) | 전략 | 코어를 지켜라. 타워 5종·필살기로 15웨이브를 막아낸다 |
+| 2 | [네온 사이버 덱](https://allnightarcade.com/play.html?id=neondeck) | RPG | 네온 시티 해커의 카드 배틀 로그라이크 덱빌딩 RPG |
+| 3 | [네온 호라이즌 3D](https://allnightarcade.com/play.html?id=neonhorizon) | 레이싱 | 세그먼트 원근 투영으로 달리는 60fps 의사 3D 레이싱 |
+| 4 | [네온 핀볼](https://allnightarcade.com/play.html?id=neonpinball) | 액션 | 네온 사이버 아케이드의 진짜 물리 핀볼 |
+| 5 | [네온 탱크 배틀](https://allnightarcade.com/play.html?id=neontank) | 액션 | 네온 코어를 지켜라. 8스테이지·2인 협동 |
+| 6 | [네온 서바이버](https://allnightarcade.com/play.html?id=neonsurvivor) | 액션 | 몰려오는 네온 몬스터 무리 속에서 5분을 버텨라 |
+| 7 | [네온 에어하키](https://allnightarcade.com/play.html?id=neonhockey) | 액션 | 말렛을 휘둘러 강타하면 스매시 |
+| 8 | [네온 아스테로이드](https://allnightarcade.com/play.html?id=neonasteroids) | 슈팅 | 360도 관성 비행으로 소행성을 쪼개는 슈팅 |
+| 9 | [네온 2048](https://allnightarcade.com/play.html?id=neon2048) | 퍼즐 | 빛나는 타일을 밀어 합쳐 2048을 만드세요 |
+| 10 | [1945 스카이 스트라이크](https://allnightarcade.com/play.html?id=sky1945) | 슈팅 | 비행함대를 뚫고 거대 보스를 격추하라 |
+| 11 | [네온 프로거](https://allnightarcade.com/play.html?id=neonfrogger) | 액션 | 네온 도로와 강을 건너 연꽃 5개를 채우세요 |
+| 12 | [네온 지뢰찾기](https://allnightarcade.com/play.html?id=neonmines) | 퍼즐 | 첫 클릭은 절대 안전 |
+| 13 | [스노우 파이터](https://allnightarcade.com/play.html?id=snowfighter) | 액션 | 눈을 쏘아 얼리고 눈덩이로 연쇄 콤보를 터뜨리는 플랫폼 액션 |
+| 14 | [네온 소코반](https://allnightarcade.com/play.html?id=sokoban) | 퍼즐 | 상자를 밀어 목표 패드에 올려놓는 24스테이지 창고지기 퍼즐 |
+| 15 | [네온 봄버](https://allnightarcade.com/play.html?id=neonbomber) | 액션 | 벽돌을 부수고 숨겨진 출구로 탈출하는 폭탄 액션 |
+| 16 | [동키콩](https://allnightarcade.com/play.html?id=dk) | 액션 | 점프로는 다음 층에 못 오른다 |
+| 17 | [퍼즐 버블](https://allnightarcade.com/play.html?id=puzzle) | 퍼즐 | 같은 색 구슬 3개가 모이면 터진다 |
+| 18 | [팩맨](https://allnightarcade.com/play.html?id=pacman) | 액션 | 3D 미로에서 점을 먹고 유령을 피한다 |
+| 19 | [꼬리까지 도망쳐](https://allnightarcade.com/play.html?id=worm) | 액션 | 술래에게 쫓기는 지렁이 |
+| 20 | [벽돌깨기](https://allnightarcade.com/play.html?id=breakout) | 액션 | 3D 벽돌을 깨는 20스테이지 |
+| 21 | [페르시아 왕자](https://allnightarcade.com/play.html?id=persia) | 액션 | 부드러운 몸놀림으로 궁전 20방을 건넌다 |
+| 22 | [테트리스](https://allnightarcade.com/play.html?id=tetris) | 퍼즐 | 빛나는 3D 블록을 쌓아 줄을 지우는 퍼즐 |
+| 23 | [폐광의 심장](https://allnightarcade.com/play.html?id=heartmine) | 탐험 | 폐광 깊은 곳의 심장을 찾아가는 탐험 액션 |
+| 24 | [갤러그](https://allnightarcade.com/play.html?id=galaga) | 슈팅 | 20스테이지 우주 슈팅 |
+| 25 | [너구리](https://allnightarcade.com/play.html?id=nutty) | 액션 | 건물 외벽을 타고 오르며 가방을 던진다 |
+| 26 | [방구차](https://allnightarcade.com/play.html?id=fartcar) | 레이싱 | 배기 한 방에 길을 여는 15스테이지 코믹 레이스 |
+| 27 | [디그더그](https://allnightarcade.com/play.html?id=digdug) | 액션 | 땅굴을 파고 몬스터를 부풀려 터뜨리는 지하 액션 |
+| 28 | [전장의 기사](https://allnightarcade.com/play.html?id=knight) | RPG | 5인 파티로 싸우는 턴제 택티컬 RPG |
+| 29 | [SECTOR 486](https://allnightarcade.com/play.html?id=sector486) | 슈팅 | 녹색 CRT 감성의 구역 탐색 슈팅 |
+| 30 | [BOGLE BOGLE](https://allnightarcade.com/play.html?id=bogle) | 액션 | 거품으로 적을 가두고 터뜨리는 스테이지 액션 |
 
 ## 로컬에서 열기
 
@@ -65,11 +65,11 @@ python3 -m http.server 4860
 
 ## 게임 올리기 (다른 사람)
 
-1. https://jephyrus-svg.github.io/simya-arcade/submit.html 에서 제목과 HTML 파일을 넣습니다.
+1. https://allnightarcade.com/submit.html 에서 제목과 HTML 파일을 넣습니다.
 2. 내려받은 zip을 GitHub 이슈에 첨부합니다.
 3. 관리자가 이슈에 `approved` 라벨을 달면, 액션이 `games.json`과 `game/` 폴더를 갱신하고 홈피에 바로 게시합니다.
 
-거절은 `rejected` 라벨입니다. 관리 화면: https://jephyrus-svg.github.io/simya-arcade/admin.html
+거절은 `rejected` 라벨입니다. 관리 화면: https://allnightarcade.com/admin.html
 
 ## 직접 추가 (저장소 주인)
 

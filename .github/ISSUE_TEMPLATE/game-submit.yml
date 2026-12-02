@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        가능하면 [홈피 제출 페이지](https://jephyrus-svg.github.io/simya-arcade/submit.html)를 사용해 주세요.
+        가능하면 [홈피 제출 페이지](https://allnightarcade.com/submit.html)를 사용해 주세요.
         이 이슈로 직접 올릴 때는 아래에 JSON을 채우고, **zip 또는 index.html을 첨부**하세요.
   - type: textarea
     id: payload
