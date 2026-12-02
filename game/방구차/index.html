@@ -66,19 +66,19 @@
     .up { grid-area: 1 / 2; } .left { grid-area: 2 / 1; } .right { grid-area: 2 / 3; } .down { grid-area: 3 / 2; }
     .tbtn.smoke { width: 104px; height: 104px; border-radius: 50%; font-size: 15px;
       background: radial-gradient(circle at 35% 30%, #6ab4e8, #16518a); border-color: #a8e0ff; }
-    #titlebar { display: none; align-items: center; gap: 8px; padding: 4px 6px 0; }
+    #titlebar { display: none; align-items: center; gap: 8px; padding: 4px 6px 0; height: 44px; }
     #titlebar #startbtn { font: 800 13px "Trebuchet MS", sans-serif; padding: 9px 18px;
       border-radius: 10px; border: 2px solid #7ec8ff; background: #16304e; color: #d8eeff; }
     #mobhint { display: none; color: #a8c0d8; font-size: 11.5px; text-align: center; line-height: 1.5; }
     @media (pointer: coarse), (max-width: 860px) {
-      body { justify-content: center; }
+      body { justify-content: flex-start; padding-top: 46px; }
       #touch { display: flex; }
-      #titlebar { display: flex; }
+      #titlebar { display: flex; visibility: hidden; }
       #mobhint { display: block; }
       .hint { display: none; }
       .cabinet { padding: 0; border-radius: 0; background: none; box-shadow: none; }
       .marquee { display: none; }
-      canvas { width: min(100vw, calc((100dvh - 250px) * 640 / 480)); max-height: none; }
+      canvas { width: min(100vw, calc((100dvh - 296px) * 640 / 480)); max-height: none; }
     }
   </style>
       <!-- adsense-prep:meta -->
@@ -135,6 +135,10 @@
   const ctx = canvas.getContext("2d");
   const W = 640, H = 480, TILE = 16, VIEW = 480;
   const COLS = 40, ROWS = 32;
+  /* 플레이어 중심 줌 — 차·벽·길이 큼직하게 보이도록 확대 */
+  const COARSE = !!(window.matchMedia && window.matchMedia("(pointer: coarse), (max-width: 860px)").matches);
+  const ZOOM = COARSE ? 2.4 : 2.0;
+  const VIEWW = VIEW / ZOOM, VIEWH = H / ZOOM;   /* 화면에 보이는 월드 크기 */
   const DIRS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];
   const HS_KEY = "banggucha-highscore-v1";
 
@@ -420,8 +424,8 @@
 
   function clampCam() {
     if (!G.player) return;
-    G.camX = clamp(G.player.x - VIEW / 2, 0, Math.max(0, COLS * TILE - VIEW));
-    G.camY = clamp(G.player.y - H / 2, 0, Math.max(0, ROWS * TILE - H));
+    G.camX = clamp(G.player.x - VIEWW / 2, 0, Math.max(0, COLS * TILE - VIEWW));
+    G.camY = clamp(G.player.y - VIEWH / 2, 0, Math.max(0, ROWS * TILE - VIEWH));
   }
 
   function resetRun() {
@@ -669,13 +673,13 @@
     maybeClear();
     SFX.engine(dt);
 
-    G.camX += ((G.player.x - VIEW / 2) - G.camX) * 0.12;
-    G.camY += ((G.player.y - H / 2) - G.camY) * 0.12;
-    G.camX = clamp(G.camX, 0, Math.max(0, COLS * TILE - VIEW));
-    G.camY = clamp(G.camY, 0, Math.max(0, ROWS * TILE - H));
+    G.camX += ((G.player.x - VIEWW / 2) - G.camX) * 0.14;
+    G.camY += ((G.player.y - VIEWH / 2) - G.camY) * 0.14;
+    G.camX = clamp(G.camX, 0, Math.max(0, COLS * TILE - VIEWW));
+    G.camY = clamp(G.camY, 0, Math.max(0, ROWS * TILE - VIEWH));
   }
 
-  function worldToScreen(x, y) { return { x: x - G.camX, y: y - G.camY }; }
+  function worldToScreen(x, y) { return { x: (x - G.camX) * ZOOM, y: (y - G.camY) * ZOOM }; }
 
   function drawCar(x, y, dir, color, spin) {
     const s = worldToScreen(x, y);
@@ -683,6 +687,7 @@
     ctx.save();
     ctx.translate(s.x, s.y);
     ctx.rotate((dir + (spin || 0)) * Math.PI / 2);
+    ctx.scale(ZOOM, ZOOM);
     /* 그림자 */
     ctx.fillStyle = "rgba(0,0,0,.5)";
     ctx.fillRect(-9, -5, 19, 12);
@@ -729,21 +734,23 @@
     ctx.fillRect(0, 0, VIEW, H);
     const c0 = Math.max(0, (G.camX / TILE) | 0);
     const r0 = Math.max(0, (G.camY / TILE) | 0);
-    const c1 = Math.min(COLS, c0 + (VIEW / TILE | 0) + 2);
-    const r1 = Math.min(ROWS, r0 + (H / TILE | 0) + 2);
+    const c1 = Math.min(COLS, c0 + Math.ceil(VIEWW / TILE) + 2);
+    const r1 = Math.min(ROWS, r0 + Math.ceil(VIEWH / TILE) + 2);
+    const ts = TILE * ZOOM;
     for (let r = r0; r < r1; r++) {
       for (let c = c0; c < c1; c++) {
-        const x = c * TILE - G.camX, y = r * TILE - G.camY;
+        const x = (c * TILE - G.camX) * ZOOM, y = (r * TILE - G.camY) * ZOOM;
         if (G.grid[r][c] === 1) {
           ctx.fillStyle = (c + r) % 2 ? "#1a3a78" : "#224a90";
-          ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillRect(x, y, ts, ts);
           ctx.fillStyle = "#4a80d0";
-          ctx.fillRect(x, y, TILE, 2);
+          ctx.fillRect(x, y, ts, 2 * ZOOM);
         } else {
           ctx.fillStyle = "#1a2434";
-          ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillRect(x, y, ts, ts);
           ctx.fillStyle = "#2a384c";
-          ctx.fillRect(x + 7, y + 7, 2, 2);
+          const d = 2 * ZOOM;
+          ctx.fillRect(x + (ts - d) / 2, y + (ts - d) / 2, d, d);
         }
       }
     }
@@ -754,29 +761,33 @@
       const p = worldToScreen(s.x, s.y);
       ctx.globalAlpha = clamp(s.life / 55, 0, 0.7);
       ctx.fillStyle = "#b8b090";
-      ctx.beginPath(); ctx.arc(p.x, p.y, 8 + (55 - s.life) * 0.12, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, (8 + (55 - s.life) * 0.12) * ZOOM, 0, 7); ctx.fill();
     }
     ctx.globalAlpha = 1;
     for (const rk of G.rocks) {
       const p = worldToScreen(rk.x, rk.y);
       ctx.fillStyle = "#6a6a72";
-      ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, 7 * ZOOM, 0, 7); ctx.fill();
       ctx.fillStyle = "#9a9aa4";
-      ctx.beginPath(); ctx.arc(p.x - 2, p.y - 2, 3, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x - 2 * ZOOM, p.y - 2 * ZOOM, 3 * ZOOM, 0, 7); ctx.fill();
     }
     for (const f of G.flags) {
       if (f.taken) continue;
       const p = worldToScreen(f.x, f.y);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(ZOOM, ZOOM);
       ctx.fillStyle = "#c8a020";
-      ctx.fillRect(p.x - 1, p.y - 8, 2, 14);
+      ctx.fillRect(-1, -8, 2, 14);
       ctx.fillStyle = f.special ? "#ffe14a" : f.lucky ? "#6f6" : "#ffd24a";
       ctx.beginPath();
-      ctx.moveTo(p.x + 1, p.y - 8);
-      ctx.lineTo(p.x + 10, p.y - 4);
-      ctx.lineTo(p.x + 1, p.y);
+      ctx.moveTo(1, -8);
+      ctx.lineTo(10, -4);
+      ctx.lineTo(1, 0);
       ctx.fill();
-      if (f.special) pix("S", p.x + 12, p.y - 10, 6, "#ffe14a", "left");
-      if (f.lucky) pix("L", p.x + 12, p.y - 10, 6, "#6f6", "left");
+      ctx.restore();
+      if (f.special) pix("S", p.x + 12 * ZOOM, p.y - 10 * ZOOM, 6 * ZOOM, "#ffe14a", "left");
+      if (f.lucky) pix("L", p.x + 12 * ZOOM, p.y - 10 * ZOOM, 6 * ZOOM, "#6f6", "left");
     }
     for (const e of G.enemies) {
       const sp = e.stun > 0 ? e.spin : 0;
@@ -790,13 +801,13 @@
       const p2 = worldToScreen(q.x, q.y);
       ctx.globalAlpha = clamp(q.life / 20, 0, 1);
       ctx.fillStyle = q.color;
-      ctx.fillRect(p2.x, p2.y, q.size, q.size);
+      ctx.fillRect(p2.x, p2.y, q.size * ZOOM, q.size * ZOOM);
     }
     ctx.globalAlpha = 1;
     for (const f of G.floats) {
       const p2 = worldToScreen(f.x, f.y);
       ctx.globalAlpha = clamp(f.life / 45, 0, 1);
-      pix(f.text, p2.x, p2.y, 8, f.color);
+      pix(f.text, p2.x, p2.y, 8 * ZOOM, f.color);
     }
     ctx.globalAlpha = 1;
   }
@@ -806,14 +817,14 @@
     ctx.fillRect(VIEW, 0, W - VIEW, H);
     ctx.fillStyle = "#1a3050";
     ctx.fillRect(VIEW, 0, 2, H);
-    pix("1UP", VIEW + 80, 18, 8, "#ff5a5a");
-    pix(String(G.score).padStart(6, "0"), VIEW + 80, 36, 9, "#fff");
-    pix("HIGH", VIEW + 80, 58, 8, "#ff5a5a");
-    pix(String(highScore).padStart(6, "0"), VIEW + 80, 76, 9, "#ffe14a");
-    pix("STAGE", VIEW + 80, 102, 8, "#6cf");
-    pix(String(G.stage).padStart(2, "0") + "/15", VIEW + 80, 120, 9, "#fff");
+    pix("1UP", VIEW + 80, 18, 9, "#ff5a5a");
+    pix(String(G.score).padStart(6, "0"), VIEW + 80, 37, 11, "#fff");
+    pix("HIGH", VIEW + 80, 60, 9, "#ff5a5a");
+    pix(String(highScore).padStart(6, "0"), VIEW + 80, 79, 11, "#ffe14a");
+    pix("STAGE", VIEW + 80, 104, 9, "#6cf");
+    pix(String(G.stage).padStart(2, "0") + "/15", VIEW + 80, 123, 11, "#fff");
 
-    kr("연료", VIEW + 80, 150, 13, "#cde");
+    kr("연료", VIEW + 80, 152, 14, "#cde");
     const fh = 90, fw = 18;
     const bx = VIEW + 71, by = 164;
     ctx.fillStyle = "#222";
@@ -822,7 +833,7 @@
     ctx.fillStyle = ratio < 0.22 ? "#f44" : ratio < 0.45 ? "#fc3" : "#3ecbff";
     ctx.fillRect(bx, by + fh * (1 - ratio), fw, fh * ratio);
 
-    kr("레이더", VIEW + 80, 272, 13, "#cde");
+    kr("레이더", VIEW + 80, 272, 14, "#cde");
     const rx = VIEW + 18, ry = 286, rw = 124, rh = 100;
     ctx.fillStyle = "#05080e";
     ctx.fillRect(rx, ry, rw, rh);
@@ -841,13 +852,13 @@
       ctx.fillRect(rx + G.player.x * sx - 2, ry + G.player.y * sy - 2, 4, 4);
     }
 
-    kr("깃발 " + G.collected + "/" + G.flagTotal, VIEW + 80, 406, 13, "#ffe14a");
+    kr("깃발 " + G.collected + "/" + G.flagTotal, VIEW + 80, 406, 14, "#ffe14a");
     const extras = Math.max(0, G.lives - (G.player && !G.player.dead ? 1 : 0));
     for (let i = 0; i < extras; i++) {
       ctx.fillStyle = "#3ecbff";
       ctx.fillRect(VIEW + 24 + i * 22, 430, 14, 10);
     }
-    if (muted) pix("MUTE", VIEW + 80, 462, 8, "#888");
+    if (muted) pix("MUTE", VIEW + 80, 462, 9, "#888");
   }
 
   function panel(title, sub, hint) {
@@ -942,7 +953,7 @@
       lastBarState = tag;
       const bar = document.getElementById("titlebar");
       const btn = document.getElementById("startbtn");
-      if (bar) bar.style.display = barOn && isCoarse ? "flex" : "none";
+      if (bar) bar.style.visibility = barOn && isCoarse ? "visible" : "hidden";
       if (btn) btn.textContent = G.state === STATE.TITLE ? "시작 ▶" : "다시하기 ↻";
     }
     requestAnimationFrame(loop);

@@ -135,7 +135,9 @@ X.imageSmoothingEnabled = false;
 
 var W = 480, H = 360, T = 30, COLS = 16, FLOOR = 11;
 var PAD = 10;                       /* 좌우 벽 두께 */
-var GRAV = 0.36, JUMPV = -7.4, RUN = 2.15;
+/* 점프: 발판 간격 2타일(60px)을 여유 있게 넘도록 상승 높이 약 92px */
+var GRAV = 0.40, JUMPV = -8.6, RUN = 2.15;
+/* 상승 높이 (JUMPV*JUMPV)/(2*GRAV) ≈ 92px = 3타일 */
 
 var overlay = document.getElementById("overlay");
 var panel = document.getElementById("panel");
@@ -219,6 +221,7 @@ var inv = 0, fastT = 0, shotT = 0, shootCool = 0;
 var hurry = false, hurryT = 0, banner = "", bannerT = 0;
 var extra20 = false, extra70 = false;
 var P = null, bubbles = [], enemies = [], fruits = [], items = [], plats = [], spikes = [], parts = [], pops = [];
+var TEST = { noEnemy: false, god: false };   /* 검증용 훅에서만 바뀜 */
 
 /* ---------------- 스테이지 데이터 ----------------
    p: [타일X, 타일Y, 타일수]  발판 (1타일 = 30px, 16x12 격자, 바닥 y=11)
@@ -231,21 +234,21 @@ var BASE = [
     e:[[2,11,0],[13,11,0],[7,7,1]] },
   { p:[[0,9,5],[11,9,5],[5,7,6],[1,5,3],[12,5,3],[5,3,6]],
     e:[[1,11,0],[14,11,0],[7,7,1],[13,5,0]] },
-  { p:[[2,9,3],[11,9,3],[6,7,4],[0,5,4],[12,5,4],[6,3,4],[3,1,3],[10,1,3]],
+  { p:[[2,9,3],[11,9,3],[6,7,4],[1,5,4],[11,5,4],[6,3,4],[3,1,3],[10,1,3]],
     e:[[3,9,1],[12,9,1],[8,11,0],[2,5,2],[7,11,0]], it:[8,1,"pear"] },
   { p:[[0,9,4],[12,9,4],[4,7,8],[2,5,4],[10,5,4],[6,3,4]],
     e:[[1,11,0],[14,11,0],[8,7,1],[3,11,2],[12,11,2]] },
   { p:[[1,9,3],[12,9,3],[5,7,6],[0,5,4],[12,5,4],[5,3,6]],
     e:[[2,9,0],[13,9,0],[8,11,1],[7,7,3],[6,5,0]] },
-  { p:[[0,7,4],[12,7,4],[6,9,4],[6,5,4],[2,3,4],[10,3,4],[7,1,2]],
+  { p:[[0,7,5],[11,7,5],[6,9,4],[6,5,4],[2,3,4],[10,3,4],[6,1,4]],
     e:[[1,11,0],[14,11,0],[7,9,1],[8,5,2],[2,3,3]], it:[8,0,"shoe"] },
-  { p:[[3,9,3],[10,9,3],[6,7,4],[0,5,3],[13,5,3],[6,3,4],[3,1,4],[9,1,4]],
+  { p:[[3,9,3],[10,9,3],[6,7,4],[1,5,4],[11,5,4],[6,3,4],[3,1,4],[9,1,4]],
     e:[[4,9,0],[11,9,0],[8,11,1],[1,5,2],[14,5,2],[8,3,3]] },
-  { p:[[1,9,4],[11,9,4],[6,7,4],[2,5,4],[10,5,4],[6,3,4],[0,1,3],[13,1,3]],
+  { p:[[1,9,4],[11,9,4],[6,7,4],[2,5,4],[10,5,4],[6,3,4],[5,1,3],[9,1,3]],
     e:[[2,11,0],[13,11,0],[8,7,1],[3,5,3],[12,5,0],[7,3,2]], it:[8,0,"star"] },
   { p:[[0,9,6],[10,9,6],[4,7,8],[2,5,5],[9,5,5],[5,3,6]],
     e:[[2,9,1],[13,9,1],[7,11,0],[11,11,2],[6,5,0],[10,5,3]], sp:[[6,7,2]] },
-  { p:[[1,9,3],[12,9,3],[6,7,4],[1,5,3],[12,5,3],[6,3,4],[3,1,3],[10,1,3]],
+  { p:[[2,9,3],[11,9,3],[6,7,4],[2,5,3],[11,5,3],[6,3,4],[3,1,3],[10,1,3]],
     e:[[2,11,0],[13,11,0],[8,7,1],[2,5,2],[13,5,2],[8,3,3],[8,11,3]], it:[8,0,"star"] }
 ];
 function mirror(L){
@@ -294,7 +297,17 @@ function buildStage(n){
       baseY: 0, phase: Math.random() * 6.28
     });
   }
-  if (L.it) items.push({ x:L.it[0]*T + 6, y:L.it[1]*T - 18, w:18, h:18, k:L.it[2], taken:false, bob:0 });
+  if (L.it){
+    var itx = L.it[0] * T + 6, ity = L.it[1] * T - 18, itw = 18, ith = 18;
+    /* 아이템이 허공에 놓이지 않도록, 아래쪽에서 가장 가까운 발판 윗면에 내려놓는다 */
+    var onP = null;
+    for (var q2 = 1; q2 < plats.length; q2++){
+      var pp = plats[q2];
+      if (itx + itw > pp.x + 2 && itx < pp.x + pp.w - 2 && pp.y >= ity && (!onP || pp.y < onP.y)) onP = pp;
+    }
+    if (onP) ity = onP.y - ith;
+    items.push({ x:itx, y:ity, w:itw, h:ith, k:L.it[2], taken:false, bob:0 });
+  }
   playT = 0; hurry = false; hurryT = d.hurry * 60;
   inv = 50; fastT = 0; shotT = 0; deadT = 0; clearT = 0;
   elSt.textContent = String(n + 1);
@@ -334,6 +347,8 @@ function setMode(m){
       "<p>← → 이동 &nbsp;·&nbsp; ↑ / SPACE 점프<br>" +
       "Z / CTRL / 화면 탭 → 방울 발사<br>" +
       "P 일시정지 &nbsp;·&nbsp; M 음소거</p>" +
+      "<p>발판은 아래에서 점프하면 그대로 통과해 윗면에 착지합니다.<br>" +
+      "아래층 발판 끝에서 대각선으로 뛰어 올라가면 1층→2층→3층으로 계속 올라갑니다.</p>" +
       "<p>방울에 적을 가둔 뒤 <b>몸으로 부딪히면</b> 터집니다.<br>" +
       "가둔 채로 두면 방울이 위로 떠올라 터지고 적이 화가 나서 더 빨라집니다.<br>" +
       "발판 위 아이템은 과일(점수)·신발(이동속도)·별(무적)입니다.</p>" +
@@ -476,15 +491,24 @@ function toggleMute(){
 function hit(a, b){
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
+/* 원웨이(one-way) 발판 충돌
+   - 상승 중(vy < 0)에는 발판을 그대로 통과한다.
+   - 하강 중(vy >= 0)에 이번 프레임에 발이 발판 윗면을 지나면 그 위에 착지한다.
+   - 한 프레임에 여러 발판을 지나면 가장 높은(작은 y) 발판에 먼저 닿은 것으로 본다. */
 function landPlats(e, prevY){
   e.on = 0;
   var feet = e.y + e.h, prev = prevY + e.h;
-  for (var i = 0; i < plats.length; i++){
-    var p = plats[i];
-    if (e.vy >= 0 && prev <= p.y + 2 && feet >= p.y && e.x + e.w > p.x + 3 && e.x < p.x + p.w - 3){
-      e.y = p.y - e.h; e.vy = 0; e.on = 1;
+  var bestY = Infinity;
+  if (e.vy >= 0){
+    for (var i = 0; i < plats.length; i++){
+      var p = plats[i];
+      if (prev <= p.y + 2 && feet >= p.y &&
+          e.x + e.w > p.x + 3 && e.x < p.x + p.w - 3 && p.y < bestY){
+        bestY = p.y;
+      }
     }
   }
+  if (bestY < Infinity){ e.y = bestY - e.h; e.vy = 0; e.on = 1; }
   if (e.y + e.h > H){ e.y = H - e.h; e.vy = 0; e.on = 1; }
 }
 
@@ -646,6 +670,7 @@ function update(dt){
   for (var k = enemies.length - 1; k >= 0; k--){
     var e = enemies[k];
     if (e.dead) continue;
+    if (TEST.noEnemy) continue;
     if (e.trapped) continue;                      /* 방울에 갇힌 동안은 방울이 이동 */
     e.anim += dt;
     if (e.angry > 0) e.angry -= dt;
@@ -688,7 +713,7 @@ function update(dt){
 
     if (e.type === 1 && e.on){
       e.jumpT -= dt;
-      if (e.jumpT <= 0){ e.vy = -6.2; e.on = 0; e.jumpT = 55 + Math.random() * 70; }
+      if (e.jumpT <= 0){ e.vy = -7.6; e.on = 0; e.jumpT = 55 + Math.random() * 70; }
     }
     if (inv <= 0 && hit(P, e)) killPlayer();
   }
@@ -772,7 +797,7 @@ function updateFX(dt){
 }
 
 function killPlayer(){
-  if (inv > 0 || deadT > 0) return;
+  if (inv > 0 || deadT > 0 || TEST.god) return;
   lives--;
   deadT = 60;
   SFX.hurt();
@@ -1261,6 +1286,14 @@ window.__bogle = function(){
     window.__bogleKillAll = function(){
       for (var i = 0; i < enemies.length; i++){ enemies[i].dead = true; enemies[i].trapped = null; }
       bubbles = [];
+    };
+    window.__boglePlats = function(){
+      return plats.map(function(p){ return { x:p.x, y:p.y, w:p.w, floor:!!p.floor }; });
+    };
+    window.__boglePut = function(x, y){ P.x = x; P.y = y; P.vx = 0; P.vy = 0; P.on = 0; };
+    window.__bogleTest = function(opts){ opts = opts || {}; TEST.noEnemy = !!opts.noEnemy; TEST.god = !!opts.god; };
+    window.__bogleLevels = function(){
+      return LEVELS.map(function(L){ return { p:L.p, e:L.e, it:L.it || null }; });
     };
   }
 })();

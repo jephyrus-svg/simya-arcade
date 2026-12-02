@@ -59,6 +59,11 @@
   #panel .row-diff button.on { background:#c8a040; color:#1a1408; border-color:#f0d080; }
   #boot { white-space:pre; text-align:left; color:#3d8a4a; font-size:13px; line-height:1.5; }
   #flash { pointer-events:none; position:absolute; inset:0; background:#801010; opacity:0; }
+  #lookhint { position:absolute; left:50%; bottom:7px; transform:translateX(-50%);
+    display:none; padding:5px 11px; border-radius:11px; white-space:nowrap;
+    background:rgba(10,20,12,.74); border:1px solid rgba(180,200,160,.38);
+    color:#cfe0c0; font-size:11px; letter-spacing:.4px; pointer-events:none;
+    opacity:1; transition:opacity .7s; z-index:4; }
 </style>
   <!-- adsense-prep:meta -->
   <meta name="description" content="SECTOR 486 — 녹색 CRT 감성의 구역 탐색 슈팅. 문과 맵을 열며 전진한다." />
@@ -95,6 +100,7 @@
       <span>HOSTILES <b id="host">0</b></span>
       <span id="snd" title="음소거 (M)" role="button" aria-label="음소거 전환">🔊</span>
     </div>
+    <div id="lookhint">화면을 좌우로 드래그 → 시야 회전</div>
   </div>
   <div id="touch">
     <div class="stick-base" id="stick"><div class="stick-knob" id="knob"></div></div>
@@ -936,6 +942,20 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
+  var hintShown = false, hintTimer = null;
+  function showLookHint() {
+    var el = document.getElementById("lookhint");
+    if (!el || !isTouch || hintShown) return;
+    hintShown = true;
+    el.style.display = "block";
+    el.style.opacity = "1";
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () {
+      el.style.opacity = "0";
+      setTimeout(function () { el.style.display = "none"; }, 850);
+    }, 4200);
+  }
+
   function setMode(m) {
     mode = m;
     paused = m === "pause";
@@ -973,13 +993,14 @@
     if (m === "help") {
       overlay.style.display = "flex";
       panel.innerHTML =
-        "<h1>OPS</h1><p>WASD 이동 · 마우스 시야(화면 클릭)<br>클릭/스페이스 발사 · E 문/비밀벽<br>Shift 달리기 · Esc 일시정지 · Tab 맵<br><br>모바일: 왼쪽 스틱, 오른쪽 스와이프 시야, FIRE/USE</p>" +
+        "<h1>OPS</h1><p>WASD 이동 · 마우스 시야(화면 클릭)<br>클릭/스페이스 발사 · E 문/비밀벽<br>Shift 달리기 · Esc 일시정지 · Tab 맵<br><br>모바일: 왼쪽 스틱 이동, 화면을 좌우로 드래그해 시야 회전, FIRE/USE</p>" +
         "<button id='b-back'>타이틀</button>";
       document.getElementById("b-back").onclick = function () { setMode("title"); };
       return;
     }
     if (m === "game") {
       overlay.style.display = "none";
+      showLookHint();
       return;
     }
     overlay.style.display = "flex";
@@ -1073,9 +1094,11 @@
   });
   window.addEventListener("keyup", function (e) { keys[e.code] = false; });
 
+  var mouseDrag = false, mouseLastX = 0, dragDist = 0;
   canvas.addEventListener("click", function () {
     if (mode === "title") { startGame(); return; }
     if (mode !== "game") return;
+    if (dragDist > 8) { dragDist = 0; return; }   /* 드래그로 시야를 돌린 뒤에는 발사/포인터락 생략 */
     if (!isTouch && canvas.requestPointerLock) canvas.requestPointerLock();
     fireHeld = true;
     shoot();
@@ -1083,34 +1106,63 @@
   });
   document.addEventListener("mousemove", function (e) {
     if (mode !== "game") return;
-    if (document.pointerLockElement === canvas) dir += e.movementX * 0.0025;
+    if (document.pointerLockElement === canvas) { dir += e.movementX * 0.0025; return; }
+    if (mouseDrag) {
+      var dx = e.clientX - mouseLastX;
+      mouseLastX = e.clientX;
+      dragDist += Math.abs(dx);
+      dir += dx * 0.005;
+    }
   });
   document.addEventListener("mousedown", function (e) {
-    if (mode === "game" && e.button === 0) fireHeld = true;
+    if (mode !== "game" || e.button !== 0) return;
+    if (document.pointerLockElement === canvas) { fireHeld = true; return; }
+    if (e.target === canvas) { mouseDrag = true; mouseLastX = e.clientX; dragDist = 0; }
   });
-  document.addEventListener("mouseup", function () { fireHeld = false; });
+  document.addEventListener("mouseup", function () { fireHeld = false; mouseDrag = false; });
 
-  var joyId = null, lookId = null, joy0 = { x: 0, y: 0 };
+  /* ---------- 터치: 왼쪽 스틱 이동 + 화면을 좌우로 드래그하면 시야 회전 ---------- */
+  var joyId = null, lookId = null;
+  var LOOK_SENS = 0.0085;                 /* 가로 1px 당 회전량(rad) */
+
+  function stickEl() { return document.getElementById("stick"); }
+  function knobEl() { return document.getElementById("knob"); }
+  function centerKnob() { knobEl().style.left = "55px"; knobEl().style.top = "55px"; }
+
   function stickPos(x, y) {
-    var base = document.getElementById("stick").getBoundingClientRect();
+    var base = stickEl().getBoundingClientRect();
     var cx = base.left + base.width / 2, cy = base.top + base.height / 2;
     var dx = x - cx, dy = y - cy;
     var m = Math.hypot(dx, dy), max = 40;
     if (m > max) { dx = dx / m * max; dy = dy / m * max; m = max; }
-    document.getElementById("knob").style.left = 55 + dx + "px";
-    document.getElementById("knob").style.top = 55 + dy + "px";
+    knobEl().style.left = 55 + dx + "px";
+    knobEl().style.top = 55 + dy + "px";
     mvx = dx / max;
     mvy = -dy / max;
   }
-  touchUI.addEventListener("touchstart", function (e) {
-    if (e.target.closest && e.target.closest("button")) return;
+
+  function inStickZone(x, y) {
+    var r = stickEl().getBoundingClientRect();
+    return x >= r.left - 48 && x <= r.right + 48 && y >= r.top - 48 && y <= r.bottom + 48;
+  }
+  function onUI(t) {
+    return !!(t && t.closest && t.closest("button, a, #snd, #overlay, #panel, #satb, #arcade-about"));
+  }
+
+  window.addEventListener("touchstart", function (e) {
+    if (onUI(e.target)) return;
     for (var i = 0; i < e.changedTouches.length; i++) {
       var t = e.changedTouches[i];
-      var r = document.getElementById("stick").getBoundingClientRect();
-      if (t.clientX < r.right + 24 && t.clientY > r.top - 24) { joyId = t.identifier; stickPos(t.clientX, t.clientY); }
-      else lookId = t.identifier;
+      if (mode !== "game") continue;
+      if (inStickZone(t.clientX, t.clientY)) {
+        if (joyId === null) { joyId = t.identifier; stickPos(t.clientX, t.clientY); }
+      } else if (lookId === null) {
+        lookId = t.identifier;
+        touchLookLast = t.clientX;
+      }
     }
   }, { passive: true });
+
   window.addEventListener("touchmove", function (e) {
     var i, t, lt = null;
     for (i = 0; i < e.touches.length; i++) {
@@ -1118,27 +1170,24 @@
       if (t.identifier === joyId) stickPos(t.clientX, t.clientY);
       if (t.identifier === lookId) lt = t;
     }
-    if (lt) {
-      if (touchLookLast !== null) dir += (lt.clientX - touchLookLast) * 0.006;
+    if (lt && mode === "game") {
+      if (touchLookLast !== null) dir += (lt.clientX - touchLookLast) * LOOK_SENS;
       touchLookLast = lt.clientX;
+      if (e.cancelable) e.preventDefault();   /* 브라우저 스크롤·확대 방지 */
     }
-  }, { passive: true });
+  }, { passive: false });
+
   window.addEventListener("touchend", function (e) {
     for (var i = 0; i < e.changedTouches.length; i++) {
       var id = e.changedTouches[i].identifier;
-      if (id === joyId) {
-        joyId = null; mvx = 0; mvy = 0;
-        document.getElementById("knob").style.left = "55px";
-        document.getElementById("knob").style.top = "55px";
-      }
+      if (id === joyId) { joyId = null; mvx = 0; mvy = 0; centerKnob(); }
       if (id === lookId) { lookId = null; touchLookLast = null; }
     }
   });
   window.addEventListener("touchcancel", function () {
     joyId = null; lookId = null; mvx = 0; mvy = 0; touchLookLast = null;
     fireHeld = false; useHeld = false;
-    document.getElementById("knob").style.left = "55px";
-    document.getElementById("knob").style.top = "55px";
+    centerKnob();
     document.querySelectorAll("#touch .btn").forEach(function (b) { b.classList.remove("press"); });
   });
 
@@ -1177,7 +1226,8 @@
   var bootQ = new URLSearchParams(location.search);
   if (bootQ.has("debug")) {
     window.__sectorWarp = function () { px = level.exit.x; py = level.exit.y; };
-    window.__sectorState = function () { return { mode: mode, floor: floorIdx, hp: hp, ammo: ammo, maps: MAPS.length }; };
+    window.__sectorState = function () { return { mode: mode, floor: floorIdx, hp: hp, ammo: ammo, maps: MAPS.length, dir: dir, px: px, py: py }; };
+    window.__sectorInput = function () { return { mvx: mvx, mvy: mvy, joyId: joyId, lookId: lookId, dir: dir }; };
   }
   if (bootQ.get("diff") && DIFFS[bootQ.get("diff")]) diff = bootQ.get("diff");
   fit();
@@ -1200,9 +1250,9 @@
       <h1>SECTOR 486 — 게임 소개</h1>
       <p class="aa-meta">슈팅 · 1인 · 최고 기록 저장</p>
       <p>'SECTOR 486'은 1인칭 시점으로 시설을 탐색하는 슈터입니다. WASD로 이동하고 마우스로 시야를 돌리며, 클릭이나 SPACE로 발사합니다. E로 문을 열고 비밀벽을 찾아내고, Shift로 달려서 탄을 피합니다. Tab으로 지도를 열어 아직 지나지 않은 구역을 확인합니다.</p>
-      <p>쉬움·보통·어려움 세 난이도로 적의 수와 피해가 달라지고, 시작 전에 조작법을 한 번에 확인할 수 있습니다. 휴대폰에서는 왼쪽 스틱으로 이동하고 오른쪽 화면을 스와이프해 시야를 돌리며, FIRE와 USE 버튼으로 사격과 상호작용을 합니다. 한 번에 오래 붙잡기보다 짧게 끊어 진행하는 구성입니다.</p>
+      <p>쉬움·보통·어려움 세 난이도로 적의 수와 피해가 달라지고, 시작 전에 조작법을 한 번에 확인할 수 있습니다. 휴대폰에서는 왼쪽 스틱으로 이동하고 화면 아무 곳이나 좌우로 드래그하면 시야가 돌아가며, FIRE와 USE 버튼으로 사격과 상호작용을 합니다. 한 번에 오래 붙잡기보다 짧게 끊어 진행하는 구성입니다.</p>
       <h2>조작법</h2>
-      <p>WASD로 이동하고 마우스로 시야를 돌립니다. 클릭이나 SPACE로 발사, E로 문과 비밀벽, Shift로 달리기, Tab으로 지도, Esc로 일시정지입니다.</p>
+      <p>WASD로 이동하고 마우스로 시야를 돌립니다. 클릭이나 SPACE로 발사, E로 문과 비밀벽, Shift로 달리기, Tab으로 지도, Esc로 일시정지입니다. 마우스를 누른 채 좌우로 끌어도 시야가 돌아갑니다.</p>
       <h2>공략 팁</h2>
       <ul>
         <li>비밀벽은 눈으로만 찾기 어렵습니다. 벽을 따라 걸으며 E를 눌러 보세요.</li>

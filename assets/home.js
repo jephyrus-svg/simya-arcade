@@ -99,16 +99,19 @@
     if (rail) rail.innerHTML = box;
   }
 
-  fetch("games.json", { cache: "no-store" })
-    .then(function (r) {
+  var pre = window.__gamesJsonPromise || Promise.resolve(null);
+  pre.then(function (data) {
+    if (data) return data;
+    return fetch("games.json", { cache: "default" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
-    })
-    .then(function (data) { DATA = data; render(data); })
-    .catch(function (err) {
-      fail(L("err.catalog", "게임 목록을 불러오지 못했습니다. 폴더를 더블클릭해 연 경우에는 로컬 서버나 공개 주소로 열어 주세요.") +
-           " (" + esc(err && err.message ? err.message : "오류") + ")");
     });
+  })
+  .then(function (data) { DATA = data; render(data); })
+  .catch(function (err) {
+    fail(L("err.catalog", "게임 목록을 불러오지 못했습니다. 폴더를 더블클릭해 연 경우에는 로컬 서버나 공개 주소로 열어 주세요.") +
+         " (" + esc(err && err.message ? err.message : "오류") + ")");
+  });
 
   function render(data) {
     var games = (data && data.games) || [];

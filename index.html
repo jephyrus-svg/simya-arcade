@@ -51,8 +51,16 @@
   <link rel="stylesheet" href="assets/i18n/lang.css" />
 
   <!-- 다국어: 사전(ko·en·ja·zh-Hans·hi) → 런타임. 화면 글자는 lang.js 가 바꾼다. -->
-  <script src="assets/i18n/site.js"></script>
-  <script src="assets/i18n/lang.js"></script>
+  <script defer src="assets/i18n/site.js"></script>
+  <script defer src="assets/i18n/lang.js"></script>
+
+  <!-- 게임 목록은 다국어 스크립트가 파싱되는 동안 같이 받아 둔다(첫 화면이 빨리 찬다).
+       home.js 가 이 약속을 먼저 쓰고, 비면 직접 fetch 로 다시 시도한다. -->
+  <script>
+    window.__gamesJsonPromise = fetch("games.json").then(function (r) {
+      return r.ok ? r.json() : null;
+    }).catch(function () { return null; });
+  </script>
 
   <!--
     구글 애드센스 (승인 뒤에만 켠다 — 지금은 주석 상태)
@@ -379,7 +387,7 @@
   <a id="mobPlay" href="#games" data-i18n="mcta.play">▶ 바로 플레이</a>
 </div>
 
-<script src="assets/i18n/games.js"></script>
-<script src="assets/home.js"></script>
+<script defer src="assets/i18n/games.js"></script>
+<script defer src="assets/home.js"></script>
 </body>
 </html>
