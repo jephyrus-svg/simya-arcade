@@ -54,6 +54,35 @@
   <script src="assets/i18n/site.js"></script>
   <script src="assets/i18n/lang.js"></script>
 
+  <!--
+    구글 애드센스 (승인 뒤에만 켠다 — 지금은 주석 상태)
+    1) 아래 두 군데의 pub-0000000000000000 을 실제 퍼블리셔 ID 로 바꾼다.
+       - 이 스크립트 (adsbygoogle.js?client=ca-pub-...)
+       - 루트의 ads.txt 파일
+    2) 이 주석을 풀어 스크립트를 살리고, 광고를 넣을 자리에 아래 한 줄을 둔다.
+       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-..." data-ad-slot="..." data-ad-format="auto" data-full-width-responsive="true"></ins>
+       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    자세한 순서는 work/adsense-준비/진행-절차.md 참고.
+  -->
+  <!--
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000" crossorigin="anonymous"></script>
+  -->
+
+  <!--
+    구글 애널리틱스(GA4) — 측정 ID 를 발급받은 뒤에만 켠다 (지금은 주석 상태)
+    G-XXXXXXXXXX 두 곳을 실제 측정 ID 로 바꾸고 주석을 풀면 된다. 발급: https://analytics.google.com
+    play.html·안내 페이지에도 같은 조각을 넣어야 사이트 전체가 집계된다.
+  -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
+
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebSite","name":"심야오락실","alternateName":["All Night Arcade","올나잇아케이드","SIMYA ARCADE"],"url":"https://allnightarcade.com/","description":"심야오락실(All Night Arcade) — 설치 없이 브라우저에서 바로 하는 무료 HTML 게임 오락실. 90년대 오락실 감성의 네온 게임과 추억의 클래식 게임 34종을 한곳에 모았습니다.","inLanguage":"ko"}
   </script>
@@ -321,8 +350,11 @@
       <div>
         <h2 data-i18n="foot.h.site">사이트</h2>
         <ul>
-          <li><a href="#about" data-i18n="foot.about">오락실 소개</a></li>
-          <li><a href="#how" data-i18n="foot.how">이용 안내</a></li>
+          <li><a href="about/" data-i18n="foot.about">오락실 소개</a></li>
+          <li><a href="guide/" data-i18n="foot.how">이용 안내</a></li>
+          <li><a href="terms/" data-i18n="foot.terms">이용약관</a></li>
+          <li><a href="privacy/" data-i18n="foot.privacy">개인정보처리방침</a></li>
+          <li><a href="contact/" data-i18n="foot.contact">문의</a></li>
           <li><a href="#read" data-i18n="foot.read">읽을거리</a></li>
           <li><a href="#faq" data-i18n="foot.faq">자주 묻는 질문</a></li>
         </ul>
@@ -339,8 +371,7 @@
     <div class="f-bot">
       <span>© 2026 SIMYA ARCADE. ALL GAMES FREE TO PLAY.</span>
       <span>MADE FOR BROWSER · NO INSTALL · NO SIGN-UP</span>
-    </div>
-  </div>
+    </div>  </div>
 </footer>
 
 <div class="mobile-cta" id="mobileCta">

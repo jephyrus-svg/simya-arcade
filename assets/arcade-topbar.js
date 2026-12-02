@@ -10,6 +10,8 @@
  *
  * 동작
  *   - 오락실 버튼: 사이트 루트 index.html로 이동(play.html iframe 안이면 최상위 창에서 이동).
+ *   - 게임 소개 버튼: 페이지에 <section id="arcade-about"> 가 있을 때만 나타나고,
+ *     그 패널(#arcade-about.is-open)을 열고 닫는다. 글은 HTML에 정적으로 들어 있다.
  *   - 전체화면 버튼: Fullscreen API 토글. 지원하지 않는 브라우저에서는 버튼을 숨긴다.
  *   - 게임 조작(탭/키)과 겹치지 않도록 이벤트를 전파 차단하고, 클릭 뒤 포커스를 해제한다.
  */
@@ -76,7 +78,8 @@
     + '#satb>a:focus-visible,#satb>button:focus-visible{outline:2px solid rgba(64,232,255,.9)!important;outline-offset:1px;}'
     + '#satb .i{font-size:12px;line-height:1;display:inline-block!important;}'
     + '#satb>#satb-fs{padding:0 7px!important;min-width:27px!important;}'
-    + '#satb>#satb-fs[hidden]{display:none!important;}';
+    + '#satb>#satb-fs[hidden]{display:none!important;}'
+    + '#satb>#satb-about[hidden]{display:none!important;}';
 
 
   function fsNow() {
@@ -161,6 +164,45 @@
     home.addEventListener('click', function () { home.blur(); });
 
     bar.appendChild(home);
+
+    /* 게임 소개 패널이 있는 페이지에서만 세 번째 버튼을 붙인다 */
+    var aboutPanel = document.getElementById('arcade-about');
+    var about = document.createElement('button');
+    about.id = 'satb-about';
+    about.type = 'button';
+    about.hidden = !aboutPanel;
+    var ia = document.createElement('span');
+    ia.className = 'i';
+    ia.textContent = '\u2139'; // ℹ
+    var ta = document.createElement('span');
+    ta.textContent = '게임 소개';
+    about.appendChild(ia);
+    about.appendChild(ta);
+
+    function syncAbout() {
+      var on = !!(aboutPanel && aboutPanel.classList.contains('is-open'));
+      ta.textContent = on ? '닫기' : '게임 소개';
+      about.title = on ? '게임 소개 닫기' : '이 게임의 소개·조작법·팁 보기';
+      about.setAttribute('aria-label', about.title);
+      about.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+
+    about.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!aboutPanel) return;
+      if (window.SimyaAbout && window.SimyaAbout.open) window.SimyaAbout.open();
+      else {
+        var on = !aboutPanel.classList.contains('is-open');
+        aboutPanel.classList.toggle('is-open', on);
+        aboutPanel.setAttribute('aria-hidden', on ? 'false' : 'true');
+      }
+      syncAbout();
+      about.blur();
+    });
+    document.addEventListener('simya:about', syncAbout, false);
+    syncAbout();
+
+    bar.appendChild(about);
     bar.appendChild(fs);
     document.body.appendChild(bar);
 

@@ -230,4 +230,29 @@
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://allnightarcade.com/guide/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://allnightarcade.com/about/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://allnightarcade.com/contact/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://allnightarcade.com/privacy/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://allnightarcade.com/terms/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.3</priority>
+  </url>
 </urlset>
