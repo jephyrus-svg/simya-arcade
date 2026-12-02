@@ -389,6 +389,8 @@
     </div>
   </div>
 </section>
+<!-- 인게임 광고판 로더 (없거나 실패해도 게임은 그대로 동작) -->
+<script src="../../assets/ads/ads.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -3166,6 +3168,56 @@ function updateEnts(dt) {
 }
 
 /* ---------------- 렌더 ---------------- */
+/* ---------------- 인게임 광고 슬롯: 도로변 빌보드 (slot: race.roadside) --------------
+   도로 밖에 세운 광고판. 광고가 없으면 게임 팔레트의 네온 간판을 그린다.
+   판정·점수·충돌에 아무 값도 넣지 않는 배경 장식이다. */
+const AD_ROAD_SLOT = 'race.roadside';
+const AD_BOARD_STEP = 64;      // z 간격
+const AD_BOARD_W = 6.2;        // 월드 폭
+const AD_BOARD_ASPECT = 0.25;  // 4:1
+const AD_BOARD_BASE_H = 2.35;  // 지면에서 판 아래까지 높이
+
+function drawRoadAds() {
+  if (!window.AdBoard) return;
+  const p = PAL;
+  const zA = camZ + 9, zB = camZ + VIEW_FAR;
+  const k0 = Math.floor((zA - 11) / AD_BOARD_STEP) + 1;
+  const k1 = Math.ceil(zB / AD_BOARD_STEP);
+  for (let k = k0; k <= k1; k++) {
+    const z = k * AD_BOARD_STEP + 11;
+    if (z < zA || z > zB) continue;
+    const side = (k % 2 === 0) ? -1 : 1;
+    const x = side * (ROAD_HALF + 3.3 + ((k * 7) % 5) * 0.45);
+    const pb = project(z, x, AD_BOARD_BASE_H);
+    if (!pb) continue;
+    const bw = AD_BOARD_W * pb.s;
+    if (bw < 26) continue;                       // 'AD' 표기를 넣을 수 없는 크기면 그리지 않는다
+    const bh = bw * AD_BOARD_ASPECT;
+    const bx = pb.x - bw / 2, by = pb.y - bh;
+    if (bx > W + 20 || bx + bw < -20) continue;
+    const al = clamp(1 - (z - camZ) / (VIEW_FAR * 1.04), 0, 1);
+    if (al < 0.08) continue;
+    const ad = window.AdBoard.pick(AD_ROAD_SLOT, { variant: k });
+    if (!ad) continue;                           // 광고 없음 → 아무것도 그리지 않는다(원본 배경 그대로)
+    ctx.save();
+    ctx.globalAlpha = al * 0.95;
+    const drew = window.AdBoard.draw(ctx, ad, bx, by, bw, bh, { alpha: 1, frame: rgb(p.edge, 0.55) });
+    ctx.restore();
+    if (!drew) continue;                         // 이미지 로드 실패 → 판도 세우지 않는다
+    // 기둥
+    const pg = project(z, x, 0);
+    if (pg) {
+      ctx.save();
+      ctx.globalAlpha = al;
+      const pw = Math.max(1.2, bw * 0.028);
+      ctx.fillStyle = rgb(p.prop, 0.9);
+      ctx.fillRect(bx + bw * 0.2 - pw / 2, by + bh - 1, pw, Math.max(1, pg.y - (by + bh) + 1));
+      ctx.fillRect(bx + bw * 0.8 - pw / 2, by + bh - 1, pw, Math.max(1, pg.y - (by + bh) + 1));
+      ctx.restore();
+    }
+  }
+}
+
 function render() {
   buildPal();
   camZ = G.playerZ - CAM_D;
@@ -3180,6 +3232,7 @@ function render() {
   drawGround(G.t);
   drawRoad(G.t);
   drawProps(G.t);
+  drawRoadAds();
   drawEntities(G.t);
   if (G.phase !== 'title') drawChaser(G.t);
   drawPlayer(G.t);
@@ -3334,6 +3387,22 @@ function boot() {
   for (let i = 0; i < 6; i++) spawnRow(G.nextZ + i * 40);
   G.nextZ = G.playerZ + 40 + 6 * 40;
   rafId = requestAnimationFrame(frame);
+  // 인게임 광고판: 타이틀 화면 하단 띠 (없으면 아무것도 붙이지 않는다)
+  if (window.AdBoard) {
+    window.AdBoard.init({ genres: ['액션'], slots: [AD_ROAD_SLOT, 'title.strip'] })
+      .then(function (ok) { if (ok) mountTitleAd(); });
+  }
+}
+
+function mountTitleAd() {
+  if (!window.AdBoard || !window.AdBoard.mountStrip) return;
+  const wrap = document.querySelector('#scr-title .wrap');
+  if (!wrap) return;
+  const old = wrap.querySelector('.adboard-strip');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  window.AdBoard.mountStrip(wrap, 'title.strip', {
+    maxWidth: 400, margin: '10px auto 0', border: 'rgba(37,231,255,.35)'
+  });
 }
 
 /* ---------------- 테스트/디버그 API ---------------- */
@@ -3404,6 +3473,7 @@ window.NEONRUN = {
 };
 
 boot();
+window.__ads = function () { return window.AdBoard ? window.AdBoard.info() : null; };
 </script>
 <script src="../../assets/arcade-topbar.js" data-y="8"></script>
     <!-- adsense-prep:about:begin -->

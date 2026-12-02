@@ -78,6 +78,8 @@
   <!-- adsense-prep:head:end -->
 </head>
 <body>
+<!-- 인게임 광고판 로더 (없거나 실패해도 게임은 그대로 동작) -->
+<script src="../../assets/ads/ads.js"></script>
 <canvas id="cv"></canvas>
 <div id="topbar">
   <a id="homelnk" href="../../index.html" title="심야오락실로 돌아가기"><span class="ico">⌂</span><span>오락실</span></a>
@@ -1109,6 +1111,28 @@ const RANK_COLOR = { 'S+': '#ffd76a', 'S': '#3df0ff', 'A': '#ff3d8e', 'B': '#a78
 /* =========================================================
    11. 타이틀 화면
    ========================================================= */
+/* =========================================================
+   11b. 인게임 광고 슬롯 — 필드 양옆 스폰서 판 (slot: action.street)
+   리듬 필드·노트·판정선과 절대 겹치지 않는 바깥 여백에만 그린다.
+   화면이 좁아 여백이 없으면 그리지 않는다(폰 세로).
+   ========================================================= */
+function drawSideAds(alpha) {
+  if (!window.AdBoard || !window.AdBoard.pick) return;
+  if (L.fieldX < 190) return;                 // 필드와 판 사이 여백 확보
+  const bw = Math.min(262, L.fieldX - 58);
+  const bh = bw * 0.25;
+  const y = L.top + Math.max(26, H * 0.055);
+  for (let i = 0; i < 2; i++) {
+    const x = i === 0 ? (L.fieldX / 2 - bw / 2) : (W - L.fieldX / 2 - bw / 2);
+    const ad = window.AdBoard.pick('action.street', { variant: i });
+    if (!ad) continue;                     // 광고 없음 → 아무것도 그리지 않는다(원본 배경 그대로)
+    g.save();
+    g.globalAlpha = alpha == null ? 0.78 : alpha;
+    const drew = window.AdBoard.draw(g, ad, x, y, bw, bh, { alpha: 1, frame: 'rgba(150,120,255,0.32)' });
+    g.restore();
+  }
+}
+
 function drawTitle(t) {
   drawBg(t, 0.5);
   const spec = spectrum(28);
@@ -1829,6 +1853,7 @@ function drawPlay(now) {
   const tt = now - play.startAt;
   const energy = play.feverActive ? 1 : clamp(play.combo / 60, 0, 0.7);
   drawBg(now, energy);
+  drawSideAds(0.78);
 
   g.save();
   if (play.shake > 0) {
@@ -2611,6 +2636,7 @@ function frame(ts) {
   g.restore();
 
   fpsTick(dt);
+  syncAdOverlay();
 }
 
 /* fps 계측 */
@@ -2786,6 +2812,28 @@ window.addEventListener('touchmove', function (e) { if (e.target === cv) e.preve
 initStars();
 resize();
 requestAnimationFrame(frame);
+
+/* ---------------- 인게임 광고판: 타이틀 화면 띠 ---------------- */
+let AD_TITLE = null;
+function mountTitleAd() {
+  if (AD_TITLE || !window.AdBoard || !window.AdBoard.mountOverlay) return;
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:4;';
+  document.body.appendChild(host);
+  AD_TITLE = window.AdBoard.mountOverlay(host, 'title.strip', {
+    maxWidth: 340, bottom: '16px', border: 'rgba(61,240,255,0.32)'
+  });
+  if (AD_TITLE) syncAdOverlay();
+}
+function syncAdOverlay() {
+  if (!AD_TITLE) return;
+  if (state === 'title') AD_TITLE.show(); else AD_TITLE.hide();
+}
+if (window.AdBoard) {
+  window.AdBoard.init({ genres: ['리듬', '액션'], slots: ['action.street', 'title.strip'] })
+    .then(function (ok) { if (ok) mountTitleAd(); });
+}
+window.__ads = function () { return window.AdBoard ? window.AdBoard.info() : null; };
 
 /* =========================================================
    22. 검증용 훅 (UI에는 노출되지 않음)

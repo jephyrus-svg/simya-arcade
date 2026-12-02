@@ -209,6 +209,8 @@
   </div>
 </div>
 
+<!-- 인게임 광고판 로더 (없거나 실패해도 게임은 그대로 동작) -->
+<script src="../../assets/ads/ads.js"></script>
 <script>
 (function () {
   'use strict';
@@ -546,7 +548,110 @@
   initStars();
   initClouds();
 
+  /* =========================================================
+     4b. 인게임 광고 슬롯 — 하늘의 광고 비행선 (slot: shoot.sky)
+     광고가 있으면 배너에 크리에이티브를, 없으면 게임 기본 배너를 그린다.
+     비행선은 배경 레이어(적·탄·플레이어보다 뒤)라 조작을 가로채지 않는다.
+     ========================================================= */
+  var adShip = { x: W * 0.5, y: -160, v: 22, w: 216, banW: 0.86, banAspect: 0.25 };
+  var adShipAd = null, adShipWait = 0;
+
+  function resetAdShip() {
+    adShip.y = -220;
+    adShip.x = rnd(70, W - 70);
+  }
+  resetAdShip();
+  adShip.y = rnd(-H * 0.5, H * 0.1);
+
+  function refreshAdShip(dt) {
+    adShipWait -= dt;
+    if (adShipWait > 0) return;
+    adShipWait = adShipAd ? 18 : 1;
+    adShipAd = (window.AdBoard && window.AdBoard.pick) ? window.AdBoard.pick('shoot.sky') : null;
+  }
+
+  function drawAdShipBannerFallback(x, y, w, h) {
+    // 광고가 없을 때의 기본 배너 — 게임 그래픽(네온 하늘)에 맞춘 판
+    ctx.fillStyle = 'rgba(9,14,32,0.94)';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(125,211,252,0.55)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = '#7dd3fc';
+    for (var yy = y + 3; yy < y + h - 2; yy += 4) ctx.fillRect(x + 1, yy, w - 2, 1);
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = '#dbeafe';
+    ctx.font = '700 ' + Math.round(h * 0.34) + 'px ui-monospace,Menlo,Consolas,monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SKY STRIKE', x + w / 2, y + h / 2 + 0.5);
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillRect(x + w * 0.12, y + h - 5, w * 0.76, 1);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawAdShip() {
+    if (adShip.y < -240 || adShip.y > H + 220) return;
+    var w = adShip.w, h = w * 0.25;
+    var x = adShip.x, y = adShip.y;
+    var bodyW = w * 0.94, bodyH = bodyW * 0.42;
+    ctx.save();
+    ctx.globalAlpha = 0.9;    // 진행 화면 광고는 배경 톤(설계서 5장)
+    // 몸통
+    var g = ctx.createLinearGradient(0, y - bodyH * 0.5, 0, y + bodyH * 0.5);
+    g.addColorStop(0, '#2b3150');
+    g.addColorStop(0.45, '#5a628a');
+    g.addColorStop(1, '#171a2b');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(x, y, bodyW / 2, bodyH / 2, 0, 0, TAU);
+    ctx.fill();
+    // 꼬리 날개
+    ctx.fillStyle = '#3b4266';
+    ctx.beginPath();
+    ctx.moveTo(x - bodyW * 0.44, y - bodyH * 0.10);
+    ctx.lineTo(x - bodyW * 0.56, y - bodyH * 0.62);
+    ctx.lineTo(x - bodyW * 0.34, y - bodyH * 0.30);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - bodyW * 0.44, y + bodyH * 0.10);
+    ctx.lineTo(x - bodyW * 0.56, y + bodyH * 0.62);
+    ctx.lineTo(x - bodyW * 0.34, y + bodyH * 0.30);
+    ctx.closePath(); ctx.fill();
+    // 조종석
+    ctx.fillStyle = 'rgba(148,163,184,0.55)';
+    ctx.fillRect(x + bodyW * 0.05, y + bodyH * 0.30, bodyW * 0.16, bodyH * 0.12);
+    // 매달린 배너 (광고 슬롯)
+    var banW = w * adShip.banW, banH = banW * adShip.banAspect;
+    var banX = x - banW / 2, banY = y + bodyH * 0.42;
+    ctx.strokeStyle = 'rgba(190,210,240,0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(banX + banW * 0.18, y + bodyH * 0.42);
+    ctx.lineTo(banX + banW * 0.18, banY);
+    ctx.moveTo(banX + banW * 0.82, y + bodyH * 0.42);
+    ctx.lineTo(banX + banW * 0.82, banY);
+    ctx.stroke();
+    var drew = false;
+    if (adShipAd && window.AdBoard) {
+      drew = window.AdBoard.draw(ctx, adShipAd, banX, banY, banW, banH, {
+        alpha: 0.95, frame: 'rgba(125,211,252,0.45)'
+      });
+    }
+    if (!drew) drawAdShipBannerFallback(banX, banY, banW, banH);
+    ctx.restore();
+  }
+
   function updateBackdrop(dt) {
+    adShip.y += adShip.v * dt;
+    if (adShip.y > H + 210) {
+      resetAdShip();
+      adShipAd = null;
+      adShipWait = 0;
+    }
+    refreshAdShip(dt);
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
       s.y += s.v * dt;
@@ -1569,6 +1674,15 @@
       '<button class="btn-start" data-act="start">START ▶</button>' +
       '<div class="best">HI-SCORE <b>' + pad6(hi) + '</b></div>'
     );
+    mountTitleAd();
+  }
+
+  /* 인게임 광고 슬롯: 타이틀·결과 화면 하단 띠 (slot: title.strip, 클릭 가능) */
+  function mountTitleAd() {
+    if (!window.AdBoard || !window.AdBoard.mountStrip || !overlayEl) return;
+    window.AdBoard.mountStrip(overlayEl, 'title.strip', {
+      maxWidth: 340, margin: '10px auto 0', border: 'rgba(125,211,252,0.35)'
+    });
   }
 
   function showPause() {
@@ -1602,6 +1716,7 @@
       '<button class="btn-start" data-act="restart">다시 도전 ▶</button>' +
       '<div class="best">ENTER 재시작</div>'
     );
+    mountTitleAd();
   }
 
   function showVictory() {
@@ -1614,6 +1729,7 @@
       '<button class="btn-start" data-act="restart">다시 도전 ▶</button>' +
       '<div class="best">ENTER 재시작</div>'
     );
+    mountTitleAd();
   }
 
   /* =========================================================
@@ -1840,6 +1956,8 @@
       ctx.drawImage(CLOUD, c.x, c.y, 340 * c.s, 180 * c.s);
     }
     ctx.globalAlpha = 1;
+    // 인게임 광고 슬롯: 하늘의 광고 비행선 (배경 레이어)
+    drawAdShip();
   }
 
   function drawPlayerBullets() {
@@ -2846,12 +2964,21 @@
     api.jumpBoss = function () { if (!bossSpawned) { stageT = STAGES[stage].bossAt; } return api.state(); };
     api.setStage = function (i) { stage = clamp(i - 1, 0, STAGES.length - 1); startStage(stage); return api.state(); };
     api.skipIntro = function () { if (mode === 'intro') { mode = 'playing'; banner = null; stageT = 0; } return api.state(); };
+    // 점검용: 광고 비행선 위치를 지정해 스크린샷을 잡는다
+    api.adShip = function (y, x) {
+      if (y != null) adShip.y = y;
+      if (x != null) adShip.x = x;
+      refreshAdShip(999);
+      return { x: Math.round(adShip.x), y: Math.round(adShip.y), ad: adShipAd ? adShipAd.id : null };
+    };
     api.click = function (act) {
       if (act === 'start') startGame();
       return api.state();
     };
   }
   window.__sky = api;
+  // 점검용: 광고 로더 상태를 밖에서 확인한다
+  window.__ads = function () { return window.AdBoard ? window.AdBoard.info() : null; };
 
   /* =========================================================
      20. 부트
@@ -2866,6 +2993,10 @@
     updateHud();
     mode = 'title';
     showTitle();
+    if (window.AdBoard) {
+      window.AdBoard.init({ genres: ['슈팅'], slots: ['shoot.sky', 'title.strip'] })
+        .then(function (ok) { if (ok && mode === 'title') { mountTitleAd(); } });
+    }
     if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
       touchUi.classList.add('show');
     }

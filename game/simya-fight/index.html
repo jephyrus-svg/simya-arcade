@@ -423,6 +423,8 @@ canvas{display:block;}
 </head>
 <body>
 <!-- ---- 02-body.html ---- -->
+<!-- 인게임 광고판 로더 (없거나 실패해도 게임은 그대로 동작) -->
+<script src="../../assets/ads/ads.js"></script>
 <div id="app">
   <div id="frame">
     <canvas id="scene" width="480" height="270"></canvas>
@@ -3172,6 +3174,41 @@ function drawStage(ctx, st, camX, t){
   if (S==='temple') stageTemple(ctx, camX, t, st);
   else if (S==='iron') stageIron(ctx, camX, t, st);
   else stageHarbor(ctx, camX, t, st);
+  drawArenaAds(ctx, st, camX, t);
+}
+
+/* ---------------- 인게임 광고 슬롯: 경기장 상단 스폰서 스크린 (slot: action.street) ----------------
+   무대 배경 레이어. 파이터·투사체·히트박스와 무관한 장식이고, 머리 위 빈 공간에만 매단다.
+   광고가 없으면 게임 기본 네온 판을 그린다. */
+const AD_ARENA_SLOT = 'action.street';
+const AD_ARENA_Y = 82, AD_ARENA_W = 118, AD_ARENA_H = 29.5, AD_ARENA_GAP = 300;
+function drawArenaAds(ctx, st, camX, t) {
+  if (!window.AdBoard || !window.AdBoard.pick) return;
+  // 카메라를 천천히 따라가는(시차 0.3) 매달린 스크린 줄. 화면 밖은 그리지 않는다.
+  let x0 = -camX * 0.30 % AD_ARENA_GAP;
+  if (x0 > 0) x0 -= AD_ARENA_GAP;
+  for (let i = 0, x = x0; x < W + AD_ARENA_W; x += AD_ARENA_GAP, i++) {
+    if (x + AD_ARENA_W < 0) continue;
+    const ad = window.AdBoard.pick(AD_ARENA_SLOT, { variant: i });
+    if (!ad) continue;                     // 광고 없음 → 아무것도 그리지 않는다(원본 배경 그대로)
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.imageSmoothingEnabled = true;      // 글자가 읽히도록 광고 사각형만 보간
+    const drew = window.AdBoard.draw(ctx, ad, x, AD_ARENA_Y, AD_ARENA_W, AD_ARENA_H, { alpha: 1, frame: 'rgba(214,180,110,0.32)' });
+    ctx.restore();
+    if (!drew) continue;                   // 이미지 로드 실패 → 판도 매달지 않는다
+    // 매단 줄
+    ctx.strokeStyle = 'rgba(58,44,40,0.9)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x + AD_ARENA_W * 0.24, 0); ctx.lineTo(x + AD_ARENA_W * 0.24, AD_ARENA_Y);
+    ctx.moveTo(x + AD_ARENA_W * 0.76, 0); ctx.lineTo(x + AD_ARENA_W * 0.76, AD_ARENA_Y);
+    ctx.stroke();
+    // 프레임(이미지 바깥 테두리)
+    ctx.strokeStyle = 'rgba(10,8,14,0.95)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - 1, AD_ARENA_Y - 1, AD_ARENA_W + 2, AD_ARENA_H + 2);
+  }
 }
 
 /* ===== 부두의 새벽 ===== */
@@ -4888,6 +4925,23 @@ const App = {
 };
 
 window.addEventListener('load', ()=>App.boot());
+
+/* ---------------- 인게임 광고판 부트 ---------------- */
+function mountTitleAd(){
+  if (!window.AdBoard || !window.AdBoard.mountStrip) return;
+  const wrap = document.querySelector('#scr-title .wrap');
+  if (!wrap) return;
+  const old = wrap.querySelector('.adboard-strip');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  window.AdBoard.mountStrip(wrap, 'title.strip', {
+    maxWidth: 380, margin: '10px auto 0', border: 'rgba(214,180,110,.35)'
+  });
+}
+if (window.AdBoard) {
+  window.AdBoard.init({ genres: ['격투', '액션'], slots: ['action.street', 'title.strip'] })
+    .then(function(ok){ if (ok) mountTitleAd(); });
+}
+window.__ads = function(){ return window.AdBoard ? window.AdBoard.info() : null; };
 document.addEventListener('visibilitychange', ()=>{
   if (document.hidden && App.screen==='fight') App.togglePause(true);
 });

@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "site": "심야오락실",
+  "updated": "2026-12-02",
+  "note": "인게임 광고판 데이터. 광고주가 생기면 이 파일만 고친다. 게임 코드는 건드리지 않는다. image 경로는 이 JSON 파일이 있는 폴더(assets/ads/) 기준. 2026-12-02 현재 「90초 과학」 테스트 배너 1건만 enabled:true — 나머지는 꺼 둔 상태로 바로 켤 수 있게 보관.",
+  "defaults": {
+    "rotationSec": 18,
+    "showAdTag": true,
+    "clickNewTab": true,
+    "minSlotW": 46,
+    "minSlotH": 14
+  },
+  "slots": {
+    "shoot.sky": {
+      "genre": "슈팅",
+      "placement": "종스크롤 슈팅의 하늘 배경 — 비행선·비행선 배너·구름판",
+      "aspect": 4.0,
+      "maxW": 240,
+      "clickable": false,
+      "layer": "backdrop",
+      "note": "적·탄보다 뒤 레이어. 천천히 흘러가며 화면 위쪽 55%를 벗어나지 않는다."
+    },
+    "shoot.roadside": {
+      "genre": "슈팅",
+      "placement": "횡스크롤 슈팅의 지면 — 도로변 빌보드",
+      "aspect": 4.0,
+      "maxW": 200,
+      "clickable": false,
+      "layer": "backdrop",
+      "note": "지면 스크롤과 같은 속도로 흐른다."
+    },
+    "race.roadside": {
+      "genre": "레이싱",
+      "placement": "레이싱·러닝 트랙 바깥 — 도로변 빌보드(원근 투영)",
+      "aspect": 4.0,
+      "maxW": 520,
+      "clickable": false,
+      "layer": "world",
+      "note": "세그먼트/원근 좌표로 그려 거리에 따라 작아지고 안개에 잠긴다."
+    },
+    "action.street": {
+      "genre": "액션",
+      "placement": "액션·격투 게임의 배경 — 마을 간판·벽면 포스터·경기장 스폰서 판",
+      "aspect": 4.0,
+      "maxW": 220,
+      "clickable": false,
+      "layer": "backdrop",
+      "note": "플레이어가 지나가는 배경 오브젝트. 적·플레이어·히트박스와 겹치지 않는 높이에만."
+    },
+    "rpg.town": {
+      "genre": "RPG",
+      "placement": "RPG 마을 — 건물 간판·게시판",
+      "aspect": 4.0,
+      "maxW": 200,
+      "clickable": true,
+      "layer": "world",
+      "note": "마을 화면에서만 클릭 허용(전투·이동 중에는 입력을 가로채지 않는다)."
+    },
+    "map.billboard": {
+      "genre": "전략",
+      "placement": "전략 게임 맵 바닥의 빌보드",
+      "aspect": 4.0,
+      "maxW": 200,
+      "clickable": false,
+      "layer": "world",
+      "note": "맵을 가리지 않게 납작하게 깔고, 이동 경로 위에는 두지 않는다."
+    },
+    "puzzle.strip": {
+      "genre": "퍼즐",
+      "placement": "퍼즐·캐주얼 타이틀·클리어 화면 하단 띠",
+      "aspect": 4.0,
+      "maxW": 420,
+      "clickable": true,
+      "layer": "ui",
+      "note": "DOM 띠. 게임 조작이 없는 화면에만 붙인다."
+    },
+    "title.strip": {
+      "genre": "all",
+      "placement": "모든 장르 공통 — 타이틀·일시정지·결과 화면 하단 띠",
+      "aspect": 4.0,
+      "maxW": 420,
+      "clickable": true,
+      "layer": "ui",
+      "note": "가장 안전한 클릭 지면. 진행 중 화면에는 붙이지 않는다. 캔버스 게임은 AdBoard.mountOverlay()로 캔버스 위에 겹쳐 붙인다."
+    }
+  },
+  "ads": [
+    {
+      "id": "headam-90sec",
+      "title": "90초 과학",
+      "advertiser": "자체",
+      "image": "creative/01_90sec-science_512x128.png",
+      "w": 512,
+      "h": 128,
+      "link": "https://www.youtube.com/@headamscience",
+      "alt": "90초 과학 — 하루 90초, 잠들기 전 과학 한 스푼 (@headamscience)",
+      "start": "2026-12-02",
+      "end": "2027-06-30",
+      "genres": [
+        "all"
+      ],
+      "slots": [
+        "shoot.sky",
+        "race.roadside",
+        "action.street",
+        "title.strip"
+      ],
+      "weight": 3,
+      "enabled": true
+    },
+    {
+      "id": "simya-arcade",
+      "title": "심야오락실",
+      "advertiser": "자체",
+      "image": "creative/02_simya-arcade_512x128.png",
+      "w": 512,
+      "h": 128,
+      "link": "https://allnightarcade.com/",
+      "alt": "심야오락실 — 34 GAMES · FREE PLAY",
+      "start": "",
+      "end": "",
+      "genres": [
+        "all"
+      ],
+      "slots": [
+        "shoot.sky",
+        "race.roadside",
+        "action.street",
+        "title.strip"
+      ],
+      "weight": 2,
+      "enabled": false
+    },
+    {
+      "id": "simya-support",
+      "title": "후원 안내",
+      "advertiser": "자체",
+      "image": "creative/03_support_512x128.png",
+      "w": 512,
+      "h": 128,
+      "link": "https://allnightarcade.com/contact/",
+      "alt": "후원 안내 — 커피 한 잔으로 새 게임 한 판",
+      "start": "",
+      "end": "",
+      "genres": [
+        "all"
+      ],
+      "slots": [
+        "shoot.sky",
+        "race.roadside",
+        "action.street",
+        "title.strip"
+      ],
+      "weight": 1,
+      "enabled": false
+    },
+    {
+      "id": "house-ad-here",
+      "title": "광고 자리 안내",
+      "advertiser": "하우스",
+      "image": "creative/04_ad-here_512x128.png",
+      "w": 512,
+      "h": 128,
+      "link": "",
+      "alt": "광고 자리 — 이 자리에 당신의 간판을, 광고 문의",
+      "start": "",
+      "end": "",
+      "genres": [
+        "all"
+      ],
+      "slots": [
+        "shoot.roadside",
+        "action.street",
+        "rpg.town",
+        "title.strip"
+      ],
+      "weight": 1,
+      "enabled": false
+    }
+  ]
+}

@@ -398,6 +398,8 @@
   <!-- adsense-prep:head:end -->
 </head>
 <body>
+<!-- 인게임 광고판 로더 (없거나 실패해도 게임은 그대로 동작) -->
+<script src="../../assets/ads/ads.js"></script>
 <script src="../../assets/i18n/game-i18n.js"></script>
 <script>window.T=function(k,fb,v){return window.I18N?I18N.tOr(k,fb,v):(fb==null?k:fb)};if(window.I18N){I18N.load(['_common','neonhorizon']);}</script>
 <canvas id="cv" aria-label="네온 호라이즌 3D 게임 화면"></canvas>
@@ -1661,14 +1663,30 @@ function drawRoad(t) {
 /* ---------------- sprites ---------------- */
 const SPR_W = {
   lamp: 470, palm: 1000, building: 2400, arch: 3500, sign: 900,
-  spire: 1500, crystal: 1000, ring: 4800, pylon: 700, star: 500, tunnelring: 3600, rock: 1100
+  spire: 1500, crystal: 1000, ring: 4800, pylon: 700, star: 500, tunnelring: 3600, rock: 1100,
+  adboard: 2600
 };
 const SPR_H = {
   lamp: 1.85, palm: 2.05, building: 0.95, arch: 0.46, sign: 0.62,
-  spire: 2.2, crystal: 1.1, ring: 0.5, pylon: 1.5, star: 1.0, tunnelring: 0.55, rock: 0.7
+  spire: 2.2, crystal: 1.1, ring: 0.5, pylon: 1.5, star: 1.0, tunnelring: 0.55, rock: 0.7,
+  adboard: 0.34
 };
 
-function drawProp(type, cx, baseY, w, h, v, fog, t) {
+/* ---------------- 인게임 광고 슬롯: 도로변 빌보드 (slot: race.roadside) --------------
+   광고는 세그먼트 스프라이트마다 한 번만 골라 sp 에 캐시한다. 좌우 판이 서로 다른
+   광고를 달 수 있게 variant 를 쓴다. 로더가 없거나 광고가 없으면 기본 간판을 그린다. */
+const AD_SLOT_ROAD = 'race.roadside';
+function adForBoard(sp) {
+  if (!window.AdBoard || !window.AdBoard.pick) return null;
+  if (sp._ad) return sp._ad;
+  const t = (window.performance && performance.now) ? performance.now() : Date.now();
+  if (sp._adT && t - sp._adT < 1500) return null;   // 이미지 로딩 전에는 잠시 기본 판
+  sp._adT = t;
+  sp._ad = window.AdBoard.pick(AD_SLOT_ROAD, { variant: sp.av || 0 }) || null;
+  return sp._ad;
+}
+
+function drawProp(type, cx, baseY, w, h, v, fog, t, sp) {
   const a = 1;
   switch (type) {
     case 'lamp': {
@@ -1737,6 +1755,51 @@ function drawProp(type, cx, baseY, w, h, v, fog, t) {
           }
         }
       }
+      break;
+    }
+    case 'adboard': {
+      // 도로변 광고판: 4:1 크리에이티브를 얹고, 없으면 기본 간판을 그린다
+      const boardW = w * 0.94 * (W / H < 0.85 ? 1.2 : 1);   // 세로 화면에서는 조금 크게
+      const boardH = boardW * 0.25;
+      const postH = Math.max(2, h * 0.46);
+      const bx = cx - boardW / 2;
+      const by = baseY - postH - boardH;
+      // 기둥
+      const postW = Math.max(1.5, boardW * 0.035);
+      ctx.fillStyle = 'rgba(22,20,40,0.95)';
+      ctx.fillRect(cx - boardW * 0.26 - postW / 2, by + boardH - 1, postW, postH + 1);
+      ctx.fillRect(cx + boardW * 0.26 - postW / 2, by + boardH - 1, postW, postH + 1);
+      ctx.fillStyle = hexA(TH.edge, 0.35);
+      ctx.fillRect(cx - boardW * 0.26 - postW / 2, by + boardH, Math.max(1, postW * 0.35), postH);
+      ctx.fillRect(cx + boardW * 0.26 - postW / 2, by + boardH, Math.max(1, postW * 0.35), postH);
+      // 기단
+      ctx.fillStyle = 'rgba(18,16,32,0.95)';
+      ctx.fillRect(cx - boardW * 0.34, baseY - Math.max(1, boardH * 0.06), boardW * 0.68, Math.max(1, boardH * 0.06));
+      let adDrawn = false;
+      const ad = sp ? adForBoard(sp) : null;
+      if (ad && window.AdBoard) {
+        // 먼 거리 안개에서도 글자가 읽히게 18%만 보정한다
+        adDrawn = window.AdBoard.draw(ctx, ad, bx, by, boardW, boardH, {
+          alpha: 1.18, frame: hexA(TH.edge, 0.8)
+        });
+      }
+      if (!adDrawn) {
+        // 광고 없음 → 게임 기본 간판
+        ctx.fillStyle = 'rgba(10,8,22,0.94)';
+        ctx.fillRect(bx, by, boardW, boardH);
+        ctx.strokeStyle = hexA(TH.edge2, 0.85);
+        ctx.lineWidth = Math.max(1, boardW * 0.012);
+        ctx.strokeRect(bx, by, boardW, boardH);
+        ctx.fillStyle = hexA(TH.edge, 0.7);
+        for (let i = 0; i < 3; i++) {
+          ctx.fillRect(bx + boardW * (0.12 + i * 0.26), by + boardH * 0.32, boardW * 0.18, boardH * 0.32);
+        }
+        ctx.fillStyle = hexA(TH.arch, 0.45);
+        ctx.fillRect(bx + boardW * 0.08, by + boardH * 0.74, boardW * 0.84, Math.max(1, boardH * 0.08));
+      }
+      // 광고판 아래 네온 라인(조명)
+      ctx.fillStyle = hexA(TH.edge, 0.22);
+      ctx.fillRect(bx - boardW * 0.02, by + boardH, boardW * 1.04, Math.max(1, boardH * 0.035));
       break;
     }
     case 'sign': {
@@ -1903,7 +1966,10 @@ function drawSprites(t) {
         const w = SPR_W[sp.type] * sc * (W / 2);
         if (w < 0.7) continue;
         const h = w * SPR_H[sp.type];
-        const cx = p.x + sp.off * p.w;
+        // 세로 화면(폰)에서는 도로변 광고판을 도로 쪽으로 당겨 프레임 안에 들어오게 한다
+        const narrow = W / H < 0.85;
+        const offUse = (sp.type === 'adboard' && narrow) ? sp.off * 0.84 : sp.off;
+        const cx = p.x + offUse * p.w;
         const baseY = p.y;
         if (cx + w < -W * 0.4 || cx - w > W * 1.4) continue;
         let nearFade = 1;
@@ -1916,7 +1982,7 @@ function drawSprites(t) {
         ctx.save();
         ctx.globalAlpha = fade;
         if (clipY < H) { ctx.beginPath(); ctx.rect(-W, -H, W * 3, clipY + H); ctx.clip(); }
-        drawProp(sp.type, cx, baseY, w, h, sp.v, seg.fog, t);
+        drawProp(sp.type, cx, baseY, w, h, sp.v, seg.fog, t, sp);
         ctx.restore();
       }
     }
@@ -2686,6 +2752,11 @@ function decorTrack(course) {
           seg.sprites.push({ type, off: off2, v: srnd() });
         }
       }
+    }
+    // 도로변 광고판 (인게임 광고 슬롯). 광고가 없으면 기본 간판으로 그려진다.
+    if (i % 112 === 37) {
+      const side = srnd() > 0.5 ? 1 : -1;
+      seg.sprites.push({ type: 'adboard', off: side * (1.28 + srnd() * 0.16), v: srnd(), av: Math.floor(i / 112) });
     }
     // neon arch gates at regular intervals
     if (i % 96 === 20) {
@@ -3750,7 +3821,24 @@ showScreen('title');
 updateTitleBest();
 requestAnimationFrame(frame);
 
+/* ---------------- 인게임 광고판 부트 ---------------- */
+function mountTitleAd() {
+  if (!window.AdBoard || !window.AdBoard.mountStrip) return;
+  const wrap = document.querySelector('#scr-title .wrap');
+  if (!wrap) return;
+  const old = wrap.querySelector('.adboard-strip');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  window.AdBoard.mountStrip(wrap, 'title.strip', {
+    maxWidth: 400, margin: '10px auto 0', border: 'rgba(37,231,255,.35)'
+  });
+}
+if (window.AdBoard) {
+  window.AdBoard.init({ genres: ['레이싱'], slots: ['race.roadside', 'title.strip'] })
+    .then(function (ok) { if (ok) mountTitleAd(); });
+}
+
 /* debug / test surface */
+window.__ads = () => (window.AdBoard ? window.AdBoard.info() : null);
 window.NH = {
   S: S,
   courses: COURSES,
