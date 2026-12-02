@@ -20,7 +20,22 @@ async function loadCatalog() {
 }
 
 function playUrl(id) {
-  return "play.html?id=" + encodeURIComponent(id);
+  const l = (window.I18N && I18N.lang) || "ko";
+  return "play.html?id=" + encodeURIComponent(id) + (l !== "ko" ? "&lang=" + l : "");
+}
+
+/* 다국어 문자열 (사전이 없거나 I18N 이 없으면 한국어 원문) */
+function L(key, fallback, vars) {
+  if (window.I18N && I18N.tOr) return I18N.tOr(key, fallback, vars);
+  return String(fallback == null ? key : fallback);
+}
+
+/* 게임 제목·조작 안내 번역 (없으면 games.json 한국어) */
+function gText(game, field) {
+  const l = (window.I18N && I18N.lang) || "ko";
+  const d = window.SIMYA_I18N_GAMES;
+  if (l !== "ko" && d && d[l] && d[l][game.id] && d[l][game.id][field]) return d[l][game.id][field];
+  return "";
 }
 
 function renderLobby(data) {
@@ -97,31 +112,58 @@ function bootPlay() {
   const iframe = document.getElementById("stage");
   const title = document.getElementById("title");
   const hint = document.getElementById("hint");
+  let game = null;
+
+  if (window.I18N) {
+    const host = document.getElementById("langHost");
+    if (host) I18N.mountSelect(host);
+    I18N.onChange(() => {
+      if (!game) return;
+      paintGame();
+      const entry = safePath(game.entry, ["game/"]);
+      if (entry) iframe.src = gameFrame(entry);
+    });
+  }
+
+  function gameFrame(entry) {
+    const l = (window.I18N && I18N.lang) || "ko";
+    const sep = entry.includes("?") ? "&" : "?";
+    return encodeURI(entry + sep + "lang=" + l);
+  }
+
+  function paintGame() {
+    const name = gText(game, "title") || game.title;
+    document.title = L("play.doc.title.game", "{game} · 심야오락실 (All Night Arcade)", { game: name });
+    title.textContent = name;
+    const l = (window.I18N && I18N.lang) || "ko";
+    hint.textContent = l === "ko"
+      ? game.controls
+      : (gText(game, "controls") || L("play.hint.generic", "키보드와 터치 조작을 모두 지원합니다. 게임 안의 조작 안내에서 키를 확인하세요."));
+    hint.setAttribute("title", l === "ko" ? game.controls : hint.textContent);
+  }
 
   loadCatalog()
     .then((data) => {
-      const game = (data.games || []).find((g) => g.id === id);
+      game = (data.games || []).find((g) => g.id === id);
       if (!game) {
-        title.textContent = "게임을 찾을 수 없습니다";
-        hint.textContent = "로비로 돌아가 다시 골라 주세요.";
+        title.textContent = L("play.notfound", "게임을 찾을 수 없습니다");
+        hint.textContent = L("play.notfound.hint", "로비로 돌아가 다시 골라 주세요.");
         return;
       }
       const entry = safePath(game.entry, ["game/"]);
       if (!entry) {
-        title.textContent = "경로가 안전하지 않습니다";
+        title.textContent = L("play.badpath", "경로가 안전하지 않습니다");
         return;
       }
-      document.title = game.title + " · 심야오락실";
-      title.textContent = game.title;
-      hint.textContent = game.controls;
-      iframe.src = encodeURI(entry);
+      paintGame();
+      iframe.src = gameFrame(entry);
       localStorage.setItem(LAST_KEY, game.id);
       iframe.addEventListener("load", () => {
         try { iframe.contentWindow.focus(); } catch (_) {}
       });
     })
     .catch(() => {
-      title.textContent = "목록 오류";
+      title.textContent = L("play.catalog", "목록 오류");
     });
 
   document.getElementById("fs").addEventListener("click", () => {

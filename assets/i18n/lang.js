@@ -1,0 +1,247 @@
+/* =========================================================
+   심야오락실 (All Night Arcade) — 사이트 공통 다국어 런타임
+   ko / en / ja / zh-Hans / hi
+   ---------------------------------------------------------
+   · 사전은 assets/i18n/site.js (window.SIMYA_I18N_SITE) 에 있다.
+     이 파일보다 먼저 불러야 한다. 없으면 한국어 원문 그대로 둔다.
+   · 언어 결정: URL ?lang=  >  localStorage  >  브라우저 언어  >  ko
+     (?lang=zh, ?lang=zh-CN, ?lang=zh-Hans 는 모두 zh-Hans 로 정규화)
+   · 화면 반영: [data-i18n] [data-i18n-html] [data-i18n-attr] [data-i18n-doc]
+   · 값 안의 {n} {g} 같은 자리표시자는 I18N.setVars({...}) 로 채운다.
+   · 언어 바뀌면 document 에 "simya:langchange" 이벤트가 뜬다(화면 다시 그리기용).
+   · 게임에 언어 넘기기: I18N.gameUrl(url) → url?lang=xx
+   ========================================================= */
+(function (global) {
+  "use strict";
+
+  var STORE_KEY = "simya-arcade-lang";
+  var LANGS = ["ko", "en", "ja", "zh-Hans", "hi"];
+  var LABEL = { ko: "한국어", en: "EN", ja: "日本語", "zh-Hans": "中文", hi: "हिन्दी" };
+  var FULLNAME = { ko: "한국어", en: "English", ja: "日本語", "zh-Hans": "简体中文", hi: "हिन्दी" };
+  var OLOCALE = { ko: "ko_KR", en: "en_US", ja: "ja_JP", "zh-Hans": "zh_CN", hi: "hi_IN" };
+  var DEFAULT = "ko";
+
+  var DICT = global.SIMYA_I18N_SITE || {};
+  var state = { lang: DEFAULT, vars: {}, listeners: [], warned: {}, missing: {} };
+
+  function normalize(v) {
+    var s = String(v == null ? "" : v).toLowerCase().replace(/_/g, "-");
+    if (!s) return "";
+    if (s.indexOf("zh") === 0) return "zh-Hans";
+    var two = s.slice(0, 2);
+    if (two === "hi") return "hi";
+    return LANGS.indexOf(two) >= 0 ? two : "";
+  }
+  function fromUrl() {
+    try { return normalize(new URLSearchParams(location.search).get("lang")); } catch (e) { return ""; }
+  }
+  function fromStore() {
+    try { return normalize(localStorage.getItem(STORE_KEY)); } catch (e) { return ""; }
+  }
+  function fromBrowser() {
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < list.length; i++) {
+      var n = normalize(list[i]);
+      if (n) return n;
+    }
+    return "";
+  }
+
+  function interpolate(s, vars) {
+    var v = vars || state.vars;
+    if (!s || !v) return s;
+    return String(s).replace(/\{(\w+)\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(v, k) ? String(v[k]) : m;
+    });
+  }
+
+  /* 사전에서 문자열 하나. 없으면 null (화면은 원래 글자를 유지). */
+  function pick(key) {
+    var d = DICT[state.lang];
+    if (d && Object.prototype.hasOwnProperty.call(d, key)) return d[key];
+    var ko = DICT[DEFAULT];
+    if (ko && Object.prototype.hasOwnProperty.call(ko, key)) {
+      if (state.lang !== DEFAULT && !state.missing[key]) {
+        state.missing[key] = 1;
+        if (global.console && console.warn) console.warn("[i18n] ko fallback: " + key);
+      }
+      return ko[key];
+    }
+    if (!state.missing[key]) {
+      state.missing[key] = 1;
+      if (global.console && console.warn) console.warn("[i18n] missing key: " + key);
+    }
+    return null;
+  }
+
+  function t(key, vars) {
+    var s = pick(key);
+    return s == null ? key : interpolate(s, vars);
+  }
+  function tOr(key, fallback, vars) {
+    var s = pick(key);
+    return interpolate(s == null ? fallback : s, vars);
+  }
+
+  function setMeta() {
+    var loc = OLOCALE[state.lang] || OLOCALE[DEFAULT];
+    var m = document.querySelector('meta[property="og:locale"]');
+    if (m) m.setAttribute("content", loc);
+    document.documentElement.setAttribute("lang", state.lang);
+  }
+
+  function apply(root) {
+    root = root || document;
+    var i, n = root.querySelectorAll("[data-i18n]");
+    for (i = 0; i < n.length; i++) {
+      var s = pick(n[i].getAttribute("data-i18n"));
+      if (s != null) n[i].textContent = interpolate(s);
+    }
+    n = root.querySelectorAll("[data-i18n-html]");
+    for (i = 0; i < n.length; i++) {
+      var h = pick(n[i].getAttribute("data-i18n-html"));
+      if (h != null) n[i].innerHTML = interpolate(h);
+    }
+    n = root.querySelectorAll("[data-i18n-attr]");
+    for (i = 0; i < n.length; i++) {
+      var spec = (n[i].getAttribute("data-i18n-attr") || "").split(",");
+      for (var b = 0; b < spec.length; b++) {
+        var pair = spec[b].split("=");
+        if (pair.length < 2) continue;
+        var val = pick(pair[1].trim());
+        if (val != null) n[i].setAttribute(pair[0].trim(), interpolate(val));
+      }
+    }
+    n = root.querySelectorAll("[data-i18n-doc]");
+    for (i = 0; i < n.length; i++) {
+      var d = pick(n[i].getAttribute("data-i18n-doc"));
+      if (d != null) document.title = interpolate(d);
+    }
+    /* 제목이 <title data-i18n-doc> 로만 처리되므로, 없으면 doc.title 로 한 번 더 */
+    if (!root.querySelector("[data-i18n-doc]")) {
+      var dt = pick("doc.title");
+      if (dt) document.title = interpolate(dt);
+    }
+    /* 화면에 직접 쓰는 제목/설명(공유 카드) — 정적 meta 도 언어에 맞춘다 */
+    var md = pick("doc.desc");
+    var mdesc = document.querySelector('meta[name="description"]');
+    if (md && mdesc && !mdesc.hasAttribute("data-i18n-attr")) mdesc.setAttribute("content", interpolate(md));
+    setMeta();
+  }
+
+  function syncSelects() {
+    var sel = document.querySelectorAll("select[data-lang-pick]");
+    for (var i = 0; i < sel.length; i++) {
+      sel[i].value = state.lang;
+      var lab = pick("lang.label");
+      if (lab) sel[i].setAttribute("aria-label", interpolate(lab));
+    }
+  }
+
+  function setVars(vars) {
+    state.vars = vars || {};
+  }
+
+  function setLang(lang, opts) {
+    opts = opts || {};
+    var next = normalize(lang) || DEFAULT;
+    if (!DICT[next]) next = DEFAULT;
+    if (opts.persist !== false) {
+      try { localStorage.setItem(STORE_KEY, next); } catch (e) {}
+    }
+    var changed = next !== state.lang;
+    state.lang = next;
+    state.missing = {};
+    /* 주소에도 언어를 남긴다 — 새로고침·링크 공유해도 같은 언어로 열린다. */
+    syncUrl(next);
+    apply(document);
+    syncSelects();
+    if (changed || opts.force) {
+      for (var i = 0; i < state.listeners.length; i++) {
+        try { state.listeners[i](next); } catch (e) { if (global.console) console.error(e); }
+      }
+      try {
+        document.dispatchEvent(new CustomEvent("simya:langchange", { detail: { lang: next } }));
+      } catch (e) {}
+    }
+    return next;
+  }
+
+  function onChange(fn) { if (typeof fn === "function") state.listeners.push(fn); }
+
+  /* 현재 주소의 ?lang= 을 고른 언어로 맞춘다(히스토리는 늘리지 않는다). */
+  function syncUrl(lang) {
+    try {
+      if (!/^https?:/.test(location.protocol) || !global.history || !history.replaceState) return;
+      var u = new URL(location.href);
+      if (u.searchParams.get("lang") === lang) return;
+      u.searchParams.set("lang", lang);
+      history.replaceState(null, "", u.pathname + "?" + u.searchParams.toString() + u.hash);
+    } catch (e) {}
+  }
+
+  /* 언어 고르기 UI: select 하나로 데스크톱·모바일 모두 안전하게 */
+  function mountSelect(host) {
+    var el = typeof host === "string" ? document.querySelector(host) : host;
+    if (!el) return null;
+    el.innerHTML = "";
+    var wrap = document.createElement("span");
+    wrap.className = "langpick";
+    var globe = document.createElement("span");
+    globe.className = "globe";
+    globe.setAttribute("aria-hidden", "true");
+    globe.textContent = "🌐";
+    var sel = document.createElement("select");
+    sel.setAttribute("data-lang-pick", "");
+    sel.className = "langsel";
+    for (var i = 0; i < LANGS.length; i++) {
+      var code = LANGS[i];
+      if (!DICT[code]) continue;
+      var o = document.createElement("option");
+      o.value = code;
+      o.setAttribute("lang", code);
+      o.textContent = LABEL[code];
+      o.title = FULLNAME[code];
+      sel.appendChild(o);
+    }
+    sel.value = state.lang;
+    var lab = pick("lang.label");
+    sel.setAttribute("aria-label", lab ? interpolate(lab) : "Language");
+    sel.addEventListener("change", function () { setLang(sel.value, { persist: true }); });
+    wrap.appendChild(globe);
+    wrap.appendChild(sel);
+    el.appendChild(wrap);
+    el.classList.add("langpick-host");
+    return sel;
+  }
+
+  function gameUrl(url, lang) {
+    var l = normalize(lang) || state.lang;
+    var u = String(url || "");
+    if (!l) return u;
+    if (/[?&]lang=/.test(u)) return u.replace(/([?&])lang=[^&]*/i, "$1lang=" + l);
+    return u + (u.indexOf("?") >= 0 ? "&" : "?") + "lang=" + l;
+  }
+
+  /* ---- 초기화 ---- */
+  state.lang = fromUrl() || fromStore() || fromBrowser() || DEFAULT;
+  if (!DICT[state.lang]) state.lang = DEFAULT;
+  if (fromUrl()) { try { localStorage.setItem(STORE_KEY, state.lang); } catch (e) {} }
+  document.documentElement.setAttribute("lang", state.lang);
+
+  function boot() {
+    apply(document);
+    syncSelects();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  global.I18N = {
+    LANGS: LANGS, LABEL: LABEL, FULLNAME: FULLNAME, STORE_KEY: STORE_KEY, DEFAULT: DEFAULT,
+    get lang() { return state.lang; },
+    resolve: function () { return fromUrl() || fromStore() || fromBrowser() || DEFAULT; },
+    setLang: setLang, onChange: onChange, setVars: setVars,
+    t: t, tOr: tOr, apply: apply, mountSelect: mountSelect, gameUrl: gameUrl,
+    get dict() { return DICT; }
+  };
+})(window);

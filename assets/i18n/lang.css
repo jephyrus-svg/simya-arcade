@@ -1,0 +1,81 @@
+/* =========================================================
+   심야오락실 — 언어 선택 UI (ko / en / ja / zh-Hans / hi)
+   기존 레이아웃을 건드리지 않는 최소 스타일.
+   헤더·플레이 바 어디에 넣어도 한 줄을 넘지 않게 폭을 묶어 둔다.
+   ========================================================= */
+.langpick-host { display: inline-flex; align-items: center; flex: 0 0 auto; }
+
+.langpick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 9px;
+  border: 1px solid var(--line, #2a2436);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1;
+}
+.langpick .globe { font-size: 11px; opacity: .7; line-height: 1; }
+
+.langpick .langsel {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0 13px 0 0;
+  background: transparent;
+  color: var(--muted, #9a93a8);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1.35;
+  cursor: pointer;
+  max-width: 6.2em;
+  text-overflow: ellipsis;
+}
+.langpick .langsel:hover { color: var(--text, #efeaf6); }
+.langpick .langsel:focus-visible { outline: 2px solid var(--cyan, #3df0ff); outline-offset: 2px; border-radius: 4px; }
+.langpick::after {
+  content: "▾";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-52%);
+  font-size: 9px;
+  color: var(--muted, #9a93a8);
+  pointer-events: none;
+}
+/* 고른 언어는 또렷하게 */
+.langpick:focus-within { border-color: var(--cyan, #3df0ff); }
+.langpick .langsel option { color: #0b0d18; background: #efeaf6; }
+
+/* ---- 홈 헤더 오른쪽 ---- */
+.hdr-right .langpick-host { margin-right: 2px; }
+
+/* ---- 플레이 바: 전체화면 버튼 왼쪽 ---- */
+.playbar .langpick-host { margin-left: auto; }
+.playbar .langpick-host + button { margin-left: 10px; }
+.playbar .hint { flex: 1 1 auto; min-width: 0; }
+
+/* ---- 좁은 화면 ---- */
+@media (max-width: 760px) {
+  .langpick { padding: 4px 7px 4px 8px; gap: 5px; }
+  .langpick .globe { font-size: 10px; }
+  .langpick .langsel { font-size: 11px; padding-right: 12px; max-width: 5.4em; }
+  .hdr-right { gap: 8px; }
+}
+@media (max-width: 420px) {
+  .langpick .globe { display: none; }
+  .langpick { padding-left: 9px; }
+}
+@media (max-width: 720px) {
+  .playbar h1 { font-size: 13px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ---- 언어별 줄바꿈 ----
+   home.css 는 한국어 기준으로 word-break:keep-all 을 쓴다(단어 단위로 끊기).
+   일본어·중국어는 띄어쓰기가 없어 keep-all 이면 한 줄이 통째로 넘쳐
+   모바일에서 가로 스크롤이 생긴다. 한국어일 때만 keep-all 을 남긴다. */
+html:not([lang="ko"]) body * { word-break: normal; overflow-wrap: anywhere; }
