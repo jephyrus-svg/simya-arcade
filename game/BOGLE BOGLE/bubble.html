@@ -135,9 +135,10 @@ X.imageSmoothingEnabled = false;
 
 var W = 480, H = 360, T = 30, COLS = 16, FLOOR = 11;
 var PAD = 10;                       /* 좌우 벽 두께 */
-/* 점프: 발판 간격 2타일(60px)을 여유 있게 넘도록 상승 높이 약 92px */
-var GRAV = 0.40, JUMPV = -8.6, RUN = 2.15;
-/* 상승 높이 (JUMPV*JUMPV)/(2*GRAV) ≈ 92px = 3타일 */
+/* 점프: 발판 간격 2타일(60px)을 두 칸(120px)까지 넘도록 상승 높이 약 130px */
+var GRAV = 0.40, JUMPV = -10.2, RUN = 2.15;
+/* 상승 높이 (JUMPV*JUMPV)/(2*GRAV) ≈ 130px ≈ 4.3타일
+   → 1층→2층은 물론 2층→3층까지 발판 어디서 뛰어도 도달한다 */
 
 var overlay = document.getElementById("overlay");
 var panel = document.getElementById("panel");
@@ -348,7 +349,7 @@ function setMode(m){
       "Z / CTRL / 화면 탭 → 방울 발사<br>" +
       "P 일시정지 &nbsp;·&nbsp; M 음소거</p>" +
       "<p>발판은 아래에서 점프하면 그대로 통과해 윗면에 착지합니다.<br>" +
-      "아래층 발판 끝에서 대각선으로 뛰어 올라가면 1층→2층→3층으로 계속 올라갑니다.</p>" +
+      "점프 한 번에 두 층까지 올라가니, 가고 싶은 쪽으로 방향을 누른 채 뛰면 1층→2층→3층으로 계속 올라갑니다.</p>" +
       "<p>방울에 적을 가둔 뒤 <b>몸으로 부딪히면</b> 터집니다.<br>" +
       "가둔 채로 두면 방울이 위로 떠올라 터지고 적이 화가 나서 더 빨라집니다.<br>" +
       "발판 위 아이템은 과일(점수)·신발(이동속도)·별(무적)입니다.</p>" +
@@ -395,7 +396,7 @@ function titleBind(){
 
 /* ---------------- 입력 ---------------- */
 var keys = {}, hold = { left:0, right:0, jump:0, bub:0 };
-var jumpLatch = 0, fireLatch = 0;
+var jumpLatch = 0, fireLatch = 0, jumpBuf = 0, coyote = 0, jumpQueued = 0, fireQueued = 0;
 
 function anyLeft(){ return keys.ArrowLeft || keys.KeyA || hold.left; }
 function anyRight(){ return keys.ArrowRight || keys.KeyD || hold.right; }
@@ -406,6 +407,8 @@ window.addEventListener("keydown", function(e){
   var c = e.code;
   keys[c] = 1;
   if (c === "Space" || c === "ArrowUp" || c === "ArrowDown" || c === "ArrowLeft" || c === "ArrowRight" || c === "Tab") e.preventDefault();
+  if (!e.repeat && (c === "Space" || c === "ArrowUp" || c === "KeyW")) jumpQueued = 1;
+  if (!e.repeat && (c === "KeyZ" || c === "KeyX" || c === "ControlLeft" || c === "ControlRight")) fireQueued = 1;
   if (c === "KeyP" || c === "Escape"){
     if (mode === "play") setMode("pause");
     else if (mode === "pause") setMode("play");
@@ -429,7 +432,7 @@ window.addEventListener("keyup", function(e){ keys[e.code] = 0; });
 /* 키 고착 방지: 창 포커스 상실/블러 시 모든 입력 해제 */
 function clearInput(){
   keys = {}; hold.left = hold.right = hold.jump = hold.bub = 0;
-  jumpLatch = 1; fireLatch = 1;
+  jumpLatch = 1; fireLatch = 1; jumpQueued = 0; fireQueued = 0; jumpBuf = 0; coyote = 0;
   var bs = document.querySelectorAll(".tbtn");
   for (var i = 0; i < bs.length; i++) bs[i].classList.remove("press");
 }
@@ -451,6 +454,8 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden){ 
         if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch(err){} }
         ac();
         if (mode === "title"){ startRun(); }
+        if (k === "jump") jumpQueued = 1;      /* 짧은 탭도 한 프레임을 건너뛰지 않게 */
+        if (k === "bub") fireQueued = 1;
         press(el, k, true);
       }, { passive:false });
       var up = function(e){ if (e) e.preventDefault(); press(el, k, false); };
@@ -471,6 +476,7 @@ C.addEventListener("pointerdown", function(e){
   canvasPress = 1;
   if (mode === "title"){ ac(); startRun(); return; }
   if (mode === "over" || mode === "win"){ ac(); startRun(); return; }
+  if (mode === "play") fireQueued = 1;
 });
 window.addEventListener("pointerup", function(){ canvasPress = 0; });
 window.addEventListener("pointercancel", function(){ canvasPress = 0; });
@@ -615,10 +621,18 @@ function update(dt){
   else if (right && !left){ P.vx = RUN * (fastT > 0 ? 1.5 : 1); P.face = 1; }
   else P.vx *= 0.62;
   if (Math.abs(P.vx) < 0.06) P.vx = 0;
-  if (jump && P.on && !jumpLatch){ P.vy = JUMPV; P.on = 0; P.anim = 0; jumpLatch = 1; SFX.jump(); }
+  /* 점프 입력 버퍼 + 코요테 타임: 발판 끝에서 조금 늦게 눌러도, 떨어진 직후에 눌러도 점프가 먹는다 */
+  if (jumpQueued){ jumpBuf = 8; jumpQueued = 0; }
+  if (jump && !jumpLatch){ jumpBuf = 8; jumpLatch = 1; }
   if (!jump) jumpLatch = 0;
+  if (jumpBuf > 0) jumpBuf -= dt;
+  if (P.on) coyote = 7; else if (coyote > 0) coyote -= dt;
+  if (jumpBuf > 0 && (P.on || coyote > 0)){
+    P.vy = JUMPV; P.on = 0; P.anim = 0; jumpBuf = 0; coyote = 0; SFX.jump();
+  }
   if (shoot && !fireLatch){ fireBubble(); fireLatch = 1; }
   if (!shoot) fireLatch = 0;
+  if (fireQueued){ fireBubble(); fireQueued = 0; }
 
   var prevY = P.y;
   P.vy += GRAV; if (P.vy > 7) P.vy = 7;

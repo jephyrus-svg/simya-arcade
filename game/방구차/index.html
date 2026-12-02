@@ -135,9 +135,9 @@
   const ctx = canvas.getContext("2d");
   const W = 640, H = 480, TILE = 16, VIEW = 480;
   const COLS = 40, ROWS = 32;
-  /* 플레이어 중심 줌 — 차·벽·길이 큼직하게 보이도록 확대 */
+  /* 플레이어 중심 줌 — 지금보다 1.5배 더 멀리(넓게) 보이도록 조정 (구 2.4 / 2.0 → 1.6 / 1.33) */
   const COARSE = !!(window.matchMedia && window.matchMedia("(pointer: coarse), (max-width: 860px)").matches);
-  const ZOOM = COARSE ? 2.4 : 2.0;
+  const ZOOM = COARSE ? 1.6 : 4 / 3;
   const VIEWW = VIEW / ZOOM, VIEWH = H / ZOOM;   /* 화면에 보이는 월드 크기 */
   const DIRS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];
   const HS_KEY = "banggucha-highscore-v1";
