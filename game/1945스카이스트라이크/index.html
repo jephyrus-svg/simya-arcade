@@ -1680,6 +1680,8 @@
   /* 인게임 광고 슬롯: 타이틀·결과 화면 하단 띠 (slot: title.strip, 클릭 가능) */
   function mountTitleAd() {
     if (!window.AdBoard || !window.AdBoard.mountStrip || !overlayEl) return;
+    var old = overlayEl.querySelector('.adboard-strip');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
     window.AdBoard.mountStrip(overlayEl, 'title.strip', {
       maxWidth: 340, margin: '10px auto 0', border: 'rgba(125,211,252,0.35)'
     });
