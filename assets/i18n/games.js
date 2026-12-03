@@ -7,6 +7,10 @@
    ========================================================= */
 window.SIMYA_I18N_GAMES = {
   en: {
+    paintout: { title: "Paint Out", blurb: "A territory-painting arcade: the path you walk becomes your land. Trace back to your own border to claim everything enclosed at once, and pass 80% of the screen to take the stage. Dodge ink goblins and their purple stains, and chain captures inside the 7-second combo window." },
+    stoneboy: { title: "Stone Boy", blurb: "A side-scrolling action game about a straw-hatted cave boy who guards his island village with a stone club. Run, jump and throw while fruit refills the draining timer, through beach village, palm jungle and volcano slope to the Fire-Spark King." },
+    bangulbyeol: { title: "Bubble Star Adventure", blurb: "A bubble action game: a raincoat toad traps enemies in bubbles and pops them with a jump, and leftover bubbles become steps to higher floors. Twelve stages, three bosses and chain combos." },
+
     omok: { title: "Gomoku", blurb: "The classic five-in-a-row board game on a 15×15 grid. Play the beginner, intermediate or advanced AI, or share the board in two-player local play. Threat reading, a glowing winning line and undo that works as often as you like." },
     othello: { title: "Othello", blurb: "Reversi on an 8×8 board: trap and flip your opponent’s discs. Three AI levels — advanced solves the endgame — plus two-player local play, move hints and generous undo." },
     janggi: { title: "Janggi", blurb: "Korean janggi on a 9×10 board: palace diagonals, cannon screens and the facing-generals rule kept intact. Three AI levels, a 30-second move clock you can switch off, generous undo and two-player local play." },
@@ -51,6 +55,10 @@ window.SIMYA_I18N_GAMES = {
   },
 
   ja: {
+    paintout: { title: "エリア王", blurb: "歩いた道が自分の領土になる陣取りアーケード。自分の領地まで戻って囲んだ内側をまとめて塗り、画面の80%を超えればステージ制圧。インク小鬼と紫のインクを避け、7秒のコンボをつないで得点を伸ばす。" },
+    stoneboy: { title: "ストーンボーイ", blurb: "麦わら帽子の原始の少年が石の棍棒ひとつで島の村を守る横スクロールアクション。走って、跳んで、投げて、減っていくタイマーを果物で伸ばしながら、浜辺の村・ヤシの密林・火山の斜面を越えて火の島の山頂へ。" },
+    bangulbyeol: { title: "バブルスターの大冒険", blurb: "レインコートのガマのゲコが泡で敵を閉じ込め、踏んで弾く泡アクション。残った泡は足場になって上の階へ登れる。全12ステージ、ボス3体、連続コンボ。" },
+
     omok: { title: "五目並べ", blurb: "15×15の盤で五つ先に並べる定番ボードゲーム。初級・中級・上級のAIと、同じ画面での2人対戦。連続の読み、光る勝利ライン、何度でも使える待った付き。" },
     othello: { title: "オセロ", blurb: "8×8の盤で相手の石を挟んで返すリバーシ。AIは3段階で、上級は終盤の完全読み。2人対戦、着手ヒント、何度でも使える待った付き。" },
     janggi: { title: "チャンギ（韓国将棋）", blurb: "9×10の盤で打つ韓国のチャンギ。宮城の斜め線、砲の飛び越え、向かい合う将の禁じ手までそのまま再現。初級・中級・上級のAI、切れる30秒の秒読み、何度でも使える待った、2人対戦。" },
@@ -95,6 +103,10 @@ window.SIMYA_I18N_GAMES = {
   },
 
   "zh-Hans": {
+    paintout: { title: "圈地王", blurb: "走过的路会变成自己地盘的圈地街机。沿原路回到自己的领地，把围住的内侧一次涂满，涂过屏幕的八成即可拿下关卡。躲开墨水小鬼和紫色墨迹，在七秒内接连完成区域拿连击倍率。" },
+    stoneboy: { title: "石棍少年", blurb: "戴草帽的原始少年用一根石棍守护海岛村落的横版动作。奔跑、跳跃、投掷，用水果延长不断减少的计时，越过海边村庄、椰林和火山斜坡，登上火之岛山顶。" },
+    bangulbyeol: { title: "气泡星大冒险", blurb: "穿雨衣的蟾蜍咕咕用气泡困住敌人再踩破的气泡动作游戏。剩下的气泡还能当踏板爬上上一层。共十二关、三个头目和连续连击。" },
+
     omok: { title: "五子棋", blurb: "15×15 棋盘上先连成五子的经典棋类。可与初级、中级、高级 AI 对局，也支持双人同屏。带威胁判断、发光胜利线和可多次使用的悔棋。" },
     othello: { title: "黑白棋", blurb: "8×8 棋盘上夹住并翻转对方棋子的黑白棋。三档 AI，高级会做终局完全搜索；支持双人同屏、落子提示和多次悔棋。" },
     janggi: { title: "韩国将棋", blurb: "9×10 棋盘上的韩国将棋，保留宫城斜线、炮越子以及双将相对的禁手。三档 AI、可关闭的 30 秒读秒、多次悔棋和双人同屏。" },
@@ -139,6 +151,10 @@ window.SIMYA_I18N_GAMES = {
   },
 
   hi: {
+    paintout: { title: "पेंटआउट (इलाक़े का राजा)", blurb: "चली गई राह आपका इलाक़ा बन जाती है — इलाक़ा रंगने वाला आर्केड। अपनी सीमा तक लौटकर घिरे हिस्से को एक साथ रंगें, और स्क्रीन का 80% रंगकर स्टेज जीतें। स्याही भूतों और बैंगनी दाग़ से बचें, सात सेकंड में अगला क्षेत्र पूरा करके कॉम्बो बढ़ाएँ।" },
+    stoneboy: { title: "स्टोन बॉय", blurb: "पुआल की टोपी वाला आदिम लड़का पत्थर की लाठी से द्वीप का गाँव बचाता है — साइड-स्क्रॉलिंग एक्शन। दौड़ें, कूदें, फेंकें और फलों से घटती टाइमर बढ़ाते हुए समुद्र-तट के गाँव, नारियल के जंगल और ज्वालामुखी ढलान से पार होकर आग के द्वीप की चोटी तक।" },
+    bangulbyeol: { title: "बबल स्टार एडवेंचर", blurb: "रेनकोट पहने मेंढक गेकू बुलबुलों में दुश्मनों को फँसाकर कूदकर फोड़ता है, और बचे बुलबुले ऊपर की मंज़िल तक पहुँचने की सीढ़ी बनते हैं। बारह स्टेज, तीन बॉस और लगातार कॉम्बो।" },
+
     omok: { title: "गोमोकू (पाँच कतार)", blurb: "15×15 बोर्ड पर पाँच गोटियाँ पहले जोड़ने वाला क्लासिक बोर्ड गेम। शुरुआती, मध्यम और उन्नत AI के साथ, या एक ही स्क्रीन पर दो खिलाड़ी। कई बार पूर्ववत करने की सुविधा।" },
     othello: { title: "ओथेलो (रिवर्सी)", blurb: "8×8 बोर्ड पर सामने वाले की गोटियाँ घेरकर पलटने वाला रिवर्सी। तीन AI स्तर, उन्नत स्तर अंतिम चालों की पूरी गणना करता है; दो खिलाड़ी, चाल संकेत और कई बार पूर्ववत।" },
     janggi: { title: "जंगी (कोरियाई शतरंज)", blurb: "9×10 बोर्ड पर कोरियाई जंगी — महल की तिरछी चालें, तोप का कूदना और आमने-सामने राजा का नियम सहित। तीन AI स्तर, बंद की जा सकने वाली 30 सेकंड की घड़ी, कई बार पूर्ववत और दो खिलाड़ी।" },

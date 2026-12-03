@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://allnightarcade.com/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://allnightarcade.com/?lang=ko" />
     <xhtml:link rel="alternate" hreflang="en" href="https://allnightarcade.com/?lang=en" />
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://allnightarcade.com/?lang=en</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://allnightarcade.com/?lang=ko" />
     <xhtml:link rel="alternate" hreflang="en" href="https://allnightarcade.com/?lang=en" />
@@ -24,7 +24,7 @@
   </url>
   <url>
     <loc>https://allnightarcade.com/?lang=ja</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://allnightarcade.com/?lang=ko" />
     <xhtml:link rel="alternate" hreflang="en" href="https://allnightarcade.com/?lang=en" />
@@ -35,7 +35,7 @@
   </url>
   <url>
     <loc>https://allnightarcade.com/?lang=zh-Hans</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://allnightarcade.com/?lang=ko" />
     <xhtml:link rel="alternate" hreflang="en" href="https://allnightarcade.com/?lang=en" />
@@ -46,7 +46,7 @@
   </url>
   <url>
     <loc>https://allnightarcade.com/?lang=hi</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://allnightarcade.com/?lang=ko" />
     <xhtml:link rel="alternate" hreflang="en" href="https://allnightarcade.com/?lang=en" />
@@ -57,12 +57,32 @@
   </url>
   <url>
     <loc>https://allnightarcade.com/play.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://allnightarcade.com/game/hwayong/index.html</loc>
     <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allnightarcade.com/game/paintout/index.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allnightarcade.com/game/stoneboy/index.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allnightarcade.com/game/bangulbyeol/index.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allnightarcade.com/game/atso/index.html</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -257,12 +277,12 @@
   </url>
   <url>
     <loc>https://allnightarcade.com/guide/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://allnightarcade.com/about/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>

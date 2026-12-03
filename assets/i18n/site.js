@@ -10,10 +10,10 @@
 window.SIMYA_I18N_SITE = {
   ko: {
     "doc.title": "심야오락실 All Night Arcade — 설치 없이 바로 하는 무료 HTML 게임 오락실",
-    "doc.desc": "심야오락실(All Night Arcade) — 설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 화룡의 둥지·투혼격투·네온 시리즈부터 추억의 클래식까지 40종을 클릭하면 바로 시작됩니다.",
+    "doc.desc": "심야오락실(All Night Arcade) — 설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 화룡의 둥지·투혼격투·네온 시리즈부터 추억의 클래식까지 43종을 클릭하면 바로 시작됩니다.",
     "og.site": "심야오락실 (All Night Arcade)",
     "og.title": "심야오락실 All Night Arcade — 설치 없이 바로 하는 무료 HTML 게임 오락실",
-    "og.desc": "심야오락실(All Night Arcade) — 폰·PC 브라우저에서 클릭하면 바로 시작. 화룡의 둥지·투혼격투·타워 디펜스·슈팅·핀볼·퍼즐까지 40종의 무료 HTML 게임.",
+    "og.desc": "심야오락실(All Night Arcade) — 폰·PC 브라우저에서 클릭하면 바로 시작. 화룡의 둥지·투혼격투·타워 디펜스·슈팅·핀볼·퍼즐까지 43종의 무료 HTML 게임.",
     "og.alt": "심야오락실 — 네온 게임 화면들이 겹쳐진 미리보기 이미지",
 
     "brand.home": "심야오락실 홈",
@@ -124,7 +124,7 @@ window.SIMYA_I18N_SITE = {
     "faq8.q": "회원가입이 필요한가요?",
     "faq8.a": "아니요. 회원가입과 로그인 없이 바로 플레이할 수 있습니다. 이름·전화번호·이메일을 받지 않으며, 기록은 사용 중인 브라우저에만 남습니다.",
     "faq9.q": "게임은 몇 종인가요?",
-    "faq9.a": "지금 진열장에는 40종의 게임이 서 있습니다. 액션 17종, 슈팅 5종, 퍼즐 5종, 보드 4종, RPG 2종, 레이싱 2종, 사격·리듬·격투·전략·탐험 각 1종입니다. 새 게임은 계속 늘어납니다.",
+    "faq9.a": "지금 진열장에는 43종의 게임이 서 있습니다. 액션 20종, 슈팅 5종, 퍼즐 5종, 보드 4종, RPG 2종, 레이싱 2종, 사격·리듬·격투·전략·탐험 각 1종입니다. 새 게임은 계속 늘어납니다.",
     "faq10.q": "혼자서도, 둘이서도 할 수 있나요?",
     "faq10.a": "혼자 하는 게임이 대부분이고, 같은 화면에서 두 명까지 함께 할 수 있는 게임도 있습니다. 오목, 오델로, 장기, 체스, 투혼격투, 네온 탱크 배틀, 네온 에어하키가 1~2인 게임입니다. 화룡의 둥지는 지금은 1인용이고 4인 협동은 준비 중입니다.",
     "faq11.q": "심야오락실은 누가 만드나요?",
@@ -193,10 +193,10 @@ window.SIMYA_I18N_SITE = {
 
   en: {
     "doc.title": "All Night Arcade — Free HTML games you play right in the browser",
-    "doc.desc": "All Night Arcade (심야오락실) — a free HTML game arcade you play right in your phone or PC browser. 40 games, from Nest of the Firedrake and Simya Fight to the neon series and remembered classics. One click to start.",
+    "doc.desc": "All Night Arcade (심야오락실) — a free HTML game arcade you play right in your phone or PC browser. 43 games, from Nest of the Firedrake and Simya Fight to the neon series and remembered classics. One click to start.",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — Free HTML games you play right in the browser",
-    "og.desc": "All Night Arcade — one click to play on phone or PC. 40 free HTML games: belt-scroll action, fighting, tower defense, shooting, pinball, puzzles.",
+    "og.desc": "All Night Arcade — one click to play on phone or PC. 43 free HTML games: belt-scroll action, fighting, tower defense, shooting, pinball, puzzles.",
     "og.alt": "All Night Arcade — neon game screens stacked into one preview image",
 
     "brand.home": "All Night Arcade home",
@@ -307,7 +307,7 @@ window.SIMYA_I18N_SITE = {
     "faq8.q": "Do I need an account?",
     "faq8.a": "No. You can play without signing up or logging in. The site does not ask for a name, phone number or email, and your records stay in the browser you use.",
     "faq9.q": "How many games are there?",
-    "faq9.a": "The shelf currently holds 40 games: 17 action, 5 shooting, 5 puzzle, 4 board, 2 RPG, 2 racing, and 1 each of light-gun, rhythm, fighting, strategy and exploration. New games keep arriving.",
+    "faq9.a": "The shelf currently holds 43 games: 20 action, 5 shooting, 5 puzzle, 4 board, 2 RPG, 2 racing, and 1 each of light-gun, rhythm, fighting, strategy and exploration. New games keep arriving.",
     "faq10.q": "Can I play alone, or with someone else?",
     "faq10.a": "Most games are single-player, and some let two people share one screen: Gomoku, Othello, Janggi, Chess, Simya Fight, Neon Tank Battle and Neon Air Hockey. Nest of the Firedrake is single-player for now, with four-player co-op in preparation.",
     "faq11.q": "Who makes All Night Arcade?",
@@ -376,10 +376,10 @@ window.SIMYA_I18N_SITE = {
 
   ja: {
     "doc.title": "深夜ゲームセンター All Night Arcade — インストール不要、ブラウザで遊べる無料HTMLゲーム",
-    "doc.desc": "深夜ゲームセンター（All Night Arcade）— スマホでもPCでもブラウザですぐ遊べる無料のHTMLゲームセンター。火竜の巣・闘魂格闘・ネオンシリーズから懐かしのクラシックまで40本、クリックですぐ始まります。",
+    "doc.desc": "深夜ゲームセンター（All Night Arcade）— スマホでもPCでもブラウザですぐ遊べる無料のHTMLゲームセンター。火竜の巣・闘魂格闘・ネオンシリーズから懐かしのクラシックまで43本、クリックですぐ始まります。",
     "og.site": "深夜ゲームセンター (All Night Arcade)",
     "og.title": "深夜ゲームセンター All Night Arcade — インストール不要、ブラウザで遊べる無料HTMLゲーム",
-    "og.desc": "深夜ゲームセンター（All Night Arcade）— スマホ・PCでクリックするだけ。火竜の巣・闘魂格闘・タワーディフェンス・シューティング・ピンボール・パズルまで40本の無料HTMLゲーム。",
+    "og.desc": "深夜ゲームセンター（All Night Arcade）— スマホ・PCでクリックするだけ。火竜の巣・闘魂格闘・タワーディフェンス・シューティング・ピンボール・パズルまで43本の無料HTMLゲーム。",
     "og.alt": "深夜ゲームセンター — ネオンのゲーム画面が重なったプレビュー画像",
 
     "brand.home": "深夜ゲームセンター ホーム",
@@ -490,7 +490,7 @@ window.SIMYA_I18N_SITE = {
     "faq8.q": "会員登録は必要ですか？",
     "faq8.a": "いいえ。登録もログインもなしで遊べます。名前・電話番号・メールアドレスは受け取らず、記録は使っているブラウザにだけ残ります。",
     "faq9.q": "ゲームは何本ありますか？",
-    "faq9.a": "いま棚には40本が並んでいます。アクション17本、シューティング5本、パズル5本、ボード4本、RPG2本、レーシング2本、ガンシューティング・リズム・格闘・ストラテジー・探索が各1本です。新しいゲームは増え続けます。",
+    "faq9.a": "いま棚には43本が並んでいます。アクション20本、シューティング5本、パズル5本、ボード4本、RPG2本、レーシング2本、ガンシューティング・リズム・格闘・ストラテジー・探索が各1本です。新しいゲームは増え続けます。",
     "faq10.q": "ひとりでも、ふたりでも遊べますか？",
     "faq10.a": "ひとり用がほとんどで、同じ画面で2人まで遊べるゲームもあります。五目並べ、オセロ、チャンギ、チェス、闘魂格闘、ネオンタンクバトル、ネオンエアホッケーが1〜2人用です。火竜の巣はいまは1人用で、4人協力は準備中です。",
     "faq11.q": "深夜ゲームセンターは誰が作っていますか？",
@@ -559,10 +559,10 @@ window.SIMYA_I18N_SITE = {
 
   "zh-Hans": {
     "doc.title": "深夜游戏厅 All Night Arcade — 无需安装，打开浏览器就玩的免费 HTML 游戏",
-    "doc.desc": "深夜游戏厅（All Night Arcade）— 在手机或电脑浏览器里打开就能玩的免费 HTML 游戏厅。火龙之巢、斗魂格斗、霓虹系列到怀旧经典共 40 款，点一下立刻开始。",
+    "doc.desc": "深夜游戏厅（All Night Arcade）— 在手机或电脑浏览器里打开就能玩的免费 HTML 游戏厅。火龙之巢、斗魂格斗、霓虹系列到怀旧经典共 43 款，点一下立刻开始。",
     "og.site": "深夜游戏厅 (All Night Arcade)",
     "og.title": "深夜游戏厅 All Night Arcade — 无需安装，打开浏览器就玩的免费 HTML 游戏",
-    "og.desc": "深夜游戏厅（All Night Arcade）— 手机、电脑点一下就开始。火龙之巢、斗魂格斗、塔防、射击、弹球、解谜共 40 款免费 HTML 游戏。",
+    "og.desc": "深夜游戏厅（All Night Arcade）— 手机、电脑点一下就开始。火龙之巢、斗魂格斗、塔防、射击、弹球、解谜共 43 款免费 HTML 游戏。",
     "og.alt": "深夜游戏厅 — 多款霓虹游戏画面叠在一起的预览图",
 
     "brand.home": "深夜游戏厅 首页",
@@ -673,7 +673,7 @@ window.SIMYA_I18N_SITE = {
     "faq8.q": "需要注册会员吗？",
     "faq8.a": "不需要。不用注册、不用登录就能玩。网站不收集姓名、电话号码和邮箱，记录只留在你正在使用的浏览器里。",
     "faq9.q": "一共有多少款游戏？",
-    "faq9.a": "目前陈列架上有 40 款：动作 17 款、射击 5 款、解谜 5 款、棋类 4 款、RPG 2 款、竞速 2 款，光枪、节奏、格斗、策略、探索各 1 款。新游戏会一直增加。",
+    "faq9.a": "目前陈列架上有 43 款：动作 20 款、射击 5 款、解谜 5 款、棋类 4 款、RPG 2 款、竞速 2 款，光枪、节奏、格斗、策略、探索各 1 款。新游戏会一直增加。",
     "faq10.q": "一个人玩可以吗？两个人也能玩吗？",
     "faq10.a": "大部分是单人游戏，也有可以在同一屏幕上两人一起玩的：五子棋、黑白棋、韩国将棋、国际象棋、斗魂格斗、霓虹坦克大战、霓虹空气曲棍球。火龙之巢目前是单人，四人合作正在准备中。",
     "faq11.q": "深夜游戏厅是谁做的？",
@@ -742,10 +742,10 @@ window.SIMYA_I18N_SITE = {
 
   hi: {
     "doc.title": "All Night Arcade — ब्राउज़र में सीधे खेलने वाले मुफ़्त HTML गेम",
-    "doc.desc": "All Night Arcade (심야오락실) — फ़ोन या पीसी के ब्राउज़र में सीधे खेलने वाला मुफ़्त HTML गेम आर्केड। Nest of the Firedrake, Simya Fight, नियॉन सीरीज़ से लेकर पुराने क्लासिक तक 40 गेम — एक क्लिक में शुरू।",
+    "doc.desc": "All Night Arcade (심야오락실) — फ़ोन या पीसी के ब्राउज़र में सीधे खेलने वाला मुफ़्त HTML गेम आर्केड। Nest of the Firedrake, Simya Fight, नियॉन सीरीज़ से लेकर पुराने क्लासिक तक 43 गेम — एक क्लिक में शुरू।",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — ब्राउज़र में सीधे खेलने वाले मुफ़्त HTML गेम",
-    "og.desc": "All Night Arcade — फ़ोन या पीसी पर एक क्लिक। एक्शन, फ़ाइटिंग, टावर डिफ़ेंस, शूटिंग, पिनबॉल, पहेली — कुल 38 मुफ़्त HTML गेम।",
+    "og.desc": "All Night Arcade — फ़ोन या पीसी पर एक क्लिक। एक्शन, फ़ाइटिंग, टावर डिफ़ेंस, शूटिंग, पिनबॉल, पहेली — कुल 43 मुफ़्त HTML गेम।",
     "og.alt": "All Night Arcade — नियॉन गेम स्क्रीन की एक साथ झलक",
 
     "brand.home": "All Night Arcade होम",
@@ -856,7 +856,7 @@ window.SIMYA_I18N_SITE = {
     "faq8.q": "क्या खाता बनाना पड़ता है?",
     "faq8.a": "नहीं। बिना साइन-अप और बिना लॉगिन खेल सकते हैं। साइट नाम, फ़ोन नंबर या ईमेल नहीं माँगती, और आपका रिकॉर्ड उसी ब्राउज़र में रहता है जिससे आप खेलते हैं।",
     "faq9.q": "कुल कितने गेम हैं?",
-    "faq9.a": "अभी अलमारी पर 40 गेम हैं: एक्शन 17, शूटिंग 5, पहेली 5, बोर्ड 4, RPG 2, रेसिंग 2, और गन-शूटिंग, रिदम, फ़ाइटिंग, रणनीति, खोज एक-एक। नए गेम आते रहते हैं।",
+    "faq9.a": "अभी अलमारी पर 43 गेम हैं: एक्शन 20, शूटिंग 5, पहेली 5, बोर्ड 4, RPG 2, रेसिंग 2, और गन-शूटिंग, रिदम, फ़ाइटिंग, रणनीति, खोज एक-एक। नए गेम आते रहते हैं।",
     "faq10.q": "क्या अकेले खेल सकते हैं, दो लोग भी खेल सकते हैं?",
     "faq10.a": "ज़्यादातर गेम एक खिलाड़ी के हैं, और कुछ में एक ही स्क्रीन पर दो लोग खेल सकते हैं: गोमोकू, ओथेलो, जंगी, शतरंज, Simya Fight, Neon Tank Battle और Neon Air Hockey। Nest of the Firedrake अभी एक खिलाड़ी का है, चार खिलाड़ियों का सह-खेल तैयार हो रहा है।",
     "faq11.q": "All Night Arcade किसने बनाया?",

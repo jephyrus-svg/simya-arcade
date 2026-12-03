@@ -4,8 +4,8 @@
   "homepage": "https://allnightarcade.com/",
   "summary": "https://allnightarcade.com/llms.txt",
   "source": "https://allnightarcade.com/games.json",
-  "data_digest": "3b0fe444",
-  "game_count": 40,
+  "data_digest": "8e777a64",
+  "game_count": 43,
   "languages": [
     {
       "code": "ko",
@@ -53,6 +53,48 @@
       "url": "https://allnightarcade.com/play.html?id=hwayong",
       "play_url": "https://allnightarcade.com/game/hwayong/index.html",
       "cover": "https://allnightarcade.com/assets/covers/hwayong.jpg",
+      "featured": true
+    },
+    {
+      "id": "paintout",
+      "title": "영역왕",
+      "genre": "액션",
+      "players": "1인",
+      "blurb": "지나간 길이 내 땅이 되는 땅따먹기 아케이드. 경계를 되짚어 안쪽을 통째로 칠하고 화면의 80%를 넘기면 스테이지 접수. 보라 잉크를 뿌리는 잉크 도깨비를 피해 연속 완성 콤보로 점수를 불린다.",
+      "about": "'영역왕'은 화면을 내 땅으로 바꿔 나가는 땅따먹기 아케이드입니다. 빈 바닥을 지나면 지나온 길이 민트색 '칠하는 중' 선이 되고, 그 선을 내 땅으로 되짚어 닫으면 둘러싸인 안쪽이 한 번에 내 영역이 됩니다. 칠한 비율이 화면의 80%를 넘으면 스테이지를 접수합니다.\n\n영역을 완성할 때마다 점수가 오르고, 7초 안에 다음 영역을 닫으면 콤보 배수가 올라 같은 칸으로 더 많은 점수를 받습니다. 잉크 도깨비에게 닿거나 놈들이 남긴 보라 잉크를 밟으면 목숨을 하나 잃고, 칠하는 중인 선은 도깨비가 스치면 그 자리에서 끊깁니다. 스테이지를 접수하면 남은 시간과 목숨에 보너스가 붙고 목숨도 하나 늘어나며, 다음 스테이지는 도깨비가 더 많고 빨라집니다. 초급·중급·상급 세 단계가 있고 최고 점수와 도달 스테이지는 이 브라우저에 저장됩니다.",
+      "howto": "휴대폰은 화면 아래 동그란 판을 끌면 8방향으로 움직이고, PC는 방향키나 WASD로 이동합니다. P 또는 Esc가 일시정지, M이 소리, Enter가 시작과 다음 스테이지입니다.",
+      "controls": "방향키/WASD 이동(모바일 조이스틱) · P/ESC 일시정지 · M 소리 · Enter 시작·다음 스테이지 · 초급·중급·상급 선택",
+      "url": "https://allnightarcade.com/play.html?id=paintout",
+      "play_url": "https://allnightarcade.com/game/paintout/index.html",
+      "cover": "https://allnightarcade.com/assets/covers/paintout.jpg",
+      "featured": true
+    },
+    {
+      "id": "stoneboy",
+      "title": "몽둥이 소년",
+      "genre": "액션",
+      "players": "1인",
+      "blurb": "짚모자 원시 소년이 돌몽둥이 하나로 섬마을을 지키는 횡스크롤 액션. 달리고, 뛰고, 던지고 — 줄어드는 타이머를 과일로 늘리며 해변 마을·야자수 밀림·화산 비탈을 지나 불의 섬 정상의 불똥 대왕까지.",
+      "about": "'몽둥이 소년'은 1980년대 오락실 횡스크롤 액션의 손맛을 새로 그린 게임입니다. 짚모자 쓴 원시 소년이 돌몽둥이를 던져 슬라임과 박쥐, 가시몬스터를 쓰러뜨리고, 과일을 먹어 줄어드는 타이머를 늘리며 불의 섬 정상까지 달립니다.\n\n해변 마을, 야자수 밀림, 화산 비탈, 그리고 불똥 대왕의 동굴까지 네 구간입니다. 스테이지마다 통나무가 숨겨져 있어 타면 두 배로 빨라지지만 그만큼 멈추기 어렵고 공격도 할 수 없습니다. 타이머가 0이 되면 목숨을 하나 잃고, 목숨을 다 잃으면 처음부터 다시 도전합니다. 보스는 공격 전에 눈이 번쩍이며, 불똥 대왕을 쓰러뜨리면 섬마을에 다시 파도 소리가 돌아옵니다. 초급·중급·상급 세 단계가 있고 최고 점수는 이 브라우저에 저장됩니다.",
+      "howto": "휴대폰은 왼쪽 동그란 조이스틱을 끌어 이동하고 오른쪽 점프·던지기 버튼을 씁니다. PC는 ← → 또는 A·D로 이동, Z로 점프, X로 던지기, P로 일시정지입니다. 점프는 누르고 있는 시간이 길수록 높이 뜹니다.",
+      "controls": "← → 이동 · Z/Space 점프(길게 누르면 더 높이) · X 던지기 · P 일시정지 · 모바일 조이스틱 + 점프·던지기 · 초급·중급·상급 선택",
+      "url": "https://allnightarcade.com/play.html?id=stoneboy",
+      "play_url": "https://allnightarcade.com/game/stoneboy/index.html",
+      "cover": "https://allnightarcade.com/assets/covers/stoneboy.jpg",
+      "featured": true
+    },
+    {
+      "id": "bangulbyeol",
+      "title": "방울별 대모험",
+      "genre": "액션",
+      "players": "1인",
+      "blurb": "우비 두꺼비 개굴이 거품으로 적을 가두고 밟아 터뜨리는 거품 액션. 거품을 딛고 위층으로 오르는 높이 조작, 연쇄 콤보, 12스테이지와 보스 3종.",
+      "about": "'방울별 대모험'은 우비를 입은 두꺼비 개굴이 거품으로 적을 가두고 밟아 터뜨리는 거품 액션입니다. 거품을 내뿜어 적을 가둔 뒤 위에서 밟으면 터지고, 남은 거품은 잠시 발판이 되어 손이 닿지 않던 위층으로 올라갈 수 있습니다. 스테이지마다 남은 적을 모두 터뜨리면 다음 빗방울 골목으로 넘어갑니다.\n\n빗방울 골목에서 방울별 왕좌까지 열두 스테이지가 이어지고, 중간중간 문어 대장 뿌웅·먹물 문어·방울별의 왕 세 보스가 기다립니다. 보스는 거품을 맞으면 성이 나서 더 거세게 덤빕니다. 1.6초 안에 연달아 터뜨리면 콤보가 쌓여 점수가 배로 늘고, 맞으면 하트를 하나 잃습니다. 초급·중급·상급 세 단계가 있고 최고 점수는 이 브라우저에 저장됩니다.",
+      "howto": "휴대폰은 왼쪽 스틱을 끌어 이동하고, 스틱을 위로 기울이면 위쪽으로 거품을 쏩니다. 오른쪽 점프 버튼으로 발판과 거품을 오르고 거품 버튼으로 적을 가둡니다. PC는 방향키·WASD로 이동하고 Space나 Z가 점프, X가 거품, P나 Esc가 일시정지입니다.",
+      "controls": "방향키/WASD 이동 · Space/Z 점프 · X 거품(위로 기울여 위쪽 발사) · P/ESC 일시정지 · 모바일 스틱 + 점프·거품 · 초급·중급·상급 선택",
+      "url": "https://allnightarcade.com/play.html?id=bangulbyeol",
+      "play_url": "https://allnightarcade.com/game/bangulbyeol/index.html",
+      "cover": "https://allnightarcade.com/assets/covers/bangulbyeol.jpg",
       "featured": true
     },
     {
