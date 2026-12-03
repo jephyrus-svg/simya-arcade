@@ -1017,7 +1017,7 @@ function updateBullets(dt) {
     if (boss && !boss.dead && boss.entered) {
       if (boss.hit(b.x, b.y, b.w)) {
         boss.hp -= b.dmg;
-        boss.flash = 0.1;
+        boss.flash = 0.07;
         burst(b.x, b.y, 2, '#ffd166', 40, 1.6);
         if (boss.hp <= 0) killBoss();
         bullets.splice(i, 1);
@@ -1303,7 +1303,7 @@ function updateEnemies(dt) {
       if (g.x < 26) { g.x = 26; g.dir = 1; }
       if (g.x > W - 26) { g.x = W - 26; g.dir = -1; }
     }
-    if (g.y > 0 && g.y < H - 30) {
+    if (g.y > 0 && g.y < Math.min(H - 30, P.y - 40)) {
       g.fire -= dt;
       if (g.fire <= 0) {
         g.fire = (g.type === 'bunker' ? 2.6 : (g.type === 'tank' ? 2.0 : 3.0)) * (G.diff === 1 ? 1 : 1.12);
@@ -1837,18 +1837,18 @@ function drawBoss() {
       eg.addColorStop(1, 'rgba(255,120,60,0)');
       ctx.fillStyle = eg;
       ctx.beginPath(); ctx.moveTo(ex - 5, -22); ctx.lineTo(ex, -22 - fl); ctx.lineTo(ex + 5, -22); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = hit ? '#fff' : '#3a2a1c';
+      ctx.fillStyle = hit ? '#8a6a3c' : '#3a2a1c';
       ctx.fillRect(ex - 6, -24, 12, 5);
     }
     /* 주익 */
-    ctx.fillStyle = hit ? '#fff' : '#1e1626';
-    ctx.strokeStyle = hit ? '#fff' : '#ffd166'; ctx.lineWidth = 1.8;
+    ctx.fillStyle = hit ? '#6b5434' : '#1e1626';
+    ctx.strokeStyle = hit ? '#fff0c4' : '#ffd166'; ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(-66, -8); ctx.lineTo(-52, -20); ctx.lineTo(-30, -22); ctx.lineTo(30, -22); ctx.lineTo(52, -20);
     ctx.lineTo(66, -8); ctx.lineTo(58, 12); ctx.lineTo(34, 22); ctx.lineTo(-34, 22); ctx.lineTo(-58, 12);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     /* 갑판 */
-    ctx.fillStyle = hit ? '#fff8dd' : '#2c2136';
+    ctx.fillStyle = hit ? '#8a7346' : '#2c2136';
     ctx.beginPath();
     ctx.moveTo(-40, -16); ctx.lineTo(40, -16); ctx.lineTo(34, 14); ctx.lineTo(-34, 14); ctx.closePath();
     ctx.fill();
@@ -1865,11 +1865,11 @@ function drawBoss() {
     ctx.fillStyle = cg;
     ctx.beginPath(); ctx.arc(0, 1, 13 + pulse * 2, 0, 6.2832); ctx.fill();
     /* 날개 포드 + 포신 */
-    ctx.fillStyle = hit ? '#fff' : '#4a3420';
+    ctx.fillStyle = hit ? '#9a7440' : '#4a3420';
     ctx.fillRect(-64, -4, 13, 17); ctx.fillRect(51, -4, 13, 17);
     ctx.fillStyle = '#ffcf6b';
     ctx.fillRect(-63, 10, 4, 3); ctx.fillRect(59, 10, 4, 3);
-    ctx.fillStyle = hit ? '#fff' : '#2a2030';
+    ctx.fillStyle = hit ? '#7a5a70' : '#2a2030';
     ctx.fillRect(-61, 12, 6, 6); ctx.fillRect(55, 12, 6, 6);
     /* 항법등 */
     ctx.globalAlpha = 0.55 + Math.sin(b.t * 4) * 0.45;
@@ -1891,32 +1891,32 @@ function drawBoss() {
     ctx.beginPath(); ctx.moveTo(-16, -32); ctx.lineTo(-9, -32 - cfl); ctx.lineTo(-2, -32); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(2, -32); ctx.lineTo(9, -32 - cfl); ctx.lineTo(16, -32); ctx.closePath(); ctx.fill();
     /* 선체 */
-    ctx.fillStyle = hit ? '#fff' : '#16202b';
-    ctx.strokeStyle = hit ? '#fff' : '#9fb6c9'; ctx.lineWidth = 1.8;
+    ctx.fillStyle = hit ? '#5b7c96' : '#16202b';
+    ctx.strokeStyle = hit ? '#eaf6ff' : '#9fb6c9'; ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(0, -30); ctx.lineTo(24, -24); ctx.lineTo(38, -10); ctx.lineTo(56, -6); ctx.lineTo(50, 16);
     ctx.lineTo(22, 30); ctx.lineTo(0, 36); ctx.lineTo(-22, 30); ctx.lineTo(-50, 16); ctx.lineTo(-56, -6);
     ctx.lineTo(-38, -10); ctx.lineTo(-24, -24);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     /* 상갑판 */
-    ctx.fillStyle = hit ? '#f2fbff' : '#22323f';
+    ctx.fillStyle = hit ? '#7f9aae' : '#22323f';
     ctx.beginPath();
     ctx.moveTo(0, -22); ctx.lineTo(16, -16); ctx.lineTo(12, 14); ctx.lineTo(0, 22); ctx.lineTo(-12, 14); ctx.lineTo(-16, -16);
     ctx.closePath(); ctx.fill();
     /* 함교 */
-    ctx.fillStyle = hit ? '#fff' : '#33505f';
+    ctx.fillStyle = hit ? '#87a6b6' : '#33505f';
     ctx.fillRect(-9, -26, 18, 12);
     ctx.fillStyle = 'rgba(150,240,255,.75)';
     ctx.fillRect(-7, -23, 14, 3);
     /* 현측 포탑 */
-    ctx.fillStyle = hit ? '#fff' : '#2a3d49';
+    ctx.fillStyle = hit ? '#7d95a2' : '#2a3d49';
     ctx.fillRect(-52, 0, 16, 20); ctx.fillRect(36, 0, 16, 20);
     var ta = Math.atan2(P.y - b.y, P.x - (b.x - 44)) + Math.PI / 2;
     ctx.save(); ctx.translate(-44, 10); ctx.rotate(ta);
-    ctx.fillStyle = hit ? '#fff' : '#5b7a88'; ctx.fillRect(-2, 0, 4, 12); ctx.restore();
+    ctx.fillStyle = hit ? '#b6d3e0' : '#5b7a88'; ctx.fillRect(-2, 0, 4, 12); ctx.restore();
     var tb = Math.atan2(P.y - b.y, P.x - (b.x + 44)) + Math.PI / 2;
     ctx.save(); ctx.translate(44, 10); ctx.rotate(tb);
-    ctx.fillStyle = hit ? '#fff' : '#5b7a88'; ctx.fillRect(-2, 0, 4, 12); ctx.restore();
+    ctx.fillStyle = hit ? '#b6d3e0' : '#5b7a88'; ctx.fillRect(-2, 0, 4, 12); ctx.restore();
     /* 코어 */
     var cg3 = ctx.createRadialGradient(0, 4, 1, 0, 4, 14);
     cg3.addColorStop(0, '#eafcff');
@@ -1944,8 +1944,8 @@ function drawBoss() {
       ctx.fillRect(Math.cos(aa) * 54 - 3, Math.sin(aa) * 54 - 3, 6, 6);
     }
     ctx.restore();
-    ctx.fillStyle = hit ? '#fff' : '#182236';
-    ctx.strokeStyle = hit ? '#fff' : '#8fd4ff'; ctx.lineWidth = 1.8;
+    ctx.fillStyle = hit ? '#6f89b0' : '#182236';
+    ctx.strokeStyle = hit ? '#d8f0ff' : '#8fd4ff'; ctx.lineWidth = 1.8;
     ctx.beginPath();
     for (var p2 = 0; p2 < 8; p2++) {
       var a3 = p2 / 8 * 6.2832 + Math.PI / 8;
@@ -1960,15 +1960,15 @@ function drawBoss() {
     ctx.beginPath(); ctx.arc(-2, -2, 3.4, 0, 6.2832); ctx.fill();
   } else {
     /* crown: 좌우 뿔 + 왕관 */
-    ctx.fillStyle = hit ? '#fff' : '#241430';
-    ctx.strokeStyle = hit ? '#fff' : '#ffb0e6'; ctx.lineWidth = 1.8;
+    ctx.fillStyle = hit ? '#8e6a86' : '#241430';
+    ctx.strokeStyle = hit ? '#ffe0f4' : '#ffb0e6'; ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(0, -30); ctx.lineTo(22, -34); ctx.lineTo(34, -20); ctx.lineTo(58, -26); ctx.lineTo(62, -2);
     ctx.lineTo(40, 16); ctx.lineTo(20, 14); ctx.lineTo(0, 28); ctx.lineTo(-20, 14); ctx.lineTo(-40, 16);
     ctx.lineTo(-62, -2); ctx.lineTo(-58, -26); ctx.lineTo(-34, -20); ctx.lineTo(-22, -34);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     /* 뿔 포대 */
-    ctx.fillStyle = hit ? '#fff' : '#5a2a4a';
+    ctx.fillStyle = hit ? '#9c6a8c' : '#5a2a4a';
     ctx.fillRect(-60, -4, 10, 22); ctx.fillRect(50, -4, 10, 22);
     ctx.fillStyle = 'rgba(255,240,163,.95)';
     ctx.fillRect(-58, 10, 6, 3); ctx.fillRect(52, 10, 6, 3);
@@ -2072,10 +2072,10 @@ function drawHUD() {
     hg.addColorStop(0, '#ff4365'); hg.addColorStop(0.6, '#ff8ad8'); hg.addColorStop(1, '#ffd166');
     ctx.fillStyle = hg;
     ctx.fillRect(bx, by, bw * hpR, 5);
-    ctx.fillStyle = '#dff8ff';
+    ctx.fillStyle = 'rgba(223,248,255,.92)';
     ctx.font = '700 8.5px "Noto Sans KR", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(boss.name, W / 2, by + 9);
+    ctx.textAlign = 'left';
+    ctx.fillText(boss.name, bx, by - 11);
   }
   ctx.restore();
 }
