@@ -7,6 +7,9 @@
    ========================================================= */
 window.SIMYA_I18N_GAMES = {
   en: {
+    omok: { title: "Gomoku", blurb: "The classic five-in-a-row board game on a 15×15 grid. Play the beginner, intermediate or advanced AI, or share the board in two-player local play. Threat reading, a glowing winning line and undo that works as often as you like." },
+    othello: { title: "Othello", blurb: "Reversi on an 8×8 board: trap and flip your opponent’s discs. Three AI levels — advanced solves the endgame — plus two-player local play, move hints and generous undo." },
+
     atso: { title: "Atso", blurb: "A vertical shooter that redraws the feel of 1985 arcade shooting. Forward lasers take the sky, homing bombs take the ground turrets; laser levels up to 5, shields, boosters, four stages and bosses that shift into a second phase." },
     hwayong: { title: "Nest of the Firedrake", blurb: "A 90s arcade belt-scroll: five classes — warrior, cleric, dwarf, elf, mage — fight from the city gate through ruins to the dragon's nest. Coin continues, shops, 8-slot gear, 1% legendary drops and a dragon boss that shifts perspective." },
     neonrun: { title: "Neon Runner", blurb: "An endless pseudo-3D runner on a three-lane neon highway. Jump hurdles, slide under laser gates and grab coins while a chaser closes in every time you stumble. Six zones, three difficulties, magnet, shield and boost items." },
@@ -46,6 +49,9 @@ window.SIMYA_I18N_GAMES = {
   },
 
   ja: {
+    omok: { title: "五目並べ", blurb: "15×15の盤で五つ先に並べる定番ボードゲーム。初級・中級・上級のAIと、同じ画面での2人対戦。連続の読み、光る勝利ライン、何度でも使える待った付き。" },
+    othello: { title: "オセロ", blurb: "8×8の盤で相手の石を挟んで返すリバーシ。AIは3段階で、上級は終盤の完全読み。2人対戦、着手ヒント、何度でも使える待った付き。" },
+
     atso: { title: "アッソ", blurb: "1985年のアーケード縦スクロールシューティングの手触りを描き直した作品。空の編隊は前方レーザー、地上の砲台は誘導爆弾で。レーザーは5段階、シールドとブースター、4ステージと2段階に変わるボス。" },
     hwayong: { title: "火竜の巣", blurb: "戦士・聖職者・ドワーフ・エルフ・魔法使いの5クラスで、城門から廃墟を抜けて竜の巣まで進む90年代ベルトスクロール。コインコンティニュー、店、8枠装備、1%の伝説ドロップ、視点が変わる竜ボス戦。" },
     neonrun: { title: "ネオンランナー", blurb: "3車線のネオンハイウェイを走り続ける疑似3D無限ランナー。ハードルを跳び、レーザーゲートを滑り抜け、コインを集める。つまずくたびに追跡者が迫る6区間、難易度3段階。" },
@@ -85,6 +91,9 @@ window.SIMYA_I18N_GAMES = {
   },
 
   "zh-Hans": {
+    omok: { title: "五子棋", blurb: "15×15 棋盘上先连成五子的经典棋类。可与初级、中级、高级 AI 对局，也支持双人同屏。带威胁判断、发光胜利线和可多次使用的悔棋。" },
+    othello: { title: "黑白棋", blurb: "8×8 棋盘上夹住并翻转对方棋子的黑白棋。三档 AI，高级会做终局完全搜索；支持双人同屏、落子提示和多次悔棋。" },
+
     atso: { title: "阿索", blurb: "重现 1985 年街机纵版射击手感的作品。空中编队用前向激光，地面炮台用制导炸弹；激光可升到 5 级，还有护盾与加速，4 个关卡与会进入第二阶段的头目。" },
     hwayong: { title: "火龙之巢", blurb: "90 年代街机横版闯关：战士、牧师、矮人、精灵、法师五个职业从城门一路打到龙的巢穴。投币续关、商店、8 格装备、1% 传说掉落，最后是视角会切换的巨龙战。" },
     neonrun: { title: "霓虹跑者", blurb: "三车道霓虹高速上的伪 3D 无尽跑酷。跳过障碍、滑过激光门、收集硬币，每次失误追兵都会逼近。六个区段、三档难度与多种道具。" },
@@ -124,6 +133,9 @@ window.SIMYA_I18N_GAMES = {
   },
 
   hi: {
+    omok: { title: "गोमोकू (पाँच कतार)", blurb: "15×15 बोर्ड पर पाँच गोटियाँ पहले जोड़ने वाला क्लासिक बोर्ड गेम। शुरुआती, मध्यम और उन्नत AI के साथ, या एक ही स्क्रीन पर दो खिलाड़ी। कई बार पूर्ववत करने की सुविधा।" },
+    othello: { title: "ओथेलो (रिवर्सी)", blurb: "8×8 बोर्ड पर सामने वाले की गोटियाँ घेरकर पलटने वाला रिवर्सी। तीन AI स्तर, उन्नत स्तर अंतिम चालों की पूरी गणना करता है; दो खिलाड़ी, चाल संकेत और कई बार पूर्ववत।" },
+
     atso: { title: "Atso", blurb: "1985 के आर्केड वर्टिकल शूटर की फील फिर से बनाई गई है। आसमान के लिए लेज़र, ज़मीन के बंकरों के लिए होमिंग बम, 5 स्तर तक लेज़र, शील्ड और बूस्टर, 4 स्टेज और दो चरण वाले बॉस।" },
     hwayong: { title: "Nest of the Firedrake", blurb: "90 के दशक का बेल्ट-स्क्रॉल आर्केड: योद्धा, पादरी, बौना, एल्फ़ और जादूगर — पाँच क्लास फाटक से खंडहरों तक और ड्रैगन के घोंसले तक लड़ते हैं। सिक्का कंटिन्यू, दुकान, 8 स्लॉट का हथियार और 1% लेजेंडरी ड्रॉप।" },
     neonrun: { title: "Neon Runner", blurb: "तीन लेन वाले नियॉन हाईवे पर बिना अंत दौड़ने वाला प्सूडो-3D रनर। बाधाएँ कूदिए, लेज़र गेट में सरकिए और सिक्के बटोरिए — ठोकर पर पीछा करने वाला पास आ जाता है।" },

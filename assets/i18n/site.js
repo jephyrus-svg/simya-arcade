@@ -10,10 +10,10 @@
 window.SIMYA_I18N_SITE = {
   ko: {
     "doc.title": "심야오락실 All Night Arcade — 설치 없이 바로 하는 무료 HTML 게임 오락실",
-    "doc.desc": "심야오락실(All Night Arcade) — 설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 화룡의 둥지·투혼격투·네온 시리즈부터 추억의 클래식까지 36종을 클릭하면 바로 시작됩니다.",
+    "doc.desc": "심야오락실(All Night Arcade) — 설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 화룡의 둥지·투혼격투·네온 시리즈부터 추억의 클래식까지 38종을 클릭하면 바로 시작됩니다.",
     "og.site": "심야오락실 (All Night Arcade)",
     "og.title": "심야오락실 All Night Arcade — 설치 없이 바로 하는 무료 HTML 게임 오락실",
-    "og.desc": "심야오락실(All Night Arcade) — 폰·PC 브라우저에서 클릭하면 바로 시작. 화룡의 둥지·투혼격투·타워 디펜스·슈팅·핀볼·퍼즐까지 36종의 무료 HTML 게임.",
+    "og.desc": "심야오락실(All Night Arcade) — 폰·PC 브라우저에서 클릭하면 바로 시작. 화룡의 둥지·투혼격투·타워 디펜스·슈팅·핀볼·퍼즐까지 38종의 무료 HTML 게임.",
     "og.alt": "심야오락실 — 네온 게임 화면들이 겹쳐진 미리보기 이미지",
 
     "brand.home": "심야오락실 홈",
@@ -62,7 +62,7 @@ window.SIMYA_I18N_SITE = {
     "note.cite": "— 심야오락실 운영자 노트",
     "piece.about.title": "심야오락실은 어떤 곳인가요",
     "piece.about.p1": "설치도 회원가입도 없이, 주소만 열면 게임이 진열된 오락실이 문을 엽니다. 1990년대 동네 오락실의 불빛과 기계 소리를 그대로 옮겨 놓되, 지금 쓰는 폰과 PC에서 매끄럽게 돌아가도록 새로 만든 게임들입니다.",
-    "piece.about.p2": "진열장에는 <b>액션·슈팅·퍼즐·전략·RPG·레이싱·리듬·격투·탐험</b>이 함께 서 있습니다. 네온 감성의 신작과 추억의 클래식이 같은 선반에 나란히 놓이는 것이 이 오락실의 방식입니다.",
+    "piece.about.p2": "진열장에는 <b>액션·슈팅·퍼즐·전략·RPG·레이싱·리듬·격투·탐험·보드</b>이 함께 서 있습니다. 네온 감성의 신작과 추억의 클래식이 같은 선반에 나란히 놓이는 것이 이 오락실의 방식입니다.",
     "piece.about.go": "소개 더 읽기 →",
     "piece.guide.title": "첫 방문이라면 이 세 대부터",
     "piece.guide.p1": "<b>화룡의 둥지</b>는 전사·성직자·드워프·엘프·마법사 다섯 클래스로 성문과 폐허를 지나 용의 둥지까지 가는 벨트스크롤 액션입니다. 코인을 넣고 이어하는 90년대 감각이 그대로 살아 있습니다.",
@@ -95,7 +95,7 @@ window.SIMYA_I18N_SITE = {
 
     "about.title": "심야오락실은<br>어떤 곳인가요?",
     "about.p1": "<strong>심야오락실</strong>은 설치 없이 브라우저에서 바로 즐기는 무료 게임 오락실입니다. 1990년대 동네 오락실의 불빛과 기계 소리를 그대로 옮겨 놓되, 지금 쓰는 폰과 PC에서 매끄럽게 돌아가도록 새로 만든 게임들을 모았습니다.",
-    "about.p2": "진열장에 서 있는 게임은 모두 <strong>{n}종</strong>. 슈팅·퍼즐·레이싱·전략·RPG·탐험·리듬·격투까지 골고루 있고, 네온 감성의 신작과 추억의 클래식이 같은 자리에 놓입니다. 회원가입도, 결제도, 앱 설치도 필요 없습니다.",
+    "about.p2": "진열장에 서 있는 게임은 모두 <strong>{n}종</strong>. 슈팅·퍼즐·레이싱·전략·RPG·탐험·리듬·격투·보드까지 골고루 있고, 네온 감성의 신작과 추억의 클래식이 같은 자리에 놓입니다. 회원가입도, 결제도, 앱 설치도 필요 없습니다.",
     "about.p3": "새 게임은 계속 늘어납니다. 목록에 한 줄 추가하면 그날로 진열장에 올라가는 구조라, 어제 없던 캐비닛이 오늘 문을 열고 있을 수도 있습니다.",
     "about.note.b": "운영자 노트",
     "about.note": "게임은 모두 키보드와 터치를 함께 지원합니다. 출퇴근길 폰에서는 한 손으로, 집 PC에서는 키보드로 — 같은 게임을 달리 즐겨 보세요.",
@@ -165,6 +165,7 @@ window.SIMYA_I18N_SITE = {
     "genre.리듬": "리듬",
     "genre.격투": "격투",
     "genre.탐험": "탐험",
+    "genre.보드": "보드",
     "players.one": "1인",
     "players.two": "1~2인",
     "players.coop": "1인 (4인 협동 준비)",
@@ -175,10 +176,10 @@ window.SIMYA_I18N_SITE = {
 
   en: {
     "doc.title": "All Night Arcade — Free HTML games you play right in the browser",
-    "doc.desc": "All Night Arcade (심야오락실) — a free HTML game arcade you play right in your phone or PC browser. 36 games, from Nest of the Firedrake and Simya Fight to the neon series and remembered classics. One click to start.",
+    "doc.desc": "All Night Arcade (심야오락실) — a free HTML game arcade you play right in your phone or PC browser. 38 games, from Nest of the Firedrake and Simya Fight to the neon series and remembered classics. One click to start.",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — Free HTML games you play right in the browser",
-    "og.desc": "All Night Arcade — one click to play on phone or PC. 36 free HTML games: belt-scroll action, fighting, tower defense, shooting, pinball, puzzles.",
+    "og.desc": "All Night Arcade — one click to play on phone or PC. 38 free HTML games: belt-scroll action, fighting, tower defense, shooting, pinball, puzzles.",
     "og.alt": "All Night Arcade — neon game screens stacked into one preview image",
 
     "brand.home": "All Night Arcade home",
@@ -260,7 +261,7 @@ window.SIMYA_I18N_SITE = {
 
     "about.title": "What kind of place<br>is All Night Arcade?",
     "about.p1": "<strong>All Night Arcade</strong> is a free game arcade you enjoy straight from the browser, no install. We carried over the lights and machine hum of a 1990s neighborhood arcade, and gathered games rebuilt to run smoothly on the phone and PC you use now.",
-    "about.p2": "Every game on the shelf — <strong>{n} games</strong>. Shooting, puzzles, racing, strategy, RPG, exploration, rhythm and fighting are all here, new neon games and remembered classics in the same place. No sign-up, no payment, no app to install.",
+    "about.p2": "Every game on the shelf — <strong>{n} games</strong>. Shooting, puzzles, racing, strategy, RPG, exploration, rhythm, fighting and board games are all here, new neon games and remembered classics in the same place. No sign-up, no payment, no app to install.",
     "about.p3": "New games keep arriving. One line added to the list puts a game on the shelf that same day, so a cabinet that was missing yesterday may be open today.",
     "about.note.b": "Operator's note",
     "about.note": "Every game supports both keyboard and touch. One hand on the phone on your commute, keys at the PC at home — enjoy the same game differently.",
@@ -330,6 +331,7 @@ window.SIMYA_I18N_SITE = {
     "genre.리듬": "Rhythm",
     "genre.격투": "Fighting",
     "genre.탐험": "Exploration",
+    "genre.보드": "Board",
     "players.one": "1 player",
     "players.two": "1–2 players",
     "players.coop": "1 player (4-player co-op planned)",
@@ -340,10 +342,10 @@ window.SIMYA_I18N_SITE = {
 
   ja: {
     "doc.title": "深夜ゲームセンター All Night Arcade — インストール不要、ブラウザで遊べる無料HTMLゲーム",
-    "doc.desc": "深夜ゲームセンター（All Night Arcade）— スマホでもPCでもブラウザですぐ遊べる無料のHTMLゲームセンター。火竜の巣・闘魂格闘・ネオンシリーズから懐かしのクラシックまで36本、クリックですぐ始まります。",
+    "doc.desc": "深夜ゲームセンター（All Night Arcade）— スマホでもPCでもブラウザですぐ遊べる無料のHTMLゲームセンター。火竜の巣・闘魂格闘・ネオンシリーズから懐かしのクラシックまで38本、クリックですぐ始まります。",
     "og.site": "深夜ゲームセンター (All Night Arcade)",
     "og.title": "深夜ゲームセンター All Night Arcade — インストール不要、ブラウザで遊べる無料HTMLゲーム",
-    "og.desc": "深夜ゲームセンター（All Night Arcade）— スマホ・PCでクリックするだけ。火竜の巣・闘魂格闘・タワーディフェンス・シューティング・ピンボール・パズルまで36本の無料HTMLゲーム。",
+    "og.desc": "深夜ゲームセンター（All Night Arcade）— スマホ・PCでクリックするだけ。火竜の巣・闘魂格闘・タワーディフェンス・シューティング・ピンボール・パズルまで38本の無料HTMLゲーム。",
     "og.alt": "深夜ゲームセンター — ネオンのゲーム画面が重なったプレビュー画像",
 
     "brand.home": "深夜ゲームセンター ホーム",
@@ -425,7 +427,7 @@ window.SIMYA_I18N_SITE = {
 
     "about.title": "深夜ゲームセンターは<br>どんな場所？",
     "about.p1": "<strong>深夜ゲームセンター</strong>は、インストールなしでブラウザからすぐ遊べる無料のゲームセンターです。1990年代の街のゲームセンターの灯りと機械の音をそのまま移し、今のスマホとPCで滑らかに動くよう作り直したゲームを集めました。",
-    "about.p2": "棚に並ぶゲームは全部で<strong>{n}本</strong>。シューティング・パズル・レーシング・ストラテジー・RPG・探索・リズム・格闘までひととおりそろい、ネオン感覚の新作と懐かしのクラシックが同じ場所に並びます。会員登録も、決済も、アプリのインストールも要りません。",
+    "about.p2": "棚に並ぶゲームは全部で<strong>{n}本</strong>。シューティング・パズル・レーシング・ストラテジー・RPG・探索・リズム・格闘・ボードまでひととおりそろい、ネオン感覚の新作と懐かしのクラシックが同じ場所に並びます。会員登録も、決済も、アプリのインストールも要りません。",
     "about.p3": "新しいゲームは増え続けます。一覧に1行足せばその日に棚に上がる仕組みなので、昨日なかったキャビネットが今日は扉を開けているかもしれません。",
     "about.note.b": "運営ノート",
     "about.note": "ゲームはすべてキーボードとタッチの両方に対応しています。通勤のスマホでは片手で、家のPCではキーボードで — 同じゲームを違う楽しみ方で。",
@@ -495,6 +497,7 @@ window.SIMYA_I18N_SITE = {
     "genre.리듬": "リズム",
     "genre.격투": "格闘",
     "genre.탐험": "探索",
+    "genre.보드": "ボード",
     "players.one": "1人",
     "players.two": "1〜2人",
     "players.coop": "1人（4人協力準備中）",
@@ -505,10 +508,10 @@ window.SIMYA_I18N_SITE = {
 
   "zh-Hans": {
     "doc.title": "深夜游戏厅 All Night Arcade — 无需安装，打开浏览器就玩的免费 HTML 游戏",
-    "doc.desc": "深夜游戏厅（All Night Arcade）— 在手机或电脑浏览器里打开就能玩的免费 HTML 游戏厅。火龙之巢、斗魂格斗、霓虹系列到怀旧经典共 36 款，点一下立刻开始。",
+    "doc.desc": "深夜游戏厅（All Night Arcade）— 在手机或电脑浏览器里打开就能玩的免费 HTML 游戏厅。火龙之巢、斗魂格斗、霓虹系列到怀旧经典共 38 款，点一下立刻开始。",
     "og.site": "深夜游戏厅 (All Night Arcade)",
     "og.title": "深夜游戏厅 All Night Arcade — 无需安装，打开浏览器就玩的免费 HTML 游戏",
-    "og.desc": "深夜游戏厅（All Night Arcade）— 手机、电脑点一下就开始。火龙之巢、斗魂格斗、塔防、射击、弹球、解谜共 36 款免费 HTML 游戏。",
+    "og.desc": "深夜游戏厅（All Night Arcade）— 手机、电脑点一下就开始。火龙之巢、斗魂格斗、塔防、射击、弹球、解谜共 38 款免费 HTML 游戏。",
     "og.alt": "深夜游戏厅 — 多款霓虹游戏画面叠在一起的预览图",
 
     "brand.home": "深夜游戏厅 首页",
@@ -590,7 +593,7 @@ window.SIMYA_I18N_SITE = {
 
     "about.title": "深夜游戏厅<br>是什么样的地方？",
     "about.p1": "<strong>深夜游戏厅</strong>是无需安装、在浏览器里直接玩的免费游戏厅。我们把 1990 年代街角游戏厅的灯光和机器声原样搬来，并收集了按现在手机和电脑重新做成流畅运行的游戏。",
-    "about.p2": "架上的游戏一共<strong>{n} 款</strong>。射击、解谜、竞速、策略、RPG、探索、节奏、格斗都齐了，霓虹感的新作和怀旧经典就摆在同一个地方。不用注册、不用付款、不用装应用。",
+    "about.p2": "架上的游戏一共<strong>{n} 款</strong>。射击、解谜、竞速、策略、RPG、探索、节奏、格斗、棋类都齐了，霓虹感的新作和怀旧经典就摆在同一个地方。不用注册、不用付款、不用装应用。",
     "about.p3": "新游戏会一直增加。往列表里加一行，当天就能上架——所以昨天没有的机台，今天也许已经开门。",
     "about.note.b": "运营笔记",
     "about.note": "所有游戏都同时支持键盘和触屏。通勤路上用一只手在手机上，在家用键盘——同一款游戏，换个方式玩。",
@@ -660,6 +663,7 @@ window.SIMYA_I18N_SITE = {
     "genre.리듬": "节奏",
     "genre.격투": "格斗",
     "genre.탐험": "探索",
+    "genre.보드": "棋类",
     "players.one": "1 人",
     "players.two": "1~2 人",
     "players.coop": "1 人（准备 4 人合作）",
@@ -670,10 +674,10 @@ window.SIMYA_I18N_SITE = {
 
   hi: {
     "doc.title": "All Night Arcade — ब्राउज़र में सीधे खेलने वाले मुफ़्त HTML गेम",
-    "doc.desc": "All Night Arcade (심야오락실) — फ़ोन या पीसी के ब्राउज़र में सीधे खेलने वाला मुफ़्त HTML गेम आर्केड। Nest of the Firedrake, Simya Fight, नियॉन सीरीज़ से लेकर पुराने क्लासिक तक 36 गेम — एक क्लिक में शुरू।",
+    "doc.desc": "All Night Arcade (심야오락실) — फ़ोन या पीसी के ब्राउज़र में सीधे खेलने वाला मुफ़्त HTML गेम आर्केड। Nest of the Firedrake, Simya Fight, नियॉन सीरीज़ से लेकर पुराने क्लासिक तक 38 गेम — एक क्लिक में शुरू।",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — ब्राउज़र में सीधे खेलने वाले मुफ़्त HTML गेम",
-    "og.desc": "All Night Arcade — फ़ोन या पीसी पर एक क्लिक। एक्शन, फ़ाइटिंग, टावर डिफ़ेंस, शूटिंग, पिनबॉल, पहेली — कुल 36 मुफ़्त HTML गेम।",
+    "og.desc": "All Night Arcade — फ़ोन या पीसी पर एक क्लिक। एक्शन, फ़ाइटिंग, टावर डिफ़ेंस, शूटिंग, पिनबॉल, पहेली — कुल 38 मुफ़्त HTML गेम।",
     "og.alt": "All Night Arcade — नियॉन गेम स्क्रीन की एक साथ झलक",
 
     "brand.home": "All Night Arcade होम",
@@ -755,7 +759,7 @@ window.SIMYA_I18N_SITE = {
 
     "about.title": "All Night Arcade<br>कैसी जगह है?",
     "about.p1": "<strong>All Night Arcade</strong> एक मुफ़्त गेम आर्केड है जिसे बिना इंस्टॉल, सीधे ब्राउज़र में खेला जाता है। 1990 के दशक के मोहल्ले के आर्केड की रोशनी और मशीन की आवाज़ जैसी थी वैसी ले आए, और आज के फ़ोन-पीसी पर चिकना चलने के लिए नए सिरे से बने गेम इकट्ठे किए।",
-    "about.p2": "अलमारी पर रखे गेम कुल <strong>{n} गेम</strong>। शूटिंग, पहेली, रेसिंग, रणनीति, RPG, खोज, रिदम, फ़ाइटिंग — सब मौजूद, और नियॉन वाले नए गेम तथा यादों के क्लासिक एक ही जगह पर। न साइन-अप, न भुगतान, न ऐप इंस्टॉल।",
+    "about.p2": "अलमारी पर रखे गेम कुल <strong>{n} गेम</strong>। शूटिंग, पहेली, रेसिंग, रणनीति, RPG, खोज, रिदम, फ़ाइटिंग, बोर्ड गेम — सब मौजूद, और नियॉन वाले नए गेम तथा यादों के क्लासिक एक ही जगह पर। न साइन-अप, न भुगतान, न ऐप इंस्टॉल।",
     "about.p3": "नए गेम आते रहते हैं। सूची में एक पंक्ति जोड़ने से गेम उसी दिन अलमारी पर चढ़ जाता है, इसलिए कल जो कैबिनेट नहीं था वह आज खुला मिल सकता है।",
     "about.note.b": "संचालक का नोट",
     "about.note": "सारे गेम कीबोर्ड और टच दोनों संभालते हैं। सफ़र में एक हाथ से फ़ोन पर, घर के पीसी पर कीबोर्ड से — एक ही गेम, दो तरह से।",
@@ -825,6 +829,7 @@ window.SIMYA_I18N_SITE = {
     "genre.리듬": "रिदम",
     "genre.격투": "फ़ाइटिंग",
     "genre.탐험": "खोज",
+    "genre.보드": "बोर्ड",
     "players.one": "1 खिलाड़ी",
     "players.two": "1–2 खिलाड़ी",
     "players.coop": "1 खिलाड़ी (4 खिलाड़ी सह-खेल तैयार हो रहा है)",

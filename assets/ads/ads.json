@@ -1,8 +1,8 @@
 {
   "version": 1,
   "site": "심야오락실",
-  "updated": "2026-12-02",
-  "note": "인게임 광고판 데이터. 광고주가 생기면 이 파일만 고친다. 게임 코드는 건드리지 않는다. image 경로는 이 JSON 파일이 있는 폴더(assets/ads/) 기준. 2026-12-02 현재 「90초 과학」 테스트 배너 1건만 enabled:true — 나머지는 꺼 둔 상태로 바로 켤 수 있게 보관.",
+  "updated": "2026-12-03",
+  "note": "인게임 광고판 데이터. 광고주가 생기면 이 파일만 고친다. 게임 코드는 건드리지 않는다. image 경로는 이 JSON 파일이 있는 폴더(assets/ads/) 기준. 2026-12-03 현재 「90초 과학」 테스트 배너 1건만 enabled:true — 나머지는 꺼 둔 상태로 바로 켤 수 있게 보관.",
   "defaults": {
     "rotationSec": 18,
     "showAdTag": true,
@@ -82,6 +82,15 @@
       "clickable": true,
       "layer": "ui",
       "note": "가장 안전한 클릭 지면. 진행 중 화면에는 붙이지 않는다. 캔버스 게임은 AdBoard.mountOverlay()로 캔버스 위에 겹쳐 붙인다."
+    },
+    "play.board": {
+      "genre": "보드",
+      "placement": "보드게임 책상 옆 — 대국 중 스폰서 명패",
+      "aspect": 4.0,
+      "maxW": 320,
+      "clickable": true,
+      "layer": "ui",
+      "note": "데스크톱에서 보드 오른쪽 여백에만 붙인다. 모바일처럼 자리가 좁은 화면에는 넣지 않는다."
     }
   },
   "ads": [
@@ -103,7 +112,8 @@
         "shoot.sky",
         "race.roadside",
         "action.street",
-        "title.strip"
+        "title.strip",
+        "play.board"
       ],
       "weight": 3,
       "enabled": true
@@ -126,7 +136,8 @@
         "shoot.sky",
         "race.roadside",
         "action.street",
-        "title.strip"
+        "title.strip",
+        "play.board"
       ],
       "weight": 2,
       "enabled": false
@@ -149,7 +160,8 @@
         "shoot.sky",
         "race.roadside",
         "action.street",
-        "title.strip"
+        "title.strip",
+        "play.board"
       ],
       "weight": 1,
       "enabled": false
@@ -172,7 +184,8 @@
         "shoot.roadside",
         "action.street",
         "rpg.town",
-        "title.strip"
+        "title.strip",
+        "play.board"
       ],
       "weight": 1,
       "enabled": false
