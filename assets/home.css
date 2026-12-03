@@ -429,6 +429,8 @@ section.block{position:relative;padding:88px 0}
 .about .body p{margin:0 0 16px;color:#bcc1d6;font-size:15px;line-height:1.85;word-break:keep-all}
 .about .body p:last-child{margin-bottom:0}
 .about .body strong{color:#fff;font-weight:700}
+/* 소개·FAQ 본문 안의 링크(운영자 채널·사이트 소개 등)가 본문 글과 구분되게 */
+.about .body a,details.faq p a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .about .note{
   margin-top:26px;padding:16px 18px;border-left:2px solid var(--pink);
   background:rgba(255,47,135,.06);border-radius:0 10px 10px 0;
