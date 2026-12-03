@@ -312,13 +312,13 @@ button{ font-family:inherit; cursor:pointer; touch-action:manipulation; }
       <div class="pinfo"><span class="dot" id="topDot"></span><b id="topName">—</b><i id="topSub"></i></div>
       <div class="pcap" id="topCap"></div>
       <div class="ptime"><b id="topTime">30</b><span id="topTimeLbl">초읽기</span><div class="bar"><i id="topBar"></i></div></div>
-      <span class="pos">상대</span>
+      <span class="pos" id="topPos">상대</span>
     </div>
     <div class="pcard" id="pBot">
       <div class="pinfo"><span class="dot" id="botDot"></span><b id="botName">—</b><i id="botSub"></i></div>
       <div class="pcap" id="botCap"></div>
       <div class="ptime"><b id="botTime">30</b><span id="botTimeLbl">초읽기</span><div class="bar"><i id="botBar"></i></div></div>
-      <span class="pos">나</span>
+      <span class="pos" id="botPos">나</span>
     </div>
   </header>
 
@@ -1331,6 +1331,8 @@ button{ font-family:inherit; cursor:pointer; touch-action:manipulation; }
     $('topName').textContent = sideName(top);
     $('botName').textContent = sideName(bot);
     var sc = s.score;
+    $('topPos').textContent = topIsAI ? '상대' : '2P';
+    $('botPos').textContent = topIsAI ? '나' : '1P';
     $('topSub').textContent = (topIsAI ? (levelName(s.cfg.level) + ' AI') : '2P') + (sc ? ' · ' + sc[top] + '점' : '');
     $('botSub').textContent = (topIsAI ? '나' : '1P') + (sc ? ' · ' + sc[bot] + '점' : '');
 
