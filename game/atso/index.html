@@ -1110,7 +1110,7 @@ function damageEnemy(e, dmg, x, y) {
     sfx('boom');
     G.shake = Math.max(G.shake, 2.2);
     if (e.drop) dropItem(e.x, e.y, e.drop);
-    else if (Math.random() < 0.16) dropItem(e.x, e.y, pick(['P', 'B', 'S']));
+    else if (Math.random() < 0.18) dropItem(e.x, e.y, Math.random() < 0.2 ? 'V' : pick(['P', 'B', 'S']));
   }
 }
 function addScorePop(x, y, n) {
