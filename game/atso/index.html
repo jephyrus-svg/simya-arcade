@@ -2573,6 +2573,7 @@ function mountTitleAd() {
 var skyAd = { y: 120, done: false };
 function drawSkyAd(dt) {
   if (!AD_SKY || !window.AdBoard || skyAd.done) return;
+  if (G.phase === 'title') return;          /* 타이틀은 아래 띠 광고만 쓴다 */
   if (boss) { skyAd.skip = 0.6; return; }   /* 보스전에는 하늘 광고판을 감춘다 */
   skyAd.y += (G.scroll * 0.30) * dt;
   if (skyAd.y > H + 90) { skyAd.y = 120; }   /* HUD 아래에서만 흐른다 */
