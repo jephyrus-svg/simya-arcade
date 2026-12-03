@@ -219,9 +219,10 @@
     .screen{ padding-bottom:calc(var(--safe-b) + 56px); }
   }
   @media (max-height:430px){
-    #roundPlate .k, #scorePlate .k{ display:none; }
+    #roundPlate .k{ display:none; }
+    #scorePlate .k{ font-size:7px; letter-spacing:.10em; }
+    #scorePlate{ min-width:62px; }
     #roundPlate{ gap:6px; }
-    #scorePlate{ min-width:64px; }
   }
   @media (max-height:520px){
     .card{ padding:12px 16px 12px; border-radius:14px; }
