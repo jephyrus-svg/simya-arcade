@@ -112,7 +112,7 @@
   .screen{
     position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
     padding:calc(var(--safe-t) + 12px) 12px calc(var(--safe-b) + 12px);
-    background:radial-gradient(100% 80% at 50% 20%, rgba(10,8,16,.55) 0%, rgba(6,5,10,.80) 60%, rgba(5,4,9,.90) 100%);
+    background:radial-gradient(100% 80% at 50% 20%, rgba(10,8,16,.34) 0%, rgba(6,5,10,.68) 60%, rgba(5,4,9,.84) 100%);
   }
   .panel{
     width:min(92vw, 400px); max-height:100%; overflow-y:auto; overscroll-behavior:contain;
@@ -1280,7 +1280,7 @@
     setTimeout(function () {
       scrOver.classList.remove('hidden');
       mountScreenAd();
-    }, 720);
+    }, 900);
     updateHUD();
   }
 
