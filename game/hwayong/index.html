@@ -63,20 +63,33 @@
       z-index: 4;
     }
     #pad .side { pointer-events: auto; position: relative; }
-    #dpad { width: 152px; height: 152px; touch-action: none; }
-    #dpad .k {
-      position: absolute; width: 52px; height: 52px; border-radius: 10px;
-      border: 2px solid rgba(226,204,158,.62);
-      background: rgba(30,22,32,.55); color: rgba(240,226,196,.9);
-      font: 800 15px/1 "Malgun Gothic", sans-serif; display: flex; align-items: center; justify-content: center;
-      box-shadow: inset 0 1px 0 rgba(255,240,210,.14);
+    /* 원형 가상 조이스틱 — 십자 버튼 대신 동그란 판을 끌어 8방향으로 */
+    #dpad {
+      width: 112px; height: 112px; touch-action: none; position: relative; border-radius: 50%;
+      background: radial-gradient(circle at 50% 40%, rgba(54,40,56,.62) 0%, rgba(18,12,22,.68) 62%, rgba(10,7,14,.44) 100%);
+      border: 2px solid rgba(226,204,158,.48);
+      box-shadow: inset 0 3px 12px rgba(0,0,0,.65), 0 4px 12px rgba(0,0,0,.5);
     }
-    #dpad .k.on { background: rgba(196,152,74,.55); color: #fff; }
-    #dpad .ku { left: 50px; top: 0; }
-    #dpad .kd { left: 50px; bottom: 0; }
-    #dpad .kl { left: 0; top: 50px; }
-    #dpad .kr { right: 0; top: 50px; }
-    #dpad .kc { left: 50px; top: 50px; border-radius: 50%; border-style: dashed; opacity: .35; pointer-events: none; font-size: 9px; }
+    #dpad::before {
+      content: ""; position: absolute; inset: 8px; border-radius: 50%;
+      border: 1px dashed rgba(226,204,158,.26); pointer-events: none;
+    }
+    #dpad .arr { position: absolute; font-size: 9px; line-height: 1; color: rgba(240,226,196,.55); pointer-events: none; }
+    #dpad .a-up { left: 50%; top: 5px; transform: translateX(-50%); }
+    #dpad .a-dn { left: 50%; bottom: 5px; transform: translateX(-50%); }
+    #dpad .a-lf { left: 6px; top: 50%; transform: translateY(-50%); }
+    #dpad .a-rt { right: 6px; top: 50%; transform: translateY(-50%); }
+    #stickKnob {
+      position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px;
+      border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle at 38% 32%, rgba(255,242,208,.5) 0%, rgba(196,152,74,.64) 52%, rgba(96,64,26,.74) 100%);
+      border: 2px solid rgba(240,220,170,.72);
+      box-shadow: inset 0 2px 3px rgba(255,245,215,.4), 0 3px 9px rgba(0,0,0,.55);
+      transition: transform .05s linear; will-change: transform;
+    }
+    #dpad.act #stickKnob {
+      box-shadow: inset 0 2px 4px rgba(255,250,225,.55), 0 0 12px rgba(226,178,80,.55), 0 3px 10px rgba(0,0,0,.6);
+    }
     #acts { width: 176px; height: 158px; touch-action: none; }
     #acts .b {
       position: absolute; border-radius: 50%; border: 2px solid rgba(212,190,146,.5);
@@ -117,10 +130,8 @@
     #game { width: auto; height: var(--appH); max-width: var(--appW); max-height: var(--appH); }
     #pad { height: var(--appH); max-height: var(--appH); background: none; align-items: flex-end; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
     #pad::before { content: ""; position: absolute; inset: auto 0 0 0; height: 46vh; background: linear-gradient(180deg, rgba(6,5,10,0) 0%, rgba(6,5,10,.42) 100%); pointer-events: none; }
-    #dpad { width: 138px; height: 138px; opacity: .8; }
-    #dpad .k { width: 48px; height: 48px; background: rgba(16,12,20,.35); }
-    #dpad .ku { left: 45px; } #dpad .kd { left: 45px; } #dpad .kl { top: 45px; } #dpad .kr { top: 45px; }
-    #dpad .kc { left: 45px; top: 45px; }
+    #dpad { width: 104px; height: 104px; opacity: .9; }
+    #stickKnob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
     #acts { width: 160px; height: 146px; opacity: .85; }
   }
   /* ---------- 상단 [오락실]·[전체화면] — 캔버스 위 네이티브 DOM 버튼 ----------
@@ -191,12 +202,9 @@
   </div>
 
   <div id="pad">
-    <div id="dpad" class="side">
-      <div class="k ku" data-a="up">▲</div>
-      <div class="k kl" data-a="left">◀</div>
-      <div class="k kc">MOVE</div>
-      <div class="k kr" data-a="right">▶</div>
-      <div class="k kd" data-a="down">▼</div>
+    <div id="dpad" class="side" role="application" aria-label="이동 조이스틱">
+      <span class="arr a-up">▲</span><span class="arr a-dn">▼</span><span class="arr a-lf">◀</span><span class="arr a-rt">▶</span>
+      <div id="stickKnob"></div>
     </div>
     <div id="acts" class="side">
       <div class="b bsp" data-a="sp">특수</div>
@@ -7352,6 +7360,63 @@ window.addEventListener('blur', function () {
       el.addEventListener('pointerleave', function (ev) { if (ev.buttons === 0) setA(el, a, false); });
     })(els[i]);
   }
+
+  /* ---------- 원형 가상 조이스틱 (왼손 엄지) ----------
+     액션 버튼과 다른 pointerId로 분리해 두 엄지 동시 조작이 서로 끊기지 않는다.
+     중심 19%는 데드존, 바깥으로 기울이면 8방향 TOUCH 입력이 된다. */
+  var dpad = document.getElementById('dpad');
+  var knob = document.getElementById('stickKnob');
+  if (dpad && knob) {
+    var stickPid = null, stickCX = 0, stickCY = 0, stickR = 1;
+    function stickReset() {
+      TOUCH.left = TOUCH.right = TOUCH.up = TOUCH.down = false;
+      knob.style.transform = 'translate(0,0)';
+      dpad.classList.remove('act');
+    }
+    function stickAt(ev) {
+      var dx = ev.clientX - stickCX, dy = ev.clientY - stickCY;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      var dead = stickR * 0.19;
+      TOUCH.left = TOUCH.right = TOUCH.up = TOUCH.down = false;
+      var ox = 0, oy = 0;
+      if (len > dead) {
+        var nx = dx / len, ny = dy / len;
+        if (nx > 0.38) TOUCH.right = true; else if (nx < -0.38) TOUCH.left = true;
+        if (ny > 0.42) TOUCH.down = true; else if (ny < -0.42) TOUCH.up = true;
+        var travel = Math.max(6, stickR - 27);
+        var m = len > travel ? travel / len : 1;
+        ox = dx * m; oy = dy * m;
+      }
+      knob.style.transform = 'translate(' + Math.round(ox) + 'px,' + Math.round(oy) + 'px)';
+      dpad.classList.toggle('act', !!(TOUCH.left || TOUCH.right || TOUCH.up || TOUCH.down));
+    }
+    dpad.addEventListener('pointerdown', function (ev) {
+      if (stickPid !== null) return;
+      ev.preventDefault(); ev.stopPropagation();
+      SND.init(); SND.resume();
+      var r = dpad.getBoundingClientRect();
+      stickCX = r.left + r.width / 2; stickCY = r.top + r.height / 2; stickR = r.width / 2;
+      stickPid = ev.pointerId;
+      try { dpad.setPointerCapture(ev.pointerId); } catch (e) { }
+      stickAt(ev);
+    });
+    dpad.addEventListener('pointermove', function (ev) {
+      if (ev.pointerId !== stickPid) return;
+      ev.preventDefault();
+      stickAt(ev);
+    });
+    function stickEnd(ev) {
+      if (ev && ev.pointerId !== stickPid) return;
+      stickPid = null;
+      stickReset();
+    }
+    dpad.addEventListener('pointerup', stickEnd);
+    dpad.addEventListener('pointercancel', stickEnd);
+    dpad.addEventListener('lostpointercapture', stickEnd);
+    dpad.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+    window.addEventListener('blur', function () { stickPid = null; stickReset(); });
+  }
+
   var pb = document.getElementById('pauseBtn');
   if (pb) pb.addEventListener('click', function () { openMenu(); SND.init(); });
   var gb = document.getElementById('gearBtn');
