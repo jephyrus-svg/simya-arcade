@@ -35,6 +35,7 @@
   }
   #pad { display: none; }
   #gearBtn, #pauseBtn { display: none; }
+  #pouch { display: none; }
   #rotate {
     display: none; position: fixed; inset: 0; z-index: 20;
     background: rgba(4,3,8,.92); color: #efe3c2;
@@ -87,6 +88,28 @@
     #acts .batk { right: 0; bottom: 4px; width: 84px; height: 84px; font-size: 13px; }
     #acts .bjmp { right: 78px; bottom: 46px; width: 62px; height: 62px; }
     #acts .bsp  { right: 92px; bottom: 112px; width: 54px; height: 54px; font-size: 11px; }
+    /* 소모품(물약·주문서) 버튼 — 특수 버튼 위쪽, 오른손 엄지 자리 */
+    #pouch.live {
+      display: flex; position: absolute; right: 12px; bottom: calc(186px + env(safe-area-inset-bottom));
+      gap: 5px; pointer-events: auto; z-index: 5;
+    }
+    #pouch .pi {
+      width: 56px; height: 40px; border-radius: 9px; box-sizing: border-box;
+      border: 2px solid rgba(212,190,146,.5); background: rgba(22,16,26,.62);
+      color: #f2e6c8; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font: 700 9px/1.1 "Malgun Gothic", sans-serif; touch-action: none;
+      box-shadow: inset 0 2px 0 rgba(255,240,210,.12), 0 2px 6px rgba(0,0,0,.45);
+    }
+    #pouch .pi .ct { font: 800 14px/1.05 "Malgun Gothic", sans-serif; color: #ffe9a8; }
+    #pouch .pi.dis { opacity: .38; }
+    #pouch .pi.on { background: rgba(196,152,74,.6); }
+    #pouch #autoBtn {
+      width: 52px; height: 40px; border-radius: 9px; box-sizing: border-box;
+      border: 2px solid rgba(110,196,214,.5); background: rgba(16,32,40,.68); color: #9fe6f2;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font: 800 10px/1.15 "Malgun Gothic", sans-serif; touch-action: none;
+    }
+    #pouch #autoBtn.off { color: #948da0; border-color: rgba(150,140,160,.4); background: rgba(20,18,26,.6); }
   }
   @media (pointer: coarse) and (orientation: landscape) {
     body { display: block; background: #000; height: var(--appH); overflow: hidden; }
@@ -100,7 +123,6 @@
     #dpad .kc { left: 45px; top: 45px; }
     #acts { width: 160px; height: 146px; opacity: .85; }
   }
-
   /* ---------- 상단 [오락실]·[전체화면] — 캔버스 위 네이티브 DOM 버튼 ----------
      캔버스 도트 버튼 대신 실제 <button>으로 두어 모바일 브라우저에서도
      click(사용자 제스처) 안에서 requestFullscreen이 그대로 통과한다.
@@ -180,6 +202,13 @@
       <div class="b bsp" data-a="sp">특수</div>
       <div class="b bjmp" data-a="jump">점프</div>
       <div class="b batk" data-a="atk">공격</div>
+    </div>
+    <div id="pouch">
+      <div class="pi" data-i="1"><span class="nm">물약</span><span class="ct">0</span></div>
+      <div class="pi" data-i="2"><span class="nm">회복약</span><span class="ct">0</span></div>
+      <div class="pi" data-i="3"><span class="nm">주문서</span><span class="ct">0</span></div>
+      <div class="pi" data-i="4"><span class="nm">황금</span><span class="ct">0</span></div>
+      <div id="autoBtn">자동 ON</div>
     </div>
   </div>
 
@@ -3602,6 +3631,54 @@ var SHOP_ITEMS = [
   { id: 'ring_hero', name: '영웅의 반지', desc: '공격 +18% · 최대 HP +15 · 피격 4회에 파괴', price: 320, icon: 'ring1', kind: 'equip', slot: 'ring', stats: { atk: 0.18, hp: 15 }, dur: 4, minStage: 4 },
   { id: 'elixir2', name: '성수', desc: 'HP 전부 회복 + 최대 HP +15', price: 190, icon: 'potion2', kind: 'potion', heal: 999, maxhp: 0.12, minStage: 2 }
 ];
+
+/* ===== 소모품 (물약 · 주문서) — 4칸 주머니 =====
+   예전에는 물약이 상점에서 '즉시 회복'으로만 소비되고, 주문서는 가방 → 사용칸을 거쳐
+   키보드 1키로만 쓸 수 있었다(모바일에서는 아예 사용 불가).
+   이제 소모품은 4칸 주머니에 수량으로 쌓이고, 키 1~4 · 화면 버튼으로 직접 쓰며,
+   HP가 낮으면 자동으로 마시게 할 수 있다. 효과는 원래 정의된 값만 쓴다. */
+var POUCH_SLOTS = ['potion', 'elixir', 'scroll', 'lgscroll'];
+var CONSUMABLES = {
+  potion:   { id: 'potion',   name: '회복 물약',     icon: 'potion',   kind: 'heal', heal: 45 },
+  elixir:   { id: 'elixir',   name: '고급 회복약',   icon: 'potion2',  kind: 'heal', heal: 999 },
+  scroll:   { id: 'scroll',   name: '주문 두루마리', icon: 'scroll',   kind: 'sp',   sp: 60, charges: 2 },
+  lgscroll: { id: 'lgscroll', name: '황금 두루마리', icon: 'lgscroll', kind: 'sp',   spFull: true, charges: 3 }
+};
+var AUTO_HP_RATIO = 0.35;    // HP가 이 비율 이하로 떨어지면 자동으로 물약을 마신다
+var AUTO_HP_ELIXIR = 0.28;   // 물약이 다 떨어졌고 이보다 더 급하면 고급 회복약
+var AUTO_CD = 1.5;           // 자동 사용 쿨다운(초) — 연속 소모 방지
+function emptyPouch() { return { potion: 0, elixir: 0, scroll: 0, lgscroll: 0 }; }
+function pouchCount(p, id) { return (p && p.pouch && p.pouch[id]) || 0; }
+function pouchAdd(S, p, id, n) {
+  if (!CONSUMABLES[id] || !p) return 0;
+  if (!p.pouch) p.pouch = emptyPouch();
+  p.pouch[id] = Math.min(99, pouchCount(p, id) + (n || 1));
+  if (S) { p.pouchUse = { id: id, t: 0.5, add: true }; }
+  return p.pouch[id];
+}
+function pouchShort(p, max) {
+  var names = { potion: '물약', elixir: '회복약', scroll: '주문서', lgscroll: '황금' };
+  var out = [];
+  for (var i = 0; i < POUCH_SLOTS.length; i++) {
+    var n = pouchCount(p, POUCH_SLOTS[i]);
+    if (n > 0) out.push(names[POUCH_SLOTS[i]] + n);
+  }
+  if (!out.length) return '없음';
+  if (max && out.length > max) return out.slice(0, max).join(' ') + '…';
+  return out.join(' ');
+}
+function pouchTotal(p) {
+  var t = 0;
+  for (var i = 0; i < POUCH_SLOTS.length; i++) t += pouchCount(p, POUCH_SLOTS[i]);
+  return t;
+}
+/* 아이템 정의 → 주머니 칸 id */
+function consumableIdOf(it) {
+  if (!it) return 'potion';
+  if (it.id === 'lg_scroll' || it.id === 'lgscroll') return 'lgscroll';
+  if (it.id === 'elixir') return 'elixir';
+  return it.kind === 'use' || it.slot === 'use' ? 'scroll' : 'potion';
+}
 var EQUIP_NAMES = {
   helmet: '투구', armor: '방어구', boots: '장화', gauntlet: '건틀릿', shield: '방패', ring: '반지', use: '사용', misc: '잡화'
 };
@@ -3654,7 +3731,8 @@ function createPlayer(cls) {
     equip: makeEquip(cls), deadTimer: 0, flash: 0, specialTick: 0, buff: 0,
     buffKind: null, buffT: 0, pauseFrom: null, atkBuf: 0,
     hits: 0, finishLock: 0, rapidT: 0, rapidLeft: 0, rapidAcc: 0,
-    charges: cls === 'mage' ? 4 : 0, spellIdx: 0
+    charges: cls === 'mage' ? 4 : 0, spellIdx: 0,
+    pouch: emptyPouch(), pouchUse: null
   };
   calcStats(p); p.hp = p.maxHp;
   return p;
@@ -3674,7 +3752,8 @@ function createState(cls, diff) {
     stageT: 0, msgs: [], gateOpen: false, camLock: 0,
     events: [], arena: false, dragon: null, bossIntro: 0,
     continues: 0, pauseAt: 0, shopSel: 0, shopPage: 0, ringOpen: false, ringSel: 0, flash: 0, villTick: 0,
-    hintT: 0, fade: 0, clearT: 0, slowT: 0, time: 0
+    hintT: 0, fade: 0, clearT: 0, slowT: 0, time: 0,
+    autoUse: true, autoCd: 0
   };
   st.waves.forEach(function (w) { S.events.push({ x: w.at, type: 'wave', idx: S.events.length, done: false }); });
   (st.events || []).forEach(function (e) { S.events.push({ x: e.x, type: e.type, done: false }); });
@@ -3682,6 +3761,7 @@ function createState(cls, diff) {
   buildStageProps(S, 0);
   S.msgs.push({ text: '아르덴의 성문이 무너진 밤.', t: 0, dur: 3.6, sub: true });
   S.msgs.push({ text: '땅 밑에서 옛 봉인이 풀렸다.', t: 0, dur: 3.6, sub: true, delay: 1.2 });
+  S.msgs.push({ text: '물약·주문서: 1~4 키(아래 버튼)로 사용 · T: 자동 사용 켜기/끄기', t: 0, dur: 5.5, sub: true, delay: 2.6 });
   return S;
 }
 
@@ -3782,11 +3862,13 @@ function collectDrop(S, p, d) {
     S.gold += d.val; S.score += d.val; SND.sfx('coin');
     addText(S, d.x, 16, d.z, '+' + d.val, C.gold3, 8);
   } else if (d.type === 'heal') {
-    var h = 36; p.hp = Math.min(p.maxHp, p.hp + h); SND.sfx('heal');
-    addText(S, d.x, 16, d.z, '+' + h, C.grn4, 9);
+    var gotH = pouchAdd(S, p, 'potion', 1); SND.sfx('item');
+    addText(S, d.x, 20, d.z, '물약 +1', C.grn4, 8);
+    message(S, '회복 물약 획득 — 보유 ' + gotH + '개 (1번 키/버튼)', 1.6);
   } else if (d.type === 'sp') {
-    p.sp = Math.min(p.spMax, p.sp + 35); SND.sfx('item');
-    addText(S, d.x, 16, d.z, 'SP+35', C.cy4, 8);
+    var gotP = pouchAdd(S, p, 'scroll', 1); SND.sfx('item');
+    addText(S, d.x, 20, d.z, '주문서 +1', C.cy4, 8);
+    message(S, '주문 두루마리 획득 — 보유 ' + gotP + '개 (3번 키/버튼)', 1.6);
   } else if (d.type === 'ring') {
     var rings = [SHOP_ITEMS[8], SHOP_ITEMS[9], SHOP_ITEMS[10]];
     var it = pick(rings);
@@ -3831,17 +3913,78 @@ function applyDurability(S, p) {
     }
   }
 }
-function useSlotItem(S, p) {
-  var it = p.equip.use;
-  if (!it) { message(S, '사용할 아이템이 없다', 1.2); return; }
-  if (it.id === 'scroll') {
-    p.sp = Math.min(p.spMax, p.sp + 60);
-    if (p.cls === 'mage') p.charges = Math.min(6, (p.charges || 0) + 2);
-    it.count = (it.count || 1) - 1;
-    if (it.count <= 0) p.equip.use = null;
-    SND.sfx('spell'); message(S, '주문 두루마리 — 특수 게이지 +60', 1.6);
+/* 소모품 사용 — 수동(키·버튼)과 자동이 같은 경로를 쓴다.
+   효과가 0이 되는 순간(HP·특수 게이지가 이미 가득)에는 소모하지 않아 낭비를 막는다. */
+function useConsumable(S, p, id, auto) {
+  if (!S || !p || p.state === 'dead') return false;
+  var def = CONSUMABLES[id];
+  if (!def) return false;
+  if (!p.pouch) p.pouch = emptyPouch();
+  if (pouchCount(p, id) <= 0) {
+    if (!auto) { message(S, def.name + '이(가) 없다', 1.2); SND.sfx('hurt'); }
+    return false;
   }
-  calcStats(p);
+  var gain = 0, label = '';
+  if (def.kind === 'heal') {
+    if (p.hp >= p.maxHp) { if (!auto) message(S, 'HP가 이미 가득 차 있다', 1.2); return false; }
+    var beforeHp = p.hp;
+    p.hp = Math.min(p.maxHp, p.hp + def.heal);
+    gain = Math.round(p.hp - beforeHp);
+    SND.sfx('heal');
+    burst(S, p.x, 14, p.z, 10, [C.grn4, C.bone4, C.grn5], 34, 'holy');
+    addText(S, p.x, 42, p.z, '+' + gain, C.grn5, auto ? 10 : 12);
+    label = 'HP +' + gain;
+  } else {
+    var spFull = p.sp >= p.spMax - 0.5;
+    var chFull = p.cls === 'mage' ? (p.charges || 0) >= 6 : true;
+    if (spFull && chFull) { if (!auto) message(S, '특수 게이지가 이미 가득 차 있다', 1.2); return false; }
+    var beforeSp = p.sp;
+    p.sp = Math.min(p.spMax, p.sp + (def.spFull ? p.spMax : def.sp));
+    gain = Math.round(p.sp - beforeSp);
+    if (p.cls === 'mage') p.charges = Math.min(6, (p.charges || 0) + (def.charges || 2));
+    SND.sfx('spell');
+    burst(S, p.x, 26, p.z, 8, [C.cy4, C.white, C.cy3], 30, 'holy');
+    addText(S, p.x, 46, p.z, 'SP +' + gain, C.cy4, 10);
+    label = '특수 게이지 +' + gain;
+  }
+  p.pouch[id] = Math.max(0, pouchCount(p, id) - 1);
+  p.pouchUse = { id: id, t: 0.5 };
+  message(S, (auto ? '자동 ' : '') + def.name + ' 사용 — ' + label, 1.5);
+  return true;
+}
+function toggleAutoUse(S) {
+  if (!S) return;
+  S.autoUse = !S.autoUse;
+  SND.sfx('select');
+  message(S, S.autoUse
+    ? '자동 사용 켜짐 — HP ' + Math.round(AUTO_HP_RATIO * 100) + '% 이하에서 물약을 마신다'
+    : '자동 사용 꺼짐 — 물약·주문서는 1~4 키(버튼)로 직접 사용', 2.4);
+}
+/* 1~4 소모품 사용 · 자동 토글 (플레이·가방·상점에서 공통) */
+function pouchInput(S, p) {
+  if (!S || !p) return false;
+  var used = false;
+  for (var i = 0; i < POUCH_SLOTS.length; i++) {
+    if (IN['item' + (i + 1) + 'P']) {
+      if (useConsumable(S, p, POUCH_SLOTS[i], false)) used = true;
+    }
+  }
+  if (IN.autotP) toggleAutoUse(S);
+  return used;
+}
+/* 자동 사용 — HP가 일정 비율 이하일 때 쿨다운을 두고 하나씩 마신다 */
+function updateAutoUse(S, p, dt) {
+  if (S.autoCd > 0) S.autoCd = Math.max(0, S.autoCd - dt);
+  if (p && p.pouchUse && p.pouchUse.t > 0) p.pouchUse.t = Math.max(0, p.pouchUse.t - dt);
+  if (!S.autoUse || S.autoCd > 0) return;
+  if (!p || p.state === 'dead') return;
+  var ratio = p.hp / p.maxHp;
+  if (ratio > AUTO_HP_RATIO) return;
+  if (pouchCount(p, 'potion') > 0) {
+    if (useConsumable(S, p, 'potion', true)) S.autoCd = AUTO_CD;
+  } else if (ratio <= AUTO_HP_ELIXIR && pouchCount(p, 'elixir') > 0) {
+    if (useConsumable(S, p, 'elixir', true)) S.autoCd = AUTO_CD * 1.4;
+  }
 }
 
 /* ---------- 플레이어 ---------- */
@@ -6340,6 +6483,11 @@ function drawHUD(S) {
   num(pad(S.score, 7), 164, 18, C.gold4, 9, 'left');
   num('GOLD', 206, 10, C.gold2, 7, 'left');
   num('' + S.gold, 206, 18, C.gold4, 9, 'left');
+  // 용의 비늘 (상점 교환 재료) — GOLD 옆
+  if (p.equip.misc) {
+    drawSlotIcon(S, p, 'misc', 234, 4);
+    num('x' + (p.equip.misc.count || 1), 249, 15, C.bone3, 7, 'left');
+  }
   // 우측 상단: 가방 · 메뉴 · 메인(캐릭터 선택)
   hudBtn(264, 1, 36, 19, '가방', 'openbag', C.bone4);
   hudBtn(302, 1, 32, 19, '메뉴', 'menuopen', C.gold4);
@@ -6384,16 +6532,13 @@ function drawHUD(S) {
   R(0, 205, VW, 11, 'rgba(6,5,9,0.92)');
   R(0, 204, VW, 1, '#3a2e1c');
   num('CREDIT ' + S.credits, 4, 213, S.credits > 0 ? C.bone4 : C.stone3, 8, 'left');
-  // 소지품 (사용/잡화)
-  var ix = 132;
-  drawSlotIcon(S, p, 'use', ix, 205);
-  drawSlotIcon(S, p, 'misc', ix + 16, 205);
-  if (p.equip.use) num('1', ix + 11, 209, C.black, 7, 'center');
+  // 소모품 주머니 (물약·주문서) — 1~4 키 · 모바일은 아래 버튼
+  drawPouchBar(S, p, 44, 205);
   // 전투 버프 표시
   if (p.buffT > 0) {
     var bcol = p.buffKind === 'guard' ? C.cy4 : C.fire4;
     var blabel = p.buffKind === 'guard' ? '철벽 방어' : '파워 업';
-    txt(blabel + ' ' + Math.ceil(p.buffT) + 's', 176, 213, bcol, 8, 'left');
+    txt(blabel + ' ' + Math.ceil(p.buffT) + 's', 180, 213, bcol, 8, 'left');
   }
   // 스테이지 (하단)
   num('STAGE ' + (S.stage + 1) + '/' + STAGES.length, 276, 213, C.bone3, 7, 'left');
@@ -6408,6 +6553,52 @@ function drawHUD(S) {
   }
 }
 function pad(n, w) { var s = '' + n; while (s.length < w) s = '0' + s; return s; }
+/* 소모품 주머니 표시 — 4칸, 수량 · 단축키 · 0이면 흐리게. 오른쪽은 자동 사용 토글 */
+function drawPouchBar(S, p, x0, y) {
+  var fl = p.pouchUse;
+  for (var i = 0; i < POUCH_SLOTS.length; i++) {
+    var id = POUCH_SLOTS[i], n = pouchCount(p, id);
+    var on = n > 0, x = x0 + i * 25;
+    R(x, y, 24, 11, on ? '#1b1426' : '#0c0910');
+    R(x, y, 24, 1, on ? '#6a5432' : '#241c2e');
+    R(x, y + 10, 24, 1, on ? '#0a0710' : '#151020');
+    ctx.globalAlpha = on ? 1 : 0.32;
+    drawPouchIcon(id, x + 5, y + 1);
+    ctx.globalAlpha = 1;
+    if (on) num('' + n, x + 23, y + 10, C.bone4, 7, 'right');
+    num('' + (i + 1), x + 1, y + 6, on ? C.gold3 : '#3a3048', 5, 'left');
+    if (fl && fl.id === id && fl.t > 0) {
+      ctx.globalAlpha = clamp(fl.t * 2.4, 0, 1) * 0.85;
+      R(x, y, 24, 11, fl.add ? 'rgba(120,255,160,0.20)' : 'rgba(255,240,180,0.26)');
+      ctx.globalAlpha = 1;
+    }
+    tap(x, y - 3, 25, 16, 'use' + i);
+  }
+  // 자동 사용 표시(탭·T로 켜고 끈다)
+  var ax = x0 + POUCH_SLOTS.length * 25 + 1;
+  var auto = S.autoUse !== false;
+  R(ax, y, 30, 11, auto ? '#12202a' : '#0c0a12');
+  R(ax, y, 30, 1, auto ? '#3d6a78' : '#241c2e');
+  txt(auto ? '자동 ON' : '자동 OFF', ax + 15, y + 9, auto ? C.cy4 : C.stone3, 6, 'center');
+  tap(ax, y - 3, 30, 16, 'autot');
+}
+function drawPouchIcon(id, x, y) {
+  if (id === 'potion' || id === 'elixir') {
+    var col = id === 'elixir' ? C.cy4 : C.grn4;
+    R(x + 2, y, 4, 2, C.bone3);
+    R(x + 1, y + 2, 6, 8, C.bone4);
+    R(x + 2, y + 4, 4, 5, col);
+    R(x + 2, y + 4, 1, 2, C.white);
+  } else if (id === 'scroll') {
+    R(x, y + 2, 9, 7, C.bone4);
+    R(x, y + 2, 9, 1, C.bone2); R(x, y + 8, 9, 1, C.bone2);
+    R(x + 2, y + 4, 5, 1, C.cy3); R(x + 2, y + 6, 4, 1, C.cy3);
+  } else {
+    R(x, y + 2, 9, 8, C.gold2);
+    R(x + 1, y + 3, 7, 6, C.gold4);
+    R(x + 2, y + 5, 5, 1, C.fire2); R(x + 2, y + 7, 4, 1, C.fire2);
+  }
+}
 function drawSlotIcon(S, p, slot, x, y) {
   R(x, y, 13, 11, '#191320');
   R(x, y, 13, 1, '#4a3c26');
@@ -7084,14 +7275,17 @@ try { UI.hiscore = parseInt(localStorage.getItem('hwayong_hiscore') || '0', 10) 
 var RAW = {
   left: false, right: false, up: false, down: false,
   atk: false, jump: false, sp: false, pickup: false,
-  start: false, coin: false, pause: false, gear: false, inv: false, mute: false
+  start: false, coin: false, pause: false, gear: false, inv: false, mute: false,
+  item1: false, item2: false, item3: false, item4: false, autot: false
 };
 var PREV = {};
 var IN = {
   x: 0, y: 0, atk: false, jump: false, sp: false, pickup: false,
   start: false, coin: false, pause: false, gear: false, inv: false,
+  item1: false, item2: false, item3: false, item4: false, autot: false,
   atkP: false, jumpP: false, spP: false, pickupP: false, startP: false,
   coinP: false, pauseP: false, gearP: false, invP: false,
+  item1P: false, item2P: false, item3P: false, item4P: false, autotP: false,
   upP: false, downP: false, leftP: false, rightP: false
 };
 var TOUCH = {};
@@ -7107,7 +7301,8 @@ var KEYMAP = {
   Digit5: 'coin', KeyN: 'coin',
   KeyP: 'pause', Escape: 'pause',
   Tab: 'gear', KeyE: 'gear',
-  Digit1: 'inv',
+  Digit1: 'item1', Digit2: 'item2', Digit3: 'item3', Digit4: 'item4',
+  KeyT: 'autot',
   KeyM: 'mute'
 };
 window.addEventListener('keydown', function (e) {
@@ -7163,6 +7358,54 @@ window.addEventListener('blur', function () {
   if (gb) gb.addEventListener('click', function () { openBag(); SND.init(); });
 })();
 
+// 소모품 버튼 (모바일) — 1~4 칸과 자동 사용 토글
+(function bindPouch() {
+  var els = document.querySelectorAll('#pouch .pi');
+  for (var i = 0; i < els.length; i++) {
+    (function (el, idx) {
+      el.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        SND.init(); SND.resume();
+        EDGE['item' + (idx + 1)] = true;
+        el.classList.add('on');
+        setTimeout(function () { el.classList.remove('on'); }, 120);
+      });
+    })(els[i], i);
+  }
+  var ab = document.getElementById('autoBtn');
+  if (ab) ab.addEventListener('pointerdown', function (ev) {
+    ev.preventDefault(); ev.stopPropagation();
+    SND.init(); SND.resume();
+    EDGE.autot = true;
+  });
+})();
+/* 모바일 버튼에 수량 · 0이면 흐리게 · 자동 상태 반영 (바뀔 때만 DOM를 건드린다) */
+var POUCH_DOM = null, POUCH_AUTO_EL = null;
+function syncPouchDom() {
+  var box = document.getElementById('pouch');
+  if (!box) return;
+  var S = UI.S;
+  var live = !!(S && UI.mode === 'game' && S.players && S.players[0]);
+  if (box.classList.contains('live') !== live) box.classList.toggle('live', live);
+  if (!live) return;
+  var p = S.players[0];
+  if (!POUCH_DOM) POUCH_DOM = box.querySelectorAll('.pi');
+  for (var i = 0; i < POUCH_DOM.length; i++) {
+    var el = POUCH_DOM[i], n = pouchCount(p, POUCH_SLOTS[i]);
+    var ct = el.querySelector('.ct');
+    if (ct && ct.textContent !== '' + n) ct.textContent = '' + n;
+    var dis = n <= 0;
+    if (dis !== el.classList.contains('dis')) el.classList.toggle('dis', dis);
+  }
+  if (!POUCH_AUTO_EL) POUCH_AUTO_EL = document.getElementById('autoBtn');
+  if (POUCH_AUTO_EL) {
+    var on = S.autoUse !== false;
+    var label = on ? '자동 ON' : '자동 OFF';
+    if (POUCH_AUTO_EL.textContent !== label) POUCH_AUTO_EL.textContent = label;
+    if (POUCH_AUTO_EL.classList.contains('off') === on) POUCH_AUTO_EL.classList.toggle('off', !on);
+  }
+}
+
 // 캔버스 밖(여백) 탭도 메뉴 조작으로 인정
 document.addEventListener('pointerdown', function (ev) {
   if (ev.target && (ev.target.closest && (ev.target.closest('#pad') || ev.target.closest('button')))) return;
@@ -7203,11 +7446,13 @@ function pollInput(dt) {
     y: (RAW.down || TOUCH.down ? 1 : 0) - (RAW.up || TOUCH.up ? 1 : 0),
     atk: !!(RAW.atk || TOUCH.atk), jump: !!(RAW.jump || TOUCH.jump), sp: !!(RAW.sp || TOUCH.sp),
     pickup: !!RAW.pickup,
-    start: !!RAW.start, coin: !!RAW.coin, pause: !!RAW.pause, gear: !!RAW.gear, inv: !!RAW.inv
+    start: !!RAW.start, coin: !!RAW.coin, pause: !!RAW.pause, gear: !!RAW.gear, inv: !!RAW.inv,
+    item1: !!RAW.item1, item2: !!RAW.item2, item3: !!RAW.item3, item4: !!RAW.item4, autot: !!RAW.autot
   };
   IN.x = obj.x; IN.y = obj.y;
   IN.atk = obj.atk; IN.jump = obj.jump; IN.sp = obj.sp; IN.pickup = obj.pickup;
   IN.start = obj.start; IN.coin = obj.coin; IN.pause = obj.pause; IN.gear = obj.gear; IN.inv = obj.inv;
+  IN.item1 = obj.item1; IN.item2 = obj.item2; IN.item3 = obj.item3; IN.item4 = obj.item4; IN.autot = obj.autot;
   IN.atkP = IN.atkP || !!EDGE.atk || (obj.atk && !PREV.atk);
   IN.jumpP = IN.jumpP || !!EDGE.jump || (obj.jump && !PREV.jump);
   IN.spP = IN.spP || !!EDGE.sp || (obj.sp && !PREV.sp);
@@ -7217,6 +7462,11 @@ function pollInput(dt) {
   IN.pauseP = IN.pauseP || !!EDGE.pause || (obj.pause && !PREV.pause);
   IN.gearP = IN.gearP || !!EDGE.gear || (obj.gear && !PREV.gear);
   IN.invP = IN.invP || !!EDGE.inv || (obj.inv && !PREV.inv);
+  IN.item1P = IN.item1P || !!EDGE.item1 || (obj.item1 && !PREV.item1);
+  IN.item2P = IN.item2P || !!EDGE.item2 || (obj.item2 && !PREV.item2);
+  IN.item3P = IN.item3P || !!EDGE.item3 || (obj.item3 && !PREV.item3);
+  IN.item4P = IN.item4P || !!EDGE.item4 || (obj.item4 && !PREV.item4);
+  IN.autotP = IN.autotP || !!EDGE.autot || (obj.autot && !PREV.autot);
   if (EDGE.mute) { SND.muted = !SND.muted; if (SND.muted) SND.stopMusic(); else SND.startMusic(STAGES[UI.S ? UI.S.stage : 0].bgm); }
   IN.leftP = IN.leftP || !!EDGE.left || (obj.x < 0 && !(PREV.x < 0));
   IN.rightP = IN.rightP || !!EDGE.right || (obj.x > 0 && !(PREV.x > 0));
@@ -7257,6 +7507,8 @@ function doAction(a) {
   else if (a.indexOf('buy') === 0) { if (UI.S) buyShopItem(UI.S, parseInt(a.slice(3), 10)); }
   else if (a.indexOf('sell') === 0) { if (UI.S) sellShopItem(UI.S, parseInt(a.slice(4), 10)); }
   else if (a.indexOf('ring') === 0) { if (UI.S) { UI.S.ringSel = parseInt(a.slice(4), 10); useRingSlot(UI.S); } }
+  else if (a.indexOf('use') === 0) { if (UI.S && UI.S.players[0]) useConsumable(UI.S, UI.S.players[0], POUCH_SLOTS[parseInt(a.slice(3), 10)], false); }
+  else if (a === 'autot') { if (UI.S) toggleAutoUse(UI.S); }
   else if (a === 'exit') { leaveShop(UI.S); }
   else if (a.indexOf('bag') === 0) { if (UI.S) { UI.S.ringBagSel = parseInt(a.slice(3), 10); bagUse(UI.S, UI.S.ringBagSel); } }
   else if (a === 'discardYes') { if (UI.S && UI.S.discardIdx != null) { discardItem(UI.S, UI.S.discardIdx); UI.S.discardIdx = null; } }
@@ -7308,6 +7560,22 @@ function tryPickup(S, p, d) {
   if (!d || d.type === 'coin') return;
   if (d.type === 'heal') { collectDrop(S, p, d); removeDrop(S, d); return; }
   if (d.type === 'sp') { collectDrop(S, p, d); removeDrop(S, d); return; }
+  // 소모품(주문 두루마리·황금 두루마리) → 4칸 주머니에 바로 쌓는다
+  if (d.item && d.item.kind === 'use') {
+    var cid = consumableIdOf(d.item);
+    var got = pouchAdd(S, p, cid, cid === 'lgscroll' ? 3 : 1);
+    removeDrop(S, d);
+    SND.sfx(d.item.rarity === 'legend' ? 'legend' : 'item');
+    if (d.item.rarity === 'legend') {
+      S.cam.shake = 7;
+      for (var iL = 0; iL < 40; iL++) burst(S, d.x, 6, d.z, 1, [C.gold4, C.fire5, C.white], 90, 'holy');
+      S.legendBanner = 2.6;
+      message(S, '전설 아이템 획득! ' + d.item.name + ' — ' + got + '회 사용', 3.2);
+    } else {
+      message(S, d.item.name + ' 획득 — 보유 ' + got + '개 (3번 키/버튼)', 1.8);
+    }
+    return;
+  }
   // 장비/재료/전설 → 가방
   var item = d.item;
   if (!item) { collectDrop(S, p, d); removeDrop(S, d); return; }
@@ -7444,6 +7712,8 @@ function chestLoot(S, pr) {
 }
 function enemyLoot(S, e) {
   goldDrop(S, e.x, e.z, rndi(e.base.gold[0], e.base.gold[1]));
+  // 잡몹도 가끔 회복 물약을 떨군다 (보스는 아래 전리품 경로)
+  if (!e.boss && Math.random() < 0.10) itemDrop(S, e.x + rnd(-6, 6), e.z, 'heal');
   if (e.boss) {
     dropItemVisual(S, e.x, e.z, rollItemDrop(LEGENDARY_RATE_BOSS));
     return;
@@ -7468,9 +7738,11 @@ function equipFromBag(S, p, idx) {
   if (!it) return;
   if (it.kind === 'misc') { message(S, '재료는 상점에서 교환한다', 1.6); return; }
   if (it.kind === 'use') {
-    p.equip.use = { id: it.id, name: it.name, slot: 'use', count: (p.equip.use && p.equip.use.id === it.id ? (p.equip.use.count || 1) : 0) + 1 };
+    var cid = consumableIdOf(it);
+    var got = pouchAdd(S, p, cid, cid === 'lgscroll' ? 3 : 1);
     S.bag.splice(idx, 1);
-    message(S, it.name + '을(를) 사용 칸에 넣었다', 1.6);
+    SND.sfx('item');
+    message(S, it.name + ' → ' + CONSUMABLES[cid].name + ' ' + got + '개 (1~4 키/버튼으로 사용)', 2.2);
     return;
   }
   if (it.slot === 'shield' && p.cls === 'elf') { message(S, '엘프는 방패를 쓸 수 없다', 1.8); return; }
@@ -7576,9 +7848,15 @@ function buyShopItem(S, idx) {
   var p = S.players[0];
   if (it.kind === 'potion') {
     S.gold -= it.price;
-    if (it.maxhp) { p.hpUp = (p.hpUp || 1) + 0.08; calcStats(p); p.hp = Math.min(p.maxHp, p.hp + 12); message(S, '최대 HP가 늘었다!', 1.8); }
-    else { var h = Math.min(it.heal, p.maxHp - p.hp); p.hp = Math.min(p.maxHp, p.hp + it.heal); message(S, 'HP ' + h + ' 회복', 1.6); }
-    SND.sfx('heal');
+    if (it.maxhp) {
+      p.hpUp = (p.hpUp || 1) + 0.08; calcStats(p); p.hp = Math.min(p.maxHp, p.hp + 12);
+      message(S, '최대 HP가 늘었다!', 1.8); SND.sfx('buff');
+    } else {
+      var cid = it.id === 'elixir' ? 'elixir' : 'potion';
+      var got = pouchAdd(S, p, cid, 1);
+      message(S, it.name + ' 구매 — 보유 ' + got + '개 (1~4 키/버튼으로 사용)', 2.0);
+      SND.sfx('item');
+    }
     return;
   }
   if (it.kind === 'forge') {
@@ -7595,14 +7873,16 @@ function buyShopItem(S, idx) {
   S.gold -= it.price;
   S.bag = S.bag || [];
   if (it.kind === 'use' || it.slot === 'use') {
-    p.equip.use = { id: 'scroll', name: '주문 두루마리', slot: 'use', count: (p.equip.use && p.equip.use.id === 'scroll' ? (p.equip.use.count || 1) : 0) + 1 };
-  } else {
-    S.bag.push({
-      id: it.id, name: it.name, slot: it.slot, icon: it.icon, price: it.price,
-      rarity: it.id.indexOf('ring') === 0 ? 'common' : 'common',
-      stats: it.stats, dur: it.dur || -1, maxDur: it.dur || -1, kind: 'equip', desc: it.desc
-    });
+    var gotS = pouchAdd(S, p, 'scroll', 1);
+    message(S, '주문 두루마리 구매 — 보유 ' + gotS + '개', 1.8);
+    SND.sfx('item');
+    return;
   }
+  S.bag.push({
+    id: it.id, name: it.name, slot: it.slot, icon: it.icon, price: it.price,
+    rarity: it.id.indexOf('ring') === 0 ? 'common' : 'common',
+    stats: it.stats, dur: it.dur || -1, maxDur: it.dur || -1, kind: 'equip', desc: it.desc
+  });
   SND.sfx('item');
   message(S, it.name + ' 구매 (가방 ' + (S.bag ? S.bag.length : 0) + '/8)', 1.6);
 }
@@ -7639,7 +7919,7 @@ function useRingSlot(S) {
   var p = S.players[0];
   var slots = ringSlots();
   var slot = slots[S.ringSel];
-  if (slot === 'use') { useSlotItem(S, p); return; }
+  if (slot === 'use') { message(S, '소모품: ' + pouchShort(p, 4) + ' — 1~4 키(버튼)로 사용', 2.2); return; }
   if (slot === 'misc') { message(S, p.equip.misc ? '상점에서 교환 재료로 쓴다' : '비어 있음', 1.6); return; }
   if (p.equip[slot]) { message(S, p.equip[slot].name + (p.equip[slot].dur > 0 ? ' (내구 ' + p.equip[slot].dur + ')' : ''), 1.8); return; }
   message(S, EQUIP_NAMES[slot] + ' 칸이 비어 있다 — 가방에서 장착', 1.8);
@@ -7840,7 +8120,8 @@ function drawShopSell(UI2, S, t) {
 }
 
 /* ---------- 장비 + 가방 (가로 화면 사이드 패널 · 큰 글씨 · 큰 버튼) ---------- */
-function equipLine(cur, item) {
+function equipLine(cur, item, S) {
+  if (cur === 'use') return '1~4 키·버튼으로 사용 · 자동 사용 ' + ((S && S.autoUse !== false) ? 'ON' : 'OFF') + ' (T)';
   if (!item) return '비어 있음 — 가방에서 장착';
   if (cur === 'armor') return '피해 -' + Math.round((item.def || 0) * 100) + '% · 교체 불가';
   if (cur === 'use') return '1 키 사용 · 남은 ' + (item.count || 1) + '회';
@@ -7854,7 +8135,7 @@ function equipLine(cur, item) {
 }
 function bagEffect(it) {
   if (!it) return '';
-  if (it.kind === 'use') return '사용칸';
+  if (it.kind === 'use') return '주머니';
   if (it.kind === 'misc') return '재료';
   var s = it.stats || {}, a = [];
   if (s.hp) a.push('HP+' + s.hp);
@@ -7998,15 +8279,18 @@ function drawRing(UI2, S, t) {
     R(x, y + 29, 82, 1, '#0b0812');
     if (sel) R(x, y, 3, 30, C.gold3);
     txt(EQUIP_NAMES[slots[i]], x + 8, y + 12, sel ? C.gold4 : C.stone4, 8, 'left');
-    var nm = it ? it.name : '—';
-    if (nm.length > 9) nm = nm.slice(0, 9);
-    txt(nm, x + 8, y + 24, it ? (RARITY[it.rarity] ? RARITY[it.rarity].col : C.bone4) : C.stone2, 8, 'left');
+    var isUse = slots[i] === 'use';
+    var nm = isUse ? pouchShort(p, 2) : (it ? it.name : '—');
+    if (!isUse && nm.length > 9) nm = nm.slice(0, 9);
+    txt(nm, x + 8, y + 24, isUse ? (pouchTotal(p) > 0 ? C.grn4 : C.stone2) : (it ? (RARITY[it.rarity] ? RARITY[it.rarity].col : C.bone4) : C.stone2), 8, 'left');
     tap(x, y, 82, 30, 'ring' + i);
   }
   var cur = slots[S.ringSel], item = p.equip[cur];
   panel(6, 162, 168, 34, '#141019', '#3a3048', false);
-  txt(EQUIP_NAMES[cur] + ': ' + (item ? item.name : '비어 있음'), 12, 174, item ? C.bone4 : C.stone3, 8, 'left');
-  txt(equipLine(cur, item), 12, 187, C.gold3, 7, 'left');
+  var curLabel = cur === 'use' ? ('소모품: ' + pouchShort(p, 4))
+    : (EQUIP_NAMES[cur] + ': ' + (item ? item.name : '비어 있음'));
+  txt(curLabel, 12, 174, (item || cur === 'use') ? C.bone4 : C.stone3, 8, 'left');
+  txt(equipLine(cur, item, S), 12, 187, C.gold3, 7, 'left');
 
   /* --- 오른쪽: 가방 목록 (큰 글씨 · 한 줄에 하나씩) --- */
   panel(180, 24, 198, 166, '#0f0b17', '#4a3c26', false);
@@ -8055,7 +8339,7 @@ function updateGame(S, dt) {
     if (IN.upP) { S.ringSel = (S.ringSel + 6) % 8; SND.sfx('select'); }
     if (IN.downP) { S.ringSel = (S.ringSel + 2) % 8; SND.sfx('select'); }
     if (IN.atkP) useRingSlot(S);
-    if (IN.invP) useSlotItem(S, p);
+    pouchInput(S, p);
     if (IN.gearP || IN.startP) { S.mode = 'play'; SND.sfx('select'); }
     handleTap(null);
     return;
@@ -8122,7 +8406,7 @@ function updateGame(S, dt) {
   // 일시정지 / 장비
   if (IN.pauseP) { S.pauseFrom = 'play'; S.mode = 'paused'; UI.pauseSel = 0; SND.sfx('select'); return; }
   if (IN.gearP) { S.mode = 'ring'; S.ringSel = 0; SND.sfx('select'); return; }
-  if (IN.invP) useSlotItem(S, p);
+  if (IN.invP || IN.item1P || IN.item2P || IN.item3P || IN.item4P || IN.autotP) pouchInput(S, p);
   if (IN.pickupP) pickupNearest(S, p);
 
   // 히트스톱
@@ -8132,6 +8416,8 @@ function updateGame(S, dt) {
     return;
   }
   if (S.fade > 0) S.fade -= dt;
+  // 물약 자동 사용 — HP가 낮으면 쿨다운을 두고 하나씩
+  updateAutoUse(S, p, dt);
 
   updatePlayer(S, p, {
     x: IN.x, y: IN.y,
@@ -8205,6 +8491,9 @@ function updateShopInput(S) {
   var buy = UI.shopTab === 0;
   var list = buy ? shopListFor(S) : sellListFor(S);
   var perPage = 6;
+  // 상점에서도 물약을 바로 쓸 수 있다 (사고 나서 1~4)
+  pouchInput(S, S.players[0]);
+  updateAutoUse(S, S.players[0], STEP);
   if (IN.leftP || IN.rightP) {
     if (!buy) UI.shopTab = 0; else UI.shopTab = 1;
     SND.sfx('select');
@@ -8347,12 +8636,14 @@ function frame(now) {
     if (first) {
       IN.atkP = IN.jumpP = IN.spP = IN.pickupP = IN.startP = IN.coinP = false;
       IN.pauseP = IN.gearP = IN.invP = IN.leftP = IN.rightP = IN.upP = IN.downP = false;
+      IN.item1P = IN.item2P = IN.item3P = IN.item4P = IN.autotP = false;
       first = false;
     }
   }
   if (acc > STEP) acc = 0;
   renderAll();
   syncSysbar();
+  syncPouchDom();
   syncAdOverlay();
   UI.tapP = false;
   requestAnimationFrame(frame);
@@ -8501,6 +8792,19 @@ window.__GAME__ = {
     return n;
   },
   act: function (a) { doAction(a); },
+  /* 물약·주문서 검증용 */
+  pouch: function (id, n) {
+    if (!UI.S) return null;
+    var p = UI.S.players[0];
+    if (id) pouchAdd(UI.S, p, id, n === undefined ? 1 : n);
+    return {
+      counts: { potion: pouchCount(p, 'potion'), elixir: pouchCount(p, 'elixir'), scroll: pouchCount(p, 'scroll'), lgscroll: pouchCount(p, 'lgscroll') },
+      auto: UI.S.autoUse, autoCd: Math.round((UI.S.autoCd || 0) * 100) / 100,
+      hp: Math.round(p.hp), maxHp: p.maxHp, sp: Math.round(p.sp), spMax: p.spMax,
+      charges: p.charges || 0, mode: UI.S.mode, stage: UI.S.stage
+    };
+  },
+  useItem: function (id) { return UI.S ? useConsumable(UI.S, UI.S.players[0], id, false) : false; },
   bossSprite: function (t, pose, f) { return bossSprite(t, pose, f); },
   monBox: function () { return MONV_BOX; },
   /* 잡몹 크기 검수용: 전사와 15종 잡몹을 같은 축척으로 나열한 시트 */
@@ -8658,10 +8962,11 @@ window.__GAME__ = {
       <p>'화룡의 둥지'는 90년대 오락실 벨트스크롤 액션의 손맛을 브라우저로 옮긴 1인 플레이 액션 게임입니다. 전사·성직자·드워프·마법사·엘프 다섯 클래스 중 하나를 골라 잿빛 성문에서 출발해 지하 수로, 지하 성벽, 폐허 마을, 봉인 회랑, 뼈의 동굴을 지나 화룡의 둥지까지 일곱 구역을 밀고 나갑니다. 클래스마다 무기와 특수 기술이 완전히 달라서, 장검으로 연속 참격을 넣는 전사와 화염구를 날리는 마법사는 진행 방식 자체가 다릅니다.</p>
       <p>구역마다 목표가 바뀝니다. 고블린을 정해진 수만큼 처치하거나, 물에 잠긴 유물을 건지거나, 갇힌 마을 사람을 구해야 다음 문이 열립니다. 적을 10대 연속으로 맞히면 클래스별 강화가 터지고, 코인을 모아 상점에서 장비를 사서 8칸 가방에 넣어 씁니다. 장신구는 맞으면 부서지기 때문에 교체 시점을 재는 재미가 있고, 마지막 용 보스전에서는 시점이 원근으로 바뀝니다. 최고 점수는 이 브라우저에 저장되고, 컨티뉴로 이어서 다시 도전할 수 있습니다.</p>
       <h2>조작법</h2>
-      <p>방향키나 WASD로 이동하고 Z 공격, X 점프, C 특수, V 줍기, Tab 장비, 1 아이템 사용입니다. 휴대폰에서는 화면 아래 D-Pad와 공격·점프·특수 버튼이 나타납니다.</p>
+      <p>방향키나 WASD로 이동하고 Z 공격, X 점프, C 특수, V 줍기, Tab 장비, 1~4 물약·주문서 사용, T 자동 사용 켜기/끄기입니다. 휴대폰에서는 화면 아래 D-Pad와 공격·점프·특수 버튼, 그 위에 물약·주문서 버튼과 자동 버튼이 나타납니다.</p>
       <h2>공략 팁</h2>
       <ul>
         <li>적을 10대 연속으로 맞히면 클래스별 강화가 켜집니다. 콤보가 끊기지 않게 잡몹을 한 마리씩 정리하세요.</li>
+        <li>물약은 주으면 4칸 주머니에 쌓입니다. HP 35% 이하에서 자동으로 마시고(기본 켜짐), 아끼고 싶으면 T나 화면의 자동 버튼으로 끄고 1~4로 직접 드세요.</li>
         <li>부서지는 장신구는 피격 3~4회면 사라집니다. 아껴 두기보다 상점에서 값싼 것으로 자주 갈아 끼우는 편이 오래 갑니다.</li>
         <li>성직자는 10타마다 체력을 회복합니다. 체력이 낮을 때 때리는 것이 곧 회복이라 초보자에게 가장 편한 클래스입니다.</li>
       </ul>
