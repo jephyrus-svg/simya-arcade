@@ -1,0 +1,122 @@
+# 심야오락실 (All Night Arcade)
+
+> 설치 없이 브라우저에서 바로 하는 무료 웹 게임 오락실. 90년대 오락실 감성의 네온 게임과 추억의 클래식 게임 40종을 한곳에 모았습니다. 키보드와 휴대폰 터치를 모두 지원하고, 회원가입·설치·결제가 필요 없습니다.
+
+- 홈: https://allnightarcade.com/
+- 게임 목록(JSON): https://allnightarcade.com/api/games.json — 40종의 id·이름·장르·인원·설명·조작·플레이 링크
+- 플레이 화면: https://allnightarcade.com/play.html?id={게임 id} — 게임 아래에 소개·조작법·공략 팁
+- 사이트 소개: https://allnightarcade.com/about/
+- 플레이 가이드: https://allnightarcade.com/guide/
+- 데이터 기준: games.json 40종 (digest 3b0fe444)
+
+## 언어별 진입점
+
+같은 페이지에서 ?lang= 만 바뀝니다. 게임 목록·조작법은 언어와 무관하게 같습니다.
+
+- 한국어 [ko]: https://allnightarcade.com/ (기본 언어)
+- English [en]: https://allnightarcade.com/?lang=en
+- 日本語 [ja]: https://allnightarcade.com/?lang=ja
+- 简体中文 [zh-Hans]: https://allnightarcade.com/?lang=zh-Hans
+- हिन्दी [hi]: https://allnightarcade.com/?lang=hi
+
+## 기본 사실
+
+- 요금: 모든 게임 무료. 구매·구독·인앱 결제 없음.
+- 가입: 회원가입과 로그인 없이 바로 플레이.
+- 설치: 없음. HTML5 웹 게임이라 브라우저만 있으면 실행.
+- 기기: 데스크톱·태블릿·휴대폰 브라우저. 게임마다 키보드 조작과 화면 터치 버튼을 함께 제공.
+- 기록: 최고 점수·진행은 서버로 보내지 않고 지금 쓰는 브라우저에만 저장.
+- 구조: 정적 사이트. 게임 하나가 한 폴더이고, 실행 파일은 game/{게임 폴더}/index.html, 사람이 보는 소개·조작법은 play.html?id={게임 id} 에 있습니다.
+
+## 게임 (40종)
+
+장르별로 묶었습니다. 마침표 앞이 인원, 뒤가 한 줄 설명입니다.
+
+### 액션 (17)
+
+- [화룡의 둥지](https://allnightarcade.com/play.html?id=hwayong): 1인 (4인 협동 준비). 90년대 오락실 벨트스크롤 향수. 전사·성직자·드워프·엘프·마법사 5클래스로 성문·성벽·폐허 마을·뼈 동굴을 지나 화룡의 둥지까지. 코인·컨티뉴, 웨이브→보스, 상점 구매/판매, 8칸 장비와 부서지는 장신구, 1% 전설 드랍, 마지막엔 원근이 바뀌는 용 보스전
+- [네온 러너](https://allnightarcade.com/play.html?id=neonrun): 1인. 3차선 네온 하이웨이를 끝없이 달리는 의사 3D 무한 러너. 점프로 허들을 넘고 슬라이드로 레이저 게이트를 통과하며 코인을 모은다. 뒤에서 쫓아오는 추격자는 걸릴 때마다 거리를 좁혀 오고, 두 번 연속 걸리거나 장벽에 정면으로 부딪히면 잡힌다. 네온 스트리트→사이버 터널→스카이 브리지→용광로 데이터센터→오비탈 하이웨이→글리치 코어 6개 구간, 난이도 3단계, 자석·실드·부스트 아이템
+- [네온 핀볼](https://allnightarcade.com/play.html?id=neonpinball): 1인. 네온 사이버 아케이드의 진짜 물리 핀볼. 플런저 세기를 조절해 상단 스킬샷을 노리고, 드롭타겟 4개를 모두 떨어뜨리면 공 3개 멀티볼이 터진다. 슬링샷·범퍼 콤보로 최대 5배 배수, 3볼 라이프와 로컬 최고점
+- [네온 탱크 배틀](https://allnightarcade.com/play.html?id=neontank): 1~2인. 네온 코어를 지켜라. 벽돌을 부수고 강철까지 뚫는 3단계 업그레이드 탱크로 물길·얼음·수풀 지형을 누비며 8개 스테이지를 버틴다. 별·실드·시간정지·기지강화·폭탄 파워업, 4종 적 탱크, 2인 로컬 협동 지원
+- [네온 서바이버](https://allnightarcade.com/play.html?id=neonsurvivor): 1인. 사방에서 몰려오는 네온 몬스터 무리 속에서 5분을 버텨라. 경험치 젬으로 무기 5종과 패시브를 키우고, 마지막엔 최종 보스 네온 오버로드를 격파하라
+- [네온 에어하키](https://allnightarcade.com/play.html?id=neonhockey): 1~2인. 말렛을 휘둘러 강타하면 스매시. AI 3단계 난이도와 2인 로컬 대전, 3·5·7점 선승 네온 랠리
+- [네온 프로거](https://allnightarcade.com/play.html?id=neonfrogger): 1인. 네온 도로와 강을 건너 연꽃 5개를 채우세요. 차에 치거나 물에 빠지면 목숨 하나
+- [스노우 파이터](https://allnightarcade.com/play.html?id=snowfighter): 1인. 눈을 쏘아 적을 얼리고, 눈덩이를 굴려 연쇄 콤보를 터뜨리는 다층 플랫폼 액션. 전 12스테이지
+- [네온 봄버](https://allnightarcade.com/play.html?id=neonbomber): 1인. 네온 벽돌을 부수고 몬스터를 처치해 숨겨진 출구로 탈출하는 폭탄 액션
+- [동키콩](https://allnightarcade.com/play.html?id=dk): 1인. 점프로는 다음 층에 못 오른다. 사다리를 타고 10스테이지에서 킹콩을 떨어뜨려 여성을 구출하라
+- [팩맨](https://allnightarcade.com/play.html?id=pacman): 1인. 3D 미로에서 점을 먹고 유령을 피한다. 25개 미로, 난이도 3단계(유령 속도·파워알 시간·라이프·점수 배수), 체리 과일 보너스와 연속 포식 콤보 연출. 사망해도 먹은 점은 그대로 남는다. PC·모바일 지원
+- [꼬리까지 도망쳐](https://allnightarcade.com/play.html?id=worm): 1인. 술래에게 쫓기는 지렁이. 카메라가 따라오는 월드에서 웨이브 6단계를 버티면 승리. 난이도 3단계(술래 수·속도·시작 몸길이·쉴드), 먹이 콤보와 미니맵·화면 밖 술래 화살표. PC·모바일 지원
+- [벽돌깨기](https://allnightarcade.com/play.html?id=breakout): 1인. 3D 벽돌을 깨는 24스테이지(일반 20 + 보너스 4). 난이도 3단계(공 속도·패들 크기·목숨), 아이템과 레이저, 하트 목숨 표시·콤보·점수 팝업. PC·모바일 지원
+- [페르시아 왕자](https://allnightarcade.com/play.html?id=persia): 1인. 난간·함정·경비병·잠긴 문을 넘는 6스테이지 18방. 난이도 3단계(체력·경비병·제한시간), 시간 제한 스위치 퍼즐과 방 진입 연출·효과음. 오른쪽만 눌러서는 클리어되지 않는다. PC·모바일 지원
+- [너구리](https://allnightarcade.com/play.html?id=nutty): 1인. 건물 외벽을 타고 올라가며 가방을 던지는 오락실 액션
+- [디그더그](https://allnightarcade.com/play.html?id=digdug): 1인. 땅굴을 파고 몬스터를 부풀려 터뜨리는 지하 액션
+- [BOGLE BOGLE](https://allnightarcade.com/play.html?id=bogle): 1인. 거품으로 적을 가두고 터뜨리는 스테이지 액션
+
+### 슈팅 (5)
+
+- [앗소](https://allnightarcade.com/play.html?id=atso): 1인. 1985년 오락실 세로 슈팅의 손맛을 새로 그린 종스크롤 슈팅. 하늘의 편대는 전방 레이저로, 지면의 포대·탱크는 유도 폭탄으로 부순다. 파츠를 모아 레이저를 5단계까지 키우고 실드·부스터·폭탄을 붙이며, 4개 스테이지 끝에는 2페이즈로 변하는 보스가 기다린다
+- [네온 아스테로이드](https://allnightarcade.com/play.html?id=neonasteroids): 1인. 360도 관성 비행으로 소행성을 쪼개는 네온 아케이드 슈팅. UFO와 파워업, 끝없는 웨이브
+- [1945 스카이 스트라이크](https://allnightarcade.com/play.html?id=sky1945): 1인. 다섯 하늘의 비행함대를 뚫고 거대 보스를 격추하라. 파워업 4단계 레이저와 폭탄 필살기, 스테이지별 보스 3페이즈 탄막
+- [갤러그](https://allnightarcade.com/play.html?id=galaga): 1인. 20스테이지 우주 슈팅. 5스테이지마다 보너스 게임이 열린다
+- [SECTOR 486](https://allnightarcade.com/play.html?id=sector486): 1인. 녹색 CRT 감성의 구역 탐색 슈팅. 문과 맵을 열며 전진한다
+
+### 사격 (1)
+
+- [오리 사격](https://allnightarcade.com/play.html?id=duckshoot): 1인. 1980년대 오락실 라이트건 사격 갤러리. 저녁 연못 위로 날아오는 오리를 탭으로 조준해 쏘고, 탄창 3발을 아껴 라운드마다 60% 이상 명중해야 넘어간다. 황금 오리·점토 표적·풍선, 그리고 3라운드부터는 쏘면 감점인 보호조까지. 연속 명중 콤보 배수 최대 ×5, 최고 점수 저장
+
+### 보드 (4)
+
+- [오목](https://allnightarcade.com/play.html?id=omok): 1~2인. 15×15 바둑판에서 다섯 줄을 먼저 잇는 클래식 보드게임. 초급·중급·상급 인공지능과 대국하고 같은 화면에서 2인 대전도 즐긴다. 열린 3·4를 읽는 AI, 금빛으로 표시되는 승리 줄, 여러 번 눌러도 되는 무르기
+- [오델로](https://allnightarcade.com/play.html?id=othello): 1~2인. 8×8 판에서 사이에 낀 상대 돌을 뒤집어 많이 남기는 쪽이 이기는 리버시. 초급·중급·상급 인공지능과 대국하고, 2인 대전과 여러 번 되는 무르기를 지원한다. 상급은 빈칸 12개 이하에서 끝내기 완전 탐색
+- [장기](https://allnightarcade.com/play.html?id=janggi): 1~2인. 9줄 10칸 한국 장기. 궁성 대각선과 포 넘기, 빅장까지 규칙 그대로. 초급·중급·상급 AI와 30초 초읽기, 넉넉한 무르기, 2인 대전
+- [체스](https://allnightarcade.com/play.html?id=chess): 1~2인. 8×8 국제 체스. 캐슬링·앙파상·프로모션·50수 규칙까지 정확하게. 초급·중급·상급 AI와 30초 초읽기, 넉넉한 무르기, 2인 대전
+
+### 리듬 (1)
+
+- [네온 비트 러시](https://allnightarcade.com/play.html?id=neonbeat): 1인. 4레인 낙하 노트 리듬 아케이드. 6곡을 Web Audio로 실시간 합성하고, 판정 S/A/B/MISS·콤보 배수·피버 ×2로 점수를 쌓는다. 난이도 3단계와 캘리브레이션(-300~+300ms)으로 폰 지연까지 맞춘다
+
+### 격투 (1)
+
+- [투혼격투](https://allnightarcade.com/play.html?id=simya-fight): 1~2인. 6명의 오리지널 파이터가 맞붙는 90년대 오락실풍 1대1 대전격투. 권법가·창술가·술법가·괴력·암살자·중장갑 기사가 각자의 필살기 3종과 초필살기로 싸운다. 히트스톱·가드 브레이크·콤보 보정·잡기·2선취 라운드, 3개 스테이지
+
+### 전략 (1)
+
+- [네온 타워 디펜스](https://allnightarcade.com/play.html?id=neondefense): 1인. 코어 자동 포격과 5단계 코어 강화가 더해졌다. 사이버 시티·빙하 코어·화산 용광로 3개 맵에서 5종 타워를 3단계까지 키우고, EMP·오비탈 메테오 필살기로 15웨이브와 보스 3종을 막아내는 네온 타워 디펜스
+
+### RPG (2)
+
+- [네온 사이버 덱](https://allnightarcade.com/play.html?id=neondeck): 1인. 네온 시티의 해커가 카드로 싸우는 로그라이크 덱빌딩 RPG. 3개 구역 21개 노드, 45종 카드와 강화(+), 15종 유물, 적의 의도를 읽는 턴제 전투. 상점·정비소·이벤트를 지나 세 구역 보스를 쓰러뜨리면 클리어
+- [전장의 기사](https://allnightarcade.com/play.html?id=knight): 1인. 5인 파티로 싸우는 턴제 택티컬 RPG. 전 8장, 난이도 3단계(적 체력·공격·경험치), 직업 상성과 요새 회복
+
+### 레이싱 (2)
+
+- [네온 호라이즌 3D](https://allnightarcade.com/play.html?id=neonhorizon): 1인. 세그먼트 원근 투영으로 달리는 60fps 의사 3D 네온 레이싱. 언덕·급커브·터널·네온 아치가 이어지는 4개 코스를 그랑프리와 타임어택으로 달린다. 드리프트로 니트로를 채워 부스터를 터뜨리고, 라이벌을 스치면 니어미스 보너스
+- [방구차](https://allnightarcade.com/play.html?id=fartcar): 1인. 배기 한 방에 길을 여는 15스테이지 코믹 레이스. 비트 음악 포함
+
+### 퍼즐 (5)
+
+- [네온 2048](https://allnightarcade.com/play.html?id=neon2048): 1인. 빛나는 타일을 밀어 합쳐 2048을 만드세요. 4×4 클래식과 5×5 확장 모드, 되돌리기 3회와 최고 점수 기록
+- [네온 지뢰찾기](https://allnightarcade.com/play.html?id=neonmines): 1인. 첫 클릭은 절대 안전. 초급·중급·고급 지뢰밭에서 최고 기록에 도전하라
+- [네온 소코반](https://allnightarcade.com/play.html?id=sokoban): 1인. 빛나는 상자를 밀어 목표 패드에 올려놓는 24스테이지 창고지기 퍼즐. 무한 되돌리기와 별점 기록
+- [퍼즐 버블](https://allnightarcade.com/play.html?id=puzzle): 1인. 같은 색 구슬 3개가 모이면 터진다. 3D 구슬, 30스테이지, 난이도 3단계(사용 색 4·5·6색, 천장 낙하 주기, 점수 배수). 벽 반사까지 그려 주는 조준선 미리보기와 연쇄 콤보 연출. PC·모바일 모두 조준 후 발사
+- [테트리스](https://allnightarcade.com/play.html?id=tetris): 1인. 빛나는 3D 블록을 쌓아 줄을 지우는 퍼즐. 난이도 3단계(낙하 속도·미리보기·락 딜레이), 레벨마다 목표 줄 표시, 홀드·고스트·7가방 랜덤. PC·모바일 지원
+
+### 탐험 (1)
+
+- [폐광의 심장](https://allnightarcade.com/play.html?id=heartmine): 1인. 랜턴 불빛으로 폐광을 내려가는 탐험 액션. 5구역 17방, 보스 3종, 대시·이단점프·벽타기 능력 습득, 난이도 3단계(체력·적 강함·피해). 방 이동 시 자동 저장. PC·모바일 지원
+
+## 둘이서 (같은 화면 2인)
+
+인원 표기가 1~2인인 게임입니다. 한 화면에서 번갈아 두거나 함께 플레이합니다.
+
+- [오목](https://allnightarcade.com/play.html?id=omok): 보드 · 1~2인
+- [오델로](https://allnightarcade.com/play.html?id=othello): 보드 · 1~2인
+- [투혼격투](https://allnightarcade.com/play.html?id=simya-fight): 격투 · 1~2인
+- [네온 탱크 배틀](https://allnightarcade.com/play.html?id=neontank): 액션 · 1~2인
+- [네온 에어하키](https://allnightarcade.com/play.html?id=neonhockey): 액션 · 1~2인
+- [장기](https://allnightarcade.com/play.html?id=janggi): 보드 · 1~2인
+- [체스](https://allnightarcade.com/play.html?id=chess): 보드 · 1~2인
+
+## 이 문서에 대해
+
+이 파일은 games.json 에서 자동 생성됩니다(.github/scripts/gen_aeo.py). 게임이 늘거나 바뀌면 같은 경로에서 갱신되고, digest 로 최신 여부를 확인할 수 있습니다. 현재 digest 3b0fe444.

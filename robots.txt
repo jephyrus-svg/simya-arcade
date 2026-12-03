@@ -1,3 +1,43 @@
+# 심야오락실 (allnightarcade.com)
+# 사람 검색(네이버·구글)과 AI 검색·인용을 같이 열어 둔다. 기계가 읽는 사이트 요약: /llms.txt
+#
+# 아래 두 묶음은 같은 규칙(전체 허용, 관리자 화면·설정 파일만 제외)을 AI 봇에도 똑같이 적어 둔 것이다.
+# robots.txt 에서 이름이 적힌 봇은 `User-agent: *` 규칙을 보지 않으므로, 허용 규칙을 여기에 다시 적는다.
+
+# ── AI 검색용: 검색 결과에 넣고 답변에서 인용하는 봇 ──
+# OAI-SearchBot   ChatGPT 검색 인덱스
+# ChatGPT-User    ChatGPT가 사용자 요청으로 이 페이지를 직접 여는 경우
+# Claude-SearchBot Claude 검색 인덱스
+# Claude-User     Claude가 사용자 요청으로 페이지를 여는 경우
+# Claude-Web      위 둘의 옛 이름 (호환용으로 남겨 둠)
+# PerplexityBot   Perplexity 검색 인덱스
+# Yeti            네이버 검색
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Claude-Web
+User-agent: PerplexityBot
+User-agent: Yeti
+Allow: /
+Disallow: /admin.html
+Disallow: /arcade.json
+
+# ── AI 학습용: 우리 글·게임 설명이 모델 학습에 쓰이는 것을 허용 ──
+# GPTBot            OpenAI 학습
+# ClaudeBot         Anthropic 학습
+# Google-Extended   Gemini 학습·그라운딩 (구글 검색 노출과는 무관)
+# Applebot-Extended Apple Intelligence 학습
+# 학습을 막고 싶으면 이 묶음만 `Disallow: /` 로 바꾸면 된다. 위 검색용 봇은 그대로 열려 있다.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin.html
+Disallow: /arcade.json
+
+# 그 밖의 모든 봇 (구글봇·빙봇·다음 등)
 User-agent: *
 Allow: /
 Disallow: /admin.html
