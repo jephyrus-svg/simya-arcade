@@ -86,6 +86,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://allnightarcade.com/game/janggi/index.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allnightarcade.com/game/chess/index.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://allnightarcade.com/game/neonbeat/index.html</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>

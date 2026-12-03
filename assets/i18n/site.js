@@ -10,10 +10,10 @@
 window.SIMYA_I18N_SITE = {
   ko: {
     "doc.title": "심야오락실 All Night Arcade — 설치 없이 바로 하는 무료 HTML 게임 오락실",
-    "doc.desc": "심야오락실(All Night Arcade) — 설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 화룡의 둥지·투혼격투·네온 시리즈부터 추억의 클래식까지 38종을 클릭하면 바로 시작됩니다.",
+    "doc.desc": "심야오락실(All Night Arcade) — 설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 화룡의 둥지·투혼격투·네온 시리즈부터 추억의 클래식까지 40종을 클릭하면 바로 시작됩니다.",
     "og.site": "심야오락실 (All Night Arcade)",
     "og.title": "심야오락실 All Night Arcade — 설치 없이 바로 하는 무료 HTML 게임 오락실",
-    "og.desc": "심야오락실(All Night Arcade) — 폰·PC 브라우저에서 클릭하면 바로 시작. 화룡의 둥지·투혼격투·타워 디펜스·슈팅·핀볼·퍼즐까지 38종의 무료 HTML 게임.",
+    "og.desc": "심야오락실(All Night Arcade) — 폰·PC 브라우저에서 클릭하면 바로 시작. 화룡의 둥지·투혼격투·타워 디펜스·슈팅·핀볼·퍼즐까지 40종의 무료 HTML 게임.",
     "og.alt": "심야오락실 — 네온 게임 화면들이 겹쳐진 미리보기 이미지",
 
     "brand.home": "심야오락실 홈",
@@ -176,10 +176,10 @@ window.SIMYA_I18N_SITE = {
 
   en: {
     "doc.title": "All Night Arcade — Free HTML games you play right in the browser",
-    "doc.desc": "All Night Arcade (심야오락실) — a free HTML game arcade you play right in your phone or PC browser. 38 games, from Nest of the Firedrake and Simya Fight to the neon series and remembered classics. One click to start.",
+    "doc.desc": "All Night Arcade (심야오락실) — a free HTML game arcade you play right in your phone or PC browser. 40 games, from Nest of the Firedrake and Simya Fight to the neon series and remembered classics. One click to start.",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — Free HTML games you play right in the browser",
-    "og.desc": "All Night Arcade — one click to play on phone or PC. 38 free HTML games: belt-scroll action, fighting, tower defense, shooting, pinball, puzzles.",
+    "og.desc": "All Night Arcade — one click to play on phone or PC. 40 free HTML games: belt-scroll action, fighting, tower defense, shooting, pinball, puzzles.",
     "og.alt": "All Night Arcade — neon game screens stacked into one preview image",
 
     "brand.home": "All Night Arcade home",
@@ -342,10 +342,10 @@ window.SIMYA_I18N_SITE = {
 
   ja: {
     "doc.title": "深夜ゲームセンター All Night Arcade — インストール不要、ブラウザで遊べる無料HTMLゲーム",
-    "doc.desc": "深夜ゲームセンター（All Night Arcade）— スマホでもPCでもブラウザですぐ遊べる無料のHTMLゲームセンター。火竜の巣・闘魂格闘・ネオンシリーズから懐かしのクラシックまで38本、クリックですぐ始まります。",
+    "doc.desc": "深夜ゲームセンター（All Night Arcade）— スマホでもPCでもブラウザですぐ遊べる無料のHTMLゲームセンター。火竜の巣・闘魂格闘・ネオンシリーズから懐かしのクラシックまで40本、クリックですぐ始まります。",
     "og.site": "深夜ゲームセンター (All Night Arcade)",
     "og.title": "深夜ゲームセンター All Night Arcade — インストール不要、ブラウザで遊べる無料HTMLゲーム",
-    "og.desc": "深夜ゲームセンター（All Night Arcade）— スマホ・PCでクリックするだけ。火竜の巣・闘魂格闘・タワーディフェンス・シューティング・ピンボール・パズルまで38本の無料HTMLゲーム。",
+    "og.desc": "深夜ゲームセンター（All Night Arcade）— スマホ・PCでクリックするだけ。火竜の巣・闘魂格闘・タワーディフェンス・シューティング・ピンボール・パズルまで40本の無料HTMLゲーム。",
     "og.alt": "深夜ゲームセンター — ネオンのゲーム画面が重なったプレビュー画像",
 
     "brand.home": "深夜ゲームセンター ホーム",
@@ -508,10 +508,10 @@ window.SIMYA_I18N_SITE = {
 
   "zh-Hans": {
     "doc.title": "深夜游戏厅 All Night Arcade — 无需安装，打开浏览器就玩的免费 HTML 游戏",
-    "doc.desc": "深夜游戏厅（All Night Arcade）— 在手机或电脑浏览器里打开就能玩的免费 HTML 游戏厅。火龙之巢、斗魂格斗、霓虹系列到怀旧经典共 38 款，点一下立刻开始。",
+    "doc.desc": "深夜游戏厅（All Night Arcade）— 在手机或电脑浏览器里打开就能玩的免费 HTML 游戏厅。火龙之巢、斗魂格斗、霓虹系列到怀旧经典共 40 款，点一下立刻开始。",
     "og.site": "深夜游戏厅 (All Night Arcade)",
     "og.title": "深夜游戏厅 All Night Arcade — 无需安装，打开浏览器就玩的免费 HTML 游戏",
-    "og.desc": "深夜游戏厅（All Night Arcade）— 手机、电脑点一下就开始。火龙之巢、斗魂格斗、塔防、射击、弹球、解谜共 38 款免费 HTML 游戏。",
+    "og.desc": "深夜游戏厅（All Night Arcade）— 手机、电脑点一下就开始。火龙之巢、斗魂格斗、塔防、射击、弹球、解谜共 40 款免费 HTML 游戏。",
     "og.alt": "深夜游戏厅 — 多款霓虹游戏画面叠在一起的预览图",
 
     "brand.home": "深夜游戏厅 首页",
@@ -674,7 +674,7 @@ window.SIMYA_I18N_SITE = {
 
   hi: {
     "doc.title": "All Night Arcade — ब्राउज़र में सीधे खेलने वाले मुफ़्त HTML गेम",
-    "doc.desc": "All Night Arcade (심야오락실) — फ़ोन या पीसी के ब्राउज़र में सीधे खेलने वाला मुफ़्त HTML गेम आर्केड। Nest of the Firedrake, Simya Fight, नियॉन सीरीज़ से लेकर पुराने क्लासिक तक 38 गेम — एक क्लिक में शुरू।",
+    "doc.desc": "All Night Arcade (심야오락실) — फ़ोन या पीसी के ब्राउज़र में सीधे खेलने वाला मुफ़्त HTML गेम आर्केड। Nest of the Firedrake, Simya Fight, नियॉन सीरीज़ से लेकर पुराने क्लासिक तक 40 गेम — एक क्लिक में शुरू।",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — ब्राउज़र में सीधे खेलने वाले मुफ़्त HTML गेम",
     "og.desc": "All Night Arcade — फ़ोन या पीसी पर एक क्लिक। एक्शन, फ़ाइटिंग, टावर डिफ़ेंस, शूटिंग, पिनबॉल, पहेली — कुल 38 मुफ़्त HTML गेम।",

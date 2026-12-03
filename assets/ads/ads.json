@@ -83,6 +83,15 @@
       "layer": "ui",
       "note": "가장 안전한 클릭 지면. 진행 중 화면에는 붙이지 않는다. 캔버스 게임은 AdBoard.mountOverlay()로 캔버스 위에 겹쳐 붙인다."
     },
+    "board.table": {
+      "genre": "보드",
+      "placement": "보드게임 탁자 — 보드 위쪽 여백의 명패",
+      "aspect": 4.0,
+      "maxW": 140,
+      "clickable": false,
+      "layer": "ui",
+      "note": "캔버스로 그리는 장식 명패. 보드와 겹치지 않는 위쪽 여백에만 그리고, 자리가 없으면 그리지 않는다."
+    },
     "play.board": {
       "genre": "보드",
       "placement": "보드게임 책상 옆 — 대국 중 스폰서 명패",
@@ -113,7 +122,8 @@
         "race.roadside",
         "action.street",
         "title.strip",
-        "play.board"
+        "play.board",
+        "board.table"
       ],
       "weight": 3,
       "enabled": true
