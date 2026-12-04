@@ -4949,15 +4949,17 @@ const App = {
       drawSelectArt(card.querySelector('canvas'), cid, 0);
       card.addEventListener('click', ()=>this.tapCard(i));
     });
-    /* 8번째 슬롯 — 다음 신규 캐릭터(하랑) 자리. 8명 확장 때 그대로 채우면 된다 */
-    const soon = document.createElement('div');
-    soon.className = 'card soon';
-    soon.setAttribute('aria-disabled','true');
-    soon.innerHTML = '<span class="cls">준비 중</span>' +
-      '<div class="soonart">?</div>' +
-      '<span class="cn">하랑</span>' +
-      '<span class="cs">부채 무희 · 다음 업데이트</span>';
-    grid.appendChild(soon);
+    /* 8번째 슬롯 — 다음 신규 캐릭터(하랑) 자리. 8명이 되면 자동으로 사라진다 */
+    if (ROSTER.length < 8){
+      const soon = document.createElement('div');
+      soon.className = 'card soon';
+      soon.setAttribute('aria-disabled','true');
+      soon.innerHTML = '<span class="cls">준비 중</span>' +
+        '<div class="soonart">?</div>' +
+        '<span class="cn">하랑</span>' +
+        '<span class="cs">부채 무희 · 다음 업데이트</span>';
+      grid.appendChild(soon);
+    }
   },
   tapCard(i){
     if (this.screen!=='select') return;
