@@ -5620,7 +5620,7 @@ function loadBGArt() {
     a.src = 'assets/bg-' + (i + 1) + '.webp?v=1';
     var b = new Image();
     b.onload = function () { rec.floor = b; BGC[i] = null; };
-    b.src = 'assets/bg-' + (i + 1) + '-floor.webp?v=1';
+    b.src = 'assets/bg-' + (i + 1) + '-floor.webp?v=2';
   })(i);
 }
 function getBG(idx) {
@@ -5912,9 +5912,14 @@ function blit(img, x, y, scale, flip, alpha) {
   ctx.restore();
 }
 function shadow(x, y, r, a) {
-  ctx.globalAlpha = a === undefined ? 0.4 : a;
-  R(x - r, y - 1, r * 2, 3, '#000');
-  R(x - r * 0.6, y, r * 1.2, 1, '#000');
+  /* 발밑 접지 그림자: 바깥은 옅게 번지고 안쪽은 또렷하게 — 땅에 붙어 선 느낌을 준다 */
+  var al = a === undefined ? 0.4 : a;
+  ctx.globalAlpha = al * 0.45;
+  R(x - r * 1.2, y - 1.6, r * 2.4, 3.6, '#000');
+  ctx.globalAlpha = al * 0.72;
+  R(x - r * 0.92, y - 1.0, r * 1.84, 3.0, '#000');
+  ctx.globalAlpha = al;
+  R(x - r * 0.55, y - 0.4, r * 1.1, 1.6, '#000');
   ctx.globalAlpha = 1;
 }
 function hbar(x, y, w, h, ratio, col, back) {
@@ -6098,7 +6103,7 @@ function paHeroBlitSil(key, x, y, flip) {
 function drawHero(S, p) {
   var scale = sS(p.z);
   var x = sX(S, p.x), y = sY(p.z) - p.y * scale;
-  shadow(x, sY(p.z), 10 * scale, 0.36);
+  shadow(x, sY(p.z), 10 * scale, 0.44);
   var pose = heroPose(p);
   var pkey = paHeroKey(p.cls, pose[0], pose[1]);
   if (p.invuln > 0 && Math.floor(S.frame / 4) % 2 === 0) ctx.globalAlpha = 0.45;
@@ -6183,7 +6188,7 @@ function enemyPose(e) {
 }
 function drawEnemy(S, e) {
   var x = sX(S, e.x), y = sY(e.z) - e.y * sS(e.z);
-  shadow(x, sY(e.z), (e.boss ? 26 : (MONV_SHADOW[e.type] || 10)) * sS(e.z), 0.36);
+  shadow(x, sY(e.z), (e.boss ? 26 : (MONV_SHADOW[e.type] || 10)) * sS(e.z), 0.44);
   var pose = enemyPose(e);
   if (e.boss) {
     /* 새 보스 아트: 상태별 10프레임 (없으면 기존 아트로 폴백) */
