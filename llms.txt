@@ -7,7 +7,7 @@
 - 플레이 화면: https://allnightarcade.com/play.html?id={게임 id} — 게임 아래에 소개·조작법·공략 팁
 - 사이트 소개: https://allnightarcade.com/about/
 - 플레이 가이드: https://allnightarcade.com/guide/
-- 데이터 기준: games.json 43종 (digest 8e777a64)
+- 데이터 기준: games.json 43종 (digest 233e31a0)
 
 ## 언어별 진입점
 
@@ -80,7 +80,7 @@
 
 ### 격투 (1)
 
-- [투혼격투](https://allnightarcade.com/play.html?id=simya-fight): 1~2인. 6명의 오리지널 파이터가 맞붙는 90년대 오락실풍 1대1 대전격투. 권법가·창술가·술법가·괴력·암살자·중장갑 기사가 각자의 필살기 3종과 초필살기로 싸운다. 히트스톱·가드 브레이크·콤보 보정·잡기·2선취 라운드, 3개 스테이지
+- [투혼격투](https://allnightarcade.com/play.html?id=simya-fight): 1~2인. 8명의 오리지널 파이터가 맞붙는 90년대 오락실풍 1대1 대전격투. 권법가·창술가·술법가·괴력·암살자·중장갑 기사·취권사·부채 무희가 각자의 필살기 3종과 초필살기로 싸운다. 히트스톱·가드 브레이크·콤보 보정·잡기·2선취 라운드, 3개 스테이지
 
 ### 전략 (1)
 
@@ -122,4 +122,4 @@
 
 ## 이 문서에 대해
 
-이 파일은 games.json 에서 자동 생성됩니다(.github/scripts/gen_aeo.py). 게임이 늘거나 바뀌면 같은 경로에서 갱신되고, digest 로 최신 여부를 확인할 수 있습니다. 현재 digest 8e777a64.
+이 파일은 games.json 에서 자동 생성됩니다(.github/scripts/gen_aeo.py). 게임이 늘거나 바뀌면 같은 경로에서 갱신되고, digest 로 최신 여부를 확인할 수 있습니다. 현재 digest 233e31a0.
