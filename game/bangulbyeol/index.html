@@ -1012,7 +1012,7 @@ function updateBoss(b, dt){
     if(G.enemies.filter(x=>x.alive).length < 3){
       const e = makeEnemy('slime', clamp(b.x+20,20,W-50), 600);
       e.baseY = 600-e.h; e.y = e.baseY; G.enemies.push(e);
-      addText(b.x+b.w/2, b.y-8, '심해 친구 소환!', '#ffd9a0', 10);
+      addText(b.x+b.w/2, bossArtTop(b)-8, '심해 친구 소환!', '#ffd9a0', 10);
     }
   }
 }
@@ -1026,7 +1026,7 @@ function hitBoss(b, dmg){
   if(b.hp <= 0){
     b.dead = true;
     G.score += 1500;
-    addText(b.x+b.w/2, b.y, '보스 격파! +1500', '#ffe08a', 16);
+    addText(b.x+b.w/2, bossArtTop(b), '보스 격파! +1500', '#ffe08a', 16);
     burst(b.x+b.w/2, b.y+b.h/2, '#ffffff', 26);
     G.shake = 12;
     Snd.clear();
@@ -1038,7 +1038,7 @@ function hitBoss(b, dmg){
     checkClear();
   } else {
     Snd.bossHit();
-    addText(b.x+b.w/2, b.y-4, '-1', '#ffe08a', 12);
+    addText(b.x+b.w/2, bossArtTop(b)-4, '-1', '#ffe08a', 12);
   }
 }
 
@@ -1698,6 +1698,11 @@ function drawEnemy(e){
 // 써니 거품 용 보스 3프레임(대기·공격·피격) — 셀 702x400, 발 기준선이 셀 가운데
 const BOSS_S = {cw:702, ch:400, bodyH:394, cols:3};
 const BOSS_H_WORLD = 146;              // 게임 속 보스 몸 높이(주인공 47의 약 3배)
+// 보스 그림의 꼭대기 y — ' -1 '·격파 글자가 보스 얼굴을 가리지 않게
+function bossArtTop(b){
+  const s = BOSS_H_WORLD / BOSS_S.bodyH;
+  return (b.y + b.h + 10) - BOSS_S.ch * s;
+}
 function drawBoss(b){
   if(!b || b.dead) return;
   const im = ART.boss;
