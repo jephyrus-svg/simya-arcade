@@ -50,8 +50,14 @@
   #app{ position:fixed; inset:0; display:flex; flex-direction:column; overflow:hidden;
     background:radial-gradient(120% 80% at 50% 0%, #173052 0%, #0b1526 60%, #07101d 100%); }
 
+  /* 화면 전체를 채우는 배경 — 지금 스테이지 원화를 크게 흐려 깖다 */
+  #backdrop{ position:absolute; inset:-8%; z-index:0; background:#0b1526 center/cover no-repeat;
+    filter:blur(26px) saturate(1.06) brightness(.50); transform:scale(1.04); }
+  #app::after{ content:''; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(130% 90% at 50% 0%, rgba(12,28,50,.10) 0%, rgba(6,12,24,.55) 62%, rgba(3,7,14,.82) 100%); }
+
   /* ── 게임 화면 ─────────────────────────────────────────── */
-  #stagewrap{ position:relative; flex:1 1 auto; min-height:0; overflow:hidden; }
+  #stagewrap{ position:relative; z-index:2; flex:1 1 auto; min-height:0; overflow:hidden; }
   #cv{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
   #glow{ position:absolute; inset:0; pointer-events:none;
     background:radial-gradient(90% 60% at 50% 40%, transparent 55%, rgba(4,10,20,.38) 100%);
@@ -60,10 +66,11 @@
   /* ── HUD ──────────────────────────────────────────────── */
   #hud{ position:absolute; inset:0; pointer-events:none; z-index:6;
     font-weight:800; letter-spacing:.02em; }
-  #hudTop{ position:absolute; top:calc(60px + var(--sat)); left:50%; transform:translateX(-50%);
-    width:min(calc(100% - 16px), calc(var(--stagew, 400px) + 24px)); display:flex; justify-content:flex-end; align-items:center; gap:6px; }
-  #hudMid{ position:absolute; top:calc(116px + var(--sat)); left:50%; transform:translateX(-50%);
-    width:min(calc(100% - 16px), calc(var(--stagew, 400px) + 24px)); display:flex; align-items:center; gap:6px; }
+  /* HUD 는 게임판(월드) 위치 기준 — 화면이 커져도 판 위에 딱 붙는다 */
+  #hudTop{ position:absolute; top:calc(var(--wtop, 0px) + var(--hudpad, 60px) + var(--sat)); left:50%; transform:translateX(-50%);
+    width:min(calc(100% - 12px), calc(var(--ww, 400px) - 12px)); display:flex; justify-content:flex-end; align-items:center; gap:6px; }
+  #hudMid{ position:absolute; top:calc(var(--wtop, 0px) + var(--hudpad, 60px) + 52px + var(--sat)); left:50%; transform:translateX(-50%);
+    width:min(calc(100% - 12px), calc(var(--ww, 400px) - 12px)); display:flex; align-items:center; gap:6px; }
   .chip{
     display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:999px;
     background:rgba(9,22,38,.62); border:1px solid rgba(160,220,255,.24);
@@ -83,7 +90,7 @@
     box-shadow:0 2px 0 rgba(0,0,0,.28); backdrop-filter:blur(4px);
   }
   .hudbtn:active{ transform:translateY(1px); }
-  #bosswrap{ position:absolute; top:calc(170px + var(--sat)); left:50%; transform:translateX(-50%);
+  #bosswrap{ position:absolute; top:calc(var(--wtop, 0px) + var(--hudpad, 60px) + 104px + var(--sat)); left:50%; transform:translateX(-50%);
     width:min(72%,300px); display:none; }
   #bosswrap.on{ display:block; }
   #bossbar{ position:relative; height:10px; border-radius:6px; overflow:hidden;
@@ -99,17 +106,16 @@
   #controls{
     flex:0 0 auto; position:relative; z-index:8;
     display:flex; align-items:center; justify-content:space-between; gap:10px;
-    width:100%; max-width:calc(var(--stagew, 400px) + 24px); margin:0 auto;
-    padding:6px 14px calc(44px + var(--sab)) calc(14px + var(--sal));
-    background:linear-gradient(180deg, rgba(9,20,36,.2) 0%, rgba(7,15,28,.92) 42%, #060e1a 100%);
-    border-top:1px solid rgba(150,215,255,.14);
+    width:100%; max-width:calc(var(--ww, 400px) + 24px); margin:0 auto;
+    padding:4px 10px calc(10px + var(--sab)) calc(10px + var(--sal));
+    background:linear-gradient(180deg, rgba(9,20,36,0) 0%, rgba(7,15,28,.55) 38%, rgba(6,14,26,.86) 100%);
   }
   #stickZone{
-    width:146px; height:146px; flex:0 0 146px; position:relative; touch-action:none;
+    width:118px; height:118px; flex:0 0 118px; position:relative; touch-action:none;
     display:grid; place-items:center;
   }
   #stickBase{
-    width:118px; height:118px; border-radius:50%; position:relative;
+    width:106px; height:106px; border-radius:50%; position:relative;
     background:radial-gradient(circle at 50% 38%, rgba(124,200,255,.18), rgba(10,26,44,.72) 68%);
     border:2px solid rgba(150,215,255,.34);
     box-shadow:inset 0 0 22px rgba(90,180,255,.18), 0 4px 14px rgba(0,0,0,.4);
@@ -124,7 +130,7 @@
   #stickBase .arw.u{ top:6px; left:50%; transform:translateX(-50%); }
   #stickBase .arw.d{ bottom:6px; left:50%; transform:translateX(-50%); }
   #stickKnob{
-    position:absolute; left:50%; top:50%; width:56px; height:56px; margin:-28px 0 0 -28px;
+    position:absolute; left:50%; top:50%; width:50px; height:50px; margin:-25px 0 0 -25px;
     border-radius:50%; pointer-events:none;
     background:radial-gradient(circle at 38% 30%, #f2feff, #a8e4ff 42%, #4a8fd0 100%);
     border:2px solid rgba(230,250,255,.8);
@@ -134,9 +140,9 @@
   #stickLabel{ position:absolute; bottom:2px; left:50%; transform:translateX(-50%);
     font-size:9px; letter-spacing:.16em; color:rgba(160,225,255,.55); }
 
-  #actions{ display:flex; align-items:center; gap:12px; }
+  #actions{ display:flex; align-items:center; gap:10px; }
   .act{
-    width:72px; height:72px; border-radius:50%; border:0; padding:0;
+    width:68px; height:68px; border-radius:50%; border:0; padding:0;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
     font-weight:900; color:#08202b; letter-spacing:.04em;
     box-shadow:0 6px 0 rgba(0,0,0,.28), inset 0 3px 0 rgba(255,255,255,.5);
@@ -145,17 +151,67 @@
   .act b{ font-size:13px; }
   .act small{ font-size:9px; opacity:.72; font-weight:800; }
   .act:active{ transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.28), inset 0 3px 0 rgba(255,255,255,.4); }
-  #btnBubble{ width:78px; height:78px; background:radial-gradient(circle at 40% 26%, #d6f7ff, #7cd4ff 46%, #3b9de0 100%); }
+  #btnBubble{ width:72px; height:72px; background:radial-gradient(circle at 40% 26%, #d6f7ff, #7cd4ff 46%, #3b9de0 100%); }
   #btnJump{ background:radial-gradient(circle at 40% 26%, #fff3c4, #ffd166 48%, #f0a92e 100%); }
-  @media (min-width:700px){
-    #controls{ border-radius:18px 18px 0 0; }
-  }
   @media (max-width:360px){
-    #stickZone{ width:132px; flex-basis:132px; }
-    #stickBase{ width:108px; height:108px; }
-    .act{ width:66px; height:66px; }
-    #btnBubble{ width:72px; height:72px; }
+    #stickZone{ width:104px; flex-basis:104px; height:104px; }
+    #stickBase{ width:94px; height:94px; }
+    .act{ width:62px; height:62px; }
+    #btnBubble{ width:66px; height:66px; }
   }
+  @media (max-height:620px){
+    #stickZone{ width:96px; flex-basis:96px; height:96px; }
+    #stickBase{ width:88px; height:88px; }
+    #stickKnob{ width:42px; height:42px; margin:-21px 0 0 -21px; }
+    .act{ width:58px; height:58px; }
+    #btnBubble{ width:62px; height:62px; }
+  }
+
+  /* ── 넓은 화면(데스크톱·태블릿 가로): 게임판을 세로 꽉 차게 + 양옆 정보 패널 ── */
+  .side{ display:none; position:relative; z-index:2; }
+  @media (min-width:760px) and (min-aspect-ratio: 1/1){
+    #app{ flex-direction:row; align-items:stretch; justify-content:center;
+      gap:clamp(14px, 2.4vw, 38px); padding:clamp(10px, 1.8vh, 22px) clamp(12px, 2vw, 30px); }
+    #stagewrap{ flex:0 0 auto; align-self:stretch; height:auto; aspect-ratio:400 / 660;
+      border-radius:20px; box-shadow:0 22px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(160,220,255,.18),
+       0 0 60px rgba(70,160,220,.12); }
+    #controls{ position:fixed; left:0; right:0; bottom:0; z-index:9; pointer-events:none;
+      max-width:none; padding:0 14px calc(10px + var(--sab)) 14px; background:none; }
+    #stickZone, #actions{ pointer-events:auto; }
+    .side{ flex-direction:column; justify-content:center; gap:12px;
+      flex:0 1 300px; min-width:0; max-width:300px; }
+    #sideL{ align-items:flex-end; text-align:right; }
+    @media (min-width:1000px) and (min-height:600px){
+      .side{ display:flex; }
+    }
+    @media (pointer:fine){
+      #controls{ display:none; }
+    }
+    @media (max-height:560px){
+      .side{ display:none; }
+    }
+  }
+  .marquee .mk{ margin:0 0 8px; font-size:9.5px; letter-spacing:.34em; color:#8fe6d6; font-weight:800; }
+  .marquee .mt{ margin:0; font-size:clamp(26px, 2.6vw, 42px); line-height:1.02; font-weight:900;
+    letter-spacing:-.02em; color:#fff9ec; text-shadow:0 2px 0 #2b6f86, 0 12px 30px rgba(0,0,0,.55); }
+  .marquee .mt em{ font-style:normal; color:#ffe08a; }
+  .marquee .ms{ margin:10px 0 0; font-size:12.5px; line-height:1.7; color:#bfe0f2; }
+  .marquee .mhero{ display:block; width:auto; height:clamp(90px, 15vh, 150px); margin:14px 0 0 auto;
+    filter:drop-shadow(0 10px 18px rgba(0,0,0,.5)); }
+  .marquee .mb{ margin:12px 0 0; font-size:10px; letter-spacing:.22em; color:#7fb4cd; font-weight:800; }
+  .card{ width:100%; border-radius:14px; padding:13px 15px; text-align:left;
+    background:rgba(9,22,38,.52); border:1px solid rgba(150,215,255,.16);
+    box-shadow:0 10px 26px rgba(0,0,0,.28); backdrop-filter:blur(6px); }
+  .card .ct{ margin:0 0 9px; font-size:9.5px; letter-spacing:.26em; color:#8fe6d6; font-weight:900; }
+  .card .crow{ display:flex; align-items:center; gap:10px; margin:0 0 8px; font-size:11.5px; color:#cfe6f4; }
+  .card .crow:last-child{ margin-bottom:0; }
+  .card .keys{ display:inline-flex; gap:3px; flex:0 0 auto; }
+  .card .keys i{ display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px;
+    padding:0 5px; border-radius:5px; background:rgba(20,40,62,.95); border:1px solid rgba(150,210,240,.32);
+    color:#e6f7ff; font-size:9.5px; font-weight:900; font-style:normal; }
+  .card .keys i.w{ min-width:44px; }
+  .card.tips p{ margin:0 0 6px; font-size:11.5px; line-height:1.5; color:#bfe0f2; }
+  .card.tips p:last-child{ margin-bottom:0; }
 
   /* ── 오버레이 ─────────────────────────────────────────── */
   .ov{
@@ -261,6 +317,18 @@
 </head>
 <body>
 <div id="app">
+  <div id="backdrop"></div>
+
+  <aside class="side" id="sideL">
+    <div class="marquee">
+      <p class="mk">SIMYA ARCADE · 거품 액션</p>
+      <h2 class="mt">방울별<br><em>대모험</em></h2>
+      <p class="ms">거품으로 가두고, 밟아서 터뜨리고,<br>거품을 딛고 위층으로 오르는 거품 액션.</p>
+      <img class="mhero" src="assets/hero-idle.webp" alt="">
+      <p class="mb">12 STAGES · 3 BOSSES</p>
+    </div>
+  </aside>
+
   <div id="stagewrap">
     <canvas id="cv"></canvas>
     <div id="glow"></div>
@@ -354,6 +422,22 @@
       <button class="ghostbtn" id="btnTitleEnd">타이틀로</button>
     </div>
   </div>
+
+  <aside class="side" id="sideR">
+    <div class="card">
+      <p class="ct">조작</p>
+      <div class="crow"><span class="keys"><i>←</i><i>→</i><i>↑</i><i>↓</i></span><span>이동 · 위로 조준</span></div>
+      <div class="crow"><span class="keys"><i class="w">Space</i></span><span>점프 (누르고 있으면 더 높이)</span></div>
+      <div class="crow"><span class="keys"><i class="w">X</i></span><span>거품 발사</span></div>
+      <div class="crow"><span class="keys"><i class="w">P</i></span><span>일시정지</span></div>
+    </div>
+    <div class="card tips">
+      <p class="ct">공략</p>
+      <p>① 가둔 거품을 위에서 밟아 터뜨리기</p>
+      <p>② 거품 2~3개를 쌓으면 높은 층도 오를 수 있어요</p>
+      <p>③ 연쇄로 터뜨리면 콤보 점수가 폭발!</p>
+    </div>
+  </aside>
 
   <div id="controls">
     <div id="stickZone" aria-label="이동 조이스틱">
@@ -478,7 +562,7 @@ const STAGES = [
     enemies:[E('slime',168,GROUND), E('spiky',224,GROUND), E('slime',58,524), E('spiky',318,524), E('flyer',200,360)],
     tip:'날아다니는 적은 조준을 위로 기울여 쏘세요.' },
   { name:'심해 입구', theme:3, plats:[[56,524,112],[232,524,112],[144,412,112]],
-    enemies:[], boss:{name:'문어 대장 뿌웅', hp:4, type:'octopus'}, tip:'보스는 거품을 맞으면 성나요!' },
+    enemies:[], boss:{name:'거품 용 뿌웅', hp:4, type:'octopus'}, tip:'보스는 거품을 맞으면 성나요!' },
   { name:'산호 미로', theme:4, plats:[[16,524,120],[178,524,82],[290,524,92],[96,412,124],[248,412,108],[40,300,100]],
     enemies:[E('slime',160,GROUND), E('spiky',244,GROUND), E('slime',64,524), E('spiky',318,524), E('flyer',180,376), E('slime',120,412)],
     tip:'거품 2~3개를 쌓으면 높은 층도 올라가요.' },
@@ -489,7 +573,7 @@ const STAGES = [
     enemies:[E('slime',150,GROUND), E('spiky',220,GROUND), E('slime',60,520), E('spiky',190,520), E('flyer',320,340), E('slime',120,404)],
     tip:'가둔 거품이 여러 개 모였을 때 하나만 밟아 보세요.' },
   { name:'먹물 항구', theme:7, plats:[[46,524,116],[238,524,116],[96,404,120],[248,404,110]],
-    enemies:[], boss:{name:'먹물 문어', hp:5, type:'octopus'}, tip:'보스가 뿜는 먹물 거품을 조심!' },
+    enemies:[], boss:{name:'안개 용 보글', hp:5, type:'octopus'}, tip:'보스가 뿜는 거품을 조심!' },
   { name:'달빛 수영장', theme:8, plats:[[20,520,104],[152,520,96],[286,520,92],[76,404,120],[226,404,116],[150,288,106]],
     enemies:[E('spiky',150,GROUND), E('spiky',260,GROUND), E('slime',60,520), E('slime',320,520), E('flyer',190,340), E('spiky',120,404), E('slime',260,404)],
     tip:'위층 적부터 차근차근. 거품은 곧 사라져요.' },
@@ -538,14 +622,38 @@ function setMode(m){ G.mode = m; }
 /* ── 스케일 / 캔버스 ──────────────────────────────────── */
 let view = { scale:1, ox:0, oy:0, w:W, h:H, dpr:1 };
 function resize(){
+  // 넓은 화면이면 양옆 정보 패널과 함께 '게임판 세로 꽉' 레이아웃
+  const wide = window.innerWidth >= 760 && window.innerWidth / Math.max(1, window.innerHeight) > 1.0;
+  document.body.classList.toggle('wide', wide);
   const wrap = document.getElementById('stagewrap');
   const rw = wrap.clientWidth, rh = wrap.clientHeight;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const scale = Math.min(rw / W, rh / H);
+  // 폭을 꽉 채우는 배율. 세로가 모자라면 위쪽 하늘(최대 80px)을 덜어낸다.
+  const sW = rw / W, sH = rh / H;
+  let scale = Math.min(sW, sH), ox = 0, oy = 0;
+  if(sW <= sH){
+    // 폭이 기준 — 좌우 여백 0, 남는 세로는 아래(컨트롤 쪽)에 붙인다
+    scale = sW; ox = 0; oy = rh - H*scale;
+  } else {
+    // 세로가 모자라다 — 위쪽 하늘을 조금 잘라 폭을 꽉 채운다(최대 80px)
+    const need = H - rh / sW;
+    if(need <= 80){ scale = sW; ox = 0; oy = rh - H*scale; }
+    else { scale = sH; ox = (rw - W*scale)/2; oy = 0; }
+  }
+  scale = Math.max(0.1, scale);
   cv.width = Math.round(rw * dpr); cv.height = Math.round(rh * dpr);
   cv.style.width = rw + 'px'; cv.style.height = rh + 'px';
-  view = { scale, ox:(rw - W*scale)/2, oy:(rh - H*scale)/2, w:rw, h:rh, dpr };
-  document.documentElement.style.setProperty('--stagew', Math.round(W*scale) + 'px');
+  view = { scale, ox:Math.round(ox), oy:Math.round(oy), w:rw, h:rh, dpr };
+  const st = document.documentElement.style;
+  st.setProperty('--stagew', Math.round(W*scale) + 'px');
+  st.setProperty('--wtop', Math.round(view.oy) + 'px');
+  st.setProperty('--wleft', Math.round(view.ox) + 'px');
+  st.setProperty('--ww', Math.round(W*scale) + 'px');
+  st.setProperty('--wh', Math.round(H*scale) + 'px');
+  // 상단 오락실·전체화면 버튼이 게임판 왼쪽 위를 덮으면 HUD 를 그 아래로 내린다
+  let hudTop = view.oy + 10;
+  if(!wide && view.ox < 210) hudTop = Math.max(hudTop, 58);
+  st.setProperty('--hudpad', Math.round(hudTop - view.oy) + 'px');
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.imageSmoothingEnabled = true;
 }
@@ -567,7 +675,7 @@ function loadArt(key){
   ART[key] = im;
   return im;
 }
-['hero','mobs-a','mobs-b','items','bg-sky-a','bg-sky-b','bg-cave-a','bg-cave-b'].forEach(loadArt);
+['hero','mobs-a','mobs-b','items','tiles','boss','bg-sky-a','bg-sky-b','bg-cave-a','bg-cave-b'].forEach(loadArt);
 function artOK(key){ const im = ART[key]; return !!(im && im.complete && im.naturalWidth); }
 
 // 시트 규격: [열수, 셀폭, 셀높이, 발바닥 여백]  — 빌드 스크립트(build_assets.py)와 동일
@@ -641,6 +749,9 @@ function makeBG(themeIdx){
   const c = bgCtx;
   c.clearRect(0,0,W,H);
   const key = 'bg-' + (BG_KEY[themeIdx] || 'sky-a');
+  // 화면 전체 배경(흐린 원화) — 판 바깥 여백도 같은 그림으로 채운다
+  const bd = document.getElementById('backdrop');
+  if(bd) bd.style.backgroundImage = "url('assets/" + key + ".webp?v=" + ASSET_V + "')";
   if(artOK(key)){
     c.drawImage(ART[key], 0, 0, W, H);
   } else if(ART[key] && !ART[key].complete){
@@ -789,7 +900,7 @@ function loadStage(i, keepScore){
   if(st.boss){
     const hp = st.boss.hp + DIFF[G.diff].bossHp;
     G.boss = { x:200, y:470, w:80, h:76, hp:hp, maxhp:hp, dir: Math.random()<0.5?-1:1,
-      t:0, flash:0, shootT:1.6, spawnT:4, type:st.boss.type, name:st.boss.name, dead:false, jumpT:3.5, vy:0 };
+      t:0, flash:0, atk:0, shootT:1.6, spawnT:4, type:st.boss.type, name:st.boss.name, dead:false, jumpT:3.5, vy:0 };
     bossname.textContent = st.boss.name;
     bosswrap.classList.add('on');
     bossbar.style.width = '100%';
@@ -881,10 +992,12 @@ function updateBoss(b, dt){
   if(b.x < 24){ b.x = 24; b.dir = 1; }
   if(b.x + b.w > W-24){ b.x = W-24-b.w; b.dir = -1; }
   b.y = 546 + Math.sin(b.t*1.1)*10;
+  if(b.atk > 0) b.atk -= dt;
 
   b.shootT -= dt;
   if(b.shootT <= 0){
     b.shootT = 2.9 / DIFF[G.diff].speed;
+    b.atk = 0.62;                       // 공격 프레임(입 벌려 거품 뿜기) 연출
     const cx = b.x+b.w/2, cy = b.y+b.h*0.55;
     const px = P.x+P.w/2, py = P.y+P.h/2;
     for(let k=-1;k<=0;k++){
@@ -1371,34 +1484,53 @@ function loadSettings(){
 }
 
 /* ── 그리기 ───────────────────────────────────────────── */
+// 써니 발판 블록 3종(보라 구름·민트 크리스탈·분홍 별) — 가로로 반복해 깔다
+const TILE_S = {cw:72, ch:96, cols:3, aspect:0.75};
+const TILE_BY_THEME = [0,1,0,1,2,0,1,0,1,1,2,2];   // 스테이지 테마 → 블록 종류
+function drawTileRun(typeIdx, x, y, w, h){
+  const im = ART.tiles;
+  if(!im || !im.complete || !im.naturalWidth) return false;
+  const bw0 = Math.max(8, h * TILE_S.aspect);
+  const n = Math.max(1, Math.round(w / bw0));
+  const bw = w / n;
+  const sx = (typeIdx % TILE_S.cols) * TILE_S.cw;
+  for(let i=0;i<n;i++){
+    ctx.drawImage(im, sx, 0, TILE_S.cw, TILE_S.ch, x + i*bw - 0.5, y, bw + 1, h);
+  }
+  return true;
+}
+
 function drawPlatforms(){
   const t = THEMES[STAGES[G.stage].theme];
   const acc = t.accent || '#bfe6ff';
+  const tileType = TILE_BY_THEME[STAGES[G.stage].theme] || 0;
   ctx.save();
 
   // ── 지면 ──
   const gy = GROUND;
-  const gp = ctx.createLinearGradient(0, gy, 0, gy + 44);
-  gp.addColorStop(0, t.plat[0]);
-  gp.addColorStop(.30, t.plat[1]);
-  gp.addColorStop(1, 'rgba(8,14,28,.92)');
+  const gp = ctx.createLinearGradient(0, gy + 16, 0, gy + 54);
+  gp.addColorStop(0, 'rgba(8,16,30,.55)');
+  gp.addColorStop(.35, 'rgba(6,12,24,.86)');
+  gp.addColorStop(1, 'rgba(5,10,20,.97)');
   ctx.fillStyle = gp;
-  ctx.fillRect(0, gy, W, H - gy + 20);
-  // 윗면 하이라이트
-  ctx.fillStyle = 'rgba(255,255,255,.62)';
-  ctx.fillRect(0, gy, W, 2);
-  ctx.save(); ctx.globalAlpha = .45; ctx.fillStyle = acc;
-  ctx.fillRect(0, gy + 2, W, 1); ctx.restore();
-  // 결정 결
-  ctx.fillStyle = 'rgba(255,255,255,.13)';
-  for(let i=0;i<7;i++) ctx.fillRect(14 + i*58, gy + 6, 22, 3);
-  ctx.fillStyle = 'rgba(255,255,255,.07)';
-  for(let i=0;i<9;i++) ctx.fillRect(30 + i*46, gy + 13, 14, 2);
+  ctx.fillRect(0, gy + 16, W, H - gy + 20);
+  // 지면도 같은 블록 타일 띠로 깐다 (없으면 기존 그라데이션)
+  const groundOK = drawTileRun(tileType, -1, gy - 7, W + 2, 28);
+  if(!groundOK){
+    const g2 = ctx.createLinearGradient(0, gy, 0, gy + 44);
+    g2.addColorStop(0, t.plat[0]);
+    g2.addColorStop(.30, t.plat[1]);
+    g2.addColorStop(1, 'rgba(8,14,28,.92)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, gy, W, H - gy + 20);
+    ctx.fillStyle = 'rgba(255,255,255,.62)';
+    ctx.fillRect(0, gy, W, 2);
+  }
   // 지면 위 작은 반짝임
-  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.fillStyle = 'rgba(255,255,255,.45)';
   for(let i=0;i<5;i++){
-    const sx = (i*97 + 23) % W, sy = gy - 1;
-    ctx.fillRect(sx, sy, 1.5, 1.5);
+    const sx = (i*97 + 23) % W;
+    ctx.fillRect(sx, gy - 3, 1.5, 1.5);
   }
 
   // ── 떠 있는 발판 ──
@@ -1406,36 +1538,35 @@ function drawPlatforms(){
     if(s.y < 0 || s.y >= GROUND) continue;
     // 접지 그림자
     ctx.save();
-    ctx.globalAlpha = .28;
+    ctx.globalAlpha = .26;
     ctx.fillStyle = 'rgba(2,8,18,1)';
-    rr(ctx, s.x + 3, s.y + 6, s.w - 6, s.h, 7); ctx.fill();
+    rr(ctx, s.x + 3, s.y + 8, s.w - 6, s.h + 4, 7); ctx.fill();
     ctx.restore();
-    // 몸통
-    const g = ctx.createLinearGradient(0, s.y, 0, s.y + s.h);
-    g.addColorStop(0, t.plat[0]);
-    g.addColorStop(.55, t.plat[1]);
-    g.addColorStop(1, 'rgba(12,20,36,.85)');
-    ctx.fillStyle = g;
-    rr(ctx, s.x, s.y, s.w, s.h, 7); ctx.fill();
-    // 외곽
-    ctx.strokeStyle = 'rgba(10,20,38,.42)';
-    ctx.lineWidth = 1;
-    rr(ctx, s.x + .5, s.y + .5, s.w - 1, s.h - 1, 7); ctx.stroke();
-    // 윗면 하이라이트
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
-    rr(ctx, s.x + 3, s.y + 1.5, s.w - 6, 3, 2); ctx.fill();
-    ctx.save(); ctx.globalAlpha = .5; ctx.fillStyle = acc;
-    ctx.fillRect(s.x + 5, s.y + 4.5, s.w - 10, 1); ctx.restore();
-    // 아래로 늘어진 결정 조각
-    ctx.fillStyle = 'rgba(255,255,255,.16)';
-    for(let i=0;i<3;i++){
-      const cx = s.x + 12 + i * (s.w - 24) / 2;
-      const cw = Math.max(3, Math.min(7, s.w * 0.06));
-      ctx.beginPath();
-      ctx.moveTo(cx - cw/2, s.y + s.h - 1);
-      ctx.lineTo(cx, s.y + s.h + 4 + (i % 2) * 2);
-      ctx.lineTo(cx + cw/2, s.y + s.h - 1);
-      ctx.closePath(); ctx.fill();
+    const ok = drawTileRun(tileType, s.x, s.y - 6, s.w, 27);
+    if(!ok){
+      const g = ctx.createLinearGradient(0, s.y, 0, s.y + s.h);
+      g.addColorStop(0, t.plat[0]);
+      g.addColorStop(.55, t.plat[1]);
+      g.addColorStop(1, 'rgba(12,20,36,.85)');
+      ctx.fillStyle = g;
+      rr(ctx, s.x, s.y, s.w, s.h, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(10,20,38,.42)';
+      ctx.lineWidth = 1;
+      rr(ctx, s.x + .5, s.y + .5, s.w - 1, s.h - 1, 7); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.55)';
+      rr(ctx, s.x + 3, s.y + 1.5, s.w - 6, 3, 2); ctx.fill();
+      ctx.save(); ctx.globalAlpha = .5; ctx.fillStyle = acc;
+      ctx.fillRect(s.x + 5, s.y + 4.5, s.w - 10, 1); ctx.restore();
+      ctx.fillStyle = 'rgba(255,255,255,.16)';
+      for(let i=0;i<3;i++){
+        const cx = s.x + 12 + i * (s.w - 24) / 2;
+        const cw = Math.max(3, Math.min(7, s.w * 0.06));
+        ctx.beginPath();
+        ctx.moveTo(cx - cw/2, s.y + s.h - 1);
+        ctx.lineTo(cx, s.y + s.h + 4 + (i % 2) * 2);
+        ctx.lineTo(cx + cw/2, s.y + s.h - 1);
+        ctx.closePath(); ctx.fill();
+      }
     }
   }
   ctx.restore();
@@ -1564,7 +1695,48 @@ function drawEnemy(e){
   }
 }
 
+// 써니 거품 용 보스 3프레임(대기·공격·피격) — 셀 702x400, 발 기준선이 셀 가운데
+const BOSS_S = {cw:702, ch:400, bodyH:394, cols:3};
+const BOSS_H_WORLD = 146;              // 게임 속 보스 몸 높이(주인공 47의 약 3배)
 function drawBoss(b){
+  if(!b || b.dead) return;
+  const im = ART.boss;
+  const cx = b.x + b.w/2, feetY = b.y + b.h + 10;
+  if(!im || !im.complete || !im.naturalWidth){ drawBossVector(b); return; }
+  const s = BOSS_H_WORLD / BOSS_S.bodyH;
+  const dw = BOSS_S.cw * s, dh = BOSS_S.ch * s;
+  const frame = (b.flash > 0) ? 2 : (b.atk > 0 ? 1 : 0);
+  b.frame = frame;                       // 검증용(현재 그린 프레임)
+  const sx = frame * BOSS_S.cw;
+
+  ctx.save();
+  // 바닥 그림자
+  ctx.fillStyle = 'rgba(2,8,18,.32)';
+  ctx.beginPath(); ctx.ellipse(cx, b.y + b.h + 9, dw*0.26, 9, 0, 0, 7); ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx, feetY);
+  if(b.dir < 0) ctx.scale(-1, 1);
+  ctx.drawImage(im, sx, 0, BOSS_S.cw, BOSS_S.ch, -dw/2, -dh, dw, dh);
+  if(b.flash > 0){
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.45 + 0.35*Math.sin(b.flash*40);
+    ctx.drawImage(im, sx, 0, BOSS_S.cw, BOSS_S.ch, -dw/2, -dh, dw, dh);
+  }
+  ctx.restore();
+
+  // 왕좌 보스는 왕관을 씌운다
+  if(b.type === 'king'){
+    const gy2 = feetY - dh + 12;
+    ctx.save();
+    ctx.globalAlpha = 0.95;
+    drawCenteredFrame('items', ITEMS_GEO, 7, cx, gy2, 34, 120);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawBossVector(b){
   if(!b || b.dead) return;
   ctx.save();
   ctx.translate(b.x+b.w/2, b.y+b.h/2);
@@ -1754,9 +1926,7 @@ function drawHints(){
 function render(){
   const time = performance.now()/1000;
   ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
-  ctx.clearRect(0,0,view.w,view.h);
-  // 바깥 여백
-  ctx.fillStyle = '#08111f'; ctx.fillRect(0,0,view.w,view.h);
+  ctx.clearRect(0,0,view.w,view.h);   // 판 바깥은 뒤에 깔린 흐린 원화(#backdrop)가 보인다
 
   ctx.save();
   ctx.translate(view.ox, view.oy);
@@ -2014,6 +2184,13 @@ document.addEventListener('visibilitychange', ()=>{
 });
 
 /* ── 시작 설정 ────────────────────────────────────────── */
+// 키보드로 하는 환경이면 힌트 문구도 키보드 기준으로
+if(window.matchMedia('(pointer:fine)').matches && !window.matchMedia('(pointer:coarse)').matches){
+  const hl = document.querySelector('.hintline');
+  if(hl) hl.innerHTML = '<span><b>←</b><b>→</b> 이동 · <b>↑</b> 위로 발사</span>'
+    + '<span class="hintdot">·</span><span><b>Space</b> 점프</span>'
+    + '<span class="hintdot">·</span><span><b>X</b> 거품</span>';
+}
 loadSettings();
 setSoundUI();
 resize();
@@ -2175,7 +2352,7 @@ if(qs.get('cover')){
         input:{ x:input.x, y:input.y, jump:input.jump },
         bubbles: G.bubbles.map(b=>({x:b.x,y:b.y,r:b.r,type:b.type,t:b.t,life:b.life,dead:!!b.dead,enemy:!!b.enemy})),
         enemies: G.enemies.map(e=>({type:e.type,x:e.x,y:e.y,w:e.w,h:e.h,alive:e.alive})),
-        boss: G.boss ? { x:G.boss.x, y:G.boss.y, hp:G.boss.hp, maxhp:G.boss.maxhp, dead:G.boss.dead } : null,
+        boss: G.boss ? { x:G.boss.x, y:G.boss.y, hp:G.boss.hp, maxhp:G.boss.maxhp, dead:G.boss.dead, frame:G.boss.frame, atk:G.boss.atk } : null,
         shots: G.shots.length
       };
     },
