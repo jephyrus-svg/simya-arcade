@@ -793,7 +793,9 @@
     var base = ((x + y) & 1) ? 1 : 0;
     pctx.fillStyle = '#076283';
     pctx.fillRect(x * s + gap * 0.5, y * s + gap * 0.5, s - gap, s - gap);
-    var img = ART.tileA;
+    var home = G.home;
+    var isHome = home && x >= home.x0 && x < home.x0 + home.w && y >= home.y0 && y < home.y0 + home.h;
+    var img = ART[isHome ? 'tileB' : 'tileA'];
     if (img && img.complete && img.naturalWidth) {
       pctx.drawImage(img, x * s + gap, y * s + gap, s - gap * 2, s - gap * 2);
       // 체커 변주(같은 타일 위에 옅은 명도 차)
