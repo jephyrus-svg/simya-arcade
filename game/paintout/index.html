@@ -60,8 +60,8 @@
 
   /* ---------------- 상단 정보 ---------------- */
   #hud{
-    width:100%; max-width:calc(var(--field-w, 380px) + 22px); margin:0 auto;
-    padding: calc(var(--safe-t) + 60px) calc(var(--safe-r) + 10px) 3px calc(var(--safe-l) + 10px);
+    width:100%; max-width:calc(var(--field-w, 380px) + 16px); margin:0 auto;
+    padding: calc(var(--safe-t) + 58px) calc(var(--safe-r) + 8px) 2px calc(var(--safe-l) + 8px);
   }
   .hudTop{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .chips{ display:flex; align-items:center; gap:6px; min-width:0; }
@@ -110,10 +110,11 @@
   /* ---------------- 하단 조작 ---------------- */
   #controls{
     display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:6px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 44px) calc(var(--safe-l) + 16px);
-    height:auto; min-height:166px; width:100%;
+    padding:8px calc(var(--safe-r) + 12px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 12px);
+    height:auto; min-height:0; width:100%;
   }
-  .ctlBtns{ display:flex; flex-direction:column; align-items:center; gap:10px; flex:0 0 auto; }
+  /* 조이스틱과 버튼을 한 줄에 두어 조작부 높이를 줄인다(무대에 높이를 넘겨준다) */
+  .ctlBtns{ display:flex; flex-direction:row; align-items:center; gap:8px; flex:0 0 auto; }
   .miniBtn{
     width:50px; height:50px; min-width:48px; min-height:48px; border-radius:15px;
     display:flex; align-items:center; justify-content:center;
@@ -125,7 +126,7 @@
   .miniBtn.off{ opacity:.5; }
   .miniBtn:active{ transform:translateY(2px); box-shadow:0 0 0 rgba(8,6,24,.9); }
   #pad{
-    position:relative; width:112px; height:112px; flex:0 0 auto; border-radius:50%;
+    position:relative; width:104px; height:104px; flex:0 0 auto; border-radius:50%;
     background:
       radial-gradient(circle at 50% 40%, rgba(60,90,170,.42) 0%, rgba(18,20,56,.82) 58%, rgba(10,10,32,.92) 100%);
     border:1px solid rgba(120,200,255,.30);
@@ -256,22 +257,16 @@
   }
   #hintBanner.on{ opacity:1; transform:translateX(-50%) translateY(0); }
 
-  /* 폰 세로가 아닌 화면(폰 가로·태블릿·PC): 조작부를 화면 모서리로 내려 무대를 넓게 */
+  /* 폰 세로가 아닌 화면(폰 가로·태블릿·PC): 조작부를 화면 아래 한 줄에 두고 무대를 크게 */
   @media (min-width:640px){
-    #hud{ max-width:min(100%, 470px); padding-top:calc(var(--safe-t) + 34px); }
-    #controls{
-      position:fixed; left:0; right:0; bottom:0; height:auto; width:auto;
-      padding:0 calc(var(--safe-r) + 12px) calc(var(--safe-b) + 36px) calc(var(--safe-l) + 12px);
-      display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
-      background:none; pointer-events:none; z-index:6;
-    }
-    #controls > *{ pointer-events:auto; }
-    #pad{ width:clamp(104px,16vmin,116px); height:clamp(104px,16vmin,116px); opacity:.96; }
+    #hud{ padding-top:calc(var(--safe-t) + 58px); }
+    #controls{ padding:6px calc(var(--safe-r) + 14px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 14px); }
+    #pad{ width:clamp(92px,12vmin,112px); height:clamp(92px,12vmin,112px); opacity:.96; }
     #pad #knob{ width:46%; height:46%; margin:-23% 0 0 -23%; }
     #pad::before{ inset:9px; }
     #pad .arrow{ font-size:7px; }
     .ctlNote{ display:none; }
-    .ctlBtns{ flex-direction:row; gap:8px; }
+    .ctlBtns{ flex-direction:row; gap:10px; }
     #btnPause{ width:58px; height:58px; font-size:16px; }
     .miniBtn{ width:50px; height:50px; font-size:15px; }
     .card{ padding:16px; }
@@ -279,19 +274,30 @@
     .lead{ font-size:12px; line-height:1.55; }
   }
   @media (max-height:700px) and (max-width:639px){
-    #controls{ height:auto; min-height:148px; }
-    #pad{ width:116px; height:116px; }
-    #knob{ width:50px; height:50px; margin:-25px 0 0 -25px; }
+    #pad{ width:98px; height:98px; }
+    #knob{ width:48px; height:48px; margin:-24px 0 0 -24px; }
   }
   @media (max-height:560px){
-    #hud{ padding-top:calc(var(--safe-t) + 32px); }
-    .hudSub{ font-size:9px; }
+    /* 낮은 화면(폰 가로 등): 상단바 오른쪽 빈자리에 정보를 놓아 무대 높이를 벌어준다 */
+    #hud{ padding-top:calc(var(--safe-t) + 4px); padding-left:var(--satb-w, 178px); }
+    .hudSub{ display:none; }
+    .barRow{ margin-top:4px; }
+    #controls{ padding-top:4px; padding-bottom:calc(var(--safe-b) + 8px); }
+    #pad{ width:84px; height:84px; }
+    #knob{ width:40px; height:40px; margin:-20px 0 0 -20px; }
+    .miniBtn{ width:44px; height:44px; font-size:14px; }
+    #btnPause{ width:48px; height:48px; font-size:14px; }
+    .ctlNote{ display:none; }
     .card{ padding:12px 14px; }
     .title h1{ font-size:32px; }
     .title .sub{ margin-bottom:6px; }
     .lead{ font-size:11px; line-height:1.45; margin-bottom:8px; }
     .diffBtn{ padding:7px 4px; font-size:11.5px; }
     .howBox{ font-size:10.5px; line-height:1.5; }
+  }
+
+  @media (max-width:379px){
+    .ctlNote{ display:none; }
   }
 
   /* 상단바(오락실·전체화면·게임 소개) 터치 타깃 48px 이상 — 공통 스크립트의 27px 규칙을 덮어쓴다 */
@@ -434,7 +440,9 @@
   /* =========================================================
      기본 상수
      ========================================================= */
-  var COLS = 34, ROWS = 47, TOTAL = COLS * ROWS, TARGET = 0.80;
+  /* 기준 격자(폰 세로 기준) — 실제 칸 수는 무대 비율에 맞춰 layout()에서 다시 정한다 */
+  var BASE_COLS = 34, BASE_ROWS = 47, BASE_CELLS = BASE_COLS * BASE_ROWS;
+  var COLS = BASE_COLS, ROWS = BASE_ROWS, TOTAL = COLS * ROWS, TARGET = 0.80;
   var EMPTY = 0, MINE = 1, TRAIL = 2, TAINT = 3;
 
   var DIFFS = {
@@ -609,6 +617,7 @@
   var W = 0, H = 0, DPR = 1, CELL = 12;
   var field = { x: 0, y: 0, w: 0, h: 0, r: 14 };
   var lastTs = 0, nowT = 0;
+  var gridLocked = false;
 
   /* =========================================================
      화면 맞춤
@@ -619,24 +628,56 @@
     document.documentElement.style.setProperty('--app-h', h + 'px');
   }
 
+  var satbTries = 0;
+  /* 오락실 상단바 폭을 재서 --satb-w 로 넘긴다(낮은 화면에서 HUD를 오른쪽에 나란히 놓기 위해) */
+  function measureTopbar() {
+    var satb = document.getElementById('satb');
+    var r = satb && satb.getBoundingClientRect();
+    if (r && r.width > 0) {
+      document.documentElement.style.setProperty('--satb-w', Math.round(r.right + 10) + 'px');
+      return true;
+    }
+    return false;
+  }
+
+  /* 무대 비율에 맞춰 격자(칸 수)를 정한다 — 칸은 정사각형, 전체 칸 수는 기준(34×47)과 비슷하게 유지 */
+  function fitGrid(availW, availH) {
+    var asp = clamp(availW / availH, 0.45, 4.5);
+    var rows = Math.round(Math.sqrt(BASE_CELLS / asp));
+    var cols = Math.round(rows * asp);
+    rows = clamp(rows, 14, 80) | 0;
+    cols = clamp(cols, 16, 100) | 0;
+    if (cols === COLS && rows === ROWS) return false;
+    COLS = cols; ROWS = rows; TOTAL = COLS * ROWS;
+    grid = new Uint8Array(TOTAL);
+    celld = new Float32Array(TOTAL);
+    return true;
+  }
+
   function layout() {
     setAppHeight();
     var r = stageWrap.getBoundingClientRect();
     W = Math.max(160, Math.round(r.width));
     H = Math.max(160, Math.round(r.height));
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    /* 픽셀 예산: 무대가 큰 기기에서도 초당 그리는 양이 넘치지 않도록 DPR을 묶는다 */
+    DPR = Math.min(2, window.devicePixelRatio || 1, Math.max(1, Math.sqrt(2000000 / (W * H))));
     cv.width = Math.round(W * DPR);
     cv.height = Math.round(H * DPR);
     cv.style.width = W + 'px';
     cv.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-    var pad = 7;
-    var fw = W - pad * 2, fh = H - pad * 2;
-    var asp = COLS / ROWS;
-    if (fw / fh > asp) fw = fh * asp; else fh = fw / asp;
+    var pad = 3;
+    var availW = Math.max(80, W - pad * 2), availH = Math.max(80, H - pad * 2);
+    var changed = false;
+    if (W > 120 && H > 100) {
+      if (!gridLocked) { fitGrid(availW, availH); gridLocked = true; }
+      else if (G.state === 'title') changed = fitGrid(availW, availH);
+    }
+    var cell = Math.min(availW / COLS, availH / ROWS);
+    var fw = cell * COLS, fh = cell * ROWS;
     field = { x: (W - fw) / 2, y: (H - fh) / 2, w: fw, h: fh, r: Math.min(20, fw * 0.05) };
-    CELL = fw / COLS;
+    CELL = cell;
     document.documentElement.style.setProperty('--field-w', Math.round(fw) + 'px');
 
     pcv.width = Math.max(1, Math.round(fw * DPR));
@@ -650,6 +691,13 @@
     redrawPaint();
     syncPlayerPx();
     for (var i = 0; i < G.enemies.length; i++) syncEnemyPx(G.enemies[i]);
+    if (changed && G.state === 'title') makeTitleScene();
+
+    // 상단바가 나중에 붙는 경우 폭만 다시 재서 HUD 위치를 맞춘다
+    if (!measureTopbar() && satbTries < 12) {
+      satbTries++;
+      setTimeout(function () { if (measureTopbar()) { satbTries = 99; layout(); } }, 220);
+    }
   }
 
   function syncPlayerPx() {
@@ -867,7 +915,7 @@
 
   function stampHome() {
     var w = 7, h = 5;
-    var x0 = Math.floor((COLS - w) / 2), y0 = 39;
+    var x0 = Math.floor((COLS - w) / 2), y0 = Math.max(2, ROWS - 8);
     for (var y = y0; y < y0 + h; y++) {
       for (var x = x0; x < x0 + w; x++) {
         var i = y * COLS + x;
@@ -1935,12 +1983,14 @@
   function makeTitleScene() {
     G.stage = 1;
     clearBoard();
-    // 하트 모양으로 칠한 땅 (파라메트릭 하트 곡선)
+    // 하트 모양으로 친 땅 (파라메트릭 하트 곡선) — 격자 크기에 맞춰 크기·위치를 맞춘다
+    var hScale = 0.74 * clamp(Math.min(ROWS / BASE_ROWS, COLS / BASE_COLS), 0.34, 1.10);
+    var hCy = ROWS * 0.396;
     var pts = [];
     for (var a = 0; a < Math.PI * 2; a += 0.05) {
       var hx = 16 * Math.pow(Math.sin(a), 3);
       var hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
-      pts.push([COLS / 2 + hx * 0.74, 18.6 - hy * 0.74]);
+      pts.push([COLS / 2 + hx * hScale, hCy - hy * hScale]);
     }
     function inHeart(px, py) {
       var inside = false;
@@ -1957,21 +2007,21 @@
     }
     resetCelld();
     redrawPaint();
-    G.player.x = COLS / 2; G.player.y = 33; G.player.dir = 1;
+    G.player.x = COLS / 2; G.player.y = ROWS * 0.702; G.player.dir = 1;
     G.player.invuln = 0; G.player.boost = 0; G.player.vx = 0; G.player.vy = 0; G.player.walk = 0;
     syncPlayerPx();
     G.enemies = [];
     var kinds = ['beetle', 'spider', 'octo'];
     for (var i = 0; i < 3; i++) {
       var e = {
-        x: rand(4, COLS - 4), y: rand(4, 14), px: 0, py: 0,
+        x: rand(4, COLS - 4), y: rand(3, Math.max(5, ROWS * 0.30)), px: 0, py: 0,
         vx: 0, vy: 0, spd: 2.2, r: rand(0.78, 0.92), seed: rand(0, 9),
         spawnT: 0, dropT: 99, hunts: false, kind: kinds[i], hue: i, wob: 0
       };
       syncEnemyPx(e);
       G.enemies.push(e);
     }
-    G.stars = [{ x: COLS / 2 - 7, y: 12, life: 9999, seed: 1 }, { x: COLS / 2 + 7, y: 27, life: 9999, seed: 3 }];
+    G.stars = [{ x: COLS / 2 - 7, y: ROWS * 0.255, life: 9999, seed: 1 }, { x: COLS / 2 + 7, y: ROWS * 0.574, life: 9999, seed: 3 }];
     G.taint.clear();
     taintDirty = true;
     G.particles.length = 0;
@@ -2120,6 +2170,7 @@
       pause: pauseGame,
       resume: resumeGame,
       layout: layout,
+      gridInfo: function () { return { COLS: COLS, ROWS: ROWS, TOTAL: TOTAL, CELL: CELL, field: field, canvas: { w: W, h: H } }; },
       percent: function () { return G.cells / TOTAL; },
       enemies: function () { return G.enemies.length; },
       kill: function () { die('테스트'); },
