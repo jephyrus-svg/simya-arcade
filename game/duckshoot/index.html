@@ -242,9 +242,73 @@
     .mini{ margin-bottom:8px; }
     .bestline{ margin-top:8px; }
   }
+
+  /* ================= 써니 일러스트 리뉴얼 ================= */
+  #cv{ background:#8fd0f0; }
+  .mascot{ display:block; margin:0 auto; width:auto; max-width:100%;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.42)); pointer-events:none; }
+  #titleMascot{ height:clamp(76px,16vmin,118px); margin:-8px auto 2px; }
+  #clearMascot{ height:clamp(62px,12vmin,90px); margin:-4px auto 2px; }
+  #overMascot{ height:clamp(46px,9vmin,66px); margin:2px auto 4px; }
+  #pauseMascot{ height:clamp(44px,8vmin,60px); margin:0 auto 2px; }
+  .legend{ display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin:2px 0 0; }
+  .legend span{ display:inline-flex; align-items:center; gap:4px; padding:4px 8px 4px 5px; border-radius:999px;
+    background:rgba(14,8,6,.42); border:1px solid rgba(255,205,130,.18);
+    font-size:9.5px; font-weight:800; color:#f0d6a8; white-space:nowrap; }
+  .legend img{ height:19px; width:auto; filter:drop-shadow(0 1px 0 rgba(0,0,0,.4)); }
+  .legend b{ color:#ffd987; }
+  /* 탄창 — 산탄총 탄피 느낌 */
+  .shell{
+    width:12px; height:26px; border-radius:5px 5px 2px 2px;
+    background:linear-gradient(180deg,#e8483c 0%,#c7332b 58%,#8f241d 100%);
+    box-shadow:inset 0 2px 0 rgba(255,220,190,.35), inset 0 -7px 0 rgba(0,0,0,.18),
+      0 1px 2px rgba(0,0,0,.55), 0 0 8px rgba(255,150,90,.22);
+  }
+  .shell::after{ height:9px; background:linear-gradient(180deg,#ffd98a,#c9992f 55%,#8a6524); border-radius:0 0 2px 2px; }
+  .shell.spent{ background:linear-gradient(180deg,#3a2a1c,#24170e); opacity:.55; }
+  .dockwood{
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, rgba(0,0,0,0) 2px 9px),
+      linear-gradient(180deg,#8a5d38 0%, #63421f 18%, #452c17 62%, #2a1a0c 100%) !important;
+  }
+  #dock{ height:calc(62px + var(--safe-b)); }
+  @media (min-width:900px) and (min-height:600px){
+    #roundPlate{ top:calc(var(--safe-t) + 54px); padding:7px 14px 8px; gap:12px; }
+    #roundPlate .k{ font-size:9.5px; }
+    #roundPlate .r{ font-size:24px; }
+    #roundPlate .hit b{ font-size:20px; }
+    #roundPlate .sep{ height:26px; }
+    #scorePlate{ top:calc(var(--safe-t) + 54px); padding:7px 14px 8px; min-width:130px; }
+    #scorePlate .k{ font-size:9.5px; }
+    #scoreVal{ font-size:27px; }
+    #comboVal{ font-size:12.5px; min-height:16px; }
+    #dock{ height:calc(70px + var(--safe-b)); padding:0 24px; }
+    .shell{ width:15px; height:32px; }
+    #ammoTxt{ font-size:12px; margin-left:10px; }
+    .btn-reload{ min-width:120px; height:46px; font-size:16px; }
+    .ibtn{ width:44px; height:44px; font-size:17px; }
+    #hintBottom{ bottom:calc(var(--safe-b) + 84px); font-size:13px; padding:8px 16px; }
+    .screen{ padding-bottom:calc(var(--safe-b) + 82px); }
+    .card{ width:min(470px,100%); padding:24px 24px 20px; }
+    #titleAd{ display:none; }
+  }
+  @media (max-height:700px){
+    .screen{ padding-top:calc(var(--safe-t) + 40px); }
+    .legend{ display:none; }
+    #titleMascot{ height:60px; margin:-6px auto 0; }
+    .card{ padding:14px 16px 14px; }
+    .rule{ margin:10px auto 9px; }
+    .lead{ margin-bottom:9px; font-size:11.5px; }
+    .mini{ margin-bottom:10px; }
+    .btn{ min-height:46px; font-size:15px; }
+    .stats{ margin:10px 0 2px; }
+  }
+  @media (max-height:560px){
+    #titleMascot, #clearMascot, #overMascot, #pauseMascot, .legend{ display:none; }
+  }
 </style>
       <!-- adsense-prep:meta -->
-  <meta name="description" content="오리 사격 — 1980년대 오락실 라이트건 사격 갤러리를 브라우저로. 날아오는 오리를 조준해 쏘고, 탄창 3발을 아껴 라운드마다 60% 이상 명중시키세요. 황금 오리·점토 표적·보호조까지." />
+  <meta name="description" content="오리 사격 — 1980년대 오락실 라이트건 사격 갤러리를 브라우저로. 날아오는 오리를 조준해 쏘고, 탄창 3발을 아껴 라운드마다 60% 이상 명중시키세요. 황금 오리·원판 과녁·별 표적·해골 폭탄까지." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://allnightarcade.com/game/duckshoot/index.html" />
   <meta property="og:type" content="website" />
@@ -294,7 +358,7 @@
 
 <div id="banner" aria-live="polite"></div>
 
-<div id="dock">
+<div id="dock" class="dockwood">
   <div id="ammoWrap">
     <div>
       <span class="lab">탄창</span>
@@ -313,10 +377,11 @@
 <section class="screen" id="scrTitle">
   <div class="card">
     <p class="kicker">SIMYA ARCADE · BOOTH No.9</p>
+    <img class="mascot" id="titleMascot" src="assets/mascot-dog2.webp" alt="오리를 든 사냥개" width="424" height="488" />
     <h1 class="logo">오리 사격</h1>
     <p class="tagline">명중! 사격 갤러리</p>
     <div class="rule"></div>
-    <p class="lead">저녁 연못 위로 오리가 날아옵니다.<br><b>화면을 탭한 자리</b>로 총알이 날아가고, 끌면 조준만 됩니다.<br>탄창은 <b>3발</b>, 라운드마다 <b>60% 이상</b> 명중하면 통과.</p>
+    <p class="lead">연못 위로 오리가 날아옵니다.<br><b>화면을 탭한 자리</b>로 총알이 날아가고, 끌면 조준만 됩니다.<br>탄창은 <b>3발</b>, 라운드마다 <b>60% 이상</b> 명중하면 통과.</p>
     <div class="mini">
       <div><b>탭</b>조준 후 발사</div>
       <div><b>끌기</b>정밀 조준</div>
@@ -327,7 +392,13 @@
     </div>
     <p class="bestline">최고 점수 <b id="bestTitle">0</b></p>
     <div id="titleAd"></div>
-    <p class="note">분홍 리본을 단 <b>보호조</b>는 쏘면 감점입니다. 황금 오리는 3배.</p>
+    <div class="legend">
+      <span><img src="assets/icon-mallard.webp" alt="" width="86" height="72" /><b>오리</b> 100</span>
+      <span><img src="assets/icon-gold.webp" alt="" width="97" height="72" /><b>황금</b> 300</span>
+      <span><img src="assets/t-bullseye.webp" alt="" width="570" height="613" /><b>원판</b> 150</span>
+      <span><img src="assets/t-star.webp" alt="" width="559" height="572" /><b>별</b> 60</span>
+      <span><img src="assets/t-bomb.webp" alt="" width="563" height="649" /><b>폭탄</b> −150</span>
+    </div>
   </div>
 </section>
 
@@ -335,6 +406,7 @@
 <section class="screen hidden" id="scrClear">
   <div class="card">
     <p class="kicker">ROUND <span id="clearRound">1</span></p>
+    <img class="mascot" id="clearMascot" src="assets/mascot-dog.webp" alt="기뻐하는 사냥개" width="496" height="401" />
     <h2 class="big win" id="clearBig">라운드 클리어!</h2>
     <div class="stats">
       <div class="stat"><i>명중</i><b class="g" id="clearHits">7 / 10</b></div>
@@ -353,6 +425,7 @@
 <section class="screen hidden" id="scrOver">
   <div class="card">
     <p class="kicker">GAME OVER</p>
+    <img class="mascot" id="overMascot" src="assets/t-bomb.webp" alt="해골 폭탄" width="563" height="649" />
     <h2 class="big lose" id="overBig">라운드 실패</h2>
     <div class="stats">
       <div class="stat"><i>도달 라운드</i><b id="overRound">1</b></div>
@@ -373,6 +446,7 @@
 <section class="screen hidden" id="scrPause">
   <div class="card" style="max-width:340px">
     <p class="kicker">PAUSED</p>
+    <img class="mascot" id="pauseMascot" src="assets/prop-duck.webp" alt="고무 오리" width="338" height="411" />
     <h2 class="big">일시정지</h2>
     <p class="note">숨 고르는 동안 오리도 멈춰 있습니다.</p>
     <div class="btns" style="margin-top:14px">
@@ -543,33 +617,53 @@
      --------------------------------------------------------------- */
   const PALETTES = [
     {
-      id: 'dusk',
-      sky: ['#1a1740', '#33265f', '#6a3a67', '#c76a45', '#f0a45c'],
-      sun: '#ffd286', sunGlow: 'rgba(255,190,110,.45)', sunY: 0.40, sunR: 0.135,
-      cloud: 'rgba(255,170,140,.28)', cloud2: 'rgba(255,225,190,.20)',
-      far: '#3d3059', mid: '#2a2044', tree: '#171029', tree2: '#221738',
-      pond: ['#6d4356', '#3d2a48', '#241a33'],
-      shimmer: 'rgba(255,200,150,.34)', stars: 0, fireflies: 0.25, haze: 'rgba(255,150,90,.10)'
+      id: 'day', bg: 'day',
+      shimmer: 'rgba(255,255,255,.34)', stars: 0, fireflies: 0.0, dust: 0.42, haze: 'rgba(255,250,220,.05)'
     },
     {
-      id: 'sunset',
-      sky: ['#2a1a46', '#5a2b5c', '#a8446a', '#e07a52', '#ffc078'],
-      sun: '#fff0b8', sunGlow: 'rgba(255,220,150,.55)', sunY: 0.415, sunR: 0.155,
-      cloud: 'rgba(255,190,150,.34)', cloud2: 'rgba(255,235,205,.26)',
-      far: '#4a2f57', mid: '#2f2347', tree: '#1b1029', tree2: '#251734',
-      pond: ['#8a5160', '#4a2d4a', '#2a1a34'],
-      shimmer: 'rgba(255,215,160,.42)', stars: 0, fireflies: 0.4, haze: 'rgba(255,140,80,.14)'
-    },
-    {
-      id: 'night',
-      sky: ['#050716', '#0b1030', '#1a2350', '#2f3a68', '#4a5478'],
-      sun: '#eaf2ff', sunGlow: 'rgba(200,225,255,.32)', sunY: 0.22, sunR: 0.085,
-      cloud: 'rgba(150,170,220,.16)', cloud2: 'rgba(190,205,240,.12)',
-      far: '#1b2547', mid: '#141b34', tree: '#0a0d1c', tree2: '#101528',
-      pond: ['#2b3a63', '#1a2440', '#0d1226'],
-      shimmer: 'rgba(200,225,255,.30)', stars: 1, fireflies: 1, haze: 'rgba(90,130,255,.10)'
+      id: 'sunset', bg: 'sunset',
+      shimmer: 'rgba(255,215,160,.42)', stars: 0, fireflies: 0.55, dust: 0.18, haze: 'rgba(255,150,80,.08)'
     }
   ];
+
+  /* ---------------------------------------------------------------
+     써니 일러스트 (assets/*.webp)
+     시트 크롭·누끼·정렬은 work/duckshoot-renewal/build_assets.py
+     --------------------------------------------------------------- */
+  const ART = {
+    mallard:  { src: 'assets/duck-mallard.webp', w: 230, h: 241, frames: 3, bodyW: 150 },
+    gold:     { src: 'assets/duck-gold.webp',    w: 228, h: 230, frames: 3, bodyW: 150 },
+    bullseye: { src: 'assets/t-bullseye.webp',   w: 570, h: 613, bodyW: 333 },
+    bomb:     { src: 'assets/t-bomb.webp',       w: 563, h: 644, bodyW: 359 },
+    star:     { src: 'assets/t-star.webp',       w: 559, h: 574, bodyW: 330 },
+    spark:    { src: 'assets/fx-spark.webp',     w: 79,  h: 128 },
+    feather:  { src: 'assets/fx-feather.webp',   w: 71,  h: 64 },
+    bgday:    { src: 'assets/bg-day.webp',       w: 1536, h: 1024 },
+    bgsunset: { src: 'assets/bg-sunset.webp',    w: 1536, h: 1024 }
+  };
+  let artCount = 0, artLoaded = 0;
+
+  function loadArt() {
+    Object.keys(ART).forEach(function (k) {
+      const a = ART[k];
+      const im = new Image();
+      a.ok = false; a.img = im;
+      artCount++;
+      im.onload = function () {
+        a.ok = true; artLoaded++;
+        if (k === 'bgday' || k === 'bgsunset') buildAllBackgrounds();
+        render();
+      };
+      im.onerror = function () { a.ok = false; };
+      im.decoding = 'async';
+      im.src = a.src;
+    });
+  }
+
+  function spriteSize(a, bodyW, s) {
+    const k = (bodyW * s) / a.bodyW;
+    return { w: a.w * k, h: a.h * k };
+  }
 
   /* ---------------------------------------------------------------
      캔버스 크기
@@ -876,9 +970,47 @@
     return c;
   }
 
+  const bgGeo = {};
+
+  function buildBGCover(img, pal) {
+    const { c, g } = makeCanvas(W, H, DPR);
+    const sc = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    const iw = img.naturalWidth * sc, ih = img.naturalHeight * sc;
+    const fx = pal.id === 'sunset' ? 0.56 : 0.5;
+    const ox = Math.max(0, (iw - W) * fx);
+    const oy = Math.max(0, (ih - H) * 0.5);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, -ox, -oy, iw, ih);
+    bgGeo[pal.id] = {
+      scale: sc, ox: ox, oy: oy,
+      horizon: ih * 0.462 - oy,
+      pondTop: ih * 0.575 - oy,
+      pondBottom: ih * 0.855 - oy,
+      bank: ih * 0.82 - oy
+    };
+    return c;
+  }
+
   function buildAllBackgrounds() {
-    PALETTES.forEach(function (p) { bgCache[p.id] = buildBG(p); });
-    // 갈대·풀 전경은 매 프레임 그리므로 배경에 넣지 않는다
+    PALETTES.forEach(function (p) {
+      const a = ART[p.bg === 'day' ? 'bgday' : 'bgsunset'];
+      if (a && a.ok && a.img && a.img.naturalWidth) {
+        bgCache[p.id] = buildBGCover(a.img, p);
+      } else {
+        const { c, g } = makeCanvas(W, H, DPR);
+        const grd = g.createLinearGradient(0, 0, 0, H);
+        if (p.id === 'sunset') {
+          grd.addColorStop(0, '#c0553d'); grd.addColorStop(0.45, '#f0a45c'); grd.addColorStop(1, '#4a3a4e');
+        } else {
+          grd.addColorStop(0, '#4fb3e8'); grd.addColorStop(0.46, '#bfe6f7'); grd.addColorStop(1, '#57a04a');
+        }
+        g.fillStyle = grd; g.fillRect(0, 0, W, H);
+        bgCache[p.id] = c;
+        bgGeo[p.id] = { horizon: H * 0.545, pondTop: H * 0.60, pondBottom: H * 0.845, bank: H * 0.828 };
+      }
+    });
+    // 갈대·풀 전경은 그림에 들어 있으므로 배경에 넣지 않는다
   }
 
   /* ---------------------------------------------------------------
@@ -888,11 +1020,11 @@
   const RELOAD = 0.66;
 
   const KINDS = {
-    duck:      { pts: 100, r: 25, s: 1.00, name: '오리' },
-    gold:      { pts: 300, r: 24, s: 0.96, name: '황금 오리' },
-    pigeon:    { pts: 150, r: 18, s: 1.00, name: '점토 표적' },
-    balloon:   { pts: 60,  r: 17, s: 1.00, name: '풍선' },
-    protected: { pts: -150, r: 26, s: 1.06, name: '보호조' }
+    duck:      { pts: 100, r: 27, s: 1.00, name: '오리' },
+    gold:      { pts: 300, r: 26, s: 0.96, name: '황금 오리' },
+    pigeon:    { pts: 150, r: 22, s: 1.00, name: '원판 과녁' },
+    balloon:   { pts: 60,  r: 19, s: 1.00, name: '별 표적' },
+    protected: { pts: -150, r: 26, s: 1.06, name: '해골 폭탄' }
   };
 
   const G = {
@@ -935,7 +1067,7 @@
   /* ---------------------------------------------------------------
      표적 만들기 / 움직임
      --------------------------------------------------------------- */
-  function baseScale() { return clamp(Math.min(W, H) / 400, 0.78, 1.25); }
+  function baseScale() { return clamp(Math.min(W, H) / 400, 0.84, 1.6); }
 
   function makeTarget(kind) {
     const K = KINDS[kind];
@@ -1307,10 +1439,108 @@
     g.restore();
   }
 
+  /* ---------------- 써니 일러스트 표적 ---------------- */
+  function drawDuckSprite(g, t) {
+    const gold = t.kind === 'gold';
+    const a = gold ? ART.gold : ART.mallard;
+    if (!a.ok) return false;
+    const sz = spriteSize(a, gold ? 56 : 62, t.s);
+    let frame = 1;
+    if (t.state === 'fall') frame = 2;
+    else frame = Math.sin(t.flap) > 0.15 ? 0 : 1;
+    g.save();
+    g.translate(t.x, t.y);
+    g.rotate(t.rot * (t.state === 'fall' ? 1 : 0.16));
+    g.scale(t.dir, 1);
+    g.globalAlpha = t.alpha;
+    g.drawImage(a.img, frame * a.w, 0, a.w, a.h, -sz.w / 2, -sz.h / 2, sz.w, sz.h);
+    g.restore();
+    return true;
+  }
+
+  function drawBombSprite(g, t) {
+    const a = ART.bomb;
+    if (!a.ok) return false;
+    const sz = spriteSize(a, 48, t.s);
+    const bob = Math.sin(t.t * 2.2 + t.wob) * 0.1;
+    g.save();
+    g.translate(t.x, t.y);
+    g.rotate(bob + t.rot * 0.35);
+    g.globalAlpha = t.alpha;
+    g.drawImage(a.img, -sz.w / 2, -sz.h / 2, sz.w, sz.h);
+    g.restore();
+
+    if (t.state === 'fly') {
+      // 위험 표시 — 붉은 펄스 링 + 금지 배지
+      const pulse = 0.5 + 0.5 * Math.sin(t.t * 6);
+      g.save();
+      g.translate(t.x, t.y);
+      g.globalAlpha = t.alpha * (0.28 + 0.34 * pulse);
+      g.strokeStyle = 'rgba(232,72,60,.95)';
+      g.lineWidth = 3 * t.s;
+      g.beginPath(); g.arc(0, 0, 30 * t.s, 0, TAU); g.stroke();
+      g.globalAlpha = t.alpha * (0.12 + 0.16 * pulse);
+      g.fillStyle = 'rgba(232,72,60,.9)';
+      g.beginPath(); g.arc(0, 0, 30 * t.s, 0, TAU); g.fill();
+      g.globalAlpha = t.alpha;
+
+      const by = -46 * t.s, br = 10.5 * t.s;
+      g.fillStyle = 'rgba(24,14,12,.92)';
+      g.beginPath(); g.arc(0, by, br + 2 * t.s, 0, TAU); g.fill();
+      g.fillStyle = '#e8483c';
+      g.beginPath(); g.arc(0, by, br, 0, TAU); g.fill();
+      g.strokeStyle = '#fff6e0';
+      g.lineWidth = 2.6 * t.s;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-3.4 * t.s, by - 3.4 * t.s); g.lineTo(3.4 * t.s, by + 3.4 * t.s);
+      g.moveTo(3.4 * t.s, by - 3.4 * t.s); g.lineTo(-3.4 * t.s, by + 3.4 * t.s);
+      g.stroke();
+      g.restore();
+    }
+    return true;
+  }
+
+  function drawStarSprite(g, t) {
+    const a = ART.star;
+    if (!a.ok) return false;
+    const sz = spriteSize(a, 46, t.s);
+    const bob = Math.sin(t.t * 2.6 + t.wob) * 0.12;
+    g.save();
+    g.translate(t.x, t.y);
+    g.rotate(bob);
+    const gl = g.createRadialGradient(0, 0, sz.w * 0.08, 0, 0, sz.w * 0.85);
+    gl.addColorStop(0, 'rgba(255,236,150,.34)');
+    gl.addColorStop(1, 'rgba(255,210,90,0)');
+    g.globalAlpha = t.alpha * (0.55 + 0.25 * Math.sin(t.t * 5));
+    g.fillStyle = gl;
+    g.beginPath(); g.arc(0, 0, sz.w * 0.85, 0, TAU); g.fill();
+    g.globalAlpha = t.alpha;
+    g.drawImage(a.img, -sz.w / 2, -sz.h / 2, sz.w, sz.h);
+    g.restore();
+    return true;
+  }
+
+  function drawBullseyeSprite(g, t) {
+    const a = ART.bullseye;
+    if (!a.ok) return false;
+    const sz = spriteSize(a, 50, t.s);
+    const spin = 0.42 + 0.58 * Math.abs(Math.cos(t.t * 8.5));
+    g.save();
+    g.translate(t.x, t.y);
+    g.rotate(t.rot * 0.5);
+    g.scale(spin, 1);
+    g.globalAlpha = t.alpha;
+    g.drawImage(a.img, -sz.w / 2, -sz.h / 2, sz.w, sz.h);
+    g.restore();
+    return true;
+  }
+
   function drawTarget(g, t) {
-    if (t.kind === 'pigeon') drawPigeon(g, t);
-    else if (t.kind === 'balloon') drawBalloon(g, t);
-    else drawDuck(g, t);
+    if (t.kind === 'pigeon') { if (!drawBullseyeSprite(g, t)) drawPigeon(g, t); }
+    else if (t.kind === 'balloon') { if (!drawStarSprite(g, t)) drawBalloon(g, t); }
+    else if (t.kind === 'protected') { if (!drawBombSprite(g, t)) drawDuck(g, t); }
+    else if (!drawDuckSprite(g, t)) drawDuck(g, t);
   }
 
   /* 표적 그림자 (연못 위에 살짝) */
@@ -1512,7 +1742,7 @@
       const next = roundCfg(G.round + 1);
       el('clearNote').textContent = perfect
         ? '전부 명중 보너스 +500. 다음 라운드는 ' + next.total + '마리, ' + next.need + '마리 이상 필요합니다.'
-        : '다음 라운드는 ' + next.total + '마리, ' + next.need + '마리 이상 필요합니다. ' + (next.decoy ? '보호조도 나옵니다.' : '속도가 올라갑니다.');
+        : '다음 라운드는 ' + next.total + '마리, ' + next.need + '마리 이상 필요합니다. ' + (next.decoy ? '해골 폭탄도 나옵니다.' : '속도가 올라갑니다.');
       showScreen('clear');
       el('btnNext').textContent = '라운드 ' + (G.round + 1) + ' 시작';
       el('btnNext').innerHTML = '라운드 ' + (G.round + 1) + ' 시작 <small>ENTER</small>';
@@ -1593,11 +1823,11 @@
       G.score = Math.max(0, G.score - 150);
       G.combo = 0;
       popText(x, y - 20, '감점 −150', '#ff8d7c', 19);
-      popText(x, y - 44, '보호조예요!', '#ffd0c6', 12);
+      popText(x, y - 44, '해골 폭탄!', '#ffd0c6', 12);
       Snd.hit('protected');
       G.shake = 10;
       flashScreen();
-      spawnParts(x, y, 12, '#ff7a66', 1.3);
+      spawnParts(x, y, 14, '#ff7a66', 1.3);
       syncHUD();
       return;
     }
@@ -1622,6 +1852,10 @@
     G.parts.push({
       x: x, y: y, vx: 0, vy: 0, life: 0.34, max: 0.34, rot: 0, spin: 0,
       col: t.kind === 'gold' ? '#ffe08a' : '#fff3d6', sz: t.r * 0.85, kind: 'ring'
+    });
+    G.parts.push({
+      x: x, y: y, vx: 0, vy: 0, life: 0.26, max: 0.26, rot: rnd(0, TAU), spin: 0,
+      col: '#fff6de', sz: (t.kind === 'gold' ? 108 : 86) * t.s, kind: 'spark'
     });
     if (t.kind === 'pigeon') spawnParts(x, y, 12, '#ffb066', 1.2);
     else if (t.kind === 'balloon') spawnParts(x, y, 14, t.hue, 1.2);
@@ -1784,57 +2018,34 @@
      --------------------------------------------------------------- */
   function drawAmbient(pal) {
     const t = G.time;
+    const geo = bgGeo[pal.id] || { pondTop: H * 0.60, pondBottom: H * 0.845 };
 
-    // 연못 잔물결
+    // 연못 잔물결 — 그림의 물 위에만 옅게
     ctx.save();
-    for (let i = 0; i < 16; i++) {
-      const k = i / 16;
-      const y = H * (0.60 + k * 0.22) + Math.sin(t * 0.9 + i) * 1.6;
+    for (let i = 0; i < 14; i++) {
+      const k = i / 14;
+      const y = lerp(geo.pondTop + (geo.pondBottom - geo.pondTop) * 0.18,
+                     geo.pondTop + (geo.pondBottom - geo.pondTop) * 0.88, k);
       const w = W * (0.03 + k * 0.10);
-      const x = (W * ((i * 0.37) % 1)) + Math.sin(t * 0.5 + i * 2.1) * 8;
-      ctx.globalAlpha = 0.05 + 0.10 * (0.5 + 0.5 * Math.sin(t * 1.6 + i * 1.3));
+      const x = (W * ((i * 0.37 + t * 0.012) % 1)) + Math.sin(t * 0.5 + i * 2.1) * 8;
+      ctx.globalAlpha = 0.05 + 0.11 * (0.5 + 0.5 * Math.sin(t * 1.6 + i * 1.3));
       ctx.fillStyle = pal.shimmer;
       ctx.fillRect(x, y, w, 1 + k * 1.4);
     }
     ctx.restore();
 
-    // 전경 갈대 (앞둑 위, 좌우 가장자리)
+    // 반딧불(노을) / 꽃가루(낮)
+    const count = pal.fireflies > 0 ? 14 : 9;
     ctx.save();
-    ctx.strokeStyle = 'rgba(12,7,14,.92)';
-    const bankY = H * 0.862;
-    for (let side = 0; side < 2; side++) {
-      const baseX = side ? W - 4 : 4;
-      for (let i = 0; i < 5; i++) {
-        const sway = Math.sin(t * 1.1 + i * 1.7 + side) * 6;
-        const x0 = baseX + (side ? -1 : 1) * (4 + i * 8);
-        const h = H * (0.075 + i * 0.022);
-        ctx.lineWidth = 2.1 - i * 0.22;
-        ctx.beginPath();
-        ctx.moveTo(x0, bankY + H * 0.02);
-        ctx.quadraticCurveTo(x0 + sway * 0.5, bankY + H * 0.02 - h * 0.55, x0 + sway, bankY + H * 0.02 - h);
-        ctx.stroke();
-        // 이삭
-        ctx.fillStyle = 'rgba(26,15,20,.95)';
-        ctx.beginPath();
-        ctx.ellipse(x0 + sway, bankY + H * 0.02 - h, 2.2, 6, sway * 0.02, 0, TAU);
-        ctx.fill();
-      }
+    for (let i = 0; i < count; i++) {
+      const px = (Math.sin(t * 0.21 + i * 2.7) * 0.5 + 0.5) * W;
+      const py = H * (0.34 + (Math.sin(t * 0.17 + i * 1.3) * 0.5 + 0.5) * 0.34);
+      const a = (0.22 + 0.4 * (0.5 + 0.5 * Math.sin(t * 2.2 + i))) * (pal.fireflies > 0 ? pal.fireflies : pal.dust);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = pal.fireflies > 0 ? (i % 3 === 0 ? '#ffe9a0' : '#d9f7b0') : 'rgba(255,250,226,.9)';
+      ctx.beginPath(); ctx.arc(px, py, 1.3 + (i % 3) * 0.55, 0, TAU); ctx.fill();
     }
     ctx.restore();
-
-    // 반딧불 / 먼지
-    if (pal.fireflies > 0) {
-      ctx.save();
-      for (let i = 0; i < 16; i++) {
-        const px = (Math.sin(t * 0.21 + i * 2.7) * 0.5 + 0.5) * W;
-        const py = H * (0.52 + (Math.sin(t * 0.17 + i * 1.3) * 0.5 + 0.5) * 0.3);
-        const a = (0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.2 + i))) * pal.fireflies;
-        ctx.globalAlpha = a;
-        ctx.fillStyle = i % 3 === 0 ? '#ffe9a0' : '#d9f7b0';
-        ctx.beginPath(); ctx.arc(px, py, 1.5 + (i % 3) * 0.5, 0, TAU); ctx.fill();
-      }
-      ctx.restore();
-    }
   }
 
   /* 인게임 광고판 — 하늘을 지나가는 견인 배너 비행기 (slot: shoot.sky) */
@@ -1910,13 +2121,29 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.sz * (0.5 + k * 1.5), 0, TAU);
         ctx.stroke();
+      } else if (p.kind === 'spark') {
+        const a2 = ART.spark;
+        if (a2.ok) {
+          const k2 = 0.55 + 0.75 * (1 - a);
+          const sw = p.sz * k2, shw = sw * a2.h / a2.w;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = a * a;
+          ctx.drawImage(a2.img, -sw / 2, -shw / 2, sw, shw);
+        }
       } else if (p.kind === 'feather') {
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
-        ctx.fillStyle = p.col;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.sz, p.sz * 0.42, 0, 0, TAU);
-        ctx.fill();
+        const fa = ART.feather;
+        if (fa.ok) {
+          const fh = p.sz * 2.6, fw = fh * fa.w / fa.h;
+          ctx.drawImage(fa.img, -fw / 2, -fh / 2, fw, fh);
+        } else {
+          ctx.fillStyle = p.col;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.sz, p.sz * 0.42, 0, 0, TAU);
+          ctx.fill();
+        }
       } else {
         ctx.fillStyle = p.col;
         ctx.beginPath();
@@ -1978,29 +2205,37 @@
   function drawMuzzle() {
     if (G.muzzle <= 0) return;
     const a = G.muzzle / 0.13;
+    const cx = W / 2, cy = H - 74;
     ctx.save();
     ctx.globalAlpha = a * 0.9;
-    const cx = W / 2, cy = H - 62;
-    const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 120);
-    g.addColorStop(0, 'rgba(255,255,225,.95)');
-    g.addColorStop(0.35, 'rgba(255,200,110,.5)');
-    g.addColorStop(1, 'rgba(255,150,60,0)');
+    const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 130);
+    g.addColorStop(0, 'rgba(255,246,205,.9)');
+    g.addColorStop(0.35, 'rgba(255,190,90,.42)');
+    g.addColorStop(1, 'rgba(255,140,50,0)');
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(cx, cy, 120, 0, TAU); ctx.fill();
-    // 별 모양 플래시
-    ctx.globalAlpha = a * 0.75;
-    ctx.fillStyle = 'rgba(255,240,190,.9)';
-    ctx.beginPath();
-    const n = 7;
-    for (let i = 0; i < n * 2; i++) {
-      const r = i % 2 ? 16 : 46;
-      const ang = -Math.PI / 2 + (i / (n * 2)) * TAU;
-      const px = cx + Math.cos(ang) * r * (0.6 + a * 0.6);
-      const py = cy + Math.sin(ang) * r * 0.5 * (0.6 + a * 0.6);
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    ctx.beginPath(); ctx.arc(cx, cy, 130, 0, TAU); ctx.fill();
+
+    const sp = ART.spark;
+    if (sp.ok) {
+      const hh = 132 * (0.65 + 0.5 * a);
+      const ww = hh * sp.w / sp.h;
+      ctx.globalAlpha = a * 0.95;
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI / 2 + (a - 0.5) * 0.5);
+      ctx.drawImage(sp.img, -ww / 2, -hh / 2, ww, hh);
+    } else {
+      ctx.globalAlpha = a * 0.75;
+      ctx.fillStyle = 'rgba(255,240,190,.9)';
+      ctx.beginPath();
+      for (let i = 0; i < 14; i++) {
+        const r = i % 2 ? 16 : 46;
+        const ang = -Math.PI / 2 + (i / 14) * TAU;
+        const px = cx + Math.cos(ang) * r * (0.6 + a * 0.6);
+        const py = cy + Math.sin(ang) * r * 0.5 * (0.6 + a * 0.6);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
     }
-    ctx.closePath();
-    ctx.fill();
     ctx.restore();
   }
 
@@ -2010,38 +2245,59 @@
     const x = G.aim.x, y = G.aim.y;
     const pulse = G.crossPulse;
     const reloading = G.reloadT > 0;
-    const R = 15 + pulse * 7;
+    const cs = clamp(Math.min(W, H) / 700, 1, 1.7);
+    const R = (13 + pulse * 6) * cs;
+    const INK = 'rgba(22,13,17,.88)';
+    const CREAM = reloading ? 'rgba(212,196,180,.82)' : 'rgba(255,247,226,.97)';
 
     ctx.save();
     ctx.translate(x, y);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-    // 조준 원
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = reloading ? 'rgba(190,175,165,.55)' : 'rgba(255,240,210,.82)';
-    ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
-
-    // 눈금
-    ctx.lineWidth = 1.8;
+    // 네 모서리 브래킷 — 두꺼운 검정 외곽 + 크림
     for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2 + Math.PI / 4;
+      ctx.save();
+      ctx.rotate(i * Math.PI / 2 + Math.PI / 4);
+      const bx0 = R * 0.62, bx1 = R * 1.12, by0 = R * 0.62, by1 = R * 1.12;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (R + 3), Math.sin(a) * (R + 3));
-      ctx.lineTo(Math.cos(a) * (R + 9), Math.sin(a) * (R + 9));
+      ctx.moveTo(bx0, -by1);
+      ctx.lineTo(bx1, -by1);
+      ctx.lineTo(bx1, -by0);
+      ctx.lineWidth = 5 * cs;
+      ctx.strokeStyle = INK;
       ctx.stroke();
+      ctx.lineWidth = 2.2 * cs;
+      ctx.strokeStyle = CREAM;
+      ctx.stroke();
+      ctx.restore();
     }
 
-    // 중심
-    ctx.fillStyle = reloading ? 'rgba(220,120,100,.8)' : 'rgba(255,90,70,.95)';
-    ctx.beginPath(); ctx.arc(0, 0, 2.1, 0, TAU); ctx.fill();
+    // 가는 원 + 눈금
+    ctx.lineWidth = 3.4 * cs;
+    ctx.strokeStyle = 'rgba(22,13,17,.55)';
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.74, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 1.4 * cs;
+    ctx.strokeStyle = reloading ? 'rgba(225,205,185,.55)' : 'rgba(255,244,214,.72)';
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.74, 0, TAU); ctx.stroke();
 
-    // 재장전 진행 링
+    // 중심 — 붉은 점(검정 테두리)
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(0, 0, 4.6 * cs, 0, TAU); ctx.fill();
+    ctx.fillStyle = reloading ? '#ff9a7c' : '#e8483c';
+    ctx.beginPath(); ctx.arc(0, 0, 3.0 * cs, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath(); ctx.arc(-0.7 * cs, -0.9 * cs, 0.9 * cs, 0, TAU); ctx.fill();
+
+    // 재장전 — 탄피가 도는 진행 호
     if (reloading) {
-      const p = 1 - G.reloadT / G.reloadMax;
-      ctx.strokeStyle = 'rgba(255,196,74,.95)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, 0, R + 13, -Math.PI / 2, -Math.PI / 2 + TAU * p);
-      ctx.stroke();
+      const p = clamp(1 - G.reloadT / G.reloadMax, 0, 1);
+      ctx.lineWidth = 5.4 * cs;
+      ctx.strokeStyle = 'rgba(22,13,17,.8)';
+      ctx.beginPath(); ctx.arc(0, 0, R * 1.34, -Math.PI / 2, -Math.PI / 2 + TAU * p); ctx.stroke();
+      ctx.lineWidth = 3.0 * cs;
+      ctx.strokeStyle = 'rgba(255,196,74,.98)';
+      ctx.beginPath(); ctx.arc(0, 0, R * 1.34, -Math.PI / 2, -Math.PI / 2 + TAU * p); ctx.stroke();
     }
     ctx.restore();
   }
@@ -2147,6 +2403,7 @@
      부트
      --------------------------------------------------------------- */
   function boot() {
+    loadArt();
     resize();
     G._cfg = roundCfg(1);
     G.attractT = 0.4;
@@ -2195,14 +2452,15 @@
      검증용 API
      --------------------------------------------------------------- */
   window.__duck = {
-    version: '1.0.0',
+    version: '2.0.0',
     state: function () {
       return {
         mode: G.mode, round: G.round, score: G.score,
         hits: G.hits, total: G.total, need: G.need, spawned: G.spawned,
         ammo: G.ammo, reloading: G.reloadT > 0, combo: G.combo, maxCombo: G.maxCombo,
         intro: G.introT > 0, best: best, newBest: !!G.newBest,
-        w: W, h: H,
+        w: W, h: H, bg: PALETTES[G.paletteIdx].id,
+        art: { loaded: artLoaded, total: artCount },
         targets: G.targets.map(function (t) {
           return { kind: t.kind, x: Math.round(t.x), y: Math.round(t.y), r: Math.round(t.r), state: t.state };
         })
@@ -2232,16 +2490,16 @@
       <p class="aa-kicker">SIMYA ARCADE · GAME NOTE</p>
       <h1>오리 사격 — 게임 소개</h1>
       <p class="aa-meta">사격 · 1인 · 최고 기록 저장</p>
-      <p>'오리 사격'은 1980~90년대 오락실 라이트건 사격 갤러리를 브라우저로 옮긴 한 화면 사격 게임입니다. 저녁 연못 위로 오리가 튀어 올라 사선으로 날아가고, 화면을 탭한 자리로 총알이 날아갑니다. 끌면 조준만 하고 손을 떼야 발사되기 때문에, 정밀하게 겨냥한 뒤 쏘는 손맛을 그대로 살렸습니다.</p>
-      <p>탄창은 한 번에 3발입니다. 세 발을 다 쓰면 자동으로 장전되고, 장전 중에는 쏠 수 없습니다. 라운드마다 정해진 수의 표적이 날아오고 그중 60% 이상을 맞혀야 다음 라운드로 넘어갑니다. 실패하면 그 자리에서 게임이 끝나기 때문에, 아무리 빨리 쏴도 소용없고 한 발을 아껴 쓰는 판단이 필요합니다. 라운드가 오를수록 오리는 빨라지고 점토 표적과 풍선이 섞여 나오며, 3라운드부터는 분홍 리본의 보호조가 등장합니다.</p>
-      <p>연속으로 맞히면 콤보 배수가 붙어 3연속마다 ×2, ×3, ×4, 최대 ×5까지 오릅니다. 빗나가거나 보호조를 쏘면 콤보가 끊깁니다. 황금 오리는 기본 300점으로 일반 오리의 세 배이고, 라운드를 완벽하게 통과하면 보너스 500점이 붙습니다. 최고 점수는 이 브라우저에 저장됩니다.</p>
+      <p>'오리 사격'은 1980~90년대 오락실 라이트건 사격 갤러리를 브라우저로 옮긴 한 화면 사격 게임입니다. 연못 위로 오리가 튀어 올라 사선으로 날아가고, 화면을 탭한 자리로 총알이 날아갑니다. 끌면 조준만 하고 손을 떼야 발사되기 때문에, 정밀하게 겨냥한 뒤 쏘는 손맛을 그대로 살렸습니다.</p>
+      <p>탄창은 한 번에 3발입니다. 세 발을 다 쓰면 자동으로 장전되고, 장전 중에는 쏠 수 없습니다. 라운드마다 정해진 수의 표적이 날아오고 그중 60% 이상을 맞혀야 다음 라운드로 넘어갑니다. 실패하면 그 자리에서 게임이 끝나기 때문에, 아무리 빨리 쏴도 소용없고 한 발을 아껴 쓰는 판단이 필요합니다. 라운드가 오를수록 오리는 빨라지고 원판 과녁과 별 표적이 섞여 나오며, 3라운드부터는 해골 폭탄이 등장합니다.</p>
+      <p>연속으로 맞히면 콤보 배수가 붙어 3연속마다 ×2, ×3, ×4, 최대 ×5까지 오릅니다. 빗나가거나 해골 폭탄을 쏘면 콤보가 끊깁니다. 황금 오리는 기본 300점으로 일반 오리의 세 배이고, 라운드를 완벽하게 통과하면 보너스 500점이 붙습니다. 최고 점수는 이 브라우저에 저장됩니다.</p>
       <h2>조작법</h2>
       <p>휴대폰은 화면을 탭하면 그 자리를 쏘고, 손가락을 끌면 조준선만 움직입니다. 오른쪽 아래 '장전' 버튼으로 미리 장전할 수 있습니다. PC는 마우스를 움직여 조준하고 클릭으로 발사하며, 스페이스로도 쏠 수 있습니다. 방향키로 조준선을 옮기고, R은 재장전(게임 오버에서는 다시 도전), P는 일시정지, M은 소리 켜기/끄기입니다.</p>
       <h2>공략 팁</h2>
       <ul>
         <li>3발을 한 번에 난사하면 장전하는 동안 표적을 놓칩니다. 한 마리씩 확실히 맞히는 편이 결국 더 많이 맞힙니다.</li>
-        <li>점토 표적은 아래에서 빠르게 솟았다가 떨어집니다. 정점에 가까울 때가 가장 느리므로 그 순간을 노리세요.</li>
-        <li>3라운드부터 나오는 분홍 리본 보호조는 쏘면 150점이 깎이고 콤보가 끊깁니다. 색과 리본을 먼저 확인하세요.</li>
+        <li>원판 과녁은 아래에서 빠르게 솟았다가 떨어집니다. 정점에 가까울 때가 가장 느리므로 그 순간을 노리세요.</li>
+        <li>3라운드부터 나오는 해골 폭탄은 쏘면 150점이 깎이고 콤보가 끊깁니다. 해골 무늬를 먼저 확인하세요.</li>
       </ul>
       <p class="aa-links">
         <a href="../../index.html">오락실 홈</a><span class="aa-dot">·</span>
