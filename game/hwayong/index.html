@@ -6804,6 +6804,18 @@ function drawPouchBar(S, p, x0, y) {
   tap(ax, y - 3, 30, 16, 'autot');
 }
 function drawPouchIcon(id, x, y) {
+  /* 소모품도 새 아이콘 아트(items_art.js)를 쓴다 — 없는 키(lgscroll)만 기존 절차 드로어 */
+  var pk = id === 'elixir' ? 'holy' : id === 'potion' ? 'potion' : id === 'scroll' ? 'scroll' : null;
+  if (pk && (window.ITEM_ART || {})[pk]) {
+    var pim = itemImg(pk);
+    if (pim.complete && pim.naturalWidth) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(pim, Math.round((x + 1) * SC), Math.round((y + 1) * SC),
+        Math.round(9 * SC), Math.round(9 * SC));
+      ctx.imageSmoothingEnabled = false;
+      return;
+    }
+  }
   if (id === 'potion' || id === 'elixir') {
     var col = id === 'elixir' ? C.cy4 : C.grn4;
     R(x + 2, y, 4, 2, C.bone3);
@@ -8089,8 +8101,9 @@ function drawItemIcon(kind, x, y) {
   if (ik && (window.ITEM_ART || {})[ik]) {
     var im = itemImg(ik);
     if (im.complete && im.naturalWidth) {
+      /* ctx 는 논리 좌표(384x216)에 SC 를 곱해 그리는 규약이다 (R/blit 와 동일) */
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(im, x - 8, y - 8, 16, 16);
+      ctx.drawImage(im, Math.round((x - 8) * SC), Math.round((y - 8) * SC), Math.round(16 * SC), Math.round(16 * SC));
       ctx.imageSmoothingEnabled = false;
       return;
     }
