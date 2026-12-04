@@ -1012,7 +1012,7 @@ function updateBoss(b, dt){
     if(G.enemies.filter(x=>x.alive).length < 3){
       const e = makeEnemy('slime', clamp(b.x+20,20,W-50), 600);
       e.baseY = 600-e.h; e.y = e.baseY; G.enemies.push(e);
-      addText(b.x+b.w/2, bossArtTop(b)-8, '심해 친구 소환!', '#ffd9a0', 10);
+      addText(b.x+b.w/2, bossArtTop(b)-8, '거품 친구 소환!', '#ffd9a0', 10);
     }
   }
 }
