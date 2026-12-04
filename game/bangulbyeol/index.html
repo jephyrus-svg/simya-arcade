@@ -354,6 +354,9 @@
 
 const W = 400, H = 660;
 const GROUND = 636;
+// 점프 물리: 층간 간격(112px)을 한 번에 넘을 수 있는 높이
+// 최대 높이 = JUMP_V²/(2·GRAV) = 700²/3160 ≈ 155px, 짧게 눌러도 ≈131px
+const GRAV = 1580, JUMP_V = 700, JUMP_CUT_V = 540;
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 
@@ -677,7 +680,8 @@ function loadStage(i, keepScore){
   G.stage = i;
   makeBG(st.theme);
   G.platforms = [{x:0,y:GROUND,w:W,h:H-GROUND+20, solid:true}];
-  st.plats.forEach(p=>G.platforms.push({x:p[0],y:p[1],w:p[2],h:14,solid:true}));
+  // 위층 발판은 원웨이(oneway): 아래에서 점프해 통과하고, 내려올 때만 상면에 착지
+  st.plats.forEach(p=>G.platforms.push({x:p[0],y:p[1],w:p[2],h:14,solid:false,oneway:true}));
 
   G.enemies = [];
   (st.enemies||[]).forEach(e=>G.enemies.push(makeEnemy(e.type, e.x, e.top)));
@@ -845,9 +849,10 @@ function updatePlayer(dt){
   }
   p.vx = clamp(p.vx, -maxSp*1.15, maxSp*1.15);
 
-  // 수평 이동
+  // 수평 이동 (단단한 바닥만 벽으로 막는다 — 원웨이 발판 옆면에 걸리지 않도록)
   p.x += p.vx*dt;
   for(const s of G.platforms){
+    if(!s.solid) continue;
     if(aabb(p,s)){
       if(p.vx > 0) p.x = s.x - p.w;
       else if(p.vx < 0) p.x = s.x + s.w;
@@ -861,28 +866,29 @@ function updatePlayer(dt){
   if(input.jumpEdge){ p.jumpBuf = 0.11; input.jumpEdge = false; }
   if(p.jumpBuf>0) p.jumpBuf -= dt;
   if(p.jumpBuf>0 && p.coyote>0){
-    p.vy = -505; p.grounded = false; p.coyote = 0; p.jumpBuf = 0; p.onBubble = null;
+    p.vy = -JUMP_V; p.grounded = false; p.coyote = 0; p.jumpBuf = 0; p.onBubble = null;
     p.jumpT = 0;
     Snd.jump();
   }
   if(p.jumpT !== undefined) p.jumpT += dt;
-  // 짧게 누르면 낮게 (최소 높이는 보장)
-  if(!input.jump && p.vy < -235 && p.jumpT > 0.06) p.vy = -235;
+  // 짧게 눌러도 한 층(112px)은 넘도록 최소 높이를 보장
+  if(!input.jump && p.vy < -JUMP_CUT_V && p.jumpT > 0.06) p.vy = -JUMP_CUT_V;
 
   // 중력
-  p.vy += 1580*dt;
+  p.vy += GRAV*dt;
   p.vy = Math.min(p.vy, 900);
   const prevY = p.y;
   p.y += p.vy*dt;
   p.grounded = false;
 
-  // 발판
+  // 발판 (원웨이: 상승 중에는 통과, 하강 중 상면을 지날 때만 착지)
   let landed = null;
+  const prevFeet = prevY + p.h;
   for(const s of G.platforms){
     if(p.x + p.w > s.x + 2 && p.x < s.x + s.w - 2){
-      if(p.vy >= 0 && prevY + p.h <= s.y + 7 && p.y + p.h >= s.y){
+      if(p.vy >= 0 && prevFeet <= s.y + 7 && p.y + p.h >= s.y){
         p.y = s.y - p.h; p.vy = 0; p.grounded = true; landed = s;
-      } else if(p.vy < 0 && prevY >= s.y + s.h - 5 && p.y < s.y + s.h){
+      } else if(!s.oneway && p.vy < 0 && prevY >= s.y + s.h - 5 && p.y < s.y + s.h){
         p.y = s.y + s.h; p.vy = 0;
       }
     }
