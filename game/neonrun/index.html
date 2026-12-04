@@ -1649,16 +1649,16 @@ function drawProps(t) {
 /* =====================================================================
    일러스트 에셋 (써니) — 누끼·발 기준선 정렬 WebP
    ===================================================================== */
-const ASSET_V = '1';
+const ASSET_V = '2';
 const ART = {};
 /* ax = 몸통 중심 x 비율, ay = 발바닥 y 비율, w/h = 원화 픽셀 */
 const ART_GEO = {
-  'hero-run1': { w: 364, h: 425, ax: 0.5, ay: 0.9976 },
-  'hero-run2': { w: 339, h: 440, ax: 0.5, ay: 0.9977 },
-  'hero-run3': { w: 392, h: 436, ax: 0.5, ay: 0.9977 },
-  'hero-jump': { w: 397, h: 405, ax: 0.5, ay: 0.919 },
-  'hero-slide': { w: 543, h: 302, ax: 0.44, ay: 0.987 },
-  'hero-hit': { w: 447, h: 400, ax: 0.5, ay: 0.9975 },
+  'hero-run1': { w: 264, h: 440, ax: 0.5, ay: 1 },
+  'hero-run2': { w: 271, h: 440, ax: 0.5, ay: 1 },
+  'hero-run3': { w: 282, h: 438, ax: 0.5, ay: 1 },
+  'hero-jump': { w: 392, h: 481, ax: 0.5, ay: 0.915 },
+  'hero-slide': { w: 475, h: 301, ax: 0.5, ay: 1 },
+  'hero-hit': { w: 343, h: 421, ax: 0.5, ay: 1 },
   'obs-spike': { w: 470, h: 311, ax: 0.5, ay: 1 },
   'obs-gate': { w: 495, h: 332, ax: 0.5, ay: 1 },
   'obs-crate': { w: 437, h: 319, ax: 0.5, ay: 1 },
@@ -1693,9 +1693,9 @@ function artOK(key) {
    주인공 — 써니 러너 (달리기 3 · 점프 · 슬라이드 · 피격)
    원화 스케일(px/m)을 지키고 발바닥을 지면에 붙인다.
    ===================================================================== */
-const HERO_PPM = 218;      // 원화 픽셀 / 미터
-const HERO_REF = 425;      // 기준 포즈(run1) 원화 높이(px) = 약 1.95m
-const HERO_SCR = 0.252;    // 화면 높이 대비 캐릭터 키
+const HERO_PPM = 226;      // 원화 픽셀 / 미터
+const HERO_REF = 440;      // 기준 포즈(run1) 원화 높이(px) = 약 1.95m
+const HERO_SCR = 0.145;    // 화면 높이 대비 캐릭터 키 (1차선 폭 안에 들어오는 크기)
 const HERO_M = 1.95;       // 캐릭터 실제 키(m)
 let ZOOM_K = 1;
 const RUN_CYCLE = ['hero-run1', 'hero-run2', 'hero-run3', 'hero-run2'];
@@ -1833,7 +1833,8 @@ function drawPlayer(t) {
     ctx.strokeStyle = '#4dffc3';
     ctx.lineWidth = Math.max(1.4, cu * 0.03);
     ctx.beginPath();
-    ctx.ellipse(px, soleY - sprH * 0.46, sprW * 0.46, sprH * 0.56, 0, 0, TAU);
+    /* 뒷모습은 폭이 좁아 sprW 기준 타원은 몸에 딱 붙는다 — 키 기준으로 둥근 보호막 */
+    ctx.ellipse(px, soleY - sprH * 0.52, sprH * 0.42, sprH * 0.55, 0, 0, TAU);
     ctx.stroke();
     ctx.globalAlpha = 0.09;
     ctx.fillStyle = '#4dffc3';
