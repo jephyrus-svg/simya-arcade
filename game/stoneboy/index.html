@@ -598,13 +598,15 @@ if (window.visualViewport) {
 /* =====================================================================
    일러스트 에셋 — 배경·주인공·잡몹·보스·몽둥이 (써니 그림)
    ===================================================================== */
-var ART_VER = '20261204a';
+var ART_VER = '20261204b';
 var ART_SRC = {
   bg_beach:   'assets/bg-beach.webp',
   bg_jungle:  'assets/bg-jungle.webp',
   bg_volcano: 'assets/bg-volcano.webp',
   bg_cave:    'assets/bg-cave.webp',
   hero:       'assets/hero.webp',
+  herojump:   'assets/hero-jump.webp',
+  items:      'assets/items.webp',
   mobs:       'assets/mobs.webp',
   boss:       'assets/boss.webp',
   club:       'assets/club.webp'
@@ -614,6 +616,8 @@ var IMG = {}, SIL = {}, ART_TOTAL = 0, ART_LOADED = 0;
 /* 스프라이트 시트 규격 — cw/ch: 칸 크기(px), cols: 가로 칸 수, k: 월드 단위/px */
 var ART = {
   hero: { cw: 288, ch: 288, cols: 3, k: 0.125 },
+  /* 점프 시트: 0 상승 · 1 낙하 · 2 승리 — hero와 같은 288칸·발 기준 */
+  herojump: { cw: 288, ch: 288, cols: 3, k: 0.125 },
   mobs: { cw: 224, ch: 176, cols: 3, k: 0.125 },
   boss: { cw: 480, ch: 400, cols: 3, k: 0.200 }
 };
@@ -622,7 +626,7 @@ var BGART = {
   beach:   { id: 'bg_beach',   f: 0.752, sky: ['#2f93cf', '#9adcee'], haze: 'rgba(244,220,160,',   tint: '#ffdf9a' },
   jungle:  { id: 'bg_jungle',  f: 0.772, sky: ['#123a34', '#3f8a5e'], haze: 'rgba(120,170,90,',   tint: '#bde08a' },
   volcano: { id: 'bg_volcano', f: 0.734, sky: ['#3b0d16', '#7b2418'], haze: 'rgba(255,120,60,',   tint: '#ffb066' },
-  lava:    { id: 'bg_cave',    f: 0.716, sky: ['#26080e', '#5c1a14'], haze: 'rgba(255,110,50,',   tint: '#ff8a4a' }
+  lava:    { id: 'bg_cave',    f: 0.940, sky: ['#26080e', '#5c1a14'], haze: 'rgba(255,110,50,',   tint: '#ff8a4a' }
 };
 
 function makeSilhouette(im) {
@@ -2657,23 +2661,30 @@ function drawTorch(x, y, t) {
 }
 function drawCheck(c, t) {
   if (c.x < camX - 40 || c.x > camX + viewW + 40) return;
-  var col = c.on ? '120,255,214' : '196,206,214';
+  var cx = c.x + TILE / 2;
+  var gy = c.y + 3 * TILE;                        // 깃발이 서는 지면
   var pulse = 0.55 + Math.sin(t * 3) * 0.18;
+  var col = c.on ? '120,255,214' : '176,190,198';
   ctx.save();
-  var gl = ctx.createLinearGradient(0, c.y + 32, 0, c.y - 6);
-  gl.addColorStop(0, 'rgba(' + col + ',' + (0.42 * pulse + 0.16) + ')');
-  gl.addColorStop(1, 'rgba(' + col + ',0)');
-  ctx.fillStyle = gl;
-  ctx.fillRect(c.x - 3.4, c.y - 6, 6.8, 38);
-  ctx.strokeStyle = 'rgba(' + col + ',' + (0.4 + pulse * 0.35) + ')';
-  ctx.lineWidth = 1.5;
-  ell(c.x, c.y + 30, 9.5, 3); ctx.stroke();
-  ctx.translate(c.x, c.y + 3 + Math.sin(t * 2) * 1.2);
-  ctx.strokeStyle = 'rgba(' + col + ',' + (0.55 + pulse * 0.35) + ')';
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.moveTo(0, -4.4); ctx.lineTo(3.6, 0); ctx.lineTo(0, 4.4); ctx.lineTo(-3.6, 0);
-  ctx.closePath(); ctx.stroke();
+  // 바닥 빛무리 + 받침 그림자
+  var rg = ctx.createRadialGradient(cx, gy, 1, cx, gy, 24);
+  rg.addColorStop(0, 'rgba(' + col + ',' + (c.on ? (0.30 * pulse + 0.12).toFixed(3) : '0.10') + ')');
+  rg.addColorStop(1, 'rgba(' + col + ',0)');
+  ctx.fillStyle = rg;
+  ell(cx, gy - 2, 24, 10); ctx.fill();
+  groundShadow(cx, gy + 0.4, 10.5, 3, c.on ? 0.34 : 0.22);
+  // 깃발 일러스트 (items 5번 칸) — 발치를 지면에 맞춘다
+  drawItemFrame(5, cx, gy - 20.4, 46, { alpha: c.on ? 1 : 0.74 });
+  // 체크한 깃발에만 반짝임
+  if (c.on) {
+    ctx.globalAlpha = 0.75 + Math.sin(t * 5) * 0.2;
+    ctx.fillStyle = 'rgba(180,255,238,.95)';
+    for (var k = 0; k < 3; k++) {
+      var yy = gy - 6 - ((t * 16 + k * 9) % 30);
+      var xx = cx + Math.sin(t * 2.4 + k * 2.1) * 12;
+      ctx.fillRect(xx, yy, 1.6, 1.6);
+    }
+  }
   ctx.restore();
 }
 function drawGoal(g, t) {
@@ -2705,40 +2716,50 @@ function drawGoal(g, t) {
 
 /* ---------------- 아이템 ---------------- */
 function drawFruit(x, y, r) {
-  drawItemIcon('fruit', x, y, 10.5, G.time);
+  drawItemIcon('fruit', x, y, 11, G.time);
 }
+/* items.webp 3x2 칸 — 0 과일 · 1 보석 · 2 하트 · 3 통나무 수레 · 4 요정 · 5 체크포인트 깃발 */
 var ITEM_LOOK = {
-  fruit: { g: '\uD83C\uDF4E', c: '255,120,90', r: 8.5 },
-  gem:   { g: '\uD83D\uDC8E', c: '90,230,255', r: 8 },
-  heart: { g: '\u2764\uFE0F', c: '255,110,140', r: 8.4 },
-  board: { g: '\uD83E\uDEB5', c: '205,150,90', r: 9 },
-  fairy: { g: '\u2728', c: '160,240,255', r: 8 }
+  fruit: { f: 0, c: '255,150,90',  s: 13 },
+  gem:   { f: 1, c: '90,230,255',  s: 12.5 },
+  heart: { f: 2, c: '255,110,140', s: 13 },
+  board: { f: 3, c: '215,165,100', s: 15 },
+  fairy: { f: 4, c: '185,240,255', s: 14.5 },
+  flag:  { f: 5, c: '255,206,120', s: 15 }
 };
-var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",system-ui,sans-serif';
-/* 아이템 그림이 아직 없어 임시로 쓰는 발광 토큰 — 새 시트가 오면 이 함수만 바꾸면 된다 */
+var ITEM_CELL = 256;
+/* 아이템 시트 한 칸을 (x, 가운데 y)에 그린다 — size는 그림이 차지하는 월드 크기 */
+function drawItemFrame(frame, x, y, size, opt) {
+  var img = IMG.items;
+  if (!img) return;
+  opt = opt || {};
+  var side = size * 1.14;                 // 시트 칸 안 여백(88%) 보정
+  var sx = (frame % 3) * ITEM_CELL, sy = Math.floor(frame / 3) * ITEM_CELL;
+  ctx.save();
+  if (opt.alpha != null) ctx.globalAlpha = opt.alpha;
+  if (opt.rot) { ctx.translate(x, y); ctx.rotate(opt.rot); x = 0; y = 0; }
+  ctx.drawImage(img, sx, sy, ITEM_CELL, ITEM_CELL, x - side / 2, y - side / 2, side, side);
+  ctx.restore();
+}
 function drawItemIcon(type, x, y, size, t) {
   var L = ITEM_LOOK[type] || ITEM_LOOK.fruit;
-  ctx.save();
+  var s = size || L.s;
   var pulse = 0.75 + Math.sin(t * 3.4 + x * 0.05) * 0.25;
-  var g = ctx.createRadialGradient(x, y, 1, x, y, L.r * 1.9);
-  g.addColorStop(0, 'rgba(' + L.c + ',' + (0.42 * pulse) + ')');
-  g.addColorStop(0.5, 'rgba(' + L.c + ',' + (0.2 * pulse) + ')');
+  var R = s * 0.78;
+  var g = ctx.createRadialGradient(x, y, 1, x, y, R);
+  g.addColorStop(0, 'rgba(' + L.c + ',' + (0.30 * pulse).toFixed(3) + ')');
+  g.addColorStop(0.55, 'rgba(' + L.c + ',' + (0.13 * pulse).toFixed(3) + ')');
   g.addColorStop(1, 'rgba(' + L.c + ',0)');
+  ctx.save();
   ctx.fillStyle = g;
-  ell(x, y, L.r * 1.9, L.r * 1.9); ctx.fill();
-  ctx.font = '900 ' + size + 'px ' + EMOJI_FONT;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(L.g, x, y + size * 0.05);
+  ell(x, y, R, R); ctx.fill();
   ctx.restore();
+  drawItemFrame(L.f, x, y, s);
 }
 function drawItem(it, t) {
   var bob = Math.sin(t * 3 + it.x * 0.06) * 1.1;
   var y = it.y + bob;
-  var size = 10.5;
-  if (it.type === 'board') size = 12.5;
-  else if (it.type === 'heart') size = 11.5;
-  drawItemIcon(it.type, it.x, y, size, t);
+  drawItemIcon(it.type, it.x, y, null, t);
 }
 
 /* ---------------- 주인공 ---------------- */
@@ -2751,11 +2772,12 @@ function drawHero(p, t) {
   if (p.board > 0) drawBoard(cx, feet - 2, p.runT, t);
 
   var moving = Math.abs(p.vx) > 18 && p.onGround;
-  var f;
+  var f, sheet = 'hero';
   if (p.dead || p.hurt > 0) f = 5;
+  else if (G.state === 'clear' || G.state === 'ending') { sheet = 'herojump'; f = 2; }  // 스테이지·게임 클리어 승리 포즈
   else if (p.throwAnim > 0.13) f = 3;
   else if (p.throwAnim > 0) f = 4;
-  else if (!p.onGround) f = (p.vy < 0 ? 3 : 2);
+  else if (!p.onGround) { sheet = 'herojump'; f = (p.vy < 0 ? 0 : 1); }  // 상승·낙하 전용 포즈
   else if (moving) f = (Math.floor(p.runT * 0.95) % 2) ? 2 : 1;
   else f = 0;
 
@@ -2766,7 +2788,7 @@ function drawHero(p, t) {
     if (p.vy < -80) { sx = 0.97; sy = 1.05; }
     else if (p.vy > 90) { sx = 1.02; sy = 0.98; }
   }
-  drawSprite('hero', f, cx, feet + bob - (p.board > 0 ? 8 : 0), {
+  drawSprite(sheet, f, cx, feet + bob - (p.board > 0 ? 8 : 0), {
     face: p.face, sx: sx, sy: sy,
     alpha: blink ? 0.55 : 1,
     flash: p.hurt > 0 && !blink
@@ -2785,17 +2807,10 @@ function drawHero(p, t) {
   }
 }
 
-/* 통나무 타기: 몽둥이 그림을 가로로 눕혀 발밑에서 굴린다 */
+/* 통나무 타기: 아이템 시트의 통나무 수레를 발밑에 그린다 */
 function drawBoard(cx, feet, runT, t) {
-  var img = IMG.club;
-  if (!img) return;
-  var sc = 0.25;
-  var w = img.width * sc * 0.74, h = img.height * sc;
-  ctx.save();
-  ctx.translate(cx - 1.5, feet + 5);
-  ctx.rotate(-1.68 + Math.sin(runT * 1.5) * 0.03);
-  ctx.drawImage(img, -w / 2, -h / 2, w, h);
-  ctx.restore();
+  var bob = Math.sin(runT * 1.6) * 0.5;
+  drawItemFrame(3, cx, feet - 5.5 + bob, 18, { rot: Math.sin(runT * 1.2) * 0.02 });
 }
 
 /* ---------------- 적 ---------------- */
