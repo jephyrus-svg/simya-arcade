@@ -1643,7 +1643,9 @@ function mpaBlitSil(key, x, y, flip, sc, alpha) { return mpaBlitRaw(mpaSil(key),
 function mpaKey(t, pose, f) {
   if (!MPA_TYPE['m_' + t + '_walk0']) return null;
   var k = 'm_' + t + '_';
-  if (pose === 'hurt') return k + 'hurt0';     /* 별칭 = down0 */
+  /* 원본 시트에 피격 전용 프레임이 없다(hurt0 = down0 = 쓰러진 자세).
+     매 피격마다 눕는 것처럼 보이지 않게, 피격은 서 있는 프레임 + 흰 실루엣 섬광으로 처리한다. */
+  if (pose === 'hurt') return k + 'walk1';
   if (pose === 'down') return k + 'down0';
   if (pose === 'atk') return k + 'atk' + (f ? 1 : 0);
   return k + 'walk' + ((f || 0) % 3);          /* walk3 별칭도 %4 그대로 동작 */
