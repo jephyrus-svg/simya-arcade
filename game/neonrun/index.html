@@ -183,7 +183,7 @@
   .chip i{position:absolute; left:0; bottom:0; height:2px; background:rgba(0,0,0,.55); display:block;}
   .chip .ci{width:13px; height:17px; object-fit:contain; margin-right:1px; filter:drop-shadow(0 0 3px rgba(0,0,0,.5));}
 
-  #chaser{position:absolute; left:50%; transform:translateX(-50%); bottom:calc(var(--safe-b) + 10px); width:min(340px,58vw); pointer-events:none; text-align:center;}
+  #chaser{position:absolute; left:50%; transform:translateX(-50%); bottom:calc(var(--safe-b) + 24px); width:min(340px,58vw); pointer-events:none; text-align:center;}
   body:not(.pads-off) #chaser{bottom:calc(var(--safe-b) + 88px); width:min(300px,52vw);}
   #chaser .lbl{font-size:9.5px; font-weight:900; letter-spacing:.16em; color:#ffb3c6; text-shadow:0 0 12px rgba(255,59,107,.6); margin-bottom:3px;}
   #chaser .lbl b{color:#fff; font-variant-numeric:tabular-nums; letter-spacing:.02em;}
@@ -207,12 +207,14 @@
   .pad.right button span{color:#e8a6dc;}
   .pad.right button:active,.pad.right button.on{border-color:#ff9ce8; box-shadow:0 0 26px rgba(255,83,212,.5), 0 4px 14px rgba(0,0,0,.45);}
   body.pads-off .pad{display:none;}
-  body.pads-off #chaser{bottom:calc(var(--safe-b) + 10px);}
+  body.pads-off #chaser{bottom:calc(var(--safe-b) + 24px);}
 
   /* hint that fades */
   #hint{position:absolute; left:50%; transform:translateX(-50%); top:calc(var(--vp-y) + 76px); pointer-events:none;
-    font-size:11px; font-weight:800; letter-spacing:.06em; color:#cfe8f8; text-align:center; opacity:0; transition:opacity .5s ease;
-    text-shadow:0 0 10px rgba(0,0,0,.9); white-space:nowrap;}
+    font-size:11px; font-weight:800; letter-spacing:.06em; color:#e6f7ff; text-align:center; opacity:0; transition:opacity .5s ease;
+    text-shadow:0 0 10px rgba(0,0,0,.95), 0 1px 2px rgba(0,0,0,.9); white-space:nowrap;
+    padding:5px 13px; border-radius:999px; background:rgba(4,3,12,.52); border:1px solid rgba(37,231,255,.22);
+    backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);}
   /* 데스크톱(보조 버튼 숨김)에서는 캐릭터 발밑과 겹치지 않게 상단 중앙에 */
   body.pads-off #hint{bottom:auto; top:calc(var(--vp-y) + 74px);}
   #hint.on{opacity:.9;}
