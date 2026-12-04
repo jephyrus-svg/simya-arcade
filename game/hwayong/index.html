@@ -4298,8 +4298,8 @@ function addFinisherHit(S, p, n) {
 /* 10타 적중 시 클래스 고유 필살기 */
 function classFinisher(S, p) {
   p.finishLock = 1.2;
-  var px = S.arena ? arenaX(p.x) : sX(S, p.x);
-  var py = S.arena ? arenaY(p.z) : sY(p.z);
+  var px = sX(S, p.x);
+  var py = sY(p.z);
   S.cam.shake = Math.max(S.cam.shake, 4.5);
   SND.sfx('special');
   if (p.cls === 'warrior') {
@@ -4363,8 +4363,8 @@ function updateRapidFire(S, p, dt) {
       type: 'arrow', life: 1.4, kb: 24, pierce: 2, rapid: true
     });
     SND.sfx('arrow');
-    var px2 = S.arena ? arenaX(p.x) : sX(S, p.x);
-    var py2 = (S.arena ? arenaY(p.z) : sY(p.z)) - (p.y + HERO_SHOT_Y);
+    var px2 = sX(S, p.x);
+    var py2 = sY(p.z) - (p.y + HERO_SHOT_Y);
     ring(px2 + p.face * 12, py2, 5, C.cy4, 1);
     burst(S, p.x + p.face * 12, p.y + HERO_SHOT_Y, p.z, 3, [C.gold4, C.white], 26);
   }
@@ -4398,7 +4398,7 @@ function doMeleeHit(S, p, def) {
   // 보스(용)
   var dg = S.dragon;
   if (dg && dg.alive && dg.state !== 'gone') {
-    if (Math.abs(dg.x - p.x) < reach + 34 && Math.abs(dg.z - p.z) < def.hz + 0.2 && !dg.invul) {
+    if (Math.abs(dg.x - p.x) < reach + 50 && Math.abs(dg.z - p.z) < def.hz + 0.2 && !dg.invul) {
       if (p.hitSet.indexOf('dragon') < 0) {
         p.hitSet.push('dragon');
         damageDragon(S, def.dmg * atkOf(p) * 1.1, p.face, def.down);
@@ -4505,8 +4505,20 @@ function updatePlayer(S, p, inp, dt) {
   // 넉백
   if (p.kx) { p.x += p.kx * dt; p.kx *= 0.82; if (Math.abs(p.kx) < 3) p.kx = 0; }
 
+  /* 공중 안전망 — 점프·낙하 처리를 스스로 하는 상태(jump/jatk/down, 드워프 특수기)를 뺀
+     모든 상태에서 발이 땅에서 떠 있으면 중력을 계속 적용해 바닥까지 내려오게 한다.
+     (피격·착지·줍기·공격 중 점프가 끊겨 공중에 뜬 채 이동하던 문제의 근본 수정) */
+  if (p.y > 0 && p.state !== 'jump' && p.state !== 'jatk' && p.state !== 'down'
+    && !(p.state === 'special' && p.cls === 'dwarf')) {
+    p.vy -= 520 * dt; p.y += p.vy * dt;
+    if (p.y <= 0) { p.y = 0; p.vy = 0; }
+  }
   if (p.state === 'hurt') {
-    if (p.st > 15) { p.state = 'idle'; p.st = 0; }
+    if (p.st > 15) {
+      /* 공중에서 피격이 풀리면 점프 상태로 넘겨 자연 낙하·착지 연출을 이어 간다 */
+      p.state = p.y > 0 ? 'jump' : 'idle'; p.st = 0;
+      if (p.state === 'jump' && p.vy > 0) p.vy = 0;
+    }
     return;
   }
   if (p.state === 'down') {
@@ -4559,7 +4571,7 @@ function updatePlayer(S, p, inp, dt) {
           kb: def.kb, down: def.down, pierce: def.pierce || 1, splash: def.splash || 0, holy: !!def.holy
         });
         SND.sfx(def.sfx || 'arrow');
-        if (def.shot === 'holy') magicCircle((S.arena ? arenaX(p.x) : sX(S, p.x)) + p.face * 12, (S.arena ? arenaY(p.z) : sY(p.z)) - 26, 8, C.gold4);
+        if (def.shot === 'holy') magicCircle(sX(S, p.x) + p.face * 12, sY(p.z) - 26, 8, C.gold4);
       } else {
         doMeleeHit(S, p, def);
         SND.sfx(def.sfx);
@@ -4650,7 +4662,7 @@ function updatePlayer(S, p, inp, dt) {
             for (var zz = 0; zz < 7; zz++) {
               var tx2 = prevX + (tg.x - prevX) * (zz / 7) + rnd(-4, 4);
               var ty2 = prevY + (14 - prevY) * (zz / 7) + rnd(-5, 5);
-              R(S.arena ? arenaX(tx2) : sX(S, tx2), (S.arena ? arenaY(tg.z) : sY(tg.z)) - ty2, 2, 2, zz % 2 ? C.cy4 : C.white);
+              R(sX(S, tx2), sY(tg.z) - ty2, 2, 2, zz % 2 ? C.cy4 : C.white);
             }
             damageEnemy(S, tg, 22 * atkOf(p), sign(tg.x - p.x), { kb: 40, down: ti === 2, src: p });
             prevX = tg.x;
@@ -4717,7 +4729,7 @@ function updatePlayer(S, p, inp, dt) {
           addFinisherHit(S, p, 1);
         }
       }
-      if (S.dragon && S.dragon.alive && Math.abs(S.dragon.x - p.x) < 40) damageDragon(S, 12 * atkOf(p), 1);
+      if (S.dragon && S.dragon.alive && Math.abs(S.dragon.x - p.x) < 48) damageDragon(S, 12 * atkOf(p), 1);
     }
     if (p.y <= 0) {
       p.y = 0; p.state = 'land'; p.st = 0; p.vy = 0;
@@ -4734,7 +4746,7 @@ function updatePlayer(S, p, inp, dt) {
   // 낙하/경계
   p.z = clamp(p.z, 0.12, 0.94);
   if (S.arena) {
-    p.x = clamp(p.x, -112, 112);
+    p.x = clamp(p.x, S.arenaLeft !== undefined ? S.arenaLeft : 20, S.arenaRight !== undefined ? S.arenaRight : VW - 20);
   } else {
     var left = S.cam.x + 8, right = S.cam.x + VW - 8;
     if (S.camLock) right = Math.min(right, S.camLock + VW - 8);
@@ -5051,7 +5063,7 @@ function updateProjectiles(S, p, dt) {
           break;
         }
       }
-      if (!hit && S.dragon && S.dragon.alive && Math.abs(S.dragon.x - b.x) < (b.big ? 60 : 40) && Math.abs(S.dragon.z - b.z) < 0.24) {
+      if (!hit && S.dragon && S.dragon.alive && Math.abs(S.dragon.x - b.x) < (b.big ? 66 : 52) && Math.abs(S.dragon.z - b.z) < 0.26) {
         if (!b.big) addFinisherHit(S, p, 1);
         damageDragon(S, b.dmg, sign(b.vx), b.down); hit = true;
       }
@@ -5067,7 +5079,7 @@ function updateProjectiles(S, p, dt) {
         if (hurtPlayer(S, p, b.dmg, sign(b.vx))) { hit = true; }
       }
     }
-    if (b.y <= 0 && (b.type === 'rainarrow' || b.type === 'rock')) {
+    if (b.y <= 0 && (b.type === 'rainarrow' || b.type === 'rock' || (b.type === 'fire' && b.owner === 'e'))) {
       burst(S, b.x, 2, b.z, 4, [C.stone3, C.bone3], 20);
       if (b.type === 'rock' && Math.abs(p.x - b.x) < 20 && Math.abs(p.z - b.z) < 0.15) hurtPlayer(S, p, 12, sign(p.x - b.x));
       hit = true;
@@ -5080,8 +5092,8 @@ function updateProjectiles(S, p, dt) {
 /* 마법사 필살기 — 광역 화염구 착탄 폭발 */
 function bigFireExplode(S, b) {
   var r = b.splash || 46;
-  var bx = S.arena ? arenaX(b.x) : sX(S, b.x);
-  var by = (S.arena ? arenaY(b.z) : sY(b.z)) - Math.max(4, b.y);
+  var bx = sX(S, b.x);
+  var by = sY(b.z) - Math.max(4, b.y);
   S.cam.shake = Math.max(S.cam.shake, 8);
   S.flash = Math.max(S.flash || 0, 5);
   SND.sfx('boom');
@@ -5417,21 +5429,35 @@ function bossDie(S, e) {
   S.clearT = 0;
 }
 
-/* ===================== 최종 보스: 용 (원근 전환) ===================== */
+/* ===================== 최종 보스: 용 (7스테이지 횡스크롤 보스전) =====================
+   예전에는 위에서 내려다보는 원근 아레나(S.cam.x = 0 + arenaX/arenaY)로 화면을 갈아 끼워
+   측면 용·뒷모습 주인공이 어긋났다. 지금은 7스테이지 마지막 화면의 횡스크롤 바닥
+   (FLOOR_TOP~FLOOR_BOTTOM, sX/sY)을 그대로 쓴다. 용의 좌표도 월드 좌표(x, z)이며
+   d.y 는 발 기준선에서 떠 있는 높이다. */
+var ARENA_MARGIN = 18;          /* 화면 좌우 여백 */
 function startArena(S) {
-  S.arena = true; S.cam.arena = true; S.cam.x = 0;
+  S.arena = true; S.cam.arena = true;
+  /* 7스테이지 마지막 화면에 카메라를 고정 — 횡스크롤 바닥이 그대로 보인다 */
+  S.arenaCamX = Math.max(0, S.width - VW);
+  S.cam.x = S.arenaCamX; S.camLock = S.arenaCamX;
+  S.arenaLeft = S.arenaCamX + ARENA_MARGIN;
+  S.arenaRight = S.arenaCamX + VW - ARENA_MARGIN;
   var p = S.players[0];
-  p.x = 0; p.z = 0.72; p.y = 0; p.state = 'idle'; p.invuln = 90;
+  p.x = S.arenaLeft + 34; p.z = 0.70; p.y = 0; p.vy = 0; p.kx = 0;
+  p.state = 'idle'; p.st = 0; p.invuln = 90; p.face = 1;
   S.enemies = [];
   S.projectiles = [];
+  S.boss = null;              /* 와이번은 이미 쓰러졌다 — 남은 보스 연출(와이번 이름배너)을 걷어낸다 */
+  S.bossIntro = 0;
   var dm = [0.8, 1, 1.25][S.diff];
+  var homeX = clamp(S.arenaCamX + VW - 84, S.arenaLeft + 120, S.arenaRight - 10);
   S.dragon = {
-    alive: true, x: 0, z: 0.62, y: 0, hw: 46, hz: 0.2,
+    alive: true, x: homeX, z: 0.58, y: 0, hw: 40, hz: 0.18,
     hp: Math.round(1200 * dm), maxHp: Math.round(1200 * dm),
     dmg: Math.round(20 * dm),          /* 2026-12-04: dmg 가 없어 물기·급강하 피해가 NaN 이 되던 문제 수정 */
     state: 'intro', t: 0, actT: 1.6, phase: 1, flash: 0, invul: true,
-    headOpen: false, targetX: 0, targetZ: 0.62, diveX: 0, diveZ: 0.6,
-    summonCd: 7, rage: false, dieT: 0
+    homeX: homeX, headOpen: false, targetX: homeX, targetZ: 0.58, diveX: 0, diveZ: 0.6,
+    summonCd: 7, rage: false, dieT: 0, landed: false
   };
   S.bossIntro = 180;
   message(S, '봉인이 풀린 자리에서, 고대의 용이 고개를 든다.', 4);
@@ -5492,115 +5518,181 @@ function updateDragon(S, p, dt) {
   if (d.invul) {
     if (d.state !== 'intro' && d.state !== 'roar') { d.invul = false; }
   }
-  d.z = approach(d.z, d.targetZ, 0.5 * dt);
-  d.x = approach(d.x, d.targetX, 60 * dt);
+  /* 횡스크롤 무대 경계 — 용은 이 안에서만 움직인다 */
+  var dLeft = (S.arenaLeft || 0) + 44, dRight = (S.arenaCamX || 0) + VW - 58;
+  d.face = p.x < d.x ? -1 : 1;      /* 일러스트 기본이 오른쪽 보기 → -1 이면 뒤집어 왼쪽 보기 */
+  /* 지상 상태 안전망: dive 가 아닌 모든 상태에서 발은 반드시 땅(y=0)에 붙어 있게 한다.
+     (예전에는 dive 뒤 y 가 남은 채 idle 로 넘어가 용이 공중에 떠서 미끄러졌다) */
+  if (d.state !== 'dive') {
+    d.y = approach(d.y || 0, 0, 900 * dt);
+    if (d.y < 0.8) d.y = 0;
+  }
+  if (d.state !== 'dive' && d.state !== 'bite') {
+    d.targetX = clamp(d.targetX === undefined ? d.homeX : d.targetX, dLeft, dRight);
+    d.targetZ = clamp(d.targetZ === undefined ? 0.58 : d.targetZ, 0.35, 0.80);
+    d.x = approach(d.x, d.targetX, 74 * dt);
+    d.z = approach(d.z, d.targetZ, 0.5 * dt);
+  }
+  d.x = clamp(d.x, dLeft, dRight);
+  d.z = clamp(d.z, 0.35, 0.80);
 
   switch (d.state) {
     case 'intro':
+      d.targetX = d.homeX; d.targetZ = 0.58; d.headOpen = d.t > 1.0;
       if (d.t > 2.2) { d.state = 'idle'; d.t = 0; d.invul = false; d.actT = 1.2; }
       break;
     case 'roar':
+      d.headOpen = true;
       if (d.t > 1.5) {
         d.state = 'idle'; d.t = 0; d.invul = false; d.actT = 0.8;
+        d.headOpen = false;
         S.cam.shake = 4;
       }
       break;
     case 'idle':
       d.headOpen = false;
-      d.targetX = p.x * 0.6;
-      d.targetZ = 0.62;
+      /* 제자리(둥지)로 돌아가되 플레이어 쪽을 조금 따라본다 */
+      d.targetX = clamp(d.homeX + (p.x - d.homeX) * 0.28, dLeft, dRight);
+      d.targetZ = 0.58;
       d.actT -= dt;
       if (d.actT <= 0) {
         var r = Math.random();
         if (d.phase >= 2 && r < 0.2) { d.state = 'summon'; d.t = 0; }
-        else if (d.phase >= 3 && r < 0.42) { d.state = 'rain'; d.t = 0; }
-        else if (r < 0.42) { d.state = 'bite'; d.t = 0; d.biteDir = 0; }
-        else if (r < 0.72) { d.state = 'breath'; d.t = 0; }
-        else { d.state = 'dive'; d.t = 0; d.dives = []; }
+        else if (d.phase >= 3 && r < 0.26) { d.state = 'rain'; d.t = 0; }
+        else if (r < 0.62) { d.state = 'bite'; d.t = 0; d.biteDir = 0; }
+        else if (r < 0.78) { d.state = 'breath'; d.t = 0; }
+        else { d.state = 'dive'; d.t = 0; d.dives = []; d.landed = false; }
       }
       break;
     case 'bite':
       if (d.t < 0.7) {
-        d.targetX = p.x; d.targetZ = clamp(p.z - 0.02, 0.35, 0.78);
+        d.targetX = clamp(p.x, dLeft, dRight);
+        d.targetZ = clamp(p.z - 0.02, 0.35, 0.78);
+        d.x = approach(d.x, d.targetX, 120 * dt);
+        d.z = approach(d.z, d.targetZ, 0.6 * dt);
         d.headOpen = false;
-      } else if (d.t < 0.86) {
+      } else if (d.t < 1.0) {
         d.headOpen = true;
-        if (d.x < p.x) d.x += 260 * dt; else d.x -= 260 * dt;
-        if (Math.abs(d.x - p.x) < 40 && Math.abs(d.z - p.z) < 0.24) {
+        var gap = p.x - d.x;
+        if (Math.abs(gap) > 30) d.x += sign(gap) * Math.min(Math.abs(gap) - 30, 300 * dt);
+        d.z = approach(d.z, clamp(p.z, 0.35, 0.80), 1.2 * dt);
+        if (Math.abs(d.x - p.x) < 46 && Math.abs(d.z - p.z) < 0.26) {
           if (hurtPlayer(S, p, d.dmg, sign(p.x - d.x))) { S.cam.shake = 6; }
         }
-        if (Math.random() < 0.5) burst(S, d.x + rnd(-20, 20), 114, d.z, 2, [C.fire3, C.fire4], 30);
-      } else if (d.t > 1.25) {
+        var mb = dragonMouth(d);
+        if (Math.random() < 0.5) burst(S, mb.x, Math.max(10, mb.y - 8), mb.z, 2, [C.fire3, C.fire4], 30);
+      } else if (d.t > 1.3) {
+        d.headOpen = false;
         d.state = 'idle'; d.t = 0; d.actT = [1.4, 1.1, 0.85][d.phase - 1];
       }
       break;
     case 'breath':
-      if (d.t < 0.75) {
-        d.headOpen = true; d.targetX = p.x * 0.5; d.targetZ = 0.62;
-        if (d.t > 0.3 && Math.random() < 0.4) burst(S, d.x, 118, d.z, 2, [C.fire3, C.fire4], 25);
-      } else if (d.t < 2.1) {
-        d.headOpen = true;
-        var interval = 0.11;
-        if (Math.floor(d.t / interval) !== Math.floor((d.t - dt) / interval)) {
-          var spread = rnd(-46, 46);
-          dragonProject(S, 'fire', d.x + spread * 0.5, d.z - 0.04, DRAGON_MOUTH_H, spread * 2.2, -90, rnd(0.4, 0.9), 12, 2.4);
+      var aim; /* 브레스는 입에서 플레이어 발밑으로 낙하 궤적을 그린다 */
+      if (d.t < 0.7) {
+        d.headOpen = true; d.targetX = clamp(d.homeX + (p.x - d.homeX) * 0.4, dLeft, dRight); d.targetZ = 0.58;
+        if (d.t > 0.3 && Math.random() < 0.4) {
+          aim = dragonMouth(d);
+          burst(S, aim.x, Math.max(10, aim.y - 6), aim.z, 2, [C.fire3, C.fire4], 25);
         }
-        if (Math.random() < 0.3) burst(S, d.x + rnd(-28, 28), 118, d.z, 1, [C.fire4], 20);
+      } else if (d.t < 2.05) {
+        d.headOpen = true;
+        var interval = 0.12;
+        if (Math.floor(d.t / interval) !== Math.floor((d.t - dt) / interval)) {
+          var m = dragonMouth(d);
+          var aimX = clamp(p.x + rnd(-36, 36), (S.arenaLeft || 0) + 8, (S.arenaCamX || 0) + VW - 8);
+          var aimZ = clamp(p.z + rnd(-0.06, 0.06), 0.18, 0.86);
+          var tof = clamp(Math.abs(aimX - m.x) / 300, 0.52, 1.1);   /* 거리에 맞춰 포물선 */
+          var vx2 = (aimX - m.x) / tof;
+          if (Math.abs(vx2) < 62) vx2 = (vx2 < 0 ? -1 : 1) * 62;
+          dragonProject(S, 'fire', m.x, m.z, m.y, vx2, (10 - m.y) / tof, (aimZ - m.z) / tof, 12, tof + 0.3);
+        }
+        if (Math.random() < 0.3) {
+          aim = dragonMouth(d);
+          burst(S, aim.x + rnd(-6, 6), Math.max(10, aim.y - 4), aim.z, 1, [C.fire4], 20);
+        }
       } else {
         d.headOpen = false;
         d.state = 'idle'; d.t = 0; d.actT = [1.5, 1.2, 0.9][d.phase - 1];
       }
       break;
     case 'dive':
-      if (d.t < 0.5) {
-        d.y = approach(d.y, 0, 300 * dt);
-        d.targetX = 0;
-        d.dives = [];
-        for (var i = 0; i < (d.phase >= 3 ? 3 : 2); i++) {
-          d.dives.push({ x: clamp(p.x + rnd(-50, 50), -90, 90), z: clamp(p.z + rnd(-0.2, 0.2), 0.3, 0.85), done: false, warn: 0 });
-        }
+      /* 급강하: 경고 링을 띄운 뒤 그 자리로 내려찍고, 반드시 y=0 착지 후에 idle 로 넘어간다 */
+      if (d.t < 0.55) {
+        d.y = approach(d.y || 0, 0, 400 * dt);
+        if (d.y < 0.8) d.y = 0;
         d.headOpen = false;
-      } else if (d.t < 0.95) {
-        d.y = approach(d.y, 96, 320 * dt);  // 화면 위로
-      } else if (d.t < 1.7) {
-        d.y = 96;
-        for (var k = 0; k < d.dives.length; k++) {
-          var dv = d.dives[k];
-          dv.warn += dt;
-          if (dv.warn > 0.75 && !dv.done) {
-            dv.done = true;
-            S.cam.shake = 9; SND.sfx('boom');
-            burst(S, dv.x, 2, dv.z, 24, [C.stone3, C.fire3, C.fire4], 90);
-            if (Math.abs(p.x - dv.x) < 26 && Math.abs(p.z - dv.z) < 0.18) {
-              hurtPlayer(S, p, Math.round(d.dmg * 1.2), sign(p.x - dv.x));
-            }
-            S.shocks.push({ x: dv.x, z: dv.z, r: 4, max: 52, t: 0, life: 0.55, dmg: Math.round(d.dmg * 0.7), hit: false });
-          }
+        if (!d.dives.length) {
+          d.dives.push({ x: clamp(p.x + rnd(-26, 26), dLeft + 10, dRight - 10), z: clamp(p.z, 0.35, 0.78), warn: 0 });
         }
-      } else if (d.t > 2.25) {
-        d.y = approach(d.y, 0, 620 * dt);
-        d.state = 'idle'; d.t = 0; d.actT = [1.2, 0.95, 0.7][d.phase - 1];
+        var dv0 = d.dives[0];
+        d.targetX = d.x; d.targetZ = d.z;
+        dv0.warn = Math.max(0, d.t);
+      } else if (d.t < 0.95) {
+        d.y = approach(d.y || 0, 62, 300 * dt);        /* 날개를 펴고 떠오른다 */
+      } else if (d.t < (d.phase >= 3 ? 1.35 : 1.55)) {
+        d.y = 62;
+        d.targetX = clamp(d.dives[0].x, dLeft, dRight);
+        d.targetZ = d.dives[0].z;
+        d.x = approach(d.x, d.targetX, 260 * dt);
+        d.z = approach(d.z, d.targetZ, 0.9 * dt);
+        d.dives[0].warn += dt;                          /* 경고 링이 커진다 */
+      } else {
+        var dv = d.dives[0];
+        d.x = approach(d.x, clamp(dv.x, dLeft, dRight), 320 * dt);
+        d.z = approach(d.z, dv.z, 1.2 * dt);
+        d.y = approach(d.y, 0, 300 * dt);
+        if (d.y <= 0.001) {
+          d.y = 0;
+          if (!d.landed) {
+            d.landed = true;
+            S.cam.shake = 10; SND.sfx('boom');
+            burst(S, d.x, 2, d.z, 26, [C.stone3, C.fire3, C.fire4], 95);
+            S.shocks.push({ x: d.x, z: d.z, r: 4, max: 58, t: 0, life: 0.6, dmg: Math.round(d.dmg * 0.7), hit: false });
+            if (Math.abs(p.x - d.x) < 40 && Math.abs(p.z - d.z) < 0.2) {
+              hurtPlayer(S, p, Math.round(d.dmg * 1.2), sign(p.x - d.x));
+            }
+          }
+          d.state = 'land'; d.t = 0;
+        }
       }
       break;
+    case 'land':
+      d.headOpen = false;
+      d.targetX = d.x; d.targetZ = d.z;
+      if (d.t > 0.34) { d.state = 'idle'; d.t = 0; d.actT = [1.2, 0.95, 0.7][d.phase - 1]; }
+      break;
     case 'summon':
-      if (d.t > 0.2 && d.t < 0.24) {
+      if (!d.summoned && d.t > 0.2) {
+        d.summoned = true;
         for (var s = 0; s < 2; s++) {
-          var en = spawnEnemy(S, 'imp', d.x + rnd(-40, 40), rnd(0.35, 0.75));
-          if (en) { en.state = 'walk'; burst(S, en.x, 6, en.z, 10, [C.fire3, C.red3], 40); }
+          var ex = clamp(d.x + rnd(-80, 20), (S.arenaLeft || 0) + 12, (S.arenaCamX || 0) + VW - 12);
+          var en = spawnEnemy(S, 'imp', ex, rnd(0.35, 0.78));
+          if (en) { en.state = 'walk'; en.y = 0; burst(S, en.x, 6, en.z, 10, [C.fire3, C.red3], 40); }
         }
         SND.sfx('spell');
       }
-      if (d.t > 1.0) { d.state = 'idle'; d.t = 0; d.actT = 0.9; }
+      if (d.t > 1.0) { d.state = 'idle'; d.t = 0; d.actT = 0.9; d.summoned = false; }
       break;
     case 'rain':
       d.headOpen = true;
+      d.targetX = clamp(d.homeX + (p.x - d.homeX) * 0.3, dLeft, dRight); d.targetZ = 0.58;
       if (d.t < 1.8 && Math.floor(d.t / 0.16) !== Math.floor((d.t - dt) / 0.16)) {
-        dragonProject(S, 'rainarrow', d.x + rnd(-100, 100), rnd(0.2, 0.9), 92, 0, -260, 0, 10, 2.2);
+        var rx = clamp(p.x + rnd(-92, 92), (S.arenaLeft || 0) + 8, (S.arenaCamX || 0) + VW - 8);
+        dragonProject(S, 'rainarrow', rx, rnd(0.2, 0.85), 92, 0, -260, 0, 10, 2.2);
       }
       if (d.t > 2.2) { d.state = 'idle'; d.t = 0; d.actT = 0.8; }
       break;
   }
-  S.dragon.y = Math.max(0, S.dragon.y || 0);
+  if (d.state !== 'dive') d.y = Math.max(0, d.y || 0);
+  /* 걸음 여부 — idle 이라도 땅 위를 옮겨 다니면 walk 프레임 */
+  d.moving = Math.abs(d.x - (d.prevX === undefined ? d.x : d.prevX)) > 0.12;
+  d.prevX = d.x;
+}
+/* 용의 입 위치(월드) — 브레스·불티 이펙트의 시작점 */
+function dragonMouth(d) {
+  var s = sS(d.z || 0.58);
+  var dir = (d.face || 1) < 0 ? -1 : 1;   /* face=-1 이면 왼쪽 보기(뒤집힘) */
+  return { x: d.x + dir * 26 * s, y: (d.y || 0) + 96 * s, z: d.z };
 }
 
 /* ===================== 스테이지 진행 / 카메라 / 이벤트 ===================== */
@@ -5779,7 +5871,7 @@ function updateQuests(S, p, dt) {
 }
 
 function updateCamera(S, p) {
-  if (S.arena) { S.cam.x = 0; return; }
+  if (S.arena) { S.cam.x = S.arenaCamX !== undefined ? S.arenaCamX : Math.max(0, S.width - VW); return; }
   var target = clamp(p.x - 150, 0, S.width - VW);
   if (S.camLock) target = Math.min(target, S.camLock);
   S.cam.x = approach(S.cam.x, target, 6.5);
@@ -5946,7 +6038,8 @@ function drawBackground(S) {
   if (mx > 0) mx -= bg.mid.width;
   ctx.drawImage(bg.mid, mx, 0);
   // 인게임 광고 슬롯: 성벽에 걸린 광고 현수막 (slot: action.street)
-  drawWallAds(S, cx);
+  // 용 보스전(횡스크롤 보스방)에서는 둥지 분위기를 살리기 위해 걸지 않는다
+  if (!S.arena) drawWallAds(S, cx);
   // 바닥
   ctx.drawImage(bg.floor, -Math.round(cx * SC), Math.round((FLOOR_TOP - 2) * SC));
   // 바닥 위 빛 웅덩이
@@ -6356,224 +6449,69 @@ function drawDrop(S, d) {
   }
 }
 
-/* ---------- 원근 아레나 ---------- */
-function drawArena(S) {
-  var d = S.dragon, p = S.players[0];
-  var t = S.frame;
-  // 하늘/동굴
-  for (var y = 0; y < 150; y++) {
-    var c = y < 30 ? '#150810' : y < 60 ? '#240c12' : y < 88 ? '#33111a' : '#451820';
-    R(0, y, VW, 1, c);
-  }
-  // 별/불티
-  for (var st = 0; st < 26; st++) {
-    var sx = (st * 53 + Math.floor(t * 0.3)) % VW, sy = 6 + (st * 37) % 70;
-    R(sx, sy, 1, 1, st % 3 ? '#7a3a2a' : '#e8a45a');
-  }
-  // 동굴 아치
-  for (var ax = 0; ax < VW; ax += 96) {
-    for (var ay = 0; ay < 40; ay++) {
-      var aw = Math.round(Math.sqrt(Math.max(0, 40 * 40 - (ay - 40) * (ay - 40))));
-      R(ax + 34 - aw, 96 - ay + 40, aw * 2, 1, '#1a0a0e');
-    }
-  }
-  // 용암 폭포
-  var lf = 42 + Math.sin(t * 0.01) * 2;
-  for (var ly = 0; ly < 84; ly++) {
-    R(lf + (ly % 5) - 2, 22 + ly, 10, 1, ly % 5 < 2 ? C.fire1 : ly % 5 < 4 ? C.fire2 : C.fire3);
-    R(322 + (ly % 4) - 2, 18 + ly, 9, 1, ly % 5 < 2 ? C.fire1 : ly % 5 < 4 ? C.fire2 : C.fire3);
-  }
-  // 원근 바닥
-  var horizon = 141;
-  for (var yy = horizon; yy < VH; yy++) {
-    var t2 = (yy - horizon) / (VH - horizon);
-    R(0, yy, VW, 1, t2 < 0.35 ? '#2a1a18' : t2 < 0.7 ? '#3a221c' : '#452a20');
-  }
-  for (var row = 0; row < 9; row++) {
-    var yy2 = horizon + Math.pow(row / 9, 1.5) * (VH - horizon);
-    R(0, yy2, VW, 1, '#180d0b');
-    R(0, yy2 + 1, VW, 1, '#5a382a');
-  }
-  for (var k = -12; k <= 12; k++) {
-    var x1 = VW / 2 + k * 7, x2 = VW / 2 + k * 54;
-    pline(x1, horizon, x2, VH, '#3a1a12', 1);
-  }
-  // 바닥 돌무늬
-  for (var sp = 0; sp < 90; sp++) {
-    var px2 = (sp * 61) % VW, py2 = horizon + 12 + (sp * 37) % (VH - horizon - 12);
-    var pw = 2 + (sp % 4);
-    R(px2, py2, pw, 1, sp % 3 ? '#3f251c' : '#523124');
-  }
-  for (var cr2 = 0; cr2 < 7; cr2++) {
-    var cxx = 20 + (cr2 * 57) % (VW - 40), cyy = horizon + 16 + (cr2 * 31) % 50;
-    for (var ci2 = 0; ci2 < 8; ci2++) {
-      R(cxx + ci2 * 3 + (ci2 % 2), cyy + ci2, 3, 1, '#8f2a10');
-    }
-  }
-  // 용암 웅덩이
-  ctx.globalAlpha = 0.5 + Math.sin(t * 0.1) * 0.12;
-  ellip(56 + Math.sin(t * 0.01) * 6, 200, 38, 7, C.fire2);
-  ellip(330 + Math.cos(t * 0.013) * 6, 194, 30, 6, C.fire2);
-  ctx.globalAlpha = 1;
-  // 최종 보스 화룡 — 화면을 가득 채우는 보스 아트 (플레이어 뒤)
-  if (d) drawDragonArena(S, d, p);
-  // 그림자 예고
-  if (d && d.alive && d.state === 'dive') {
-    for (var dd = 0; dd < (d.dives || []).length; dd++) {
-      var dv = d.dives[dd];
-      if (!dv || dv.done) continue;
-      var pr = 10 + dv.warn * 30;
-      ctx.globalAlpha = 0.75;
-      ring(arenaX(dv.x), arenaY(dv.z), pr, C.red4, 2);
-      ring(arenaX(dv.x), arenaY(dv.z), pr - 6, C.fire2, 2);
-      disc(arenaX(dv.x), arenaY(dv.z), 3 + dv.warn * 4, C.fire2);
+/* ---------- 최종 보스: 고대의 용 (7스테이지 횡스크롤 측면) ----------
+   발 기준선 = sY(d.z) - d.y*scale, 좌우 = sX(S, d.x). 플레이어와 같은 바닥 위에서
+   서고 움직인다. dive 중에는 d.y 만큼 떠올랐다가 반드시 0 으로 내려앉는다. */
+var DRAGON_ART_H = 210;    /* 캔버스 px — 플레이어(92px)의 약 2.3배, 화면 세로의 65% */
+var DRAGON_T = 0;          /* S.frame 은 이 게임에서 증가하지 않는다 → 화룡 전용 프레임 카운터 */
+function drawArenaGroundFx(S) {
+  var d = S.dragon;
+  /* 급강하 예고 링 — 용이 내려찍을 자리를 바닥에 먼저 표시한다 */
+  if (d && d.alive && d.state === 'dive' && d.dives) {
+    for (var i = 0; i < d.dives.length; i++) {
+      var dv = d.dives[i];
+      if (!dv) continue;
+      var gx = sX(S, dv.x), gy = sY(dv.z);
+      var pr = 12 + Math.min(1.3, dv.warn) * 24;
+      ctx.globalAlpha = 0.5 + Math.sin(S.frame * 0.4) * 0.18;
+      ring(gx, gy, pr, C.red4, 2);
+      ring(gx, gy, Math.max(2, pr - 6), C.fire2, 1);
+      disc(gx, gy, 2 + Math.min(6, dv.warn * 4), C.fire2);
       ctx.globalAlpha = 1;
-      R(arenaX(dv.x) - 2, arenaY(dv.z) - 1, 4, 2, C.fire4);
-    }
-  }
-  // 충격파
-  for (var s = 0; s < (S.shocks || []).length; s++) {
-    var sh = S.shocks[s];
-    var r = sh.r;
-    ctx.globalAlpha = Math.max(0, 1 - sh.t / sh.life);
-    ring(arenaX(sh.x), arenaY(sh.z), r, C.fire4, 2);
-    ring(arenaX(sh.x), arenaY(sh.z), r - 4, C.fire2, 2);
-    ctx.globalAlpha = 1;
-  }
-  // 캐릭터 (뒷모습) — 용보다 앞
-  var drawables = [];
-  for (var e = 0; e < S.enemies.length; e++) {
-    drawables.push({ z: S.enemies[e].z, fn: (function (en) { return function () { drawArenaEnemy(S, en); }; })(S.enemies[e]) });
-  }
-  if (p.state !== 'dead' && p.state !== 'down') {
-    drawables.push({ z: p.z, fn: function () { drawArenaPlayer(S, p); } });
-  } else if (p.state !== 'dead') {
-    drawables.push({ z: p.z, fn: function () { drawArenaDown(S, p); } });
-  }
-  drawables.sort(function (a, b) { return a.z - b.z; });
-  for (var q = 0; q < drawables.length; q++) drawables[q].fn();
-
-  drawProjectiles(S);
-  drawParticles(S);
-  drawTexts(S);
-}
-function arenaY(z) { return 154 + z * 50; }
-function arenaX(x) { return VW / 2 + x * 1.35; }
-function drawArenaPlayer(S, p) {
-  var scale = 1.02 + p.z * 0.34;
-  var x = arenaX(p.x) - 0, y = arenaY(p.z) - p.y * scale;
-  shadow(x, arenaY(p.z), 11 * scale, 0.4);
-  var pose = p.state === 'atk' ? 'backatk' : p.state === 'walk' ? 'back' : 'back';
-  var f = (p.state === 'walk') ? Math.floor(p.anim * 9) % 2 : 0;
-  if (p.state === 'atk' || p.state === 'special') { pose = 'back'; f = 0; }
-  var key = 'heroback_' + p.cls + '_' + f;
-  var img = spr(key, function (g) { drawHeroBack(g, HERO_CFG[p.cls], f); });
-  if (p.invuln > 0 && Math.floor(S.frame / 4) % 2 === 0) ctx.globalAlpha = 0.45;
-  blit(img, x, y, scale * 1.15, false);
-  ctx.globalAlpha = 1;
-  if (p.flash > 0) { ctx.globalAlpha = 0.8; blit(sil(key, function (g) { drawHeroBack(g, HERO_CFG[p.cls], f); }), x, y, scale * 1.15, false); ctx.globalAlpha = 1; }
-  if (p.state === 'atk') {
-    var def = ATTACKS[p.cls][p.atkStep];
-    if (p.st >= def.start && p.st < def.start + def.active + 4) {
-      var a0 = -2.4, prog = (p.st - def.start) / (def.active + 4);
-      for (var a = a0; a < a0 + 2.0; a += 0.09) {
-        R(x + Math.cos(a) * 20, y - 18 + Math.sin(a) * 12, 2, 2, p.cls === 'cleric' ? C.gold4 : C.white);
-      }
     }
   }
 }
-function drawArenaDown(S, p) {
-  var x = arenaX(p.x), y = arenaY(p.z);
-  shadow(x, y, 12, 0.4);
-  R(x - 12, y - 5, 20, 6, CLASSES[p.cls].color);
-  R(x - 14, y - 7, 6, 5, C.skin2);
-}
-function drawArenaEnemy(S, e) {
-  var sc = 0.72 + e.z * 0.3;
-  var x = arenaX(e.x), y = arenaY(e.z) - (e.y || 0);
-  shadow(x, arenaY(e.z), 9 * sc, 0.35);
-  var pose = enemyPose(e);
-  var img = monSprite(e.type, pose[0], pose[1]);
-  if (e.state === 'die') ctx.globalAlpha = Math.max(0.15, 1 - e.st / 34);
-  monBlit(img, x, y, e.face < 0, sc);
-  ctx.globalAlpha = 1;
-  if (e.flash > 0) {
-    ctx.globalAlpha = 0.45;
-    monBlit(monSil(e.type, pose[0], pose[1]), x, y, e.face < 0, sc);
-    ctx.globalAlpha = 1;
-  }
-}
-function pEll(x, y, rx, ry, fill, line) {
-  if (line) { ellip(x, y, rx + 1, ry + 1, line); }
-  ellip(x, y, rx, ry, fill);
-}
-/* 최종 보스 화룡 — boss_pa_art.js 의 b_dragon_* 10프레임을 화면 가득(세로 306px) 그린다.
-   발 기준선 = 아레나 바닥(arenaY(d.z)), 좌우는 d.x 를 따라가고 플레이어 쪽을 바라본다.
-   몸통 히트박스 값(hw)과 피격 이펙트 높이도 이 크기에 맞춰 잡았다. */
-var DRAGON_ART_H = 298;      /* 캔버스 px — 화면(360)의 83%, 플레이어 92px 의 3.2배 */
-var DRAGON_MOUTH_H = 120;    /* 입 높이(발 기준선에서 world unit) — 브레스 시작점 */
-var DRAGON_T = 0;            /* S.frame 은 이 게임에서 증가하지 않는다 → 화룡 전용 프레임 카운터 */
 function dragonArtKey(d) {
   var p = 'b_dragon_';
   if (!d.alive) return p + 'down0';
   if (d.flash > 0) return p + 'hurt0';
-  if (d.state === 'breath') return p + (d.t > 0.75 ? 'atk1' : 'atk0');
+  if (d.state === 'breath') return p + (d.t > 0.7 ? 'atk1' : 'atk0');
   if (d.state === 'bite') return p + (d.headOpen ? 'atk0' : 'idle0');
   if (d.state === 'roar' || d.state === 'intro' || d.state === 'rain') return p + 'atk0';
   if (d.state === 'dive' && (d.y || 0) > 6) return p + 'walk' + (Math.floor(DRAGON_T / 9) % 3);
+  if (d.state === 'idle' && d.moving) return p + 'walk' + (Math.floor(DRAGON_T / 7) % 3);
   return p + 'idle' + (Math.floor(DRAGON_T / 26) % 2);
 }
-function drawDragonArena(S, d, p) {
+function drawDragonSide(S, d, p) {
   if (!d) return;
   if (!d.alive && d.dieT > 3.2) return;
   DRAGON_T++;
   var key = dragonArtKey(d);
   if (!(window.BPA_ART || {})[key]) key = 'b_dragon_idle0';
-  var cx = VW / 2 + d.x * 0.42;
-  var feet = arenaY(d.z) - (d.y || 0) * 0.62;
-  var flip = !!(p && p.x < d.x - 6);
+  var sc = sS(d.z);
+  var x = sX(S, d.x);
+  var feet = sY(d.z) - (d.y || 0) * sc;
+  var flip = (d.face || 1) < 0;
+  var h = DRAGON_ART_H * sc;
   var al = d.alive ? 1 : Math.max(0.12, 1 - d.dieT / 2.8);
-  if (!d.alive) ctx.globalAlpha = 1;
-  shadow(cx, arenaY(d.z), 48, 0.42);
-  paBlit(key, cx, feet, flip, DRAGON_ART_H, al);
+  if (d.alive) shadow(x, sY(d.z), 30 * sc, (d.y || 0) > 2 ? 0.18 : 0.44);
+  paBlit(key, x, feet, flip, h, al);
   ctx.globalAlpha = 1;
   if (d.alive && d.flash > 0) {
     ctx.globalAlpha = 0.4;
-    paBlitSil(key, cx, feet, flip, DRAGON_ART_H);
+    paBlitSil(key, x, feet, flip, h);
     ctx.globalAlpha = 1;
   }
-  /* 입에서 새어 나오는 불티·콧김 */
+  /* 입에서 새어 나오는 불티 */
   if (d.alive && d.headOpen && Math.random() < 0.5) {
-    addParticle(S, d.x + (flip ? -26 : 26), 108 + rnd(-8, 8), d.z,
-      rnd(-24, 24), rnd(-16, 26), 0, pick([C.fire3, C.fire4, C.fire5]), rnd(0.25, 0.5), 1, 'fire');
+    var mb = dragonMouth(d);
+    addParticle(S, mb.x, Math.max(8, mb.y - 6), mb.z,
+      rnd(-24, 24) + (d.face || 1) * 20, rnd(-10, 30), 0, pick([C.fire3, C.fire4, C.fire5]), rnd(0.25, 0.5), 1, 'fire');
   }
 }
 function drawProjectiles(S) {
   for (var i = 0; i < S.projectiles.length; i++) {
     var b = S.projectiles[i];
-    if (S.arena) {
-      var x = arenaX(b.x), y = arenaY(b.z) - b.y;
-      if (b.type === 'bigfire') {
-        disc(x, y, 12, C.fire1); disc(x, y, 10, C.fire2); disc(x, y, 8, C.fire3);
-        disc(x, y, 5, C.fire4); disc(x, y, 3, C.fire6); R(x - 1, y - 1, 3, 3, C.white);
-      } else if (b.type === 'fire') {
-        disc(x, y, 4, C.fire2); disc(x, y, 3, C.fire3); R(x - 1, y - 1, 2, 2, C.fire5);
-        if (Math.random() < 0.5) addParticle(S, b.x, b.y, b.z, rnd(-10, 10), rnd(-10, 10), 0, C.fire3, 0.3, 1, 'fire');
-      } else if (b.type === 'rainarrow') {
-        pline(x, y - 10, x, y, C.gold3, 1); R(x - 1, y, 3, 2, C.fire4);
-      } else if (b.type === 'rock') {
-        disc(x, y, 4, C.stone3); disc(x, y - 1, 3, C.stone2);
-      } else if (b.type === 'water') {
-        disc(x, y, 4, C.wat2); disc(x, y, 3, C.wat3); R(x - 1, y - 1, 2, 2, C.wat4);
-      } else if (b.type === 'bolt') {
-        disc(x, y, 3, C.pur3); disc(x, y - 1, 2, C.pur4);
-      } else if (b.type === 'holy') {
-        disc(x, y, 4, C.gold2); disc(x, y, 3, C.gold4); R(x - 1, y - 1, 3, 2, C.white);
-      } else {
-        disc(x, y, 3, C.fire3);
-      }
-      continue;
-    }
     var px = sX(S, b.x), py = sY(b.z) - b.y;
     if (b.type === 'bigfire') {
       disc(px, py, 12, C.fire1); disc(px, py, 10, C.fire2); disc(px, py, 8, C.fire3);
@@ -6610,11 +6548,18 @@ function drawProjectiles(S) {
 function renderWorld(S) {
   var p = S.players[0];
   drawBackground(S);
-  if (S.arena) { drawArena(S); return; }
   var list = [];
-  for (var i = 0; i < S.props.length; i++) list.push({ y: sY(S.props[i].z), fn: (function (pr) { return function () { drawProp(S, pr); }; })(S.props[i]) });
-  for (var d = 0; d < S.drops.length; d++) list.push({ y: sY(S.drops[d].z), fn: (function (dr) { return function () { drawDrop(S, dr); }; })(S.drops[d]) });
+  if (S.arena) {
+    /* 보스전도 같은 횡스크롤 바닥 — 예고 링만 먼저 바닥에 깐다 */
+    drawArenaGroundFx(S);
+  } else {
+    for (var i = 0; i < S.props.length; i++) list.push({ y: sY(S.props[i].z), fn: (function (pr) { return function () { drawProp(S, pr); }; })(S.props[i]) });
+  }
+  for (var d0 = 0; d0 < S.drops.length; d0++) list.push({ y: sY(S.drops[d0].z), fn: (function (dr) { return function () { drawDrop(S, dr); }; })(S.drops[d0]) });
   for (var e = 0; e < S.enemies.length; e++) list.push({ y: sY(S.enemies[e].z), fn: (function (en) { return function () { drawEnemy(S, en); }; })(S.enemies[e]) });
+  if (S.arena && S.dragon) {
+    list.push({ y: sY(S.dragon.z), fn: (function (dg) { return function () { drawDragonSide(S, dg, p); }; })(S.dragon) });
+  }
   if (p.state === 'dead') {
     // 시체
     list.push({ y: sY(p.z), fn: function () { var x = sX(S, p.x), y = sY(p.z); R(x - 12, y - 5, 20, 6, CLASSES[p.cls].color); R(x - 14, y - 7, 6, 5, C.skin2); } });
@@ -6643,15 +6588,15 @@ function renderWorld(S) {
   drawParticles(S);
   drawTexts(S);
   // 보스 HP
-  if (S.boss && !S.boss.dead && S.bossSpawned) drawBossBar(S, S.boss.name, S.boss.hp / S.boss.maxHp);
+  if (!S.arena && S.boss && !S.boss.dead && S.bossSpawned) drawBossBar(S, S.boss.name, S.boss.hp / S.boss.maxHp);
 }
 function drawParticles(S) {
   for (var i = 0; i < S.particles.length; i++) {
     var q = S.particles[i];
     var a = clamp(q.life / q.max, 0, 1);
     ctx.globalAlpha = a;
-    var x = S.arena ? arenaX(q.x) : sX(S, q.x);
-    var y = (S.arena ? arenaY(q.z) : sY(q.z)) - q.y;
+    var x = sX(S, q.x);
+    var y = sY(q.z) - q.y;
     var s = Math.max(1, Math.round(q.size * (0.5 + a * 0.8)));
     if (q.kind === 'holy') { R(x - 1, y - s, 1, s * 2, q.col); R(x - s, y - 1, s * 2, 1, q.col); }
     else if (q.kind === 'spark') {
@@ -6668,8 +6613,8 @@ function drawTexts(S) {
     var t = S.texts[i];
     var a = clamp(1 - t.t / t.dur, 0, 1);
     ctx.globalAlpha = a;
-    var x = S.arena ? arenaX(t.x) : sX(S, t.x);
-    var y = (S.arena ? arenaY(t.z || 0.5) : sY(t.z || 0.5)) - t.y;
+    var x = sX(S, t.x);
+    var y = sY(t.z || 0.5) - t.y;
     num(t.text, x, y, t.col, t.size, 'center');
     ctx.globalAlpha = 1;
   }
@@ -6857,10 +6802,10 @@ function drawMessages(S) {
     var a = clamp(Math.min(m.t * 4, (m.dur - m.t) * 3), 0, 1);
     if (a <= 0) continue;
     shown++;
-    // 용 아레나는 상단이 좁아 가장 최근 한 줄만 띄운다
-    if (S.arena && shown > 1) continue;
+    // 보스전도 횡스크롤 화면이라 일반 메시지 위치를 그대로 쓴다
+    if (S.arena && shown > 2) continue;
     ctx.globalAlpha = a;
-    var yy = (S.arena ? 76 : 168) - (S.arena ? 0 : (shown - 1) * 13);
+    var yy = 168 - (shown - 1) * 13;
     if (m.text.length > 26) {
       R(10, yy - 11, VW - 20, 15, 'rgba(4,3,7,0.72)');
       txt(m.text, VW / 2, yy, C.bone4, 9, 'center');
@@ -8777,7 +8722,7 @@ function updateGame(S, dt) {
   updateFx(S, dt);
   updateStage(S, p, dt);
   updateNpcLines(S, p);
-  if (!S.arena) updateCamera(S, p);
+  updateCamera(S, p);
   // 콤보 타이머
   if (S.comboT > 0) { S.comboT--; if (S.comboT <= 0) S.combo = 0; }
 
@@ -8877,7 +8822,7 @@ function renderGame() {
   if (S.mode === 'result') { drawResult(UI, S, UI.t); return; }
   if (S.mode === 'gameover') { drawGameOver(UI, S, UI.t); return; }
 
-  if (S.arena) drawArena(S); else renderWorld(S);
+  renderWorld(S);
   if (S.boss && S.boss.intro) drawBossIntro(S);
   if (S.flash > 0) {
     ctx.globalAlpha = Math.min(0.5, S.flash / 12);
