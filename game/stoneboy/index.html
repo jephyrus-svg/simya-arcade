@@ -653,6 +653,21 @@ function loadArt() {
   }
 }
 
+/* 접지 그림자 — 가운데가 진하고 가장자리로 부드럽게 사라지는 타원 */
+function groundShadow(x, y, rx, ry, a) {
+  var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  var al = a == null ? 0.3 : a;
+  g.addColorStop(0, 'rgba(0,0,0,' + al + ')');
+  g.addColorStop(0.5, 'rgba(0,0,0,' + (al * 0.62).toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, ry / rx);
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
 /* 스프라이트 한 칸을 (x, 발밑 y) 기준으로 그린다 */
 function drawSprite(name, frame, x, footY, opt) {
   opt = opt || {};
@@ -2723,10 +2738,7 @@ function drawHero(p, t) {
   if (!p) return;
   var cx = p.x + p.w / 2, feet = p.y + p.h;
   var blink = p.inv > 0 && Math.floor(t * 14) % 2 === 0;
-  if (p.onGround) {
-    ctx.fillStyle = 'rgba(0,0,0,.28)';
-    ell(cx, feet + 0.6, 8.4, 2.4); ctx.fill();
-  }
+  if (p.onGround) groundShadow(cx, feet + 0.8, 9.5, 3.2, 0.34);
   // 굴러가는 통나무 — 몽둥이 그림을 눕혀 쓴다
   if (p.board > 0) drawBoard(cx, feet - 2, p.runT, t);
 
@@ -2814,10 +2826,7 @@ function drawEnemy(e, t) {
     opt.rot = e.state === 'charge' ? -0.09 : Math.sin(t * 8 + e.x) * 0.02;
     by -= Math.abs(Math.sin(t * 12 + e.x)) * 0.5;
   }
-  if (e.type !== 'bat') {
-    ctx.fillStyle = 'rgba(0,0,0,.24)';
-    ell(cx, e.y + e.h + 0.6, e.w * 0.45, 2.1); ctx.fill();
-  }
+  if (e.type !== 'bat') groundShadow(cx, e.y + e.h + 0.8, e.w * 0.55, 2.8, 0.3);
   drawSprite('mobs', f, cx, by, opt);
 }
 
@@ -2833,8 +2842,7 @@ function drawBoss(b, t) {
   ctx.fillStyle = halo;
   ctx.fillRect(cx - 84, by - 128, 168, 138);
 
-  ctx.fillStyle = 'rgba(0,0,0,.22)';
-  ell(cx, by + 1, b.w * 0.46, 3.2); ctx.fill();
+  groundShadow(cx, by + 1.2, b.w * 0.62, 5, 0.34);
 
   var f = 0;
   if (b.dead) f = 5;
