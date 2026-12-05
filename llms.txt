@@ -1,13 +1,13 @@
 # 심야오락실 (All Night Arcade)
 
-> 설치 없이 브라우저에서 바로 하는 무료 웹 게임 오락실. 90년대 오락실 감성의 네온 게임과 추억의 클래식 게임 43종을 한곳에 모았습니다. 키보드와 휴대폰 터치를 모두 지원하고, 회원가입·설치·결제가 필요 없습니다.
+> 설치 없이 브라우저에서 바로 하는 무료 웹 게임 오락실. 90년대 오락실 감성의 네온 게임과 추억의 클래식 게임 44종을 한곳에 모았습니다. 키보드와 휴대폰 터치를 모두 지원하고, 회원가입·설치·결제가 필요 없습니다.
 
 - 홈: https://allnightarcade.com/
-- 게임 목록(JSON): https://allnightarcade.com/api/games.json — 43종의 id·이름·장르·인원·설명·조작·플레이 링크
+- 게임 목록(JSON): https://allnightarcade.com/api/games.json — 44종의 id·이름·장르·인원·설명·조작·플레이 링크
 - 플레이 화면: https://allnightarcade.com/play.html?id={게임 id} — 게임 아래에 소개·조작법·공략 팁
 - 사이트 소개: https://allnightarcade.com/about/
 - 플레이 가이드: https://allnightarcade.com/guide/
-- 데이터 기준: games.json 43종 (digest 233e31a0)
+- 데이터 기준: games.json 44종 (digest 1419f6d9)
 
 ## 언어별 진입점
 
@@ -28,11 +28,11 @@
 - 기록: 최고 점수·진행은 서버로 보내지 않고 지금 쓰는 브라우저에만 저장.
 - 구조: 정적 사이트. 게임 하나가 한 폴더이고, 실행 파일은 game/{게임 폴더}/index.html, 사람이 보는 소개·조작법은 play.html?id={게임 id} 에 있습니다.
 
-## 게임 (43종)
+## 게임 (44종)
 
 장르별로 묶었습니다. 마침표 앞이 인원, 뒤가 한 줄 설명입니다.
 
-### 액션 (20)
+### 액션 (21)
 
 - [화룡의 둥지](https://allnightarcade.com/play.html?id=hwayong): 1인 (4인 협동 준비). 90년대 오락실 벨트스크롤 향수. 전사·성직자·드워프·엘프·마법사 5클래스로 성문·성벽·폐허 마을·뼈 동굴을 지나 화룡의 둥지까지. 코인·컨티뉴, 웨이브→보스, 상점 구매/판매, 8칸 장비와 부서지는 장신구, 1% 전설 드랍, 마지막엔 원근이 바뀌는 용 보스전
 - [영역왕](https://allnightarcade.com/play.html?id=paintout): 1인. 지나간 길이 내 땅이 되는 땅따먹기 아케이드. 경계를 되짚어 안쪽을 통째로 칠하고 화면의 80%를 넘기면 스테이지 접수. 보라 잉크를 뿌리는 잉크 도깨비를 피해 연속 완성 콤보로 점수를 불린다
@@ -54,6 +54,7 @@
 - [너구리](https://allnightarcade.com/play.html?id=nutty): 1인. 건물 외벽을 타고 올라가며 가방을 던지는 오락실 액션
 - [디그더그](https://allnightarcade.com/play.html?id=digdug): 1인. 땅굴을 파고 몬스터를 부풀려 터뜨리는 지하 액션
 - [BOGLE BOGLE](https://allnightarcade.com/play.html?id=bogle): 1인. 거품으로 적을 가두고 터뜨리는 스테이지 액션
+- [오름 서바이버](https://allnightarcade.com/play.html?id=oreum-survivor): 1인. 장군 5명 중 하나를 골라 새별오름을 지키는 탑다운 서바이버. 이동만 하면 장군의 기술이 알아서 요괴를 베고, 구슬을 모아 레벨업하다 5분을 버티면 흑안개 대요괴가 나타나 시점이 2.5D로 기울며 옆에서 보는 1대1 결투로 바뀐다
 
 ### 슈팅 (5)
 
@@ -122,4 +123,4 @@
 
 ## 이 문서에 대해
 
-이 파일은 games.json 에서 자동 생성됩니다(.github/scripts/gen_aeo.py). 게임이 늘거나 바뀌면 같은 경로에서 갱신되고, digest 로 최신 여부를 확인할 수 있습니다. 현재 digest 233e31a0.
+이 파일은 games.json 에서 자동 생성됩니다(.github/scripts/gen_aeo.py). 게임이 늘거나 바뀌면 같은 경로에서 갱신되고, digest 로 최신 여부를 확인할 수 있습니다. 현재 digest 1419f6d9.

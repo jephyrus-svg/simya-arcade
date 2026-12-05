@@ -4,8 +4,8 @@
   "homepage": "https://allnightarcade.com/",
   "summary": "https://allnightarcade.com/llms.txt",
   "source": "https://allnightarcade.com/games.json",
-  "data_digest": "233e31a0",
-  "game_count": 43,
+  "data_digest": "1419f6d9",
+  "game_count": 44,
   "languages": [
     {
       "code": "ko",
@@ -642,6 +642,20 @@
       "play_url": "https://allnightarcade.com/game/chess/index.html",
       "cover": "https://allnightarcade.com/assets/covers/chess.jpg",
       "featured": false
+    },
+    {
+      "id": "oreum-survivor",
+      "title": "오름 서바이버",
+      "genre": "액션",
+      "players": "1인",
+      "blurb": "장군 5명 중 하나를 골라 새별오름을 지키는 탑다운 서바이버. 이동만 하면 장군의 기술이 알아서 요괴를 베고, 구슬을 모아 레벨업하다 5분을 버티면 흑안개 대요괴가 나타나 시점이 2.5D로 기울며 옆에서 보는 1대1 결투로 바뀐다.",
+      "about": "'오름 서바이버'는 탐라 500장군의 다섯 장군 — 안개의 사라, 불꽃의 새별, 바위의 송악, 회오리의 비양, 물사슬의 물장 — 중 한 명을 골라 밤의 새별오름에서 요괴 떼를 상대하는 탑다운 서바이버입니다. 공격은 자동이라 화면을 끌어 이동만 하면 되고, 장군마다 처음 가진 기술이 달라 안개로 느리게 만들며 깎거나, 몸 주위를 도는 불꽃으로 태우거나, 바위 방패를 굴리거나, 회오리로 끌어모으거나, 물사슬로 연쇄 타격을 넣습니다. 레벨이 오르면 세 장의 카드 중 하나를 골라 다른 장군의 기술을 배우거나 장군의 기백·오름 바람 같은 능력을 쌓습니다.\\n\\n시간이 갈수록 화산 작은 도깨비, 야간 요괴 박쥐, 현무암 돌거인, 붉은 대장 요괴가 몰려오고 2분과 4분에는 사방에서 포위합니다. 5분을 버티면 흑안개 대요괴가 나타나 화면이 2.5D로 기울며 시점이 바뀌고, 초상화 아래에서 보던 탑다운 전투가 옆에서 보는 횡스크롤 결투로 이어집니다. 대요괴는 돌진하고, 뛰어올라 내려찍어 충격파를 보내고, 요괴불을 흩뿌리며, 피가 절반 아래로 떨어지면 공격이 빨라집니다. 점프와 회피로 흘리고 세 번 연속 공격으로 마무리하면 오름을 되찾습니다. 최고 기록은 이 브라우저에 저장됩니다.",
+      "howto": "탑다운에서는 화면 아무 곳이나 눌러 끌면 그 방향으로 이동하고 공격은 자동입니다(PC는 방향키·WASD). 구슬을 주우면 레벨업 카드가 떠서 셋 중 하나를 고릅니다. 보스전에서는 ←→로 이동하고 Space·K로 점프, J로 공격(연타하면 3단 콤보), L·Shift로 회피합니다. 휴대폰에서는 화면 아래 좌우·점프·공격·회피 버튼을 씁니다.",
+      "controls": "PC 방향키·WASD 이동(공격 자동) · 보스전 ←→ 이동, Space/K·↑ 점프, J 공격, L·Shift 회피, Esc·P 일시정지 · 모바일 화면 아무 곳이나 눌러 끄는 조이스틱, 보스전 좌우·점프·공격·회피 버튼",
+      "url": "https://allnightarcade.com/play.html?id=oreum-survivor",
+      "play_url": "https://allnightarcade.com/game/oreum-survivor/index.html",
+      "cover": "https://allnightarcade.com/assets/covers/oreum-survivor.jpg",
+      "featured": true
     }
   ]
 }
