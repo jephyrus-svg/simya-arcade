@@ -7,7 +7,7 @@
 - 플레이 화면: https://allnightarcade.com/play.html?id={게임 id} — 게임 아래에 소개·조작법·공략 팁
 - 사이트 소개: https://allnightarcade.com/about/
 - 플레이 가이드: https://allnightarcade.com/guide/
-- 데이터 기준: games.json 44종 (digest 2d950379)
+- 데이터 기준: games.json 44종 (digest b59f69d2)
 
 ## 언어별 진입점
 
@@ -34,6 +34,7 @@
 
 ### 액션 (21)
 
+- [오름 서바이버](https://allnightarcade.com/play.html?id=oreum-survivor): 1인. 장군 5명 중 하나를 골라 제주 오름 5곳을 차례로 오르는 탑다운 서바이버. 이동만 하면 장군의 기술이 알아서 요괴를 베고, 구슬을 모아 레벨업하다 오름마다 다른 기믹을 넘어 5분 중간 보스와 9분 최종 보스의 1대1 결투를 치른다
 - [화룡의 둥지](https://allnightarcade.com/play.html?id=hwayong): 1인 (4인 협동 준비). 90년대 오락실 벨트스크롤 향수. 전사·성직자·드워프·엘프·마법사 5클래스로 성문·성벽·폐허 마을·뼈 동굴을 지나 화룡의 둥지까지. 코인·컨티뉴, 웨이브→보스, 상점 구매/판매, 8칸 장비와 부서지는 장신구, 1% 전설 드랍, 마지막엔 원근이 바뀌는 용 보스전
 - [영역왕](https://allnightarcade.com/play.html?id=paintout): 1인. 지나간 길이 내 땅이 되는 땅따먹기 아케이드. 경계를 되짚어 안쪽을 통째로 칠하고 화면의 80%를 넘기면 스테이지 접수. 보라 잉크를 뿌리는 잉크 도깨비를 피해 연속 완성 콤보로 점수를 불린다
 - [몽둥이 소년](https://allnightarcade.com/play.html?id=stoneboy): 1인. 짚모자 원시 소년이 돌몽둥이 하나로 섬마을을 지키는 횡스크롤 액션. 달리고, 뛰고, 던지고 — 줄어드는 타이머를 과일로 늘리며 해변 마을·야자수 밀림·화산 비탈을 지나 불의 섬 정상의 불똥 대왕까지
@@ -54,7 +55,6 @@
 - [너구리](https://allnightarcade.com/play.html?id=nutty): 1인. 건물 외벽을 타고 올라가며 가방을 던지는 오락실 액션
 - [디그더그](https://allnightarcade.com/play.html?id=digdug): 1인. 땅굴을 파고 몬스터를 부풀려 터뜨리는 지하 액션
 - [BOGLE BOGLE](https://allnightarcade.com/play.html?id=bogle): 1인. 거품으로 적을 가두고 터뜨리는 스테이지 액션
-- [오름 서바이버](https://allnightarcade.com/play.html?id=oreum-survivor): 1인. 장군 5명 중 하나를 골라 제주 오름 5곳을 차례로 오르는 탑다운 서바이버. 이동만 하면 장군의 기술이 알아서 요괴를 베고, 구슬을 모아 레벨업하다 오름마다 다른 기믹을 넘어 5분 중간 보스와 9분 최종 보스의 1대1 결투를 치른다
 
 ### 슈팅 (5)
 
@@ -123,4 +123,4 @@
 
 ## 이 문서에 대해
 
-이 파일은 games.json 에서 자동 생성됩니다(.github/scripts/gen_aeo.py). 게임이 늘거나 바뀌면 같은 경로에서 갱신되고, digest 로 최신 여부를 확인할 수 있습니다. 현재 digest 2d950379.
+이 파일은 games.json 에서 자동 생성됩니다(.github/scripts/gen_aeo.py). 게임이 늘거나 바뀌면 같은 경로에서 갱신되고, digest 로 최신 여부를 확인할 수 있습니다. 현재 digest b59f69d2.
