@@ -232,7 +232,7 @@ const OS = {};
     const banish = CFG.BANISH + (OS.meta.up.banish || 0);
     OS.G = {
       hero: heroId, stage: stageIdx, preset, t: 0, kills: 0, lvl: 1, xp: 0, next: CFG.XP_NEED(1), pendingLv: 0,
-      p: { x: CFG.WORLD / 2, y: CFG.WORLD / 2 + 300, r: 13, hp: maxhp, maxhp, inv: 0, fx: 0, fy: -1, dead: false, hurtT: 0, walk: 0 },
+      p: { x: CFG.WORLD / 2, y: CFG.WORLD / 2 + 300, r: 13, hp: maxhp, maxhp, inv: 0, fx: 0, fy: -1, dead: false, hurtT: 0, walk: 0, hurtFx: 0, hurtMax: 0 },
       en: [], orbs: [], proj: [], bullets: [], parts: [], txt: [], wind: [], mines: [], chests: [], zones: [], beams: [], waves: [],
       weapons: {}, pas: {}, awakened: {}, wt: {}, shield: 0, shieldT: 0,
       ult: 0, ultFx: [], ultT: 0,
@@ -771,6 +771,8 @@ const OS = {};
       g.shield--; p.inv = .6; OS.sfx('dodge');
       const S = SUBS.cloth, lv = g.weapons.cloth || 0, A = g.awakened.cloth;
       const boom = A ? S.awake.boom : (lv >= 3 ? S.boom[lv - 1] : 0);
+      /* 방어막으로 막힌 순간도 '피격'임을 보이게 — 붉은 충격 링을 옅게 */
+      p.hurtFx = .34; p.hurtMax = .34;
       if (boom) {
         const rad = A ? S.awake.rad : S.rad[lv - 1];
         for (const e of g.en) if (!e.dead && dist2(p.x, p.y, e.x, e.y) < (rad + e.r) * (rad + e.r)) OS.hurtEnemy(e, boom * OS.might(), 0, 0);
@@ -783,9 +785,12 @@ const OS = {};
     p.hp -= dd;
     p.inv = OS.mode === 'side' ? .9 : .5;
     p.hurtT = .18;
+    p.hurtFx = .5; p.hurtMax = .5;          /* 붉은 충격 링 + 테두리 플래시용 타이머 */
     g.dmgTaken += dd;
     g.hitLog.push([src || OS.mode, Math.round(dd), Math.round(g.t)]);
     OS.sfx('hurt'); OS.flash = .25; OS.shake = Math.max(OS.shake, .15); OS.vibrate(30);
+    /* 무엇에 맞았는지 바로 보이게 — 안 보이는 공격(불티 등)도 원인이 남는다 */
+    OS.addTxt(p.x, p.y - 32, '-' + Math.round(dd) + ' ' + (src || '피격'), '#ffb0b0');
     if (p.hp <= 0) {
       p.hp = 0;
       if (OS.meta.up.revive && !g.reviveUsed) {
@@ -1103,7 +1108,7 @@ const OS = {};
     /* 궁극기 효과 */
     OS.updateUltFx(dt);
     /* 체력 */
-    p.inv -= dt; p.hurtT -= dt;
+    p.inv -= dt; p.hurtT -= dt; if (p.hurtFx > 0) p.hurtFx -= dt;
     p.hp = Math.min(p.maxhp, p.hp + (.35 + .6 * (g.pas.regen || 0)) * dt);
     /* 레벨 */
     while (g.xp >= g.next) { g.xp -= g.next; g.lvl++; g.next = CFG.XP_NEED(g.lvl); g.pendingLv++; }

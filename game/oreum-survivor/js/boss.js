@@ -48,7 +48,7 @@
     if (OS.mode === 'trans') return;
     OS.mode = 'trans';
     OS.TR = { dir, t: 0, dur: 1.25, offKey: '' };
-    if (dir === 1) OS.setupSide();
+    if (dir === 1) { OS.setupSide(); if (OS.G) OS.G.bullets = []; }   /* 필드에 남은 불티가 보스전 복귀 시 되살아나지 않게 */
     else OS.G.tboss = null;
     OS.clearInput();
     OS.sfx(dir === 1 ? 'whoosh' : 'whooshB');
@@ -155,6 +155,7 @@
     if (G.p.inv > 0 || p.st === 'dodge' || p.st === 'dead') return;
     if (S.shield > 0) {
       S.shield--; G.p.inv = .6; OS.addTxt(p.x, 210, '막음', '#ffe08a'); OS.sfx('dodge');
+      G.p.hurtFx = .34; G.p.hurtMax = .34;
       const lv = G.weapons.cloth || 0, A = G.awakened.cloth;
       const boom = A ? SUBS.cloth.awake.boom : (lv >= 3 ? SUBS.cloth.boom[lv - 1] : 0);
       if (boom) OS.sideHitBoss(boom * OS.might(), 0);
@@ -162,10 +163,11 @@
     }
     const dd = Math.max(1, d * OS.armorMul());
     G.p.hp -= dd; G.p.inv = .9; p.hurtT = .25;
+    G.p.hurtFx = .5; G.p.hurtMax = .5;      /* 붉은 충격 링 + 테두리 플래시용 타이머 */
     G.dmgTaken += dd;
     G.hitLog.push([src || 'boss', Math.round(dd), Math.round(G.t)]);
     OS.sfx('hurt'); OS.flash = .28; OS.shake = Math.max(OS.shake, .2); OS.vibrate(40);
-    S.txt.push({ x: p.x, y: 110, s: '-' + Math.round(dd), col: '#ff9a9a', life: .8 });
+    S.txt.push({ x: p.x, y: 110, s: '-' + Math.round(dd) + ' ' + (src || '보스'), col: '#ff9a9a', life: .9 });
     /* 소라 나팔: 맞으면 자동 넉백파 */
     if (G.weapons.conch) {
       const t = S.subT.conch || 0;
@@ -294,6 +296,7 @@
     const p = S.p, b = S.b;
     S.elapsed += dt;
     G.p.inv -= dt; p.dodgeCD -= dt; p.comboT -= dt; p.buffT -= dt; b.hitT -= dt; b.hitAnim -= dt; b.enrageT -= dt; b.ph += dt; b.stun -= dt; b.slowT -= dt;
+    if (G.p.hurtFx > 0) G.p.hurtFx -= dt;
     if (b.burn > 0) { b.burn -= dt; OS.sideHitBoss(b.burnDps * dt, 0, true); if (b.hp <= 0) return; }
     /* 기술 충전 */
     if (S.charges < S.maxCharges) {

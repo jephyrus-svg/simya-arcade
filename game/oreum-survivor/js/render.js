@@ -73,6 +73,111 @@
     else if (shape === 'star') { for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - Math.PI / 2, rr = i % 2 ? r * .48 : r; i ? c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); }
   }
 
+  /* ===================== 피격 판정 시각화 =====================
+     여기서 그리는 좌표·반경은 engine.js / boss.js 의 실제 판정식과 같은 값을 그대로 쓴다.
+       필드   : 적 접촉 = dist(e, p) < e.r + p.r     → p.r = 13  (엔진 p.r)
+       보스전 : 탄 피격 = dist(s, p.x, p.y+28) < s.r + 17
+                본체 접촉 = |p.x-b.x| < b.w/2+12,  p.y < b.y + b.h*.6,  p.y+56 > b.y
+       판정을 바꾸지 않고, 보이는 경계를 판정에 정확히 맞춘다. */
+  const CORE_RGB = '150,238,255';   /* 내 판정 코어 — 청록 */
+  const SHELL_RGB = '200,255,255';  /* 무적 보호막 — 시안/백색 */
+  const HURT_RGB = '255,86,86';     /* 피격 — 적색 */
+  const SIDE_PR = 17;               /* boss.js 가 쓰는 플레이어 측 피격 반경 */
+  const SIDE_PY = 28;               /* boss.js 가 쓰는 플레이어 측 피격 중심 높이 */
+
+  /* 내 판정 코어 — 반투명 원 + 이중 링 + 중심점. 어떤 배경에서도 읽히도록 어두운 밑선을 깐다 */
+  function coreRing(c, x, y, r, o) {
+    o = o || {};
+    const a = o.alpha === undefined ? 1 : o.alpha, rgb = o.rgb || CORE_RGB, w = o.w || 1.6;
+    c.save();
+    c.fillStyle = `rgba(${rgb},${.13 * a})`;
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+    c.strokeStyle = `rgba(6,10,16,${.5 * a})`; c.lineWidth = w + 2.4;
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+    c.strokeStyle = `rgba(${rgb},${.95 * a})`; c.lineWidth = w;
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+    c.fillStyle = `rgba(${rgb},${.42 * a})`;
+    c.beginPath(); c.arc(x, y, 4.4, 0, TAU); c.fill();
+    c.fillStyle = `rgba(255,255,255,${.95 * a})`;
+    c.beginPath(); c.arc(x, y, 2.1, 0, TAU); c.fill();
+    c.restore();
+  }
+
+  /* 무적 보호막 — 시안/백색 맥동 링 + 회전 호 + 남은 시간 게이지 */
+  function invulnShell(c, x, y, r, inv, max, dashed) {
+    const ph = performance.now() / 1000, pul = .5 + .5 * Math.sin(ph * 9);
+    c.save();
+    c.strokeStyle = `rgba(${SHELL_RGB},${.42 + .38 * pul})`; c.lineWidth = 2.2 + pul * 1.6;
+    c.beginPath(); c.arc(x, y, r + 6 + pul * 3, 0, TAU); c.stroke();
+    c.strokeStyle = `rgba(255,255,255,${.3 + .38 * pul})`; c.lineWidth = 2;
+    if (dashed) c.setLineDash([5, 4]);
+    for (let i = 0; i < 3; i++) {
+      const a0 = ph * 3.6 + i * TAU / 3;
+      c.beginPath(); c.arc(x, y, r + 9.5, a0, a0 + .62); c.stroke();
+    }
+    c.setLineDash([]);
+    const k = clamp(inv / (max || .9), 0, 1);
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2.2;
+    c.beginPath(); c.arc(x, y, r + 14, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke();
+    c.restore();
+  }
+
+  /* 피격 순간 — 붉은 충격 링 확산 + 방사선. prog: 0(맞은 순간) → 1 */
+  function hitBurst(c, x, y, r, prog, rgb) {
+    if (!(prog > 0) || prog >= 1) return;
+    const k = prog, fade = 1 - k, R = r + 8 + k * 54;
+    rgb = rgb || HURT_RGB;
+    c.save();
+    c.strokeStyle = `rgba(${rgb},${fade * .92})`; c.lineWidth = 1.6 + 5 * fade;
+    c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke();
+    c.strokeStyle = `rgba(255,255,255,${fade * .6})`; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(x, y, R * .68, 0, TAU); c.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * TAU + .28, r0 = r + 4 + k * 24, r1 = r0 + 4 + 11 * fade;
+      c.strokeStyle = `rgba(${rgb},${fade * .75})`; c.lineWidth = .8 + 2.4 * fade;
+      c.beginPath(); c.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); c.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); c.stroke();
+    }
+    c.restore();
+  }
+
+  /* 바닥 위 판정 띠 — x0~x1, 높이 h(월드 단위), GY 기준. 실제 '점프로 넘어야 하는 높이'를 보여 준다 */
+  function groundBand(c, x0, x1, h, rgb, alpha, opt) {
+    const o = opt || {}, y1 = OS.GY, y0 = OS.GY - h;
+    if (x1 < x0) { const t = x0; x0 = x1; x1 = t; }
+    c.save();
+    if (o.fill !== false) {
+      const g = c.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, `rgba(${rgb},${alpha * .55})`);
+      g.addColorStop(.55, `rgba(${rgb},${alpha * .18})`);
+      g.addColorStop(1, `rgba(${rgb},${alpha * .34})`);
+      c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, h);
+    }
+    c.setLineDash([6, 5]); c.lineDashOffset = -performance.now() / 45;
+    c.strokeStyle = `rgba(${rgb},${Math.min(1, alpha * 3)})`; c.lineWidth = o.w || 1.6;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0); c.stroke();
+    c.setLineDash([]);
+    c.strokeStyle = `rgba(${rgb},${Math.min(1, alpha * 2.2)})`; c.lineWidth = o.w || 1.4;
+    c.beginPath(); c.moveTo(x0, y0 - 3); c.lineTo(x0, y1); c.moveTo(x1, y0 - 3); c.lineTo(x1, y1); c.stroke();
+    c.restore();
+  }
+
+  /* 바닥 판정 원/타원 — 반경은 실제 판정값, 세로는 원근용으로 눌러 그린다 */
+  function groundRing(c, x, r, rgb, alpha, opt) {
+    const o = opt || {};
+    c.save();
+    if (o.fill !== false) {
+      c.fillStyle = `rgba(${rgb},${alpha * .42})`;
+      c.beginPath(); c.ellipse(x, OS.GY + 1, r, o.ry || Math.max(6, r * .26), 0, 0, TAU); c.fill();
+    }
+    c.setLineDash(o.dash || [6, 5]); c.lineDashOffset = -performance.now() / 45;
+    c.strokeStyle = `rgba(${rgb},${Math.min(1, alpha * 2.6)})`; c.lineWidth = o.w || 1.6;
+    c.beginPath(); c.ellipse(x, OS.GY + 1, r, o.ry || Math.max(6, r * .26), 0, 0, TAU); c.stroke();
+    c.setLineDash([]);
+    c.strokeStyle = `rgba(${rgb},${Math.min(1, alpha * 3)})`; c.lineWidth = o.w || 1.4;
+    c.beginPath(); c.moveTo(x, OS.GY + 2); c.lineTo(x, OS.GY - (o.h || 0)); c.stroke();   /* 솟는 높이 표시 */
+    c.restore();
+  }
+
   /* ================= 필드 ================= */
   function groundPattern(c, st) {
     if (OS._gpStage === st.id) return OS._gp;
@@ -252,18 +357,63 @@
   function drawFieldEffects(c, cx, cy, sil) {
     const G = OS.G, p = G.p, st = STAGES[G.stage];
     c.save(); c.translate(-cx, -cy);
+    /* 큰 파도(송악산) — 실제 댐지 조건은 '해안선에서 120px 안쪽'(p.y > sea.south-120).
+       예전에는 글자만 뜨고 물결이 없어 '안 맞았는데 피해'로 보였다. 경계를 직접 그린다. */
+    if (st.gimmick === 'sea' && G.gim && G.gim.phase === 1 && G.map.sea) {
+      const seaY = G.map.sea.south, top = seaY - 120, k = clamp(1 - (G.gim.tm || 0) / 2, 0, 1);
+      const x0 = cx - 60, x1 = cx + OS.W + 60;
+      const wg = c.createLinearGradient(0, top - 34, 0, seaY);
+      wg.addColorStop(0, 'rgba(150,225,255,0)');
+      wg.addColorStop(.45, `rgba(110,200,250,${.10 + .22 * k})`);
+      wg.addColorStop(1, `rgba(185,240,255,${.16 + .30 * k})`);
+      c.fillStyle = wg; c.fillRect(x0, top - 34, x1 - x0, seaY - top + 34);
+      const wy = top + 36 * k;
+      c.strokeStyle = `rgba(225,250,255,${.5 + .4 * k})`; c.lineWidth = 4;
+      c.beginPath();
+      for (let x = x0; x < x1; x += 16) {
+        const yy = wy + Math.sin(x * .04 + performance.now() / 150) * 5;
+        x > x0 ? c.lineTo(x, yy) : c.moveTo(x, yy);
+      }
+      c.stroke();
+      c.strokeStyle = `rgba(255,255,255,${.30 + .35 * k})`; c.lineWidth = 1.6;
+      c.setLineDash([7, 5]); c.lineDashOffset = -performance.now() / 50;
+      c.beginPath(); c.moveTo(x0, top); c.lineTo(x1, top); c.stroke(); c.setLineDash([]);
+      c.font = '900 13px sans-serif'; c.textAlign = 'center';
+      const ty2 = Math.min(top - 44, p.y - 76);
+      c.fillStyle = 'rgba(6,14,20,.8)'; c.fillText('큰 파도! 해안에서 벗어나세요', p.x + 1, ty2 + 1);
+      c.fillStyle = 'rgba(235,250,255,.96)'; c.fillText('큰 파도! 해안에서 벗어나세요', p.x, ty2);
+    }
     /* 기믹 지대 */
     for (const z of G.zones) {
       if (z.k === 'rain') {
         if (G.t < z.born) continue;
         const k = clamp(z.t / z.warn, 0, 1);
-        c.strokeStyle = 'rgba(255,120,80,.8)'; c.lineWidth = 3;
+        /* 실제 피해 반경은 z.r + p.r(내 판정 반경) — 노란 점선이 곧 맞는 범위다 */
+        c.strokeStyle = `rgba(255,196,120,${.30 + .45 * (1 - k)})`; c.lineWidth = 1.5;
+        c.setLineDash([5, 4]); c.lineDashOffset = -performance.now() / 40;
+        c.beginPath(); c.arc(z.x, z.y, z.r + p.r, 0, TAU); c.stroke(); c.setLineDash([]);
+        /* 어두운 밑선 + 밝은 테두리로 어떤 바닥에서도 도드라지게 */
+        c.strokeStyle = 'rgba(50,14,6,.55)'; c.lineWidth = 4;
         c.beginPath(); c.arc(z.x, z.y, z.r, 0, TAU); c.stroke();
-        c.fillStyle = `rgba(255,120,60,${.18 + .25 * (1 - k)})`; c.beginPath(); c.arc(z.x, z.y, z.r * (1 - k * .6), 0, TAU); c.fill();
+        c.strokeStyle = 'rgba(255,150,90,.9)'; c.lineWidth = 2;
+        c.beginPath(); c.arc(z.x, z.y, z.r, 0, TAU); c.stroke();
+        c.fillStyle = `rgba(255,110,50,${.12 + .20 * (1 - k)})`; c.beginPath(); c.arc(z.x, z.y, z.r * (1 - k * .5), 0, TAU); c.fill();
+        /* 떨어지는 불똥 — 경고 시간에 맞춰 원으로 내려온다 */
+        const ey = z.y - 18 - k * 92;
+        const eg = c.createLinearGradient(z.x, ey - 36, z.x, ey);
+        eg.addColorStop(0, 'rgba(255,180,90,0)');
+        eg.addColorStop(1, 'rgba(255,236,180,.85)');
+        c.fillStyle = eg; c.fillRect(z.x - 1.7, ey - 36, 3.4, 36);
+        c.fillStyle = 'rgba(255,248,214,.95)'; c.beginPath(); c.arc(z.x, ey, 2.6, 0, TAU); c.fill();
       } else if (z.k === 'lavawarn') {
         const k = clamp(z.t / 1.2, 0, 1);
-        c.fillStyle = 'rgba(255,106,42,.18)'; c.beginPath(); c.arc(z.x, z.y, z.r, 0, TAU); c.fill();
-        c.strokeStyle = `rgba(255,140,60,${.4 + .5 * (1 - k)})`; c.lineWidth = 3;
+        c.strokeStyle = `rgba(255,200,130,${.28 + .45 * (1 - k)})`; c.lineWidth = 1.5;
+        c.setLineDash([5, 4]); c.lineDashOffset = -performance.now() / 40;
+        c.beginPath(); c.arc(z.x, z.y, z.r + p.r, 0, TAU); c.stroke(); c.setLineDash([]);
+        c.fillStyle = 'rgba(255,106,42,.20)'; c.beginPath(); c.arc(z.x, z.y, z.r, 0, TAU); c.fill();
+        c.strokeStyle = 'rgba(40,10,4,.7)'; c.lineWidth = 5;
+        c.beginPath(); c.arc(z.x, z.y, z.r * (1 - k * .35), 0, TAU); c.stroke();
+        c.strokeStyle = `rgba(255,150,70,${.55 + .4 * (1 - k)})`; c.lineWidth = 2.6;
         c.beginPath(); c.arc(z.x, z.y, z.r * (1 - k * .35), 0, TAU); c.stroke();
       } else if (z.k === 'lavaburst') {
         c.fillStyle = 'rgba(255,120,40,.75)'; c.beginPath(); c.arc(z.x, z.y, z.r * (1 + (0.6 - z.t) * 1.4), 0, TAU); c.fill();
@@ -352,13 +502,36 @@
         const fr = art.frames > 1 ? (Math.floor(tNow / (art.frames >= 4 ? 120 : 150) + e.ph * 2.4) % art.frames) : 0;
         const bob = e.arch === 'bat' ? Math.sin(tNow / 170 + e.ph) * 3 : 0;
         drew = SPR.drawSprite(c, 'mob:' + e.arch, art.spec, fr, e.x, e.y + e.r * .95 + bob, ms, e.x > G.p.x,
-          e.hitT > 0 ? 'brightness(2.4) saturate(.4)' : null);
+          e.hitT > 0 ? 'brightness(3.1) saturate(.2)' : null);
       }
       if (!drew) {
         shapePath(c, e.shape, e.x, e.y + (e.shape === 'tri' ? Math.sin(e.ph) * 2 : 0), e.r);
         c.fillStyle = e.hitT > 0 ? '#fff' : e.col; c.fill();
         c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2; c.stroke();
         c.fillStyle = '#ffec9e'; c.fillRect(e.x - e.r * .45, e.y - e.r * .25, 3, 3); c.fillRect(e.x + e.r * .45 - 3, e.y - e.r * .25, 3, 3);
+      }
+      /* 피격 반응 — 하얀 윤곽 링 + 짧은 섬광 (적·장수 공통) */
+      if (e.hitT > 0) {
+        const ha = Math.min(1, e.hitT * 9);
+        c.fillStyle = `rgba(255,255,255,${.26 * ha})`;
+        c.beginPath(); c.arc(e.x, e.y, e.r + 5, 0, TAU); c.fill();
+        c.strokeStyle = `rgba(255,255,255,${.92 * ha})`; c.lineWidth = 2.6;
+        c.beginPath(); c.arc(e.x, e.y, e.r + 5, 0, TAU); c.stroke();
+      }
+      /* 장수는 그림이 커서 접촉 반경(e.r)이 안 보인다 — 점선 코어로 따로 표시 */
+      if (e.elite && e.hitT <= 0) {
+        c.setLineDash([3, 3]);
+        c.strokeStyle = 'rgba(255,168,224,.42)'; c.lineWidth = 1.2;
+        c.beginPath(); c.arc(e.x, e.y, e.r, 0, TAU); c.stroke();
+        c.setLineDash([]);
+      }
+      /* 원거리 몹 발사 예고 — 쏘기 직전 불빛이 모인다 (쏘는 순간을 알 수 있게) */
+      if ((e.arch === 'ranged' || e.arch === 'elite_c') && e.fireT > 0 && e.fireT < .5) {
+        const k = 1 - e.fireT / .5;
+        c.fillStyle = `rgba(255,150,60,${.10 + .34 * k})`;
+        c.beginPath(); c.arc(e.x, e.y - e.r * .2, e.r * (1 + k * .7), 0, TAU); c.fill();
+        c.strokeStyle = `rgba(255,224,160,${.30 + .55 * k})`; c.lineWidth = 1.6;
+        c.beginPath(); c.arc(e.x, e.y - e.r * .2, e.r * (1.15 + k * .8), 0, TAU); c.stroke();
       }
       if (e.elite) {
         c.fillStyle = '#300'; c.fillRect(e.x - e.r, e.y - e.r - 10, e.r * 2, 4);
@@ -372,6 +545,31 @@
       if (e.aura) { c.strokeStyle = 'rgba(200,60,140,.3)'; c.lineWidth = 3; c.beginPath(); c.arc(e.x, e.y, e.aura, 0, TAU); c.stroke(); }
     }
     c.globalAlpha = 1;
+    /* 적 원거리 탄('불티') — 예전에는 판정만 있고 그림이 없어서
+       '안 맞았는데 피해'로 느껴지는 주범이었다. 발광·밑선·나에게 닿는 반경까지 그린다. */
+    for (const b of G.bullets) {
+      const bd = Math.hypot(b.x - p.x, b.y - p.y);
+      const near = clamp(1 - (bd - 46) / 150, 0, 1);
+      const fl = .82 + .18 * Math.sin(performance.now() / 55 + b.x * .3);
+      const R = 15 + near * 9;
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(b.x, b.y + 10, 5, 2.4, 0, 0, TAU); c.fill();
+      const bg2 = c.createRadialGradient(b.x, b.y, 1, b.x, b.y, R);
+      bg2.addColorStop(0, 'rgba(255,240,196,.95)');
+      bg2.addColorStop(.34, `rgba(255,150,60,${.80 * fl})`);
+      bg2.addColorStop(1, 'rgba(255,80,20,0)');
+      c.fillStyle = bg2; c.beginPath(); c.arc(b.x, b.y, R, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(60,20,8,.9)'; c.lineWidth = 2.6;
+      c.beginPath(); c.arc(b.x, b.y, b.r + 1.4, 0, TAU); c.stroke();
+      c.fillStyle = '#fff6d4'; c.beginPath(); c.arc(b.x, b.y, b.r * .66, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(255,120,50,.55)'; c.beginPath();
+      c.arc(b.x - b.vx * .022, b.y - b.vy * .022, b.r * .78, 0, TAU); c.fill();
+      /* 나에게 닿는 거리(b.r + p.r) — 가까워지면 경계를 보여 준다 */
+      if (near > .03) {
+        c.strokeStyle = `rgba(255,130,90,${.45 * near})`; c.lineWidth = 1.4;
+        c.setLineDash([3, 3]); c.lineDashOffset = -performance.now() / 40;
+        c.beginPath(); c.arc(b.x, b.y, b.r + p.r, 0, TAU); c.stroke(); c.setLineDash([]);
+      }
+    }
     /* 플레이어 */
     drawFieldPlayer(c, G, sil);
     /* 무기 시각 */
@@ -486,6 +684,7 @@
       const frame = p.hp <= 0 ? (Math.floor(performance.now() / 220) % 2) : p.hurtT > 0 ? 0 : p.walk ? (Math.floor(p.walk) % 4) : 0;
       if (SPR.drawSprite(c, SPR.sprKey(G.hero, frName), SPR.SPRITE_SPEC.field, frame, p.x, p.y + 12, 0.52, p.fx < 0)) {
         c.globalAlpha = 1;
+        fieldHitVisual(c, p);
         return;
       }
       c.globalAlpha = 1;
@@ -494,6 +693,16 @@
     c.fillStyle = sil ? '#0a0a10' : hero.col;
     c.fill(); c.strokeStyle = sil ? 'rgba(255,240,200,.9)' : '#fff'; c.lineWidth = 2.5; c.stroke();
     if (!sil) { c.fillStyle = '#1b1b25'; c.beginPath(); c.arc(p.x + p.fx * 8, p.y + p.fy * 8, 3, 0, TAU); c.fill(); }
+    fieldHitVisual(c, p);
+  }
+
+  /* 필드 — 내 실제 피격 판정(p.r=13)을 상시 표시. 스프라이트(≈66px)와 달리
+     실제로 맞는 범위는 작으므로, 그 작은 원을 그대로 보여 준다. */
+  function fieldHitVisual(c, p) {
+    const hurt = p.hurtT > 0;
+    if (p.hurtFx > 0) hitBurst(c, p.x, p.y, p.r, 1 - p.hurtFx / (p.hurtMax || .5), HURT_RGB);
+    coreRing(c, p.x, p.y, p.r, { rgb: hurt ? HURT_RGB : CORE_RGB, alpha: hurt ? 1 : .94, w: hurt ? 2.3 : 1.6 });
+    if (p.inv > 0 && p.hp > 0) invulnShell(c, p.x, p.y, p.r, p.inv, .5);
   }
 
   function drawTopBoss(c, b, sil) {
@@ -599,6 +808,7 @@
       c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.stroke();
     } else if (G.t < 7 && G.levelups === 0 && OS.mode === 'top') {
       txt(c, '화면을 눌러 끌면 이동 · 공격은 자동', OS.W / 2, OS.H - sa.b - 96, 12.5, '#fff3d0', 'center');
+      txt(c, '청록 링 = 내 실제 피격 판정 (그림보다 작음)', OS.W / 2, OS.H - sa.b - 79, 11, '#9fe9ff', 'center');
     }
     if (OS.mode === 'top' && G.chests.length) {
       const ch = G.chests.find(c2 => !c2.opened);
@@ -749,7 +959,105 @@
     c.restore();
   }
 
-  /* ================= 보스전 ================= */
+  /* ================= 보스전 =================
+     바닥 판정 경계 — 아래 값은 전부 boss.js 의 판정식에서 그대로 가져온 것이다.
+       본체 접촉 : |p.x-b.x| < b.w/2+12,  p.y < b.y + b.h*.6,  p.y+56 > b.y
+       돌진/물기 : 접촉과 동일
+       충격파    : |w.x-p.x| < 20,  p.y < 30
+       큰 파도   : |w.x-p.x| < 22,  p.y < 34
+       물기둥    : |p.x-z.x| < 34,  p.y < 80
+       화산탄    : |p.x-z.x| < 30,  p.y < 45
+       집게       : |p.x-f.x| < 80,  p.y < 60
+       물 채찍    : 앞쪽 |p.x-b.x| < 210,  p.y < 55
+       안개·용암  : |p.x-z.x| < z.r,  p.y < 60 */
+  function sideDanger(c, S) {
+    const b = S.b, G = OS.G; if (!G) return;
+    const rgb = S.final ? '255,96,120' : '255,138,88';
+    const half = b.w / 2, cr = half + 12, ch = b.h * .6;
+    const alive = b.st !== 'dead' && b.st !== 'wait' && b.st !== 'intro';
+    const hit = b.hitT > 0;
+
+    /* ── 본체 접촉 경계 — 발밑 타원(좌우 한계) + 높이 띠 ── */
+    if (alive && b.st !== 'leap') {
+      const bandTop = OS.GY - (ch + (b.y || 0));
+      c.save();
+      const g = c.createLinearGradient(0, bandTop, 0, OS.GY);
+      g.addColorStop(0, `rgba(${rgb},${hit ? .10 : .05})`);
+      g.addColorStop(1, `rgba(${rgb},${hit ? .30 : .17})`);
+      c.fillStyle = g; c.fillRect(b.x - cr, bandTop, cr * 2, OS.GY - bandTop);
+      c.setLineDash([7, 6]); c.lineDashOffset = -performance.now() / 60;
+      c.strokeStyle = `rgba(${rgb},${hit ? .95 : .48})`; c.lineWidth = hit ? 2.4 : 1.4;
+      c.beginPath(); c.moveTo(b.x - cr, bandTop); c.lineTo(b.x + cr, bandTop); c.stroke();
+      c.setLineDash([]);
+      c.strokeStyle = `rgba(${rgb},${hit ? 1 : .68})`; c.lineWidth = hit ? 3 : 2;
+      c.beginPath(); c.ellipse(b.x, OS.GY + 2, cr, 10, 0, 0, TAU); c.stroke();
+      c.strokeStyle = `rgba(255,255,255,${hit ? .9 : .5})`; c.lineWidth = 2;
+      for (const sgn of [-1, 1]) {
+        const ex = b.x + sgn * cr;
+        c.beginPath(); c.moveTo(ex, OS.GY - 6); c.lineTo(ex, OS.GY + 6); c.stroke();
+      }
+      c.restore();
+    }
+
+    /* ── 돌진 — 지나갈 바닥 띠를 접촉 폭 그대로 ── */
+    if (b.ptn && b.ptn.k === 'charge' && (b.st === 'tele' || b.st === 'charge')) {
+      const dir = b.face || 1, front = b.x + dir * cr, far = dir > 0 ? S.AW : 0;
+      groundBand(c, front, far, ch, '255,72,72', .30);
+      /* 진행 방향 화살촉 */
+      c.save();
+      c.fillStyle = 'rgba(255,150,150,.85)';
+      for (let i = 0; i < 3; i++) {
+        const ax = front + dir * (70 + i * 90);
+        if (ax < -40 || ax > S.AW + 40) continue;
+        c.beginPath(); c.moveTo(ax + dir * 12, OS.GY - ch * .5);
+        c.lineTo(ax - dir * 8, OS.GY - ch * .5 - 9); c.lineTo(ax - dir * 8, OS.GY - ch * .5 + 9); c.closePath(); c.fill();
+      }
+      c.restore();
+    }
+
+    /* ── 내려찍기 — 착지 지점 접촉 타원 + 착지 높이 ── */
+    if (b.ptn && b.ptn.k === 'slam' && (b.st === 'tele' || b.st === 'leap')) {
+      const tx = b.st === 'leap' ? b.tx : clamp(S.p.x, half, S.AW - half);
+      c.save();
+      c.setLineDash([7, 6]); c.lineDashOffset = -performance.now() / 45;
+      c.strokeStyle = `rgba(255,150,90,${b.st === 'tele' ? .9 : .6})`; c.lineWidth = 2.4;
+      c.beginPath(); c.ellipse(tx, OS.GY + 2, cr, 11, 0, 0, TAU); c.stroke();
+      c.fillStyle = `rgba(255,120,70,${b.st === 'tele' ? .18 : .10})`;
+      c.beginPath(); c.ellipse(tx, OS.GY + 2, cr, 11, 0, 0, TAU); c.fill();
+      c.setLineDash([]);
+      c.strokeStyle = 'rgba(255,200,150,.7)'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(tx, OS.GY - ch); c.lineTo(tx, OS.GY - 6); c.stroke();
+      c.restore();
+    }
+
+    /* ── 파동류 — 실제 피해야 하는 낮은 높이(|dx|<20/22, p.y<30/34) ── */
+    for (const w of S.waves) {
+      if (w.k === 'shock') {
+        const a = clamp(.52 - (w.age || 0) * .10, .26, .52);
+        groundBand(c, w.x - 20, w.x + 20, 30, '255,214,140', a, { w: 1.8 });
+      } else if (w.k === 'lowwave') {
+        groundBand(c, w.x - 22, w.x + 22, 34, '130,214,255', .42, { w: 1.8 });
+      }
+    }
+
+    /* ── 예고 지대 — 물기둥·화산탄·안개·용암 ── */
+    for (const z of S.zones) {
+      if (z.k === 'warnpillar') groundRing(c, z.x, 34, '255,140,80', .40, { h: 80, ry: 7, w: 1.8 });
+      else if (z.k === 'warndrop') groundRing(c, z.x, 30, '255,160,90', .38, { h: 45, ry: 6, w: 1.8 });
+      else if (z.k === 'mist' || z.k === 'lava') {
+        groundRing(c, z.x, z.r, z.k === 'mist' ? '150,240,210' : '255,130,60', .20,
+          { h: 60, fill: false, ry: Math.max(5, z.r * .2), w: 1.4 });
+      }
+    }
+
+    /* ── 기술 판정 띠 — 집게·물 채찍 ── */
+    for (const f of S.fx) {
+      if (f.t <= 0) continue;
+      if (f.k === 'claw') groundBand(c, f.x - 80, f.x + 80, 60, '255,190,150', .34);
+      else if (f.k === 'whip') groundBand(c, f.x, f.x + (f.dir || 1) * 210, 55, '150,230,255', .30);
+    }
+  }
+
   OS.renderSide = function (c, intro) {
     const S = OS.S, G = OS.G; if (!S) return;
     const st = STAGES[G.stage], cam = S.cam, hz = OS.GY - HZOFF();
@@ -860,6 +1168,7 @@
       c.fillStyle = 'rgba(255,190,140,.06)'; c.fillRect(wx + (wx < 0 ? 36 : 0), OS.GY - 110, 3, 116);
     }
     /* 지대 (바닥) */
+    sideDanger(c, S);
     for (const z of S.zones) {
       if (z.k === 'mist') {
         const al = clamp(z.t / 1.2, 0, .55);
@@ -914,8 +1223,9 @@
         c.strokeStyle = 'rgba(140,230,255,.8)'; c.lineWidth = 8;
         c.beginPath(); c.moveTo(f.x, OS.GY - 20); c.quadraticCurveTo(f.x + f.dir * 120, OS.GY - 30, f.x + f.dir * 200, OS.GY - 12); c.stroke();
       } else if (f.k === 'claw') {
-        c.strokeStyle = 'rgba(255,200,160,.85)'; c.lineWidth = 6;
-        for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(f.x + i * 16, OS.GY - 100); c.lineTo(f.x + i * 16 + 10, OS.GY); c.stroke(); }
+        /* 판정 폭(|p.x-f.x| < 80)에 맞춰 발톱 자국도 넓게 편다 */
+        c.strokeStyle = 'rgba(255,200,160,.85)'; c.lineWidth = 5;
+        for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(f.x + i * 32, OS.GY - (i % 2 ? 96 : 108)); c.lineTo(f.x + i * 32 + 12, OS.GY); c.stroke(); }
       } else if (f.k === 'bolt') {
         c.strokeStyle = 'rgba(255,245,170,.9)'; c.lineWidth = 5;
         c.beginPath(); c.moveTo(S.b.x + 20, 0); c.lineTo(S.b.x - 10, 60); c.lineTo(S.b.x + 20, 100); c.lineTo(S.b.x, 160); c.stroke();
@@ -1039,6 +1349,7 @@
           c.beginPath(); const R = big ? 70 : 56; const a0 = p.face > 0 ? -1.3 : Math.PI + 1.3, sw = (p.face > 0 ? 1 : -1) * 2.4 * Math.min(1, k * 1.6);
           c.arc(x, foot - 36, R, a0, a0 + sw, p.face < 0); c.stroke(); c.globalAlpha = 1;
         }
+        sideHitVisual(c, p, x, OS.GY - (p.y + SIDE_PY));
       }
       return;
     }
@@ -1059,6 +1370,16 @@
       c.arc(x, foot - 36, R, a0, a0 + sw, p.face < 0); c.stroke(); c.globalAlpha = 1;
     }
     c.globalAlpha = 1; c.lineCap = 'butt';
+    if (!sil) sideHitVisual(c, p, x, OS.GY - (p.y + SIDE_PY));
+  }
+
+  /* 보스전 — 내 실제 피격 판정(중심 p.y+28, 반경 17)을 상시 표시 */
+  function sideHitVisual(c, p, x, y) {
+    const G = OS.G, hurt = G.p.hurtT > 0;
+    if (G.p.hurtFx > 0) hitBurst(c, x, y, SIDE_PR, 1 - G.p.hurtFx / (G.p.hurtMax || .5), HURT_RGB);
+    coreRing(c, x, y, SIDE_PR, { rgb: hurt ? HURT_RGB : CORE_RGB, alpha: hurt ? 1 : (p.y > 0 ? .82 : .94), w: hurt ? 2.3 : 1.6 });
+    if (p.st === 'dodge') invulnShell(c, x, y, SIDE_PR, .35, .35, true);
+    else if (G.p.inv > 0) invulnShell(c, x, y, SIDE_PR, G.p.inv, .9);
   }
   function imgForSide(p) {
     if (p.st === 'dead' || OS.G.p.hp <= 0) return 'side_down';
@@ -1125,26 +1446,16 @@
     c.fillStyle = 'rgba(0,0,0,.45)';
     c.beginPath(); c.ellipse(x, OS.GY + 4, bodyW * .52 * (1 - Math.min(.5, b.y / 400)), 12, 0, 0, TAU); c.fill();
     if (b.st === 'dead') c.globalAlpha = Math.max(0, S.deadT / 1.7);
-    /* 예고 */
+    /* 예고 — 몸 전체가 붉게 달아오름 (바닥 판정 경계는 sideDanger 가 정확한 값으로 그린다) */
     if (b.st === 'tele') {
       c.fillStyle = `rgba(255,60,60,${.14 + .14 * Math.sin(t * 30)})`;
       c.beginPath(); c.ellipse(x, foot - bodyH * .5 * squash, bodyW * .58, bodyH * .52 * squash, 0, 0, TAU); c.fill();
-      if (b.ptn && b.ptn.k === 'charge') {
-        c.strokeStyle = 'rgba(255,70,70,.85)'; c.lineWidth = 7;
-        c.beginPath(); c.moveTo(x - dir * 10, foot - 8); c.lineTo(x + dir * 360, foot - 8); c.stroke();
-        c.fillStyle = 'rgba(255,70,70,.5)';
-        c.beginPath(); c.moveTo(x + dir * 380, foot - 8); c.lineTo(x + dir * 340, foot - 24); c.lineTo(x + dir * 340, foot + 8); c.closePath(); c.fill();
-      }
-      if (b.ptn && b.ptn.k === 'slam') {
-        c.strokeStyle = 'rgba(255,120,80,.55)'; c.lineWidth = 3;
-        c.beginPath(); c.ellipse(b.tx || x, OS.GY, 70, 16, 0, 0, TAU); c.stroke();
-      }
     }
     /* 본체 */
     if (img) {
       let filter = intro ? 'brightness(.55) saturate(.9)' : '';
       if (S.final && b.hp < b.maxhp * .5 && !intro) filter = 'saturate(1.25) brightness(1.1)';
-      if (b.hitT > 0) filter = 'brightness(2.2) saturate(.4)';
+      if (b.hitT > 0) filter = 'brightness(3.0) saturate(.2)';
       const alpha = intro ? Math.min(1, (.9 - b.t) / .4) : 1;
       const br = Math.sin(t * 2.2) * .012;
       if (S.final && !intro) {
@@ -1166,6 +1477,21 @@
       c.beginPath(); c.moveTo(-bodyW * .3, -bodyH * .8); c.lineTo(-bodyW * .42, -bodyH * 1.02); c.lineTo(-bodyW * .12, -bodyH * .86); c.closePath(); c.fill(); c.stroke();
       c.beginPath(); c.moveTo(bodyW * .3, -bodyH * .8); c.lineTo(bodyW * .42, -bodyH * 1.02); c.lineTo(bodyW * .12, -bodyH * .86); c.closePath(); c.fill(); c.stroke();
       if (!intro) { c.fillStyle = '#ff4a6a'; c.beginPath(); c.arc(-20, -bodyH * .62, 5, 0, TAU); c.arc(20, -bodyH * .62, 5, 0, TAU); c.fill(); }
+      c.restore();
+    }
+    /* 판정 경계 — 본체 히트박스와 발밑 접촉 범위를 그림 위에 정확히 얹는다 */
+    if (!intro && b.st !== 'dead' && b.st !== 'wait') {
+      const top = foot - b.h;                         /* boss.js 피격/접촉 상자와 동일 */
+      const hit = b.hitT > 0, rgb = S.final ? '255,96,130' : '210,166,255';
+      c.save();
+      c.setLineDash([5, 5]); c.lineDashOffset = -performance.now() / 90;
+      c.strokeStyle = `rgba(${rgb},${hit ? .95 : .22})`; c.lineWidth = hit ? 3 : 1.2;
+      c.strokeRect(b.x - b.w / 2, top, b.w, b.h);
+      c.setLineDash([]);
+      if (hit) {
+        c.fillStyle = 'rgba(255,255,255,.14)';
+        c.fillRect(b.x - b.w / 2, top, b.w, b.h);
+      }
       c.restore();
     }
     /* 상태 표시 */
@@ -1204,6 +1530,10 @@
     if (b.st === 'intro') { const k = b.t / .9; c.globalAlpha = Math.min(1, k * 2); txt(c, 'VS', OS.W / 2, OS.H * .3, 62, '#ffe08a', 'center'); c.globalAlpha = 1; }
     if (b.st === 'dead') txt(c, '격파!', OS.W / 2, OS.H * .3, 46, '#ffe08a', 'center');
     txt(c, '기술 ' + S.charges + '/' + S.maxCharges, L, t0 + 130, 11, '#ffe6a8');
+    /* 첫 보스전 — 판정 표기 안내 (6초간) */
+    if (S.elapsed < 6 && S.b.st !== 'dead') {
+      txt(c, '청록 링 = 내 피격 판정 · 붉은 테두리 = 피격/무적', OS.W / 2, OS.H - 14, 10.5, '#9fe9ff', 'center');
+    }
   };
 
   /* ================= 프레임 ================= */
@@ -1262,6 +1592,22 @@
     if (runState && OS.mode === 'top') OS.renderHudTop(c);
     else if (runState && OS.mode === 'warn') { OS.renderHudTop(c); OS.renderWarnFx(c); }
     else if (runState && OS.mode === 'side' && OS.S) OS.renderHudSide(c);
-    if (OS.flash > 0) { c.fillStyle = `rgba(255,60,60,${OS.flash * .6})`; c.fillRect(0, 0, OS.W, OS.H); }
+    if (OS.flash > 0) {
+      /* 피격 테두리·비네트 플래시 — 화면을 다 덮지 않고 가장자리로 번지게 */
+      const vig = overlayCanvas('hitvig', OS.W, OS.H, (x, w, h) => {
+        const g = x.createRadialGradient(w / 2, h * .45, Math.min(w, h) * .26, w / 2, h * .5, Math.max(w, h) * .62);
+        g.addColorStop(0, 'rgba(255,50,50,0)');
+        g.addColorStop(.58, 'rgba(255,44,50,.26)');
+        g.addColorStop(.86, 'rgba(255,28,38,.66)');
+        g.addColorStop(1, 'rgba(255,18,28,.86)');
+        x.fillStyle = g; x.fillRect(0, 0, w, h);
+        x.strokeStyle = 'rgba(255,110,110,.6)';
+        x.lineWidth = Math.max(5, Math.min(w, h) * .022);
+        x.strokeRect(0, 0, w, h);
+      });
+      c.globalAlpha = Math.min(1, OS.flash * 3.6);
+      c.drawImage(vig, 0, 0, OS.W, OS.H);
+      c.globalAlpha = 1;
+    }
   };
 })();
