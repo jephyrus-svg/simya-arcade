@@ -439,7 +439,9 @@
     c.restore();
   }
   function drawAdBoards(c, G, cx, cy, sil) {
-    if (!ADS || !ADS.on || sil) return;
+    /* 메뉴 오버레이(일시정지·레벨업·결과)에서는 그리지 않는다 —
+       반투명 패널 너머로 필드 광고판 글자가 비쳐 메뉴 배너와 겹쳐 보이기 때문. */
+    if (!ADS || !ADS.on || sil || OS.state !== 'play') return;
     for (const s of adSpots(G)) {
       if (s.x < cx - 240 || s.x > cx + OS.W + 240 || s.y < cy - 240 || s.y > cy + OS.H + 240) continue;
       drawAdBoard(c, s);
