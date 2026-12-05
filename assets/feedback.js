@@ -289,6 +289,8 @@
       if (opener.tagName === "A" && opener.getAttribute("href") === "#") e.preventDefault();
       open();
     });
+
+    applyStrings();
   }
 
   function esc(s) {
@@ -433,26 +435,45 @@
       });
   }
 
-  /* 언어가 바뀌면 이미 만든 모달의 글자도 바꾼다 */
-  document.addEventListener("simya:langchange", function () {
+  /* 모달의 모든 글자를 지금 언어로 다시 쓴다(처음 만들 때 + 언어가 바뀔 때) */
+  function applyStrings() {
     if (!refs) return;
-    var card = refs.card;
+    var card = refs.card, f = refs.form;
     card.querySelector(".fb-close").setAttribute("aria-label", S("close"));
     card.querySelector(".fb-kicker").textContent = S("kicker");
-    card.querySelector(".fb-form h2").textContent = S("title");
-    card.querySelector(".fb-lead").textContent = S("lead");
-    card.querySelector("#fbBody").setAttribute("placeholder", S("bodyPh"));
-    card.querySelector("#fbContact").setAttribute("placeholder", S("contactPh"));
-    card.querySelector("[data-fb-send]").textContent = S("send");
-    var labels = card.querySelectorAll(".fb-form .fb-label");
-    if (labels[0]) labels[0].firstChild.nodeValue = S("kind");
-    if (labels[1]) labels[1].firstChild.nodeValue = S("body");
-    if (labels[2]) labels[2].firstChild.nodeValue = S("contact");
+
+    f.querySelector("h2").textContent = S("title");
+    f.querySelector(".fb-lead").textContent = S("lead");
+    var labels = f.querySelectorAll(".fb-label");
+    if (labels[0] && labels[0].firstChild) labels[0].firstChild.nodeValue = S("kind");
+    if (labels[1] && labels[1].firstChild) labels[1].firstChild.nodeValue = S("body");
+    if (labels[2] && labels[2].firstChild) labels[2].firstChild.nodeValue = S("contact");
+    f.querySelector(".fb-chips").setAttribute("aria-label", S("kind"));
+    f.querySelector("#fbBody").setAttribute("placeholder", S("bodyPh"));
+    f.querySelector("#fbContact").setAttribute("placeholder", S("contactPh"));
+    var autoB = f.querySelectorAll(".fb-auto b");
+    if (autoB[0]) autoB[0].textContent = S("page");
+    if (autoB[1]) autoB[1].textContent = S("game");
+    f.querySelector(".fb-fine").textContent = S("fine");
+    if (!state.busy) refs.send.textContent = S("send");
     Array.prototype.forEach.call(card.querySelectorAll(".fb-chip"), function (c, i) {
       c.textContent = S("kinds")[i];
     });
-    card.querySelector(".fb-fine").textContent = S("fine");
-  });
+
+    refs.done.querySelector("h2").textContent = S("doneTitle");
+    refs.done.querySelector("[data-fb-done-body]").textContent = S("doneBody");
+    var dAgain = refs.done.querySelector("[data-fb-again]");
+    if (dAgain) dAgain.textContent = S("again");
+    var dClose = refs.done.querySelector("[data-fb-close]");
+    if (dClose) dClose.textContent = S("close");
+
+    refs.fail.querySelector("h2").textContent = S("failTitle");
+    refs.fail.querySelector("[data-fb-fail-body]").textContent = S("failBody");
+    refs.fallback.textContent = S("failLink");
+    var fClose = refs.fail.querySelector("[data-fb-close]");
+    if (fClose) fClose.textContent = S("close");
+  }
+  document.addEventListener("simya:langchange", applyStrings);
 
   /* [data-feedback-open] 버튼 글자도 언어에 맞춘다 */
   function paintOpeners() {
