@@ -488,7 +488,7 @@
       } else if (n.textContent !== label) {
         n.textContent = label;
       }
-      if (!n.getAttribute("aria-label")) n.setAttribute("aria-label", label);
+      if (n.getAttribute("aria-label") !== label) n.setAttribute("aria-label", label);
     }
   }
 
