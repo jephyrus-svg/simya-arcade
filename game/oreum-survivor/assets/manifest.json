@@ -1,0 +1,157 @@
+{
+  "heroes": {
+    "sara": [
+      "field_idle",
+      "field_walk",
+      "field_hit",
+      "field_down",
+      "side_idle",
+      "side_run",
+      "side_jump",
+      "side_attack1",
+      "side_attack2",
+      "side_attack3",
+      "side_roll",
+      "side_hit",
+      "side_down"
+    ],
+    "saebyeol": [
+      "field_idle",
+      "field_walk",
+      "field_hit",
+      "field_down",
+      "side_idle",
+      "side_run",
+      "side_jump",
+      "side_attack1",
+      "side_attack2",
+      "side_attack3",
+      "side_roll",
+      "side_hit",
+      "side_down"
+    ],
+    "songak": [
+      "field_idle",
+      "field_walk",
+      "field_hit",
+      "field_down",
+      "side_idle",
+      "side_run",
+      "side_jump",
+      "side_attack1",
+      "side_attack2",
+      "side_attack3",
+      "side_roll",
+      "side_hit",
+      "side_down"
+    ],
+    "biyang": [
+      "field_idle",
+      "field_walk",
+      "field_hit",
+      "field_down",
+      "side_idle",
+      "side_run",
+      "side_jump",
+      "side_attack1",
+      "side_attack2",
+      "side_attack3",
+      "side_roll",
+      "side_hit",
+      "side_down"
+    ],
+    "muljang": [
+      "field_idle",
+      "field_walk",
+      "field_hit",
+      "field_down",
+      "side_idle",
+      "side_run",
+      "side_jump",
+      "side_attack1",
+      "side_attack2",
+      "side_attack3",
+      "side_roll",
+      "side_hit",
+      "side_down"
+    ]
+  },
+  "enemies": [
+    "imp",
+    "bat",
+    "tank",
+    "dash",
+    "flank",
+    "ranged",
+    "split",
+    "elite_a",
+    "elite_b",
+    "elite_c"
+  ],
+  "bosses": [
+    "idle",
+    "charge",
+    "prep",
+    "slam",
+    "orb",
+    "enrage",
+    "hit",
+    "dead"
+  ],
+  "items": [
+    "orb",
+    "citrus"
+  ],
+  "bg": [
+    "field",
+    "boss"
+  ],
+  "tiles": {
+    "field": "assets/bg/field_seamless.jpg",
+    "floor": "assets/bg/boss_floor_strip.jpg"
+  },
+  "bossFx": [
+    "bullet",
+    "shockwave"
+  ],
+  "bossesMid": [
+    "idle",
+    "charge",
+    "prep",
+    "slam",
+    "orb",
+    "enrage",
+    "hit",
+    "dead"
+  ],
+  "frames": {
+    "boss_idle": 4,
+    "boss_charge": 4,
+    "boss_hit": 4,
+    "boss_prep": 1,
+    "boss_slam": 1,
+    "boss_orb": 1,
+    "boss_enrage": 1,
+    "boss_dead": 1,
+    "boss_mid_idle": 4,
+    "boss_mid_charge": 4,
+    "boss_mid_hit": 4,
+    "boss_mid_prep": 1,
+    "boss_mid_slam": 1,
+    "boss_mid_orb": 1,
+    "boss_mid_enrage": 1,
+    "boss_mid_dead": 1,
+    "boss_bullet": 4,
+    "boss_shockwave": 8,
+    "enemy_imp": 2,
+    "enemy_bat": 2,
+    "enemy_tank": 4,
+    "enemy_dash": 4,
+    "enemy_flank": 2,
+    "enemy_ranged": 2,
+    "enemy_split": 2,
+    "enemy_elite_a": 4,
+    "enemy_elite_b": 4,
+    "enemy_elite_c": 2
+  }
+}
