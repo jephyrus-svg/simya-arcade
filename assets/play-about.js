@@ -67,6 +67,14 @@
       a.href = pair[1];
       links.appendChild(a);
     });
+    /* 피드백은 페이지 이동이 아니라 assets/feedback.js 의 모달을 연다 */
+    links.appendChild(el('span', 'aa-dot', '·'));
+    var fb = el('a');
+    fb.href = '#';
+    fb.setAttribute('data-feedback-open', '');
+    fb.appendChild(document.createTextNode('💬 '));
+    fb.appendChild(el('span', 'fb-txt', '피드백'));
+    links.appendChild(fb);
     box.appendChild(links);
   }
 

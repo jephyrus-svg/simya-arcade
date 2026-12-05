@@ -461,9 +461,10 @@
       var n = nodes[i];
       var mode = n.getAttribute("data-feedback-open") || "cta";
       var label = mode === "bar" ? S("bar") : mode === "nav" ? S("nav") : S("cta");
-      if (n.querySelector(".fb-txt")) {
-        n.querySelector(".fb-txt").textContent = label;
-      } else {
+      var span = n.querySelector(".fb-txt");
+      if (span) {
+        if (span.textContent !== label) span.textContent = label;
+      } else if (n.textContent !== label) {
         n.textContent = label;
       }
       if (!n.getAttribute("aria-label")) n.setAttribute("aria-label", label);
@@ -477,6 +478,10 @@
     build();
     paintOpeners();
     document.addEventListener("simya:langchange", paintOpeners);
+    /* 게임 소개처럼 나중에 그려지는 버튼도 언어에 맞춘다 (값이 같으면 다시 쓰지 않아 되돌림 없음) */
+    if (global.MutationObserver && document.body) {
+      new MutationObserver(function () { paintOpeners(); }).observe(document.body, { childList: true, subtree: true });
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
