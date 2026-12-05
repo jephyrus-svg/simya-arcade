@@ -278,9 +278,11 @@ canvas{display:block;}
 #touch{position:absolute; inset:0; z-index:8; pointer-events:none; display:none;}
 #touch.on{display:block;}
 .tzone{position:absolute; bottom:0; pointer-events:none;}
-#padzone{left:env(safe-area-inset-left,0px); bottom:0; width:44%; height:60%; pointer-events:auto;}
+#padzone{left:env(safe-area-inset-left,0px); bottom:0; width:44%; height:60%; pointer-events:auto;
+  touch-action:none; -webkit-user-select:none; user-select:none;}
 #btnzone{right:env(safe-area-inset-right,0px); bottom:0; width:52%; height:66%; pointer-events:none;}
 #padbase{position:absolute; left:3.5%; bottom:calc(5% + env(safe-area-inset-bottom,0px)); width:clamp(104px,28vmin,116px); aspect-ratio:1/1; pointer-events:auto;
+  touch-action:none; -webkit-user-select:none; user-select:none;
   border-radius:50%; background:radial-gradient(circle at 50% 45%, rgba(30,20,48,.55), rgba(8,5,16,.30) 70%, rgba(8,5,16,0) 72%);
   box-shadow:inset 0 0 0 1.5px rgba(120,230,225,.28);}
 #padbase .arr{position:absolute; color:rgba(180,240,255,.55); font-size:2.2vmin; line-height:1;}
@@ -297,7 +299,7 @@ canvas{display:block;}
   display:flex; align-items:center; justify-content:center; font-weight:900; letter-spacing:.02em;
   font-size:clamp(7px,1.5vmin,13px); color:#fff; text-shadow:0 1px 2px #000;
   background:radial-gradient(circle at 38% 32%, rgba(255,255,255,.28), rgba(30,20,46,.62) 60%, rgba(10,7,18,.72));
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.30), 0 3px 8px rgba(0,0,0,.55); user-select:none;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.30), 0 3px 8px rgba(0,0,0,.55); user-select:none; touch-action:none;
   transition:transform .05s, filter .05s;}
 .tbtn.press{transform:scale(.90); filter:brightness(1.75);}
 .tbtn.p{box-shadow:inset 0 0 0 1.5px rgba(255,170,90,.75), 0 3px 8px rgba(0,0,0,.55); color:#ffe2bf;}
@@ -5042,6 +5044,7 @@ const App = {
 
   /* ---------- 화면 ---------- */
   showScreen(id){
+    if (this._resetTouch) this._resetTouch();   // 화면이 바뀌면 눌린 채 남은 터치 입력을 놓는다
     for (const s of document.querySelectorAll('.screen')) s.classList.add('hide');
     if (id) $('scr-'+id).classList.remove('hide');
     this.syncTopBtns();
@@ -5220,7 +5223,7 @@ const App = {
       else if (this.screen==='help'){ if (e.code==='Escape'||e.code==='Enter') this.closeHelp(); }
     });
     window.addEventListener('keyup', e=>{ this.keys[e.code]=false; });
-    window.addEventListener('blur', ()=>{ this.keys={}; if (this.screen==='fight') this.togglePause(true); });
+    window.addEventListener('blur', ()=>{ this.keys={}; if (this._resetTouch) this._resetTouch(); if (this.screen==='fight') this.togglePause(true); });
   },
   titleKey(code){
     const btns = [...document.querySelectorAll('#scr-title .mbtn')];
@@ -5331,25 +5334,40 @@ const App = {
     const rc = $('rotClose');
     if (rc) rc.addEventListener('click', ()=>{ this.rotDismissed = true; $('rotate').classList.remove('on'); });
     let pid = null, cxp=0, cyp=0, R=1;
+    const knobHome = ()=>{ knob.style.transform='translate(-50%,-50%)'; base.classList.remove('act'); };
+    /* 조이스틱·버튼 입력을 전부 놓는 공통 초기화 — 손을 떼지 못한 채 포커스가 끊겨도 전진/점프가 남지 않게 */
+    const resetTouch = ()=>{
+      pid = null; this.padDir = 0; this.touchBits = 0;
+      knobHome();
+      document.querySelectorAll('.tbtn').forEach(el=>{ el._bpid = null; el.classList.remove('press'); });
+    };
+    this._resetTouch = resetTouch;
     const setDir = (dx,dy)=>{
       const len = Math.hypot(dx,dy) || 1;
       const nx = dx/len, ny = dy/len;
       let b = 0;
-      if (len > R*0.19){
+      if (len > R*0.22){
         if (nx > 0.38) b |= BTN.R; else if (nx < -0.38) b |= BTN.L;
-        if (ny > 0.42) b |= BTN.D; else if (ny < -0.42) b |= BTN.U;
+        if (ny > 0.42) b |= BTN.D; else if (ny < -0.32) b |= BTN.U;
       }
       this.padDir = b;
       const kx = clamp(dx, -R*0.55, R*0.55), ky = clamp(dy, -R*0.55, R*0.55);
       knob.style.transform = 'translate(calc(-50% + '+kx+'px), calc(-50% + '+ky+'px))';
       base.classList.toggle('act', b!==0);
     };
+    const geom = ()=>{
+      const r = base.getBoundingClientRect();
+      cxp = r.left + r.width/2; cyp = r.top + r.height/2; R = Math.max(1, r.width/2);
+    };
     zone.addEventListener('pointerdown', e=>{
       if (this.screen!=='fight') return;
       e.preventDefault();
-      const r = base.getBoundingClientRect();
-      cxp = r.left + r.width/2; cyp = r.top + r.height/2; R = r.width/2;
-      pid = e.pointerId; zone.setPointerCapture(pid);
+      if (pid !== null) return;                 // 이미 이 조이스틱에 붙은 손가락이 있으면 무시(멀티터치 꼬임 방지)
+      geom();
+      /* 조이스틱 원(R*1.45) 안에서만 시작 — 존의 빈 구석을 스쳐도 엉뚱한 방향이 눌리지 않는다 */
+      if (Math.hypot(e.clientX-cxp, e.clientY-cyp) > R*1.45) return;
+      pid = e.pointerId;
+      try { zone.setPointerCapture(pid); } catch(err){}
       setDir(e.clientX-cxp, e.clientY-cyp);
       AU.resume();
     });
@@ -5358,19 +5376,32 @@ const App = {
       e.preventDefault();
       setDir(e.clientX-cxp, e.clientY-cyp);
     });
-    const up = e=>{ if (pid!==e.pointerId) return; pid=null; this.padDir=0;
-      knob.style.transform='translate(-50%,-50%)'; base.classList.remove('act'); };
-    zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up);
+    const up = e=>{ if (pid!==e.pointerId) return; pid=null; this.padDir=0; knobHome(); };
+    zone.addEventListener('pointerup', up);
+    zone.addEventListener('pointercancel', up);
+    zone.addEventListener('lostpointercapture', up);
+    window.addEventListener('blur', ()=>resetTouch());
+    document.addEventListener('visibilitychange', ()=>{ if (document.hidden) resetTouch(); });
 
     const map = { LP:BTN.LP, HP:BTN.HP, LK:BTN.LK, HK:BTN.HK, GUARD:BTN.GUARD, SUPER:BTN.SUPER };
     document.querySelectorAll('.tbtn').forEach(el=>{
       const bit = map[el.dataset.btn];
-      const down = e=>{ e.preventDefault(); this.touchBits |= bit; el.classList.add('press'); AU.resume(); if (this.touch) el.setPointerCapture&&el.setPointerCapture(e.pointerId); };
-      const off = e=>{ this.touchBits &= ~bit; el.classList.remove('press'); };
+      el._bpid = null;                          // 버튼마다 자기 손가락만 추적
+      const down = e=>{
+        if (el._bpid !== null && el._bpid !== e.pointerId) return;
+        e.preventDefault(); el._bpid = e.pointerId;
+        this.touchBits |= bit; el.classList.add('press'); AU.resume();
+        try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch(err){}
+      };
+      const off = e=>{ if (el._bpid !== null && el._bpid !== e.pointerId) return; el._bpid = null;
+        this.touchBits &= ~bit; el.classList.remove('press'); };
+      /* 캡처가 걸린 동안의 leave는 무시(손가락이 살짝 미끄러져도 기술이 끊기지 않게) */
+      const leave = e=>{ if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) return; off(e); };
       el.addEventListener('pointerdown', down);
       el.addEventListener('pointerup', off);
       el.addEventListener('pointercancel', off);
-      el.addEventListener('pointerleave', off);
+      el.addEventListener('lostpointercapture', off);
+      el.addEventListener('pointerleave', leave);
     });
   },
 
