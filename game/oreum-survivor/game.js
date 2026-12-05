@@ -589,22 +589,27 @@ function shadow(c, x, y, w, h, a) { c.fillStyle = `rgba(0,0,0,${a || .3})`; c.be
 /* ---------- 그리기: 새별오름 필드 (거울 타일링) ---------- */
 function drawFieldTiles(c, cx, cy, vw, vh) {
   const im = IMG['bg-field'];
-  if (!im || !im.naturalWidth) { c.fillStyle = '#25381f'; c.fillRect(cx, cy, vw, vh); return; }
   const TW = FIELD_TW, TH = FIELD_TH;
-  const i0 = Math.floor(cx / TW), i1 = Math.floor((cx + vw) / TW);
-  const j0 = Math.floor(cy / TH), j1 = Math.floor((cy + vh) / TH);
-  for (let j = j0; j <= j1; j++) {
-    for (let i = i0; i <= i1; i++) {
-      const fh = ((i % 2) + 2) % 2, fv = ((j % 2) + 2) % 2;
-      c.save();
-      c.translate(i * TW + (fh ? TW : 0), j * TH + (fv ? TH : 0));
-      c.scale(fh ? -1 : 1, fv ? -1 : 1);
-      c.drawImage(im, 0, 0, TW + 1, TH + 1);
-      c.restore();
+  const i0 = Math.floor(cx / TW) - 1, i1 = Math.floor((cx + vw) / TW);
+  const j0 = Math.floor(cy / TH) - 1, j1 = Math.floor((cy + vh) / TH);
+  c.save();
+  c.translate(-cx, -cy);               // 월드 좌표 → 화면 좌표
+  if (!im || !im.naturalWidth) { c.fillStyle = '#25381f'; c.fillRect(cx, cy, vw, vh); }
+  else {
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const fh = ((i % 2) + 2) % 2, fv = ((j % 2) + 2) % 2;
+        c.save();
+        c.translate(i * TW + (fh ? TW : 0), j * TH + (fv ? TH : 0));
+        c.scale(fh ? -1 : 1, fv ? -1 : 1);
+        c.drawImage(im, 0, 0, TW + 1, TH + 1);
+        c.restore();
+      }
     }
   }
-  // 전체 톤: 밤 오름의 어두운 청록
-  c.fillStyle = 'rgba(10,22,30,.30)'; c.fillRect(cx, cy, vw, vh);
+  c.restore();
+  // 전체 톤: 밤 오름의 어두운 청록 + 가장자리 비네트
+  c.fillStyle = 'rgba(10,22,30,.20)'; c.fillRect(0, 0, vw, vh);
 }
 
 /* ---------- 그리기: 탑다운 ---------- */
@@ -625,7 +630,7 @@ function renderTop(c, vw, vh, ox, oy, sil) {
   const vx0 = cx - 200, vx1 = cx + vw + 200, vy0 = cy - 200, vy1 = cy + vh + 200;
 
   // 무기(바닥)
-  if (G.weap.mist) { const R = 58 + 14 * G.weap.mist, pul = 1 + Math.sin(G.t * 3) * .04, gr = c.createRadialGradient(p.x, p.y, R * .2, p.x, p.y, R * pul); gr.addColorStop(0, 'rgba(210,200,255,.05)'); gr.addColorStop(.75, 'rgba(200,185,250,.28)'); gr.addColorStop(1, 'rgba(200,185,250,0)'); c.fillStyle = gr; c.beginPath(); c.arc(p.x, p.y, R * pul, 0, TAU); c.fill(); }
+  if (G.weap.mist) { const R = 58 + 14 * G.weap.mist, pul = 1 + Math.sin(G.t * 3) * .04, gr = c.createRadialGradient(p.x, p.y, R * .2, p.x, p.y, R * pul); gr.addColorStop(0, 'rgba(210,200,255,0)'); gr.addColorStop(.55, 'rgba(200,185,250,.10)'); gr.addColorStop(.86, 'rgba(205,190,255,.22)'); gr.addColorStop(1, 'rgba(200,185,250,0)'); c.fillStyle = gr; c.beginPath(); c.arc(p.x, p.y, R * pul, 0, TAU); c.fill(); }
   for (const w of G.wind) {
     const al = Math.min(1, w.life / .4, (w.max - w.life) / .25 + .2);
     c.strokeStyle = `rgba(120,240,215,${.55 * al})`; c.lineWidth = 3;
