@@ -278,8 +278,10 @@ canvas{display:block;}
 #touch{position:absolute; inset:0; z-index:8; pointer-events:none; display:none;}
 #touch.on{display:block;}
 .tzone{position:absolute; bottom:0; pointer-events:none;}
-#padzone{left:env(safe-area-inset-left,0px); bottom:0; width:44%; height:60%; pointer-events:auto;
+#padzone{left:env(safe-area-inset-left,0px); bottom:0; width:44%; height:60%; pointer-events:none;
   touch-action:none; -webkit-user-select:none; user-select:none;}
+/* 조이스틱 원 주변 작은 여유 — 원 밖 살짝 스친 터치도 받되, 존 전체(44%×60%)는 입력을 받지 않는다 */
+#padbase::before{content:''; position:absolute; inset:-20%; border-radius:50%; pointer-events:auto;}
 #btnzone{right:env(safe-area-inset-right,0px); bottom:0; width:52%; height:66%; pointer-events:none;}
 #padbase{position:absolute; left:3.5%; bottom:calc(5% + env(safe-area-inset-bottom,0px)); width:clamp(104px,28vmin,116px); aspect-ratio:1/1; pointer-events:auto;
   touch-action:none; -webkit-user-select:none; user-select:none;
@@ -2788,6 +2790,10 @@ function control(st, i, b){
   // 점프/이단점프/공중대시
   if (f.air){
     f.animT++;
+    /* 위를 먼저 올린 뒤 좌우를 미는 손가락 궤적(→ 에서 ↗)에서도 대각 점프가 되게 —
+       수직으로 뛴 직후 몇 프레임 안에 좌우를 밀면 그쪽으로 궤도를 튼다 */
+    if (f.st==='jump' && f.animT<=12 && !f.airAtkUsed && f.vx===0 && (holdF || holdB))
+      f.vx = f.facing * (holdF ? c.jumpX : -c.jumpX);
     const upPressed = !!(pressed & BTN.U);
     if (c.id==='yayoung'){
       if (upPressed && f.jumpsUsed<2 && !f.airAtkUsed){ f.vy = -c.jumpV*0.92; f.jumpsUsed++; f.vx = f.facing*(holdF?c.jumpX:holdB?-c.jumpX:0);
@@ -2832,8 +2838,9 @@ function control(st, i, b){
       startMove(st, f, m); return;
     }
   }
-  // 점프
-  if ((pressed & BTN.U) && isActionable(f)){
+  // 점프 — 위를 누르고만 있어도(대각선 포함) 나가야 한다. 엣지만 보면 착지·공격 후나
+  // 조이스틱을 ↗로 유지한 채로는 점프가 다시 안 나온다.
+  if (holdU && isActionable(f)){
     f.air = true; f.vy = -c.jumpV; f.jumpsUsed = 1; f.airDashes = 0; f.airAtkUsed=false;
     f.vx = f.facing * (holdF?c.jumpX: holdB? -c.jumpX:0);
     f.st='jump'; f.animT=0; f.crouch=false;
@@ -2984,6 +2991,8 @@ function endRoundNow(st){
 }
 
 function nextRound(st){
+  /* 새 라운드로 넘어갈 때 이전 라운드의 입력 잔류(눌린 방향·버튼)를 반드시 놓는다 */
+  if (typeof App!=='undefined' && App && App._resetTouch) App._resetTouch();
   const meters = [st.f[0].meter, st.f[1].meter];
   st.round++;
   st.f[0] = newFighter(st.p1id, 0, STAGE_W/2-90, meters[0]);
@@ -5162,6 +5171,7 @@ const App = {
     this.mode = mode || this.mode; this.diff = diff!=null?diff:this.diff;
     sprLoad(p1); sprLoad(p2);
     this.st = newMatch(p1, p2, { mode:this.mode, diff:this.diff, seed:(Date.now()%100000)|0 });
+    if (this._resetTouch) this._resetTouch();   // 이전 화면에서 남은 터치 입력 제거
     this.screen='fight'; this.paused=false; this.resultShown=false;
     this.showScreen(null);
     HUD.show(true);
@@ -5333,26 +5343,38 @@ const App = {
     const zone = $('padzone'), base = $('padbase'), knob = $('padknob');
     const rc = $('rotClose');
     if (rc) rc.addEventListener('click', ()=>{ this.rotDismissed = true; $('rotate').classList.remove('on'); });
-    let pid = null, cxp=0, cyp=0, R=1;
+    let pid = null, cxp=0, cyp=0, R=1, ax=0, ay=0, engaged=false;
     const knobHome = ()=>{ knob.style.transform='translate(-50%,-50%)'; base.classList.remove('act'); };
     /* 조이스틱·버튼 입력을 전부 놓는 공통 초기화 — 손을 떼지 못한 채 포커스가 끊겨도 전진/점프가 남지 않게 */
     const resetTouch = ()=>{
-      pid = null; this.padDir = 0; this.touchBits = 0;
+      pid = null; engaged = false; this.padDir = 0; this.touchBits = 0;
       knobHome();
       document.querySelectorAll('.tbtn').forEach(el=>{ el._bpid = null; el.classList.remove('press'); });
     };
+    /* 조이스틱 손가락만 떼는 경우 — 다른 손가락이 누르고 있는 기술 버튼은 그대로 둔다 */
+    const stickUp = ()=>{ pid = null; engaged = false; this.padDir = 0; knobHome(); };
     this._resetTouch = resetTouch;
-    const setDir = (dx,dy)=>{
-      const len = Math.hypot(dx,dy) || 1;
-      const nx = dx/len, ny = dy/len;
-      let b = 0;
-      if (len > R*0.22){
-        if (nx > 0.38) b |= BTN.R; else if (nx < -0.38) b |= BTN.L;
-        if (ny > 0.42) b |= BTN.D; else if (ny < -0.32) b |= BTN.U;
-      }
-      this.padDir = b;
+    /* 방향은 '손가락이 처음 닿은 자리(ax·ay)'에서 얼마나 밀었는지로 정한다.
+       원 중심에서 재면 엄지를 살짝 얹고만 있어도 전진 입력이 잡혀 캐릭터가 저절로 걸어간다.
+       닿기만 해서는 방향 0, 그 자리에서 밀면 그 방향. */
+    const setDir = (cx, cy, touching)=>{
+      const dx = cx-cxp, dy = cy-cyp;                  // 노브 표시용(원 중심 기준)
       const kx = clamp(dx, -R*0.55, R*0.55), ky = clamp(dy, -R*0.55, R*0.55);
       knob.style.transform = 'translate(calc(-50% + '+kx+'px), calc(-50% + '+ky+'px))';
+      let b = 0;
+      if (touching){
+        const ddx = cx-ax, ddy = cy-ay;
+        const len = Math.hypot(ddx, ddy);
+        /* 붙잡는 순간의 미세한 흔들림으로 걷지 않게 히스테리시스 */
+        if (len > R*0.22) engaged = true; else if (len < R*0.13) engaged = false;
+        if (engaged && len > 0.001){
+          const nx = ddx/len, ny = ddy/len;
+          /* 대각선을 넓게 — 15°~74° 구간이 모두 U|R / U|L 로 잡힌다 */
+          if (nx > 0.28) b |= BTN.R; else if (nx < -0.28) b |= BTN.L;
+          if (ny < -0.26) b |= BTN.U; else if (ny > 0.40) b |= BTN.D;
+        }
+      } else { engaged = false; }
+      this.padDir = b;
       base.classList.toggle('act', b!==0);
     };
     const geom = ()=>{
@@ -5364,22 +5386,29 @@ const App = {
       e.preventDefault();
       if (pid !== null) return;                 // 이미 이 조이스틱에 붙은 손가락이 있으면 무시(멀티터치 꼬임 방지)
       geom();
-      /* 조이스틱 원(R*1.45) 안에서만 시작 — 존의 빈 구석을 스쳐도 엉뚱한 방향이 눌리지 않는다 */
-      if (Math.hypot(e.clientX-cxp, e.clientY-cyp) > R*1.45) return;
+      /* 조이스틱 원(주변 여유 포함 R*1.7) 안에서만 시작 — 화면 아래 넓은 빈 곳을 스쳐도 방향이 안 눌린다 */
+      if (Math.hypot(e.clientX-cxp, e.clientY-cyp) > R*1.7) return;
       pid = e.pointerId;
+      ax = e.clientX; ay = e.clientY;           // 닿은 자리가 기준점
       try { zone.setPointerCapture(pid); } catch(err){}
-      setDir(e.clientX-cxp, e.clientY-cyp);
+      setDir(e.clientX, e.clientY, false);      // 닿기만 해서는 방향이 잡히지 않는다
       AU.resume();
     });
     zone.addEventListener('pointermove', e=>{
       if (pid!==e.pointerId) return;
       e.preventDefault();
-      setDir(e.clientX-cxp, e.clientY-cyp);
+      setDir(e.clientX, e.clientY, true);
     });
-    const up = e=>{ if (pid!==e.pointerId) return; pid=null; this.padDir=0; knobHome(); };
+    const up = e=>{ if (pid===null || pid!==e.pointerId) return; stickUp(); };
     zone.addEventListener('pointerup', up);
     zone.addEventListener('pointercancel', up);
     zone.addEventListener('lostpointercapture', up);
+    /* 안전망 — 캡처가 풀리거나 이벤트가 엉켜도 손가락이 다 떨어지면 무조건 입력을 놓는다 */
+    const allUp = e=>{ if (pid!==null && (!e.touches || e.touches.length===0)) resetTouch(); };
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+    window.addEventListener('touchend', allUp, true);
+    window.addEventListener('touchcancel', allUp, true);
     window.addEventListener('blur', ()=>resetTouch());
     document.addEventListener('visibilitychange', ()=>{ if (document.hidden) resetTouch(); });
 
