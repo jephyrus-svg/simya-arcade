@@ -192,7 +192,7 @@
     root.setAttribute("data-open", "0");
     root.innerHTML =
       '<div class="fb-veil" data-fb-close="1"></div>' +
-      '<div class="fb-card" role="dialog" aria-modal="true" aria-labelledby="fbTitle">' +
+      '<div class="fb-card" role="dialog" aria-modal="true" aria-labelledby="fbTitle" tabindex="-1">' +
         '<button type="button" class="fb-close" data-fb-close="1" aria-label="' + esc(S("close")) + '">✕</button>' +
         '<p class="fb-kicker">' + esc(S("kicker")) + "</p>" +
         '<div class="fb-form">' +
@@ -339,7 +339,7 @@
     document.documentElement.classList.add("fb-lock");
     document.body.classList.add("fb-lock");
     setTimeout(function () {
-      var focus = state.kind ? refs.body : refs.card.querySelector(".fb-chip");
+      var focus = state.kind ? refs.body : refs.card;
       if (focus) focus.focus({ preventScroll: true });
     }, 30);
   }
