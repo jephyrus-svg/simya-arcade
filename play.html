@@ -42,6 +42,7 @@
   <link rel="stylesheet" href="assets/arcade.css" />
   <link rel="stylesheet" href="assets/i18n/lang.css" />
   <link rel="stylesheet" href="assets/arcade-about.css" />
+  <link rel="stylesheet" href="assets/feedback.css" />
 
   <!-- 다국어: 사전(ko·en·ja·zh-Hans·hi) → 런타임 -->
   <script src="assets/i18n/site.js"></script>
@@ -64,6 +65,7 @@
     <span id="langHost" class="langpick-host"></span>
     <a class="playbar-about" href="#arcade-about" data-i18n="play.about">게임 소개 ↓</a>
     <button type="button" id="fs" data-i18n="play.fs">전체화면</button>
+    <button type="button" class="fb-open" data-feedback-open="bar"><span class="fb-ico" aria-hidden="true">💬</span><span class="fb-txt">피드백</span></button>
   </header>
   <iframe id="stage" title="게임 화면" data-i18n-attr="title=play.stage" allow="fullscreen; gamepad; autoplay" tabindex="0"></iframe>
   <script src="assets/i18n/games.js"></script>
@@ -82,7 +84,8 @@
         <a href="about/">사이트 소개</a><span class="aa-dot">·</span>
         <a href="terms/">이용약관</a><span class="aa-dot">·</span>
         <a href="privacy/">개인정보처리방침</a><span class="aa-dot">·</span>
-        <a href="contact/">문의</a>
+        <a href="contact/">문의</a><span class="aa-dot">·</span>
+        <a href="#" data-feedback-open>💬 <span class="fb-txt">피드백</span></a>
       </p>
     </article>
   </main>
@@ -96,6 +99,7 @@
         <a href="terms/" data-i18n="foot.terms">이용약관</a>
         <a href="privacy/" data-i18n="foot.privacy">개인정보처리방침</a>
         <a href="contact/" data-i18n="foot.contact">문의</a>
+        <a href="#" data-feedback-open>💬 <span class="fb-txt">피드백</span></a>
         <a href="https://github.com/jephyrus-svg/simya-arcade" target="_blank" rel="noopener" data-i18n="foot.github">GitHub</a>
       </div>
       <span class="site-foot-copy">© 2026 심야오락실 · 무료로 즐기는 브라우저 게임</span>
@@ -104,6 +108,7 @@
 
   <script src="assets/arcade.js"></script>
   <script src="assets/play-about.js"></script>
+  <script src="assets/feedback.js"></script>
   <script>
     Arcade.bootPlay();
 

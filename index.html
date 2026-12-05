@@ -49,6 +49,7 @@
   <link href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" rel="stylesheet" />
   <link rel="stylesheet" href="assets/home.css" />
   <link rel="stylesheet" href="assets/i18n/lang.css" />
+  <link rel="stylesheet" href="assets/feedback.css" />
 
   <!-- 다국어: 사전(ko·en·ja·zh-Hans·hi) → 런타임. 화면 글자는 lang.js 가 바꾼다. -->
   <script defer src="assets/i18n/site.js"></script>
@@ -190,6 +191,7 @@
   <div class="hdr-right">
     <span id="langHost" class="langpick-host"></span>
     <span class="live"><i aria-hidden="true"></i><span id="topCount">— GAMES</span></span>
+    <button type="button" class="fb-open" data-feedback-open="bar"><span class="fb-ico" aria-hidden="true">💬</span><span class="fb-txt">피드백</span></button>
     <a class="btn-line" id="hdrPlay" href="#games" data-i18n="hdr.play">바로 입장 →</a>
   </div>
 </header>
@@ -449,6 +451,14 @@
       </div>
     </div>
   </section>
+  <!-- ===================== 플레이어 피드백 ===================== -->
+  <section class="fb-band" aria-labelledby="fbBandTitle">
+    <div>
+      <h2 id="fbBandTitle" data-i18n="fb.band.title">플레이하다가 문제를 만났나요?</h2>
+      <p data-i18n="fb.band.desc">오류 제보, 수정 요청, 새 게임 아이디어를 로그인 없이 바로 남길 수 있어요. 한 줄이면 충분합니다.</p>
+    </div>
+    <button type="button" class="fb-open fb-cta" data-feedback-open><span class="fb-ico" aria-hidden="true">💬</span><span class="fb-txt">피드백 남기기</span></button>
+  </section>
 </main>
 
 <footer>
@@ -475,6 +485,7 @@
           <li><a href="terms/" data-i18n="foot.terms">이용약관</a></li>
           <li><a href="privacy/" data-i18n="foot.privacy">개인정보처리방침</a></li>
           <li><a href="contact/" data-i18n="foot.contact">문의</a></li>
+          <li><button type="button" class="fb-open fb-link" data-feedback-open>💬 <span class="fb-txt">피드백 남기기</span></button></li>
           <li><a href="#read" data-i18n="foot.read">읽을거리</a></li>
           <li><a href="#faq" data-i18n="foot.faq">자주 묻는 질문</a></li>
         </ul>
@@ -501,5 +512,6 @@
 
 <script defer src="assets/i18n/games.js"></script>
 <script defer src="assets/home.js"></script>
+<script defer src="assets/feedback.js"></script>
 </body>
 </html>

@@ -152,6 +152,8 @@ window.SIMYA_I18N_SITE = {
     "foot.terms": "이용약관",
     "foot.privacy": "개인정보처리방침",
     "foot.contact": "문의",
+    "fb.band.title": "플레이하다가 문제를 만났나요?",
+    "fb.band.desc": "오류 제보, 수정 요청, 새 게임 아이디어를 로그인 없이 바로 남길 수 있어요. 한 줄이면 충분합니다.",
     "foot.copy": "© 2026 SIMYA ARCADE. ALL GAMES FREE TO PLAY.",
     "foot.tag": "MADE FOR BROWSER · NO INSTALL · NO SIGN-UP",
 
@@ -335,6 +337,8 @@ window.SIMYA_I18N_SITE = {
     "foot.terms": "Terms of use",
     "foot.privacy": "Privacy policy",
     "foot.contact": "Contact",
+    "fb.band.title": "Ran into a problem while playing?",
+    "fb.band.desc": "Report a bug, ask for a fix, or suggest a new game — no sign-in needed. One line is enough.",
     "foot.copy": "© 2026 SIMYA ARCADE. ALL GAMES FREE TO PLAY.",
     "foot.tag": "MADE FOR BROWSER · NO INSTALL · NO SIGN-UP",
 
@@ -518,6 +522,8 @@ window.SIMYA_I18N_SITE = {
     "foot.terms": "利用規約",
     "foot.privacy": "プライバシーポリシー",
     "foot.contact": "お問い合わせ",
+    "fb.band.title": "プレイ中に問題がありましたか？",
+    "fb.band.desc": "不具合の報告、修正のご要望、新しいゲームのアイデアをログインなしで送れます。一行で十分です。",
     "foot.copy": "© 2026 SIMYA ARCADE. ALL GAMES FREE TO PLAY.",
     "foot.tag": "MADE FOR BROWSER · NO INSTALL · NO SIGN-UP",
 
@@ -701,6 +707,8 @@ window.SIMYA_I18N_SITE = {
     "foot.terms": "利用規約",
     "foot.privacy": "プライバシーポリシー",
     "foot.contact": "お問い合わせ",
+    "fb.band.title": "玩游戏时遇到问题了？",
+    "fb.band.desc": "无需登录即可报告故障、提出修改建议或新的游戏创意。写一行就够。",
     "foot.copy": "© 2026 SIMYA ARCADE. ALL GAMES FREE TO PLAY.",
     "foot.tag": "MADE FOR BROWSER · NO INSTALL · NO SIGN-UP",
 
@@ -884,6 +892,8 @@ window.SIMYA_I18N_SITE = {
     "foot.terms": "उपयोग की शर्तें",
     "foot.privacy": "गोपनीयता नीति",
     "foot.contact": "संपर्क",
+    "fb.band.title": "खेलते समय कोई दिक्कत आई?",
+    "fb.band.desc": "बिना लॉग-इन गड़बड़ी की रिपोर्ट करें, सुधार माँगें या नए गेम का आइडिया दें। एक पंक्ति ही काफी है।",
     "foot.copy": "© 2026 SIMYA ARCADE. ALL GAMES FREE TO PLAY.",
     "foot.tag": "MADE FOR BROWSER · NO INSTALL · NO SIGN-UP",
 

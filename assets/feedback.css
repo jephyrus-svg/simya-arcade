@@ -1,0 +1,321 @@
+/*!
+ * 심야오락실 — 플레이어 피드백 (구글 폼 연동)
+ * ------------------------------------------------
+ * 어느 페이지에서나 [data-feedback-open] 요소를 누르면 모달이 열리고,
+ * assets/feedback.js 가 구글 폼(formResponse)으로 백그라운드 전송한다.
+ * 색은 페이지마다 :root 변수를 쓰므로 여기서는 같은 이름(--bg/--line/--pink/--cyan/--amber)을
+ * 그대로 참조하고, 없을 때를 대비해 fallback 값을 함께 적는다.
+ */
+
+/* ---------- 여는 버튼(배치별 모양) ---------- */
+.fb-open {
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid var(--line, #2a2436);
+  background: rgba(255, 61, 142, 0.1);
+  color: var(--text, #efeaf6);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fb-open:hover,
+.fb-open:focus-visible {
+  border-color: var(--pink, #ff3d8e);
+  background: rgba(255, 61, 142, 0.18);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* 플레이 화면 상단 바 — 기존 버튼과 같은 높이·모서리 */
+.playbar .fb-open {
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  background: rgba(255, 61, 142, 0.14);
+  border-color: #3a2a55;
+  color: var(--text, #efeaf6);
+}
+
+/* 메인 헤더 — btn-line 옆에 붙는 작은 버튼 */
+.hdr .fb-open {
+  padding: 9px 13px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* 글 안에 놓는 링크형(푸터·문의 페이지) */
+.fb-open.fb-link {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: inline;
+}
+.fb-open.fb-link:hover { color: var(--cyan, #3df0ff); text-decoration: underline; background: none; }
+
+/* 문의 페이지의 큰 버튼(.cta 옆에 나란히) */
+.fb-open.fb-cta {
+  background: linear-gradient(135deg, var(--pink, #ff3d8e), #b3259d);
+  border-color: transparent;
+  color: #fff;
+  padding: 12px 20px;
+  font-size: 15px;
+  box-shadow: 0 0 26px rgba(255, 61, 142, 0.35);
+}
+.fb-open.fb-cta:hover { filter: brightness(1.06); }
+
+/* 안내 페이지(.doc) 안에서 쓰일 때 — 기존 .cta 와 같은 여백·색 */
+.doc .fb-open.fb-cta { margin: 6px 8px 6px 0; }
+.doc .cards .fb-open.fb-link { color: var(--cyan, #3df0ff); font-weight: 700; text-decoration: underline; }
+
+/* 메인 본문의 띠 배너 */
+.fb-band {
+  border: 1px solid var(--line, #2a2436);
+  border-radius: 18px;
+  background:
+    radial-gradient(600px 160px at 12% 0%, rgba(255, 61, 142, 0.16), transparent 70%),
+    linear-gradient(180deg, #14121d, #0b0a10);
+  padding: 26px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+  margin: 0 auto 56px;
+  width: min(1220px, calc(100% - 56px));
+}
+.fb-band h2 { margin: 0 0 6px; font-size: clamp(18px, 2.4vw, 22px); font-weight: 800; }
+.fb-band p { margin: 0; color: #b9b1c8; font-size: 14px; line-height: 1.6; }
+.fb-band .fb-open.fb-cta { flex: 0 0 auto; }
+
+/* ---------- 모달 ---------- */
+.fb-root {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.fb-root[data-open="1"] { display: flex; }
+.fb-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 3, 8, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.fb-card {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: linear-gradient(180deg, #17141f 0%, #0b0a10 100%);
+  border: 1px solid #332a44;
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 61, 142, 0.08);
+  padding: 22px 22px 20px;
+  color: var(--text, #efeaf6);
+  font-family: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+}
+.fb-card::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--pink, #ff3d8e), var(--cyan, #3df0ff), transparent);
+  opacity: 0.9;
+}
+
+.fb-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #9a93a8;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.fb-close:hover { background: rgba(255, 255, 255, 0.06); color: #fff; border-color: #332a44; }
+
+.fb-kicker {
+  margin: 0 0 6px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--pink, #ff3d8e);
+}
+.fb-card h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; font-weight: 800; }
+.fb-lead { margin: 0 0 16px; color: #b9b1c8; font-size: 13.5px; line-height: 1.6; }
+
+.fb-field { margin-bottom: 14px; }
+.fb-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #cfc7dd;
+  margin-bottom: 7px;
+}
+.fb-label .fb-req { color: var(--pink, #ff3d8e); margin-left: 3px; }
+
+.fb-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.fb-chip {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid #332a44;
+  background: #131020;
+  color: #cfc7dd;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fb-chip:hover { border-color: #55406b; color: #fff; }
+.fb-chip[aria-pressed="true"] {
+  border-color: var(--pink, #ff3d8e);
+  background: rgba(255, 61, 142, 0.18);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(255, 61, 142, 0.25) inset;
+}
+
+.fb-card input[type="text"],
+.fb-card textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: #efeaf6;
+  background: #0d0b14;
+  border: 1px solid #332a44;
+  border-radius: 10px;
+  padding: 11px 12px;
+  outline: none;
+}
+.fb-card input[type="text"]::placeholder,
+.fb-card textarea::placeholder { color: #6f6880; }
+.fb-card input[type="text"]:focus,
+.fb-card textarea:focus { border-color: var(--cyan, #3df0ff); box-shadow: 0 0 0 3px rgba(61, 240, 255, 0.14); }
+.fb-card textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+
+.fb-auto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: #9a93a8;
+  margin-top: 2px;
+}
+.fb-auto b { color: #cfc7dd; font-weight: 700; }
+.fb-auto code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--cyan, #3df0ff);
+  background: rgba(61, 240, 255, 0.07);
+  border-radius: 5px;
+  padding: 2px 6px;
+  word-break: break-all;
+}
+
+.fb-fine { margin: 2px 0 0; font-size: 11.5px; color: #7d768c; line-height: 1.55; }
+
+.fb-err {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ff8db4;
+  display: none;
+}
+.fb-err[data-show="1"] { display: block; }
+
+.fb-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.fb-submit {
+  flex: 1 1 auto;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--pink, #ff3d8e), #a2279b);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(255, 61, 142, 0.28);
+}
+.fb-submit:hover { filter: brightness(1.07); }
+.fb-submit[disabled] { opacity: 0.65; cursor: progress; }
+.fb-submit.fb-ghost {
+  background: transparent;
+  border-color: #332a44;
+  color: #cfc7dd;
+  box-shadow: none;
+}
+.fb-submit.fb-ghost:hover { border-color: #55406b; color: #fff; }
+
+/* 완료 화면 */
+.fb-done { text-align: center; padding: 26px 4px 8px; }
+.fb-done .fb-ico {
+  display: block;
+  font-size: 38px;
+  line-height: 1;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 0 18px rgba(255, 61, 142, 0.45));
+}
+.fb-done h2 { margin: 0 0 8px; font-size: 21px; }
+.fb-done p { margin: 0; color: #b9b1c8; font-size: 13.5px; line-height: 1.6; }
+.fb-done .fb-actions { justify-content: center; margin-top: 20px; }
+.fb-done .fb-submit { flex: 0 1 auto; padding: 11px 18px; font-size: 14px; }
+
+/* 배경 스크롤 잠금 */
+html.fb-lock, body.fb-lock { overflow: hidden !important; }
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width: 700px) {
+  /* 플레이 바: 아이콘만 남겨 다른 버튼과 겹치지 않게 */
+  .playbar .fb-open .fb-txt { display: none; }
+  .playbar .fb-open { padding: 7px 9px; }
+  .playbar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 1000px) {
+  /* 태블릿부터는 헤더가 빡빡해져 아이콘만 남긴다 */
+  .hdr .fb-open .fb-txt { display: none; }
+  .hdr .fb-open { padding: 9px 10px; }
+}
+@media (max-width: 760px) {
+  .hdr .fb-open .fb-txt { display: none; }
+  .hdr .fb-open { padding: 9px 10px; }
+  .fb-band { width: calc(100% - 32px); padding: 20px 18px; margin-bottom: 40px; }
+  .fb-band .fb-open.fb-cta { width: 100%; justify-content: center; }
+}
+@media (max-width: 560px) {
+  .fb-root { padding: 0; align-items: flex-end; }
+  .fb-card {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 18px 18px 0 0;
+    border-bottom: 0;
+    padding: 20px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .fb-card h2 { font-size: 18px; }
+}
