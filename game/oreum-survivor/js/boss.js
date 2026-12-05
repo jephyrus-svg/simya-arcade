@@ -91,6 +91,33 @@
   /* ---------- 보스전 세팅 ---------- */
   OS.pdmg = () => (9 + g().lvl * 1.3) * OS.might();
 
+  /* =====================================================================
+     눈사람식 2원 피격 판정 (보스전)
+     side 스프라이트(셀 304×256, 발선 y=236, 배율 .55 → 내용 높이 ≈127px)의
+     머리·몸통에 맞춘 두 원. 값은 '지면에서 띄운 높이'이고 점프 p.y 가 더해진다.
+        머리 원 : 지면 +90, 반경 18  (스프라이트 셀 y 34~99 / 높이 72~110px)
+        몸통 원 : 지면 +42, 반경 21  (스프라이트 셀 y 127~199 / 높이 21~63px)
+     점프하면 두 원이 함께 올라가 발·몸통은 빠지고 머리만 남는다.
+     지면 공격(집게·물채찍·물기둥·화산탄·충격파·큰파도·안개)은 x 범위 + 점프 높이
+     조건(p.y < H)으로 판정한다 — 그 H 는 '공격이 닿는 높이'를 뜻하며, 두 원의 가장
+     낮은 점(발+20)이 그 높이를 넘어서면 빗나간다. 점프 회피 감각은 예전 그대로다.
+     ===================================================================== */
+  const SIDE_HIT = [
+    { dy: 90, r: 18 },   /* 머리 */
+    { dy: 42, r: 21 }    /* 몸통 */
+  ];
+  OS.SIDE_HIT = SIDE_HIT;
+  /* (x,y,r) 원 — y 는 지면 기준 높이 — 이 내 두 원 중 하나라도 닿으면 true */
+  OS.hitSide = function (x, y, r) {
+    const S = OS.S; if (!S) return false;
+    const p = S.p;
+    for (let i = 0; i < SIDE_HIT.length; i++) {
+      const c = SIDE_HIT[i], rr = c.r + r;
+      if (dist2(x, y, p.x, p.y + c.dy) < rr * rr) return true;
+    }
+    return false;
+  };
+
   OS.setupSide = function () {
     const G = g(), st = STAGES[G.stage], final = !!(G.tboss && G.tboss.final);
     const idx = final ? 1 : 0;
@@ -416,7 +443,7 @@
         if (s.y <= 0) {
           s.life = 0; OS.burst(S.parts, s.x, 4, '#7a5aa8', 6, 120);
           if (s.kind === 'bubble') S.zones.push({ k: 'mist', x: s.x, y: 0, r: 40, t: .8, tick: 0, dmg: 2 });
-        } else if (G.p.inv <= 0 && p.st !== 'dodge' && dist2(s.x, s.y, p.x, p.y + 28) < (s.r + 17) * (s.r + 17)) {
+        } else if (G.p.inv <= 0 && p.st !== 'dodge' && OS.hitSide(s.x, s.y, s.r)) {
           s.life = 0; OS.hurtSide(s.dmg, '보스 탄');
           if (s.wet) G.wetT = 2;
         }

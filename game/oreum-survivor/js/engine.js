@@ -19,6 +19,31 @@ const OS = {};
   const fmt = t => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
   OS.U = { TAU, clamp, lerp, rnd, rndi, dist2, fmt };
 
+  /* =====================================================================
+     눈사람식 2원 피격 판정 (필드)
+     field 스프라이트(셀 128×128, 발선 y=118, 배율 0.52 → 발선 p.y+12,
+     내용 높이 ≈58px)의 실제 실루엣에 맞춰 '머리 원 + 몸통 원' 두 개로 판정한다.
+        머리 원 : 중심 (p.x, p.y-21) 반경 9.0  → 스프라이트 셀 y 37~72 (얼굴)
+        몸통 원 : 중심 (p.x, p.y-6)  반경 9.0  → 스프라이트 셀 y 66~101 (도포 몸통)
+     두 원 모두 5장군 실루엣 안쪽에 들어가고 긴 머리·망토 끝자락은 빠진다.
+     (좌표가 그림과 맞는지는 tests/hitvis_geom.py 가 픽셀로 검증한다.)
+     ===================================================================== */
+  const HIT_PLAYER = [
+    { dy: -21, r: 9.0 },   /* 머리 */
+    { dy: -6, r: 9.0 }     /* 몸통 */
+  ];
+  OS.HIT_PLAYER = HIT_PLAYER;
+  /* (x,y,r) 원이 내 두 원(머리·몸통) 중 하나라도 닿으면 true */
+  OS.hitPlayer = (x, y, r) => {
+    const g = OS.G; if (!g) return false;
+    const p = g.p;
+    for (let i = 0; i < HIT_PLAYER.length; i++) {
+      const c = HIT_PLAYER[i], rr = c.r + r;
+      if (dist2(x, y, p.x, p.y + c.dy) < rr * rr) return true;
+    }
+    return false;
+  };
+
   /* ---------- 화면 ---------- */
   OS.W = 390; OS.H = 844; OS.DPR = 1; OS.SA = { t: 0, b: 0, l: 0, r: 0 }; OS.GY = 500; OS.assetsReady = false;
   function readSA() {
@@ -232,6 +257,8 @@ const OS = {};
     const banish = CFG.BANISH + (OS.meta.up.banish || 0);
     OS.G = {
       hero: heroId, stage: stageIdx, preset, t: 0, kills: 0, lvl: 1, xp: 0, next: CFG.XP_NEED(1), pendingLv: 0,
+      /* r 은 구슬 흡수·맵 경계 클램프용 몸 반경(예전 그대로).
+         실제 피격 판정은 HIT_PLAYER 의 머리·몸통 두 원으로 한다. */
       p: { x: CFG.WORLD / 2, y: CFG.WORLD / 2 + 300, r: 13, hp: maxhp, maxhp, inv: 0, fx: 0, fy: -1, dead: false, hurtT: 0, walk: 0, hurtFx: 0, hurtMax: 0 },
       en: [], orbs: [], proj: [], bullets: [], parts: [], txt: [], wind: [], mines: [], chests: [], zones: [], beams: [], waves: [],
       weapons: {}, pas: {}, awakened: {}, wt: {}, shield: 0, shieldT: 0,
@@ -910,7 +937,7 @@ const OS = {};
         z.t -= dt;
         if (!z.hit && z.t <= 0) {
           z.hit = true;
-          if (dist2(p.x, p.y, z.x, z.y) < (z.r + p.r) * (z.r + p.r)) OS.hurtPlayer(z.dmg, '불비');
+          if (OS.hitPlayer(z.x, z.y, z.r)) OS.hurtPlayer(z.dmg, '불비');
           for (const e of g.en) if (!e.dead && dist2(z.x, z.y, e.x, e.y) < z.r * z.r) OS.hurtEnemy(e, 10, 0, 0);
           OS.burst(g.parts, z.x, z.y, '#ff9a5a', 8, 160);
         }
@@ -931,7 +958,7 @@ const OS = {};
         z.t -= dt;
         if (z.t <= 0 && !z.hit) {
           z.hit = true; z.k = 'lavaburst'; z.t = .6;
-          if (dist2(p.x, p.y, z.x, z.y) < (z.r + p.r) * (z.r + p.r)) OS.hurtPlayer(z.dmg, '용암');
+          if (OS.hitPlayer(z.x, z.y, z.r)) OS.hurtPlayer(z.dmg, '용암');
           for (const e of g.en) if (!e.dead && dist2(z.x, z.y, e.x, e.y) < z.r * z.r) OS.hurtEnemy(e, 40, 0, 0);
           OS.burst(g.parts, z.x, z.y, '#ff7a2a', 14, 200); OS.shake = Math.max(OS.shake, .12);
         }
@@ -1320,7 +1347,7 @@ const OS = {};
       }
       e.x = clamp(e.x, 10, CFG.WORLD - 10); e.y = clamp(e.y, 10, CFG.WORLD - 10);
       /* 접촉 */
-      if (dist2(e.x, e.y, p.x, p.y) < (e.r + p.r) * (e.r + p.r)) {
+      if (OS.hitPlayer(e.x, e.y, e.r)) {
         if (e.move === 'dash' && e.st === 'dash') { if (!e.hitP) { e.hitP = true; OS.hurtPlayer(e.dmg, ARCH[e.arch].name); } }
         else OS.hurtPlayer(e.dmg, ARCH[e.arch].name);
       }
@@ -1338,7 +1365,7 @@ const OS = {};
     const g = G(), p = g.p;
     for (const b of g.bullets) {
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      if (dist2(b.x, b.y, p.x, p.y) < (b.r + p.r) * (b.r + p.r)) { b.life = 0; OS.hurtPlayer(b.dmg, '불티'); }
+      if (OS.hitPlayer(b.x, b.y, b.r)) { b.life = 0; OS.hurtPlayer(b.dmg, '불티'); }
     }
     g.bullets = g.bullets.filter(b => b.life > 0 && b.x > -50 && b.x < CFG.WORLD + 50 && b.y > -50 && b.y < CFG.WORLD + 50);
   };

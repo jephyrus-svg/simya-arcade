@@ -74,32 +74,34 @@
   }
 
   /* ===================== 피격 판정 시각화 =====================
-     여기서 그리는 좌표·반경은 engine.js / boss.js 의 실제 판정식과 같은 값을 그대로 쓴다.
-       필드   : 적 접촉 = dist(e, p) < e.r + p.r     → p.r = 13  (엔진 p.r)
-       보스전 : 탄 피격 = dist(s, p.x, p.y+28) < s.r + 17
-                본체 접촉 = |p.x-b.x| < b.w/2+12,  p.y < b.y + b.h*.6,  p.y+56 > b.y
-       판정을 바꾸지 않고, 보이는 경계를 판정에 정확히 맞춘다. */
-  const CORE_RGB = '150,238,255';   /* 내 판정 코어 — 청록 */
-  const SHELL_RGB = '200,255,255';  /* 무적 보호막 — 시안/백색 */
+     판정 자체는 engine.js / boss.js 의 '눈사람 2원'(머리 원 + 몸통 원)이 맡는다.
+       필드   : (p.x, p.y-21, r8) 머리 · (p.x, p.y-6, r7.5) 몸통
+       보스전 : (p.x, p.y+90, r18) 머리 · (p.x, p.y+42, r21) 몸통
+     그 코어 링/중심점은 **평소 화면에 그리지 않는다** — 캐릭터 그림이 그대로 보이도록.
+     화면에 남기는 것은 ① 피격 순간 연출 ② 무적 보호막 ③ 위험 예고(공격 범위)뿐이다.
+     개발 검증용으로만 `?dbg=1`(또는 OS.dbgHit=1) 일 때 두 원을 그려 그림과 맞는지 본다. */
   const HURT_RGB = '255,86,86';     /* 피격 — 적색 */
-  const SIDE_PR = 17;               /* boss.js 가 쓰는 플레이어 측 피격 반경 */
-  const SIDE_PY = 28;               /* boss.js 가 쓰는 플레이어 측 피격 중심 높이 */
+  const SHELL_RGB = '200,255,255';  /* 무적 보호막 — 시안/백색 */
+  const DEBUG_RGB = '80,255,190';   /* 디버그 오버레이 — 청록 */
+  /* 디버그 오버레이 on/off — 기본은 꺼짐(유저 화면에는 아무 판정선도 보이지 않는다) */
+  const dbgHit = () => !!(OS.dbgHit || /[?&]dbg=1/.test(location.search));
 
-  /* 내 판정 코어 — 반투명 원 + 이중 링 + 중심점. 어떤 배경에서도 읽히도록 어두운 밑선을 깐다 */
-  function coreRing(c, x, y, r, o) {
-    o = o || {};
-    const a = o.alpha === undefined ? 1 : o.alpha, rgb = o.rgb || CORE_RGB, w = o.w || 1.6;
+  /* 디버그 전용 — 눈사람 두 원을 그림 위에 얇게 리기 (평소엔 절대 그리지 않는다) */
+  function hitRingsDebug(c, circles) {
     c.save();
-    c.fillStyle = `rgba(${rgb},${.13 * a})`;
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
-    c.strokeStyle = `rgba(6,10,16,${.5 * a})`; c.lineWidth = w + 2.4;
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-    c.strokeStyle = `rgba(${rgb},${.95 * a})`; c.lineWidth = w;
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-    c.fillStyle = `rgba(${rgb},${.42 * a})`;
-    c.beginPath(); c.arc(x, y, 4.4, 0, TAU); c.fill();
-    c.fillStyle = `rgba(255,255,255,${.95 * a})`;
-    c.beginPath(); c.arc(x, y, 2.1, 0, TAU); c.fill();
+    c.setLineDash([4, 3]); c.lineDashOffset = -performance.now() / 60;
+    for (let i = 0; i < circles.length; i++) {
+      const o = circles[i];
+      c.strokeStyle = `rgba(${DEBUG_RGB},.95)`; c.lineWidth = 1.4;
+      c.beginPath(); c.arc(o.x, o.y, o.r, 0, TAU); c.stroke();
+      c.fillStyle = `rgba(${DEBUG_RGB},.10)`;
+      c.beginPath(); c.arc(o.x, o.y, o.r, 0, TAU); c.fill();
+      /* 중심 → 위/아래 경계 표시 */
+      c.setLineDash([]);
+      c.beginPath(); c.moveTo(o.x - 3, o.y); c.lineTo(o.x + 3, o.y);
+      c.moveTo(o.x, o.y - 3); c.lineTo(o.x, o.y + 3); c.stroke();
+      c.setLineDash([4, 3]);
+    }
     c.restore();
   }
 
@@ -388,10 +390,7 @@
       if (z.k === 'rain') {
         if (G.t < z.born) continue;
         const k = clamp(z.t / z.warn, 0, 1);
-        /* 실제 피해 반경은 z.r + p.r(내 판정 반경) — 노란 점선이 곧 맞는 범위다 */
-        c.strokeStyle = `rgba(255,196,120,${.30 + .45 * (1 - k)})`; c.lineWidth = 1.5;
-        c.setLineDash([5, 4]); c.lineDashOffset = -performance.now() / 40;
-        c.beginPath(); c.arc(z.x, z.y, z.r + p.r, 0, TAU); c.stroke(); c.setLineDash([]);
+        /* 위험 반경은 장판 자체의 z.r — 아래 밝은 테두리가 곧 맞는 범위다 */
         /* 어두운 밑선 + 밝은 테두리로 어떤 바닥에서도 도드라지게 */
         c.strokeStyle = 'rgba(50,14,6,.55)'; c.lineWidth = 4;
         c.beginPath(); c.arc(z.x, z.y, z.r, 0, TAU); c.stroke();
@@ -407,9 +406,6 @@
         c.fillStyle = 'rgba(255,248,214,.95)'; c.beginPath(); c.arc(z.x, ey, 2.6, 0, TAU); c.fill();
       } else if (z.k === 'lavawarn') {
         const k = clamp(z.t / 1.2, 0, 1);
-        c.strokeStyle = `rgba(255,200,130,${.28 + .45 * (1 - k)})`; c.lineWidth = 1.5;
-        c.setLineDash([5, 4]); c.lineDashOffset = -performance.now() / 40;
-        c.beginPath(); c.arc(z.x, z.y, z.r + p.r, 0, TAU); c.stroke(); c.setLineDash([]);
         c.fillStyle = 'rgba(255,106,42,.20)'; c.beginPath(); c.arc(z.x, z.y, z.r, 0, TAU); c.fill();
         c.strokeStyle = 'rgba(40,10,4,.7)'; c.lineWidth = 5;
         c.beginPath(); c.arc(z.x, z.y, z.r * (1 - k * .35), 0, TAU); c.stroke();
@@ -563,12 +559,7 @@
       c.fillStyle = '#fff6d4'; c.beginPath(); c.arc(b.x, b.y, b.r * .66, 0, TAU); c.fill();
       c.fillStyle = 'rgba(255,120,50,.55)'; c.beginPath();
       c.arc(b.x - b.vx * .022, b.y - b.vy * .022, b.r * .78, 0, TAU); c.fill();
-      /* 나에게 닿는 거리(b.r + p.r) — 가까워지면 경계를 보여 준다 */
-      if (near > .03) {
-        c.strokeStyle = `rgba(255,130,90,${.45 * near})`; c.lineWidth = 1.4;
-        c.setLineDash([3, 3]); c.lineDashOffset = -performance.now() / 40;
-        c.beginPath(); c.arc(b.x, b.y, b.r + p.r, 0, TAU); c.stroke(); c.setLineDash([]);
-      }
+      /* 판정 경계 점선은 캐릭터 코어 링을 없애면서 함께 뺐다 — 탄 자체 발광·테두리만 깔끔하게 남긴다 */
     }
     /* 플레이어 */
     drawFieldPlayer(c, G, sil);
@@ -696,13 +687,17 @@
     fieldHitVisual(c, p);
   }
 
-  /* 필드 — 내 실제 피격 판정(p.r=13)을 상시 표시. 스프라이트(≈66px)와 달리
-     실제로 맞는 범위는 작으므로, 그 작은 원을 그대로 보여 준다. */
+  /* 필드 — 평소에는 아무 판정선도 그리지 않는다(청록 코어 링·중심점 제거).
+     남기는 것은 피격 순간 붉은 충격 링과 무적 보호막뿐이다. */
   function fieldHitVisual(c, p) {
-    const hurt = p.hurtT > 0;
-    if (p.hurtFx > 0) hitBurst(c, p.x, p.y, p.r, 1 - p.hurtFx / (p.hurtMax || .5), HURT_RGB);
-    coreRing(c, p.x, p.y, p.r, { rgb: hurt ? HURT_RGB : CORE_RGB, alpha: hurt ? 1 : .94, w: hurt ? 2.3 : 1.6 });
-    if (p.inv > 0 && p.hp > 0) invulnShell(c, p.x, p.y, p.r, p.inv, .5);
+    const H = OS.HIT_PLAYER || [{ dy: -21, r: 8 }, { dy: -6, r: 7.5 }];
+    if (p.hurtFx > 0) {
+      const k = 1 - p.hurtFx / (p.hurtMax || .5);
+      hitBurst(c, p.x, p.y + H[1].dy, H[1].r + 2, k, HURT_RGB);
+      hitBurst(c, p.x, p.y + H[0].dy, H[0].r, Math.max(0, k - .12), HURT_RGB);
+    }
+    if (p.inv > 0 && p.hp > 0) invulnShell(c, p.x, p.y - 17, 22, p.inv, .5);
+    if (dbgHit()) hitRingsDebug(c, [{ x: p.x, y: p.y + H[0].dy, r: H[0].r }, { x: p.x, y: p.y + H[1].dy, r: H[1].r }]);
   }
 
   function drawTopBoss(c, b, sil) {
@@ -808,7 +803,6 @@
       c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.stroke();
     } else if (G.t < 7 && G.levelups === 0 && OS.mode === 'top') {
       txt(c, '화면을 눌러 끌면 이동 · 공격은 자동', OS.W / 2, OS.H - sa.b - 96, 12.5, '#fff3d0', 'center');
-      txt(c, '청록 링 = 내 실제 피격 판정 (그림보다 작음)', OS.W / 2, OS.H - sa.b - 79, 11, '#9fe9ff', 'center');
     }
     if (OS.mode === 'top' && G.chests.length) {
       const ch = G.chests.find(c2 => !c2.opened);
@@ -960,9 +954,8 @@
   }
 
   /* ================= 보스전 =================
-     바닥 판정 경계 — 아래 값은 전부 boss.js 의 판정식에서 그대로 가져온 것이다.
-       본체 접촉 : |p.x-b.x| < b.w/2+12,  p.y < b.y + b.h*.6,  p.y+56 > b.y
-       돌진/물기 : 접촉과 동일
+     화면에는 **공격 예고만** 그린다. 본체 히트박스 사각형·발밑 접촉 타원은 평소 숨긴다.
+       돌진/물기 : 접촉과 동일 (b.w/2+12, p.y < b.h*.6)
        충격파    : |w.x-p.x| < 20,  p.y < 30
        큰 파도   : |w.x-p.x| < 22,  p.y < 34
        물기둥    : |p.x-z.x| < 34,  p.y < 80
@@ -974,30 +967,9 @@
     const b = S.b, G = OS.G; if (!G) return;
     const rgb = S.final ? '255,96,120' : '255,138,88';
     const half = b.w / 2, cr = half + 12, ch = b.h * .6;
-    const alive = b.st !== 'dead' && b.st !== 'wait' && b.st !== 'intro';
-    const hit = b.hitT > 0;
 
-    /* ── 본체 접촉 경계 — 발밑 타원(좌우 한계) + 높이 띠 ── */
-    if (alive && b.st !== 'leap') {
-      const bandTop = OS.GY - (ch + (b.y || 0));
-      c.save();
-      const g = c.createLinearGradient(0, bandTop, 0, OS.GY);
-      g.addColorStop(0, `rgba(${rgb},${hit ? .10 : .05})`);
-      g.addColorStop(1, `rgba(${rgb},${hit ? .30 : .17})`);
-      c.fillStyle = g; c.fillRect(b.x - cr, bandTop, cr * 2, OS.GY - bandTop);
-      c.setLineDash([7, 6]); c.lineDashOffset = -performance.now() / 60;
-      c.strokeStyle = `rgba(${rgb},${hit ? .95 : .48})`; c.lineWidth = hit ? 2.4 : 1.4;
-      c.beginPath(); c.moveTo(b.x - cr, bandTop); c.lineTo(b.x + cr, bandTop); c.stroke();
-      c.setLineDash([]);
-      c.strokeStyle = `rgba(${rgb},${hit ? 1 : .68})`; c.lineWidth = hit ? 3 : 2;
-      c.beginPath(); c.ellipse(b.x, OS.GY + 2, cr, 10, 0, 0, TAU); c.stroke();
-      c.strokeStyle = `rgba(255,255,255,${hit ? .9 : .5})`; c.lineWidth = 2;
-      for (const sgn of [-1, 1]) {
-        const ex = b.x + sgn * cr;
-        c.beginPath(); c.moveTo(ex, OS.GY - 6); c.lineTo(ex, OS.GY + 6); c.stroke();
-      }
-      c.restore();
-    }
+    /* 본체 접촉 경계 사각형·발밑 타원은 그리지 않는다 (아트를 가리지 않도록).
+       디버그(?dbg=1)에서만 drawSideBoss 가 점선 사각형을 그린다. */
 
     /* ── 돌진 — 지나갈 바닥 띠를 접촉 폭 그대로 ── */
     if (b.ptn && b.ptn.k === 'charge' && (b.st === 'tele' || b.st === 'charge')) {
@@ -1328,6 +1300,11 @@
     c.restore();
   }
 
+  /* 보스전 플레이어 스프라이트 — 원화 셀의 '몸통 중심'(x≈134)을 p.x 에 맞춰 그린다.
+     셀 규격 axis 161 은 뒤로 흐르는 머리카락·앞으로 뻗은 무기를 포함한 중심이라,
+     그대로 두면 그림 몸통이 p.x 에서 약 15px 벗어나 판정 원이 몸 위에 오지 않는다.
+     몸통 중심을 축으로 쓰면 뒤집어도 몸이 제자리에서 돌고 눈사람 2원이 그림과 겹친다. */
+  const SIDE_SPEC = { w: 304, h: 256, feet: 236, axis: 134 };
   function drawSidePlayer(c, S, intro) {
     const G = OS.G, p = S.p, hero = HEROES[G.hero];
     const x = p.x, foot = OS.GY - p.y;
@@ -1339,7 +1316,7 @@
     const img = SPR.getImg(SPR.sprKey(G.hero, sName));
     if (img) {
       const fr = sideFrame(G, p);
-      SPR.drawSprite(c, SPR.sprKey(G.hero, sName), SPR.SPRITE_SPEC.side, fr, x, foot, .55, p.face < 0);
+      SPR.drawSprite(c, SPR.sprKey(G.hero, sName), SIDE_SPEC, fr, x, foot, .55, p.face < 0);
       c.globalAlpha = 1;
       if (!sil) {
         /* 무기 궤적 */
@@ -1349,7 +1326,7 @@
           c.beginPath(); const R = big ? 70 : 56; const a0 = p.face > 0 ? -1.3 : Math.PI + 1.3, sw = (p.face > 0 ? 1 : -1) * 2.4 * Math.min(1, k * 1.6);
           c.arc(x, foot - 36, R, a0, a0 + sw, p.face < 0); c.stroke(); c.globalAlpha = 1;
         }
-        sideHitVisual(c, p, x, OS.GY - (p.y + SIDE_PY));
+        sideHitVisual(c, p, x, foot);
       }
       return;
     }
@@ -1370,16 +1347,21 @@
       c.arc(x, foot - 36, R, a0, a0 + sw, p.face < 0); c.stroke(); c.globalAlpha = 1;
     }
     c.globalAlpha = 1; c.lineCap = 'butt';
-    if (!sil) sideHitVisual(c, p, x, OS.GY - (p.y + SIDE_PY));
+    if (!sil) sideHitVisual(c, p, x, foot);
   }
 
-  /* 보스전 — 내 실제 피격 판정(중심 p.y+28, 반경 17)을 상시 표시 */
-  function sideHitVisual(c, p, x, y) {
-    const G = OS.G, hurt = G.p.hurtT > 0;
-    if (G.p.hurtFx > 0) hitBurst(c, x, y, SIDE_PR, 1 - G.p.hurtFx / (G.p.hurtMax || .5), HURT_RGB);
-    coreRing(c, x, y, SIDE_PR, { rgb: hurt ? HURT_RGB : CORE_RGB, alpha: hurt ? 1 : (p.y > 0 ? .82 : .94), w: hurt ? 2.3 : 1.6 });
-    if (p.st === 'dodge') invulnShell(c, x, y, SIDE_PR, .35, .35, true);
-    else if (G.p.inv > 0) invulnShell(c, x, y, SIDE_PR, G.p.inv, .9);
+  /* 보스전 — 평소에는 판정선을 그리지 않는다. 피격 순간 연출·무적 보호막만 유지. */
+  function sideHitVisual(c, p, x, foot) {
+    const G = OS.G;
+    const H = OS.SIDE_HIT || [{ dy: 90, r: 18 }, { dy: 42, r: 21 }];
+    if (G.p.hurtFx > 0) {
+      const k = 1 - G.p.hurtFx / (G.p.hurtMax || .5);
+      hitBurst(c, x, foot - (p.y + H[1].dy), H[1].r, k, HURT_RGB);
+      hitBurst(c, x, foot - (p.y + H[0].dy), H[0].r, Math.max(0, k - .12), HURT_RGB);
+    }
+    if (p.st === 'dodge') invulnShell(c, x, foot - (p.y + 62), 40, .35, .35, true);
+    else if (G.p.inv > 0) invulnShell(c, x, foot - (p.y + 62), 40, G.p.inv, .9);
+    if (dbgHit()) hitRingsDebug(c, [{ x, y: foot - (p.y + H[0].dy), r: H[0].r }, { x, y: foot - (p.y + H[1].dy), r: H[1].r }]);
   }
   function imgForSide(p) {
     if (p.st === 'dead' || OS.G.p.hp <= 0) return 'side_down';
@@ -1479,19 +1461,15 @@
       if (!intro) { c.fillStyle = '#ff4a6a'; c.beginPath(); c.arc(-20, -bodyH * .62, 5, 0, TAU); c.arc(20, -bodyH * .62, 5, 0, TAU); c.fill(); }
       c.restore();
     }
-    /* 판정 경계 — 본체 히트박스와 발밑 접촉 범위를 그림 위에 정확히 얹는다 */
-    if (!intro && b.st !== 'dead' && b.st !== 'wait') {
-      const top = foot - b.h;                         /* boss.js 피격/접촉 상자와 동일 */
-      const hit = b.hitT > 0, rgb = S.final ? '255,96,130' : '210,166,255';
+    /* 본체 히트박스 사각형은 평생 숨긴다 — 보스 그림이 그대로 보이도록.
+       (피격 플래시는 스프라이트 필터가 대신한다) ?dbg=1 에서만 점선으로 그린다. */
+    if (dbgHit() && !intro && b.st !== 'dead' && b.st !== 'wait') {
+      const top = foot - b.h;
       c.save();
       c.setLineDash([5, 5]); c.lineDashOffset = -performance.now() / 90;
-      c.strokeStyle = `rgba(${rgb},${hit ? .95 : .22})`; c.lineWidth = hit ? 3 : 1.2;
+      c.strokeStyle = `rgba(${DEBUG_RGB},.85)`; c.lineWidth = 1.4;
       c.strokeRect(b.x - b.w / 2, top, b.w, b.h);
       c.setLineDash([]);
-      if (hit) {
-        c.fillStyle = 'rgba(255,255,255,.14)';
-        c.fillRect(b.x - b.w / 2, top, b.w, b.h);
-      }
       c.restore();
     }
     /* 상태 표시 */
@@ -1530,10 +1508,6 @@
     if (b.st === 'intro') { const k = b.t / .9; c.globalAlpha = Math.min(1, k * 2); txt(c, 'VS', OS.W / 2, OS.H * .3, 62, '#ffe08a', 'center'); c.globalAlpha = 1; }
     if (b.st === 'dead') txt(c, '격파!', OS.W / 2, OS.H * .3, 46, '#ffe08a', 'center');
     txt(c, '기술 ' + S.charges + '/' + S.maxCharges, L, t0 + 130, 11, '#ffe6a8');
-    /* 첫 보스전 — 판정 표기 안내 (6초간) */
-    if (S.elapsed < 6 && S.b.st !== 'dead') {
-      txt(c, '청록 링 = 내 피격 판정 · 붉은 테두리 = 피격/무적', OS.W / 2, OS.H - 14, 10.5, '#9fe9ff', 'center');
-    }
   };
 
   /* ================= 프레임 ================= */
