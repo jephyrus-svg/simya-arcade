@@ -120,6 +120,17 @@ h2.sm{font-size:19px;margin:2px 0 8px}
 .tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;background:#3a2a55;color:#e3d4ff;margin-left:4px;vertical-align:2px}
 .warnline{font-size:12px;color:#ffb0a0;margin-top:6px}
 .lockout{pointer-events:none;opacity:.65}
+/* 오락실로 — 메뉴 화면의 보조 버튼 (다른 버튼보다 한 단계 낮게) */
+.b.home{min-height:46px;font-size:14px;border-color:#6a7488;background:linear-gradient(#2c3342,#171b26);box-shadow:0 3px 0 #0b0e15;color:#e4eaf7}
+/* 인게임 광고 자리 — 메뉴 화면 콘텐츠 아래의 얇은 배너. 누르는 자리가 아니라 pointer-events:none */
+.adslot{margin:12px 0 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 8px;padding:7px 10px;
+ border-radius:10px;border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.035);pointer-events:none;-webkit-user-select:none;user-select:none;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.adslot .ad-tag{font-size:8.5px;letter-spacing:.14em;font-weight:900;color:#8d8370;border:1px solid rgba(255,255,255,.14);border-radius:5px;padding:2px 5px;line-height:1.2}
+.adslot b{font-size:12.5px;color:#efe1c6;letter-spacing:.01em}
+.adslot .ad-line{font-size:10.5px;color:#b9ab95}
+.adslot .ad-handle{font-size:9.5px;color:#8f98a8}
+@media (max-width:374px){.adslot .ad-line{display:none}}
 </style>
 </head>
 <body>
@@ -138,11 +149,11 @@ h2.sm{font-size:19px;margin:2px 0 8px}
  <div id="sU" class="sb" data-k="u" aria-label="궁극기">궁극<i id="uPct">0%</i></div>
 </div>
 <div id="ov"></div>
-<script src="js/data.js?v=snowman"></script>
-<script src="js/sprites.js?v=snowman"></script>
-<script src="js/engine.js?v=snowman"></script>
-<script src="js/boss.js?v=snowman"></script>
-<script src="js/render.js?v=snowman"></script>
-<script src="js/ui.js?v=snowman"></script>
+<script src="js/data.js?v=homead1"></script>
+<script src="js/sprites.js?v=homead1"></script>
+<script src="js/engine.js?v=homead1"></script>
+<script src="js/boss.js?v=homead1"></script>
+<script src="js/render.js?v=homead1"></script>
+<script src="js/ui.js?v=homead1"></script>
 </body>
 </html>

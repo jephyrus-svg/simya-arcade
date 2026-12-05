@@ -30,7 +30,7 @@ const CFG = {
   ELITE_HP: 160, ELITE_HP_A: 1.7, ELITE_HP_B: 0.35,
   RING_AT: [120, 240, 390, 480], RING_N: [18, 24, 28, 32], RING_R0: 330, RING_HOLD: 0.9, RING_SHRINK: 55, RING_GAP: 2,
   XP_NEED: L => (L + 2) * (L + 3), ORB_CAP: 120,
-  BOSS_HIT_EQ: [85, 100], BOSS_ENRAGE_SEC: 120, BOSS_TELE_MIN: 0.5, BOSS_MID_DMG: 0.85,
+  BOSS_HIT_EQ: [110, 150], BOSS_ENRAGE_SEC: 120, BOSS_TELE_MIN: 0.5, BOSS_MID_DMG: 0.85,
   STAGE: [
     { hp: 1.00, dmg: 1.00, eps: 1.00, xp: 1.00, bossHp: 1.00, bossDmg: 1.00, citrus: 1.0 },
     { hp: 1.10, dmg: 1.08, eps: 1.05, xp: 1.10, bossHp: 1.15, bossDmg: 1.08, citrus: 1.3 },
@@ -38,15 +38,17 @@ const CFG = {
     { hp: 1.36, dmg: 1.24, eps: 1.15, xp: 1.30, bossHp: 1.45, bossDmg: 1.24, citrus: 2.0 },
     { hp: 1.52, dmg: 1.32, eps: 1.20, xp: 1.40, bossHp: 1.60, bossDmg: 1.32, citrus: 2.5 }
   ],
+  /* 난이도 프리셋 — 해담님 피드백(2026-12-06 "쉬움도 너무 어렵다", "확 낮추면 재미없다")으로
+     체력·공격력만 소폭 낮추고, 쉬움의 경험치 역차별(xp 1 미만)을 없앴다. */
   PRESET: [
-    { hp: 0.80, dmg: 0.75, eps: 0.90, boss: 0.85 },
-    { hp: 1.00, dmg: 1.00, eps: 1.00, boss: 1.00 },
-    { hp: 1.25, dmg: 1.25, eps: 1.10, boss: 1.20 }
+    { hp: 0.70, dmg: 0.60, eps: 0.80, boss: 0.80, xp: 1.05 },
+    { hp: 0.90, dmg: 0.85, eps: 0.95, boss: 0.93, xp: 1.00 },
+    { hp: 1.08, dmg: 1.05, eps: 1.05, boss: 1.10, xp: 1.15 }
   ],
   PRESET_NAME: ['쉬움', '보통', '어려움'],
   SLOTS_W: 4, SLOTS_P: 4, MAXL_U: 8, MAXL_S: 5, MAXL_P: 5,
   CARD_W: { uniq: 8, ownSub: 6, newSub: 4, ownPas: 4, newPas: 3 },
-  REROLL: 2, BANISH: 1, LEVELUP_LOCK: 0.6, LEVELUP_INV: 1.0,
+  REROLL: 2, BANISH: 1, LEVELUP_LOCK: 0.6, LEVELUP_INV: 1.0, HURT_INV: 0.6, HURT_INV_SIDE: 0.9,
   ULT_MIN_LVL: 6, ULT_PER_KILL: 0.35, ULT_ELITE: 10, ULT_RING: 8,
   SKILL_CHARGE_REGEN: 18,
   CAP: { bullets: 40, proj: 60, parts: 200, txt: 40 },
@@ -264,4 +266,23 @@ const META_UP = [
 ];
 const META_COST_MUL = [1, 2, 3, 5, 8];
 
-window.OSD = { CFG, HEROES, UNIQ, SUBS, PASC, ARCH, ARCH_ORDER, ELITE_SCHEDULE, STAGES, META_UP, META_COST_MUL };
+/* ---------------------------------------------------------------------
+   인게임 광고판 — 게임 진행에 방해되지 않는 자리만 쓴다.
+     · screen : 타이틀·일시정지·결과 화면의 콘텐츠 아래 얇은 배너 (pointer-events:none)
+     · world  : 필드 배경 레이어의 돌비석/안내판. 적·구슬·플레이어보다 아래에 그려지고
+                충돌·판정·입력이 전혀 없어 지나가며 보기만 한다.
+   문구만 바꾸면 슬롯 내용이 바뀐다. ADS.on=false 면 둘 다 그리지 않는다.
+   --------------------------------------------------------------------- */
+const ADS = {
+  on: true,
+  label: 'IN-GAME AD',
+  sponsor: '90초 과학',
+  line: '제주 오름의 과학, 90초에 한 조각',
+  handle: '@headamscience',
+  world: [
+    { id: 'spawn-w', dx: -95, dy: -165, rot: -0.045, head: '오름 안내', sub: '쉬는 틈에 90초' },
+    { id: 'spawn-e', dx: 95, dy: 205, rot: 0.05, head: '탐라 기록', sub: '@headamscience' }
+  ]
+};
+
+window.OSD = { CFG, HEROES, UNIQ, SUBS, PASC, ARCH, ARCH_ORDER, ELITE_SCHEDULE, STAGES, META_UP, META_COST_MUL, ADS };

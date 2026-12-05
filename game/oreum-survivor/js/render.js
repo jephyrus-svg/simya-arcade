@@ -4,7 +4,8 @@
    ===================================================================== */
 (function () {
   const C = window.OSD.CFG, STAGES = window.OSD.STAGES, HEROES = window.OSD.HEROES,
-    UNIQ = window.OSD.UNIQ, SUBS = window.OSD.SUBS, PASC = window.OSD.PASC, ARCH = window.OSD.ARCH;
+    UNIQ = window.OSD.UNIQ, SUBS = window.OSD.SUBS, PASC = window.OSD.PASC, ARCH = window.OSD.ARCH,
+    ADS = window.OSD.ADS;
   const SPR = window.OSS;
   const TAU = Math.PI * 2;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -352,8 +353,97 @@
         rockPath(c, r); c.fill(); c.stroke();
       }
     }
+    drawAdBoards(c, G, cx, cy, sil);   /* 배경 소품 — 적·아이템보다 아래 레이어 */
     c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 10; c.strokeRect(0, 0, W, W);
     c.restore();
+  }
+
+  /* ===================== 인게임 광고판 (비플레이 배경 소품) =====================
+     필드 배경 레이어에서만 그린다 — 적·구슬·플레이어·판정·입력 위로 절대 올라가지 않고,
+     충돌체도 아니라서 지나가며 보기만 한다. 자리는 스폰 주변 고정 좌표에서 연못·바다·바위를
+     피해 한 번만 정한다(판마다 캐시). */
+  function adRect(c, x, y, w, h, r) {
+    c.beginPath();
+    if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function adSpots(G) {
+    if (OS._adSpots && OS._adSpots.map === G.map) return OS._adSpots.list;
+    const W = C.WORLD, list = [];
+    OS._adSpots = { map: G.map, list };
+    if (!ADS || !ADS.on || !ADS.world) return list;
+    const spx = W / 2, spy = W / 2 + 300;
+    const clear = (x, y) => {
+      if (x < 170 || x > W - 170 || y < 170 || y > W - 170) return false;
+      if (G.map.pond && Math.hypot(x - G.map.pond.x, y - G.map.pond.y) < G.map.pond.r + 170) return false;
+      if (G.map.sea && (x < G.map.sea.west + 190 || y > G.map.sea.south - 190)) return false;
+      for (const r of G.map.rocks) if (Math.hypot(x - r.x, y - r.y) < r.r + 115) return false;
+      for (const t of G.map.trees) if (Math.hypot(x - t.x, y - t.y) < t.r + 85) return false;
+      if (Math.hypot(x - spx, y - spy) < 140) return false;   /* 스폰 발밑은 비워 둠 */
+      for (const o of list) if (Math.hypot(x - o.x, y - o.y) < 250) return false;
+      return true;
+    };
+    for (const slot of ADS.world) {
+      const bx = spx + (slot.dx || 0), by = spy + (slot.dy || 0);
+      /* 원하는 자리에서 가장 가까운 빈 자리 — 40px 격자로 주변만 살핀다(판당 한 번). */
+      const cand = [];
+      for (let gx = -5; gx <= 5; gx++) for (let gy = -6; gy <= 6; gy++) {
+        const dx = gx * 40, dy = gy * 40;
+        cand.push({ x: bx + dx, y: by + dy, d: Math.hypot(dx, dy) });
+      }
+      cand.sort((a, b) => a.d - b.d);
+      for (const c of cand) {
+        if (!clear(c.x, c.y)) continue;
+        list.push({ ...slot, x: clamp(c.x, 150, W - 150), y: clamp(c.y, 150, W - 150) });
+        break;
+      }
+    }
+    return list;
+  }
+  OS.adSpots = adSpots;
+  function drawAdBoard(c, s) {
+    const W = 146, H = 92;
+    c.save();
+    /* 좌표를 정수 CSS px 로 스냅 — DPR 2배 캔버스에서 글자·테두리가 뭉개지지 않게 */
+    c.translate(Math.round(s.x), Math.round(s.y)); c.rotate(s.rot || 0);
+    c.globalAlpha = .78;
+    /* 바닥 그림자 · 받침 */
+    c.fillStyle = 'rgba(0,0,0,.22)';
+    c.beginPath(); c.ellipse(3, H * .44, W * .46, 12, 0, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(46,49,55,.9)';
+    c.beginPath(); c.ellipse(0, H * .40, W * .27, 9, 0, 0, TAU); c.fill();
+    /* 돌비석 몸체 */
+    const g = c.createLinearGradient(0, -H / 2, 0, H / 2);
+    g.addColorStop(0, 'rgba(82,87,95,.9)'); g.addColorStop(.46, 'rgba(54,58,65,.92)'); g.addColorStop(1, 'rgba(30,32,38,.94)');
+    c.fillStyle = g; adRect(c, -W / 2, -H / 2, W, H * .88, 13); c.fill();
+    c.strokeStyle = 'rgba(10,12,16,.55)'; c.lineWidth = 2.2; c.stroke();
+    /* 안쪽 새긴 판 */
+    c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1;
+    adRect(c, -W / 2 + 5, -H / 2 + 5, W - 10, H * .88 - 10, 10); c.stroke();
+    /* 이끼 */
+    c.fillStyle = 'rgba(104,142,84,.16)';
+    for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(-W * .3 + i * W * .18, H * .3, 9 + i * 3, 4, i * .2, 0, TAU); c.fill(); }
+    /* 새긴 글자 (배경 소품이라 대비는 낮게) — 비트맵 없이 벡터 텍스트로만 */
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 9px \'Noto Sans KR\',sans-serif';
+    c.fillStyle = 'rgba(196,178,144,.85)'; c.fillText(s.head || '오름 안내', 0, -H * .25);
+    c.font = '900 18px \'Noto Sans KR\',sans-serif';
+    c.fillStyle = 'rgba(16,18,22,.5)'; c.fillText(ADS.sponsor, 0, H * .03 + 1);
+    c.fillStyle = 'rgba(242,230,204,.92)'; c.fillText(ADS.sponsor, 0, H * .03);
+    c.font = '700 9px \'Noto Sans KR\',sans-serif';
+    c.fillStyle = 'rgba(196,178,144,.78)'; c.fillText(s.sub || '', 0, H * .26);
+    /* 구석의 AD 표시 */
+    c.font = '900 7px sans-serif'; c.textAlign = 'right';
+    c.fillStyle = 'rgba(200,190,170,.45)'; c.fillText('AD', W / 2 - 8, -H / 2 + 10);
+    c.restore();
+  }
+  function drawAdBoards(c, G, cx, cy, sil) {
+    if (!ADS || !ADS.on || sil) return;
+    for (const s of adSpots(G)) {
+      if (s.x < cx - 240 || s.x > cx + OS.W + 240 || s.y < cy - 240 || s.y > cy + OS.H + 240) continue;
+      drawAdBoard(c, s);
+    }
   }
 
   function drawFieldEffects(c, cx, cy, sil) {

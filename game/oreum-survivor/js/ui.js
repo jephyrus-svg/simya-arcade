@@ -4,7 +4,7 @@
    ===================================================================== */
 (function () {
   const D = window.OSD, C = D.CFG, HEROES = D.HEROES, UNIQ = D.UNIQ, SUBS = D.SUBS,
-    PASC = D.PASC, STAGES = D.STAGES, META_UP = D.META_UP, META_COST_MUL = D.META_COST_MUL;
+    PASC = D.PASC, STAGES = D.STAGES, META_UP = D.META_UP, META_COST_MUL = D.META_COST_MUL, ADS = D.ADS;
   const SPR = window.OSS;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const fmt = t => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
@@ -39,6 +39,36 @@
     return `<div class="ph" style="color:${HEROES[id].col}">${shapeSvg(HEROES[id].shape, HEROES[id].col, 64)}</div>`;
   }
   function paywall() { }
+
+  /* ---------- 오락실로 / 광고 자리 ---------- */
+  const ARCADE = 'https://allnightarcade.com/';
+  function arcadeTarget() {
+    if (location.protocol === 'file:') return ARCADE;
+    try {
+      const u = new URL('../../index.html', location.href);
+      if (u.origin !== location.origin) return ARCADE;
+      /* 로컬 개발 서버(사이트 루트에 오락실 index.html 이 없는 곳)는 라이브 오락실로 */
+      if (/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname)) return ARCADE;
+      return u.href;
+    } catch (e) { return ARCADE; }
+  }
+  function goArcade(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const target = arcadeTarget();
+    try {
+      if (window.top && window.top !== window.self) { window.top.location.href = target; return; }
+    } catch (e) { /* 다른 사이트에 끼워진 경우 최상위 이동은 막힌다 → 이 창에서 이동 */ }
+    try { location.href = target; } catch (e) { window.open(target, '_top'); }
+  }
+  OS.arcadeTarget = arcadeTarget;
+  OS.goArcade = goArcade;
+  function homeBtn() { return `<button class="b alt home" data-a="arcade">🏠 오락실로</button>`; }
+  function adSlot() {
+    if (!ADS || !ADS.on) return '';
+    return `<div class="adslot" aria-hidden="true"><span class="ad-tag">${ADS.label}</span><b>${ADS.sponsor}</b><span class="ad-line">${ADS.line}</span><span class="ad-handle">${ADS.handle}</span></div>`;
+  }
+  /* on() 은 preventDefault + 사운드 처리까지 해 준다 */
+  function bindHome() { on('[data-a=arcade]', goArcade); }
 
   /* ---------- HUD 버튼 ---------- */
   let lastHud = '';
@@ -366,10 +396,13 @@
       <div class="tiny">이번 판 건진 감귤입니다 (사망 시 60% 정산)</div>
       <button class="b" data-a="again">다시 도전</button>
       <button class="b alt" data-a="stage">스테이지 선택</button>
-      <button class="b alt" data-a="title">타이틀</button></div>`, 'dim');
+      <button class="b alt" data-a="title">타이틀</button>
+      ${homeBtn()}
+      ${adSlot()}</div>`, 'dim');
     on('[data-a=again]', () => { startRun(G.hero, G.stage, G.preset); });
     on('[data-a=stage]', showStage);
     on('[data-a=title]', showTitle);
+    bindHome();
   };
   OS.showClear = function () {
     if (!OS.G) return;
@@ -389,10 +422,13 @@
       ${unlocked ? `<div class="tiny" style="color:#ffe6a8;margin:6px 0 18px">${STAGES[next].name}이(가) 열렸습니다!</div>` : '<div style="height:10px"></div>'}
       <button class="b" data-a="next">${unlocked ? STAGES[next].name + ' 도전' : '다시 하기'}</button>
       <button class="b alt" data-a="stage">스테이지 선택</button>
-      <button class="b alt" data-a="title">타이틀</button></div>`, 'dim');
+      <button class="b alt" data-a="title">타이틀</button>
+      ${homeBtn()}
+      ${adSlot()}</div>`, 'dim');
     on('[data-a=next]', () => startRun(G.hero, unlocked ? next : G.stage, G.preset));
     on('[data-a=stage]', showStage);
     on('[data-a=title]', showTitle);
+    bindHome();
   };
 
   /* ---------- 타이틀 ---------- */
@@ -412,10 +448,13 @@
       <button class="b" data-a="start">모험 시작</button>
       <button class="b alt" data-a="meta">감귤 강화 · ${M.citrus}개 보유</button>
       <button class="b alt" data-a="help">조작 · 도움말</button>
-      <div class="note">${bestStr()}<br>클리어 ${totalClears}회 · v1 본 게임<br>등장 요괴와 이야기는 창작입니다.</div></div>`, '');
+      ${homeBtn()}
+      <div class="note">${bestStr()}<br>클리어 ${totalClears}회 · v1 본 게임<br>등장 요괴와 이야기는 창작입니다.</div>
+      ${adSlot()}</div>`, '');
     on('[data-a=start]', showHero);
     on('[data-a=meta]', showMeta);
     on('[data-a=help]', showHelp);
+    bindHome();
     const lg = document.getElementById('logo');
     lg.addEventListener('click', () => {
       logoTaps++; clearTimeout(logoTimer);
@@ -573,10 +612,13 @@
       </div>
       <div class="tiny" style="margin:8px 0 2px;text-align:left">현재 빌드<br>${build || '-'}</div>
       <button class="b alt" data-a="restart">이번 판 다시 시작</button>
-      <button class="b alt" data-a="title">그만두고 타이틀</button></div>`, 'dim');
+      <button class="b alt" data-a="title">그만두고 타이틀</button>
+      ${homeBtn()}
+      ${adSlot()}</div>`, 'dim');
     on('[data-a=res]', OS.resume);
     on('[data-a=restart]', () => { if (G) startRun(G.hero, G.stage, G.preset); });
     on('[data-a=title]', () => { OS.state = 'title'; showTitle(); });
+    bindHome();
     ov.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.t;
       s[id] = s[id] ? 0 : 1;
@@ -649,6 +691,13 @@
     get state() { return OS.state; }, get mode() { return OS.mode; }, get G() { return OS.G; }, get S() { return OS.S; },
     get hero() { return OS.hero; }, get meta() { return OS.meta; }, get sprites() { const o = {}; for (const k in SPR.IMG) o[k] = SPR.imgReady(k); return o; },
     lay() { return { W: OS.W, H: OS.H, SA: { ...OS.SA }, GY: OS.GY, lowQ: OS.lowQ, dpr: OS.DPR }; },
+    presets() { return C.PRESET.map(p => ({ ...p })); },
+    arcade() { return { target: arcadeTarget(), framed: !!(window.top && window.top !== window.self) }; },
+    ads() {
+      const out = { on: !!(ADS && ADS.on), world: [], screen: !!ov.querySelector('.adslot'), home: !!ov.querySelector('[data-a=arcade]') };
+      if (OS.G && OS.adSpots) out.world = OS.adSpots(OS.G).map(s => ({ id: s.id, x: Math.round(s.x), y: Math.round(s.y) }));
+      return out;
+    },
     field() {
       const G = OS.G; if (!G) return null;
       return { t: G.t, lvl: G.lvl, xp: G.xp, next: G.next, hp: G.p.hp, maxhp: G.p.maxhp, x: G.p.x, y: G.p.y,

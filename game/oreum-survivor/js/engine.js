@@ -795,7 +795,7 @@ const OS = {};
     if (p.inv > 0) return;
     let dd = d * OS.armorMul();
     if (g.shield > 0) {
-      g.shield--; p.inv = .6; OS.sfx('dodge');
+      g.shield--; p.inv = CFG.HURT_INV; OS.sfx('dodge');
       const S = SUBS.cloth, lv = g.weapons.cloth || 0, A = g.awakened.cloth;
       const boom = A ? S.awake.boom : (lv >= 3 ? S.boom[lv - 1] : 0);
       /* 방어막으로 막힌 순간도 '피격'임을 보이게 — 붉은 충격 링을 옅게 */
@@ -810,7 +810,7 @@ const OS = {};
     }
     dd = Math.max(1, dd);
     p.hp -= dd;
-    p.inv = OS.mode === 'side' ? .9 : .5;
+    p.inv = OS.mode === 'side' ? CFG.HURT_INV_SIDE : CFG.HURT_INV;
     p.hurtT = .18;
     p.hurtFx = .5; p.hurtMax = .5;          /* 붉은 충격 링 + 테두리 플래시용 타이머 */
     g.dmgTaken += dd;

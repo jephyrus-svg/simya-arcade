@@ -181,7 +181,7 @@
     const p = S.p, G = g();
     if (G.p.inv > 0 || p.st === 'dodge' || p.st === 'dead') return;
     if (S.shield > 0) {
-      S.shield--; G.p.inv = .6; OS.addTxt(p.x, 210, '막음', '#ffe08a'); OS.sfx('dodge');
+      S.shield--; G.p.inv = C.HURT_INV; OS.addTxt(p.x, 210, '막음', '#ffe08a'); OS.sfx('dodge');
       G.p.hurtFx = .34; G.p.hurtMax = .34;
       const lv = G.weapons.cloth || 0, A = G.awakened.cloth;
       const boom = A ? SUBS.cloth.awake.boom : (lv >= 3 ? SUBS.cloth.boom[lv - 1] : 0);
@@ -189,7 +189,7 @@
       return;
     }
     const dd = Math.max(1, d * OS.armorMul());
-    G.p.hp -= dd; G.p.inv = .9; p.hurtT = .25;
+    G.p.hp -= dd; G.p.inv = C.HURT_INV_SIDE; p.hurtT = .25;
     G.p.hurtFx = .5; G.p.hurtMax = .5;      /* 붉은 충격 링 + 테두리 플래시용 타이머 */
     G.dmgTaken += dd;
     G.hitLog.push([src || 'boss', Math.round(dd), Math.round(G.t)]);
@@ -341,7 +341,12 @@
       p.dodgeT -= dt;
       p.x += p.face * 430 * dt;
       if (Math.random() < .6) S.parts.push({ x: p.x, y: 35 + p.y, vx: 0, vy: 0, life: .2, col: HEROES[G.hero].col, r: 3 });
-      if (G.weapons.mine) S.mines.push({ x: p.x, y: 0, t: 8, dmg: 1.0 * OS.pdmg(), armed: .2 });
+      /* 지뢰는 회피 1회당 1개만 — 예전에는 이 블록이 매 프레임(약 18프레임) 돌아
+         지뢰 18개가 겹쳐 깔렸고, 보스 점프 내려찍기와 만나 순식간에 녹였다. */
+      if (G.weapons.mine && !p.mineDropped) {
+        p.mineDropped = true;
+        S.mines.push({ x: p.x, y: 0, t: 8, dmg: 1.0 * OS.pdmg(), armed: .2 });
+      }
       if (p.dodgeT <= 0) p.st = 'idle';
     } else if (p.st === 'hurt') {
       p.hurtT -= dt; p.x += p.vx * dt; p.vx *= .9; if (p.hurtT <= 0) p.st = 'idle';
@@ -357,10 +362,10 @@
       if ((OS.IN.sq.d || (p.bufD || 0) > 0) && p.dodgeCD <= 0) {
         p.bufD = 0;
         if (mv) p.face = mv;
-        p.st = 'dodge'; p.dodgeT = .3;
+        p.st = 'dodge'; p.dodgeT = .3; p.mineDropped = false;
         const u = G.weapons[HEROES[G.hero].w] || 0;
         p.dodgeCD = u >= 4 ? .55 : .65;
-        G.p.inv = Math.max(G.p.inv, u >= 7 ? .55 : .45);
+        G.p.inv = Math.max(G.p.inv, u >= 7 ? .75 : .65);
         p.buffT = 1.5;
         OS.sfx('dodge');
         heroDodge(G, p, u);
@@ -412,13 +417,17 @@
     if (b.st !== 'dead' && b.st !== 'wait' && b.st !== 'intro' && G.p.inv <= 0 && p.st !== 'dodge') {
       const touching = Math.abs(p.x - b.x) < b.w / 2 + 12 && p.y < b.y + b.h * .6 && p.y + 56 > b.y;
       if (touching) {
-        if (b.st === 'charge' || b.st === 'leap' || b.st === 'lunge') {
+        /* 점프 내려찍기(leap)는 체공 중이 아니라 실제로 내려찍는 순간에만 접촉 판정.
+           예전에는 점프 시작 순간부터 공중 접촉이 켜져서, 회피로 보스 밑을 지나가다
+           억울하게 맞았다(해담님 제보 2026-12-06). */
+        const leapContact = b.st !== 'leap' || (b.lt || 0) >= 0.55 || b.y < 80;
+        if ((b.st === 'charge' || b.st === 'leap' || b.st === 'lunge') && leapContact) {
           if (!b.hitP) {
             b.hitP = true;
             OS.hurtSide(b.dmg || (b.st === 'charge' ? 16 : b.st === 'lunge' ? 15 : 14), '보스 돌진');
             throwBack(p, b);
           }
-        } else if (b.st !== 'stun') {
+        } else if (b.st !== 'stun' && b.st !== 'leap') {
           p.x = b.x + (p.x < b.x ? -1 : 1) * (b.w / 2 + 12);
           p.x = clamp(p.x, 20, S.AW - 20);
         }
