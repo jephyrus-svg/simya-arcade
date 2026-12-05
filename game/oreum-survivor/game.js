@@ -49,6 +49,7 @@ function imgOk(k) { const i = IMG[k]; return !!(i && i.naturalWidth > 0); }
 let assetsReady = false;
 function onAssetsReady() {
   assetsReady = true;
+  buildFieldTiles();
   if (state === 'title') showTitle();
 }
 
@@ -587,28 +588,37 @@ function shapePath(c, shape, x, y, r) {
 function shadow(c, x, y, w, h, a) { c.fillStyle = `rgba(0,0,0,${a || .3})`; c.beginPath(); c.ellipse(x, y, w, h, 0, 0, TAU); c.fill(); }
 
 /* ---------- 그리기: 새별오름 필드 (거울 타일링) ---------- */
-function drawFieldTiles(c, cx, cy, vw, vh) {
+const FIELD_VAR = [];
+function buildFieldTiles() {
   const im = IMG['bg-field'];
+  if (!im || !im.naturalWidth) return;
+  const w = Math.round(FIELD_TW), h = Math.round(FIELD_TH);
+  for (let k = 0; k < 4; k++) {
+    const cnv = document.createElement('canvas');
+    cnv.width = w; cnv.height = h;
+    const g = cnv.getContext('2d');
+    g.save();
+    g.translate(k & 1 ? w : 0, k & 2 ? h : 0);
+    g.scale(k & 1 ? -1 : 1, k & 2 ? -1 : 1);
+    g.drawImage(im, 0, 0, w, h);
+    g.restore();
+    FIELD_VAR[k] = cnv;
+  }
+}
+function drawFieldTiles(c, cx, cy, vw, vh) {
   const TW = FIELD_TW, TH = FIELD_TH;
-  const i0 = Math.floor(cx / TW) - 1, i1 = Math.floor((cx + vw) / TW);
-  const j0 = Math.floor(cy / TH) - 1, j1 = Math.floor((cy + vh) / TH);
-  c.save();
-  c.translate(-cx, -cy);               // 월드 좌표 → 화면 좌표
-  if (!im || !im.naturalWidth) { c.fillStyle = '#25381f'; c.fillRect(cx, cy, vw, vh); }
+  if (!FIELD_VAR.length) { c.fillStyle = '#25381f'; c.fillRect(0, 0, vw, vh); }
   else {
+    const i0 = Math.floor(cx / TW) - 1, i1 = Math.floor((cx + vw) / TW);
+    const j0 = Math.floor(cy / TH) - 1, j1 = Math.floor((cy + vh) / TH);
     for (let j = j0; j <= j1; j++) {
       for (let i = i0; i <= i1; i++) {
-        const fh = ((i % 2) + 2) % 2, fv = ((j % 2) + 2) % 2;
-        c.save();
-        c.translate(i * TW + (fh ? TW : 0), j * TH + (fv ? TH : 0));
-        c.scale(fh ? -1 : 1, fv ? -1 : 1);
-        c.drawImage(im, 0, 0, TW + 1, TH + 1);
-        c.restore();
+        const k = (((i % 2) + 2) % 2 ? 1 : 0) + (((j % 2) + 2) % 2 ? 2 : 0);
+        c.drawImage(FIELD_VAR[k], Math.round(i * TW - cx), Math.round(j * TH - cy));
       }
     }
   }
-  c.restore();
-  // 전체 톤: 밤 오름의 어두운 청록 + 가장자리 비네트
+  // 전체 톤: 밤 오름의 어두운 청록
   c.fillStyle = 'rgba(10,22,30,.20)'; c.fillRect(0, 0, vw, vh);
 }
 
@@ -1035,6 +1045,7 @@ function drawTitleBg(c) {
 function render() {
   const c = ctx;
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.clearRect(0, 0, W, H);
   if (!G) { drawTitleBg(c); return; }
   c.save();
   if (shake > 0) c.translate(rnd(-1, 1) * shake * 18, rnd(-1, 1) * shake * 18);
@@ -1059,7 +1070,8 @@ window.__os = {
   lay() { return { W, H, SA: { ...SA }, GY, bgS, bgOy }; },
   sprites() { const o = {}; for (const k in IMG) o[k] = !!IMG[k].naturalWidth; return o; },
   meta() { return SPR; },
-  get errors() { return __errs.slice(); }
+  get errors() { return __errs.slice(); },
+  imgs() { const o = {}; for (const k in IMG) o[k] = [IMG[k].naturalWidth, IMG[k].naturalHeight]; return o; }
 };
 showTitle();
 requestAnimationFrame(frame);
