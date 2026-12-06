@@ -59,7 +59,7 @@
       'ad.head': '오름 안내',
 
       'help.title': '조작',
-      'help.body': '· 필드: 화면을 눌러 끌면 그 자리 기준으로 이동 (자동 공격)<br>· 레벨업: 카드 3~4장 중 하나 선택 · 리롤·제외 가능<br>· 보스전: ◀ ▶ 이동, 점프(공백), 공격(J 3연타),<br>&nbsp;&nbsp;회피(Shift), 기술(K), 궁극(U)<br>· 회피 직후 첫 공격은 1.25배<br>· 보물 상자는 밟아서 엽니다',
+      'help.body': '· 필드: 화면을 눌러 끌면 그 자리 기준으로 이동 (자동 공격)<br>· 레벨업: 카드 3~4장 중 하나 선택 · 리롤·제외 가능<br>· 보스전: ◀ ▶(또는 A D) 이동<br>&nbsp;&nbsp;오른손 한 곳 — J 공격 · K 기술 · L 회피 · U 궁극 · I 점프<br>&nbsp;&nbsp;왼손 한 곳 — Z 공격 · X 점프 · C 회피 · V 기술 · F 궁극<br>&nbsp;&nbsp;점프 Space · 회피 Shift 도 됩니다<br>· 회피 직후 첫 공격은 1.25배<br>· 보물 상자는 밟아서 엽니다',
       'btn.back': '뒤로',
 
       'hero.title': '장군 선택',
@@ -173,7 +173,7 @@
       'ad.head': 'OREUM GUIDE',
 
       'help.title': 'Controls',
-      'help.body': '· Field: press and drag anywhere to move (attacks are automatic)<br>· Level up: pick one of 3–4 cards · reroll or banish<br>· Boss fight: ◀ ▶ move, jump (Space), attack (J, 3-hit combo),<br>&nbsp;&nbsp;dodge (Shift), skill (K), ultimate (U)<br>· The first attack after a dodge deals 1.25×<br>· Step on treasure chests to open them',
+      'help.body': '· Field: press and drag anywhere to move (attacks are automatic)<br>· Level up: pick one of 3–4 cards · reroll or banish<br>· Boss fight: ◀ ▶ (or A D) to move<br>&nbsp;&nbsp;Right hand — J attack · K skill · L dodge · U ult · I jump<br>&nbsp;&nbsp;Left hand — Z attack · X jump · C dodge · V skill · F ult<br>&nbsp;&nbsp;Space jumps · Shift dodges, too<br>· The first attack after a dodge deals 1.25×<br>· Step on treasure chests to open them',
       'btn.back': 'Back',
 
       'hero.title': 'Choose a General',
@@ -287,7 +287,7 @@
       'ad.head': 'オルム案内',
 
       'help.title': '操作',
-      'help.body': '・フィールド：画面を押してドラッグした方向へ移動（攻撃は自動）<br>・レベルアップ：カード3〜4枚から1枚選択・リロール・除外<br>・ボス戦：◀ ▶ 移動、ジャンプ（スペース）、攻撃（J 3連打）、<br>&nbsp;&nbsp;回避（Shift）、スキル（K）、奥義（U）<br>・回避直後の最初の攻撃は1.25倍<br>・宝箱は踏んで開けます',
+      'help.body': '・フィールド：画面を押してドラッグした方向へ移動（攻撃は自動）<br>・レベルアップ：カード3〜4枚から1枚選択・リロール・除外<br>・ボス戦：◀ ▶（または A D）で移動<br>&nbsp;&nbsp;右手 J攻撃 Kスキル L回避 U奥義 Iジャンプ<br>&nbsp;&nbsp;左手 Z攻撃 Xジャンプ C回避 Vスキル F奥義<br>&nbsp;&nbsp;Space・Shift でも可<br>・回避直後の最初の攻撃は1.25倍<br>・宝箱は踏んで開けます',
       'btn.back': '戻る',
 
       'hero.title': '将軍を選ぶ',

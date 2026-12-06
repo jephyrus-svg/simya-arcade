@@ -34,21 +34,31 @@ html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidde
 .sb{position:absolute;pointer-events:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#fff;
  text-shadow:0 1px 3px rgba(0,0,0,.8);border:2px solid rgba(255,255,255,.45);box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 -4px 10px rgba(0,0,0,.3);touch-action:none;user-select:none;-webkit-user-select:none;font-size:15px}
 .sb.on{transform:scale(.93);filter:brightness(1.4)}
-.sb small{font-size:9px;font-weight:700;opacity:.8;margin-top:1px}
+.sb .kk{font-size:9px;font-weight:800;line-height:12px;padding:0 4px;border-radius:6px;
+ background:rgba(6,8,14,.42);border:1px solid rgba(255,255,255,.42);color:#f0f7ff;letter-spacing:.04em;margin-bottom:1px}
+@media (hover:none) and (pointer:coarse){.sb .kk{display:none}}
+/* 왼손 이동 */
 #sL,#sR{width:74px;height:74px;bottom:calc(var(--sab) + 18px);background:rgba(60,70,90,.72);font-size:26px;border-radius:18px}
 #sL{left:calc(var(--sal) + 12px)}
 #sR{left:calc(var(--sal) + 94px)}
-#sA{width:86px;height:86px;right:calc(var(--sar) + 14px);bottom:calc(var(--sab) + 18px);background:radial-gradient(circle at 40% 30%,#ff9a6b,#c2391d 60%,#7a1d0e);font-size:19px}
-#sJ{width:64px;height:64px;right:calc(var(--sar) + 110px);bottom:calc(var(--sab) + 22px);background:radial-gradient(circle at 40% 30%,#b6f08a,#3f9a2a 60%,#1e5212);font-size:15px}
-#sD{width:64px;height:64px;right:calc(var(--sar) + 26px);bottom:calc(var(--sab) + 116px);background:radial-gradient(circle at 40% 30%,#8fe0ff,#2d7fb8 60%,#163f63);font-size:15px}
-#sK{width:64px;height:64px;right:calc(var(--sar) + 112px);bottom:calc(var(--sab) + 104px);background:radial-gradient(circle at 40% 30%,#ffd98a,#a86a16 60%,#5a3206);font-size:14px}
-#sU{width:70px;height:70px;right:calc(var(--sar) + 14px);bottom:calc(var(--sab) + 198px);background:radial-gradient(circle at 40% 30%,#8f6bff,#39236b 65%,#1b1035);font-size:13px}
-#sK i{font-style:normal;font-size:9px;letter-spacing:.1em;color:#fff3cf}
-body.lefty #sA{right:auto;left:calc(var(--sal) + 14px)}
-body.lefty #sJ{right:auto;left:calc(var(--sal) + 110px)}
-body.lefty #sD{right:auto;left:calc(var(--sal) + 26px)}
-body.lefty #sK{right:auto;left:calc(var(--sal) + 112px)}
-body.lefty #sU{right:auto;left:calc(var(--sal) + 14px)}
+/* 보스전 액션 패드 — 오른손 엄지 한 곳에서 공격·점프·회피·기술·궁극을 모두 누르는 계단식 아치
+   (가까운 순서: 공격 → 점프 → 회피 → 기술 → 궁극) */
+#pad2{position:absolute;right:var(--sar);bottom:var(--sab);width:200px;height:302px;transform-origin:100% 100%}
+#sA{width:90px;height:90px;left:94px;bottom:20px;background:radial-gradient(circle at 40% 30%,#ff9a6b,#c2391d 60%,#7a1d0e);font-size:19px}
+#sJ{width:66px;height:66px;left:22px;bottom:26px;background:radial-gradient(circle at 40% 30%,#b6f08a,#3f9a2a 60%,#1e5212);font-size:15px}
+#sD{width:66px;height:66px;left:108px;bottom:122px;background:radial-gradient(circle at 40% 30%,#8fe0ff,#2d7fb8 60%,#163f63);font-size:15px}
+#sK{width:66px;height:66px;left:10px;bottom:128px;background:radial-gradient(circle at 40% 30%,#ffd98a,#a86a16 60%,#5a3206);font-size:13.5px}
+#sU{width:76px;height:76px;left:59px;bottom:226px;background:radial-gradient(circle at 40% 30%,#8f6bff,#39236b 65%,#1b1035);font-size:13px}
+#sK i{font-style:normal;font-size:9px;letter-spacing:.1em;color:#fff3cf;margin-top:1px}
+#sU i{font-style:normal;font-size:9px;color:#d9c9ff;margin-top:1px}
+@media (max-width:380px),(max-height:420px){#pad2{transform:scale(.86)}}
+/* 왼손잡이 — 패드를 왼쪽 아래로 옮기고 안쪽을 좌우 반전 */
+body.lefty #pad2{right:auto;left:var(--sal);transform-origin:0 100%}
+body.lefty #sA{left:auto;right:16px}
+body.lefty #sJ{left:auto;right:112px}
+body.lefty #sD{left:auto;right:26px}
+body.lefty #sK{left:auto;right:124px}
+body.lefty #sU{left:auto;right:65px}
 body.lefty #sL{left:auto;right:calc(var(--sar) + 94px)}
 body.lefty #sR{left:auto;right:calc(var(--sar) + 12px)}
 body.lefty #bUlt{right:auto;left:calc(var(--sal) + 14px)}
@@ -146,19 +156,21 @@ h2.sm{font-size:19px;margin:2px 0 8px}
 <div id="sc">
  <div id="sL" class="sb" data-k="l" aria-label="왼쪽">◀</div>
  <div id="sR" class="sb" data-k="r" aria-label="오른쪽">▶</div>
- <div id="sJ" class="sb" data-k="j" aria-label="점프">점프<small>Space</small></div>
- <div id="sD" class="sb" data-k="d" aria-label="회피">회피<small>Shift</small></div>
- <div id="sA" class="sb" data-k="a" aria-label="공격">공격<small>J</small></div>
- <div id="sK" class="sb" data-k="k" aria-label="기술">기술<i id="kChg">●●●</i></div>
- <div id="sU" class="sb" data-k="u" aria-label="궁극기">궁극<i id="uPct">0%</i></div>
+ <div id="pad2">
+  <div id="sA" class="sb" data-k="a" aria-label="공격 (J 또는 Z)"><small class="kk">J/Z</small><span class="lb">공격</span></div>
+  <div id="sJ" class="sb" data-k="j" aria-label="점프 (I 또는 X, Space)"><small class="kk">I/X</small><span class="lb">점프</span></div>
+  <div id="sD" class="sb" data-k="d" aria-label="회피 (L 또는 C, Shift)"><small class="kk">L/C</small><span class="lb">회피</span></div>
+  <div id="sK" class="sb" data-k="k" aria-label="기술 (K 또는 V)"><small class="kk">K/V</small><span class="lb">기술</span><i id="kChg">●●●</i></div>
+  <div id="sU" class="sb" data-k="u" aria-label="궁극기 (U 또는 F)"><small class="kk">U/F</small><span class="lb">궁극</span><i id="uPct">0%</i></div>
+ </div>
 </div>
 <div id="ov"></div>
-<script src="js/i18n.js?v=v13"></script>
-<script src="js/data.js?v=v13"></script>
-<script src="js/sprites.js?v=v13"></script>
-<script src="js/engine.js?v=v13"></script>
-<script src="js/boss.js?v=v13"></script>
-<script src="js/render.js?v=v13"></script>
-<script src="js/ui.js?v=v13"></script>
+<script src="js/i18n.js?v=v14"></script>
+<script src="js/data.js?v=v14"></script>
+<script src="js/sprites.js?v=v14"></script>
+<script src="js/engine.js?v=v14"></script>
+<script src="js/boss.js?v=v14"></script>
+<script src="js/render.js?v=v14"></script>
+<script src="js/ui.js?v=v14"></script>
 </body>
 </html>

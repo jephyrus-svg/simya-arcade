@@ -12,8 +12,8 @@
   const I18N = window.OSI18N;
   const T = (k, v, d) => I18N.t(k, v, d);
   /* 시작 화면 버전 표기 — 게임을 고칠 때마다 이 숫자를 올린다
-     (v1.3: 보스전 타격감·기술 컷인·다국어 ko/en/ja) */
-  OS.VER = '1.3';
+     (v1.4: 보스전 5개 버튼을 한 손 아치로 정돈 · 양손 키보드 세트(J/K/L/U/I, Z/X/C/V/F)와 버튼 단축키 라벨) */
+  OS.VER = '1.4';
   const ov = document.getElementById('ov');
   const pad = document.getElementById('padzone');
   const sc = document.getElementById('sc');
@@ -48,13 +48,18 @@
     try { document.documentElement.lang = I18N.lang; } catch (e) { }
     document.title = T('doc.title', null, '탐라 500장군 · 오름 서바이버');
     bPause.setAttribute('aria-label', T('hud.pause', null, '일시정지'));
-    const first = (el, k) => { if (el && el.firstChild && el.firstChild.nodeType === 3) el.firstChild.nodeValue = T(k); };
+    const first = (el, k) => {
+      if (!el) return;
+      const lb = el.querySelector('.lb');
+      if (lb) { lb.textContent = T(k); return; }
+      if (el.firstChild && el.firstChild.nodeType === 3) el.firstChild.nodeValue = T(k);
+    };
     first(sJ, 'hud.jump'); first(sD, 'hud.dodge'); first(sA, 'hud.attack'); first(sK, 'hud.skill'); first(sU, 'hud.ultBtn');
-    sJ.setAttribute('aria-label', T('hud.jump', null, '점프'));
-    sD.setAttribute('aria-label', T('hud.dodge', null, '회피'));
-    sA.setAttribute('aria-label', T('hud.attack', null, '공격'));
-    sK.setAttribute('aria-label', T('hud.skill', null, '기술'));
-    sU.setAttribute('aria-label', T('hud.ultBtn', null, '궁극기'));
+    sJ.setAttribute('aria-label', T('hud.jump', null, '점프') + ' (I / X, Space)');
+    sD.setAttribute('aria-label', T('hud.dodge', null, '회피') + ' (L / C, Shift)');
+    sA.setAttribute('aria-label', T('hud.attack', null, '공격') + ' (J / Z)');
+    sK.setAttribute('aria-label', T('hud.skill', null, '기술') + ' (K / V)');
+    sU.setAttribute('aria-label', T('hud.ultBtn', null, '궁극기') + ' (U / F)');
     sL.setAttribute('aria-label', T('hud.left', null, '왼쪽'));
     sR.setAttribute('aria-label', T('hud.right', null, '오른쪽'));
     lastHud = '';
@@ -212,11 +217,13 @@
     }
     OS.IN.keys[code] = true;
     if (OS.state === 'play' && OS.mode === 'side') {
-      if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') OS.IN.sq.j = 1;
-      if (code === 'KeyJ') OS.IN.sq.a = 1;
-      if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyL') OS.IN.sq.d = 1;
-      if (code === 'KeyK') OS.IN.sq.k = 1;
-      if (code === 'KeyU') OS.IN.sq.u = 1;
+      /* 보스전 키 — 오른손 한 곳(J/K/L/U/I)과 왼손 한 곳(Z/X/C/V/F) 두 세트를 모두 받는다.
+         이동: ◀ ▶ / A D · 예전 키(Space·Shift·ArrowUp·W)도 계속 동작. */
+      if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW' || code === 'KeyI' || code === 'KeyX') OS.IN.sq.j = 1;
+      if (code === 'KeyJ' || code === 'KeyZ') OS.IN.sq.a = 1;
+      if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyL' || code === 'KeyC') OS.IN.sq.d = 1;
+      if (code === 'KeyK' || code === 'KeyV') OS.IN.sq.k = 1;
+      if (code === 'KeyU' || code === 'KeyF' || code === 'KeyB') OS.IN.sq.u = 1;
     }
   });
   window.addEventListener('keyup', e => { delete OS.IN.keys[e.code]; });
