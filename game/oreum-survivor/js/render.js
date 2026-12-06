@@ -849,7 +849,17 @@
     for (const q of G.proj) {
       if (q.kind === 'arrow') {
         const a = Math.atan2(q.vy, q.vx);
-        c.save(); c.translate(q.x, q.y); c.rotate(a);
+        const sp = Math.hypot(q.vx, q.vy) || 1;
+        /* 억새 화살 — 속도 잔상 + 옅은 발광으로 작은 화살도 눈에 띄게 */
+        for (let i = 3; i >= 1; i--) {
+          c.fillStyle = `rgba(233,245,176,${.20 * (1 - i / 4)})`;
+          c.beginPath(); c.arc(q.x - q.vx / sp * i * 11, q.y - q.vy / sp * i * 11, 4.6 - i * .7, 0, TAU); c.fill();
+        }
+        c.save(); c.translate(q.x, q.y);
+        const ag = c.createRadialGradient(0, 0, 1, 0, 0, 22);
+        ag.addColorStop(0, 'rgba(226,246,158,.26)'); ag.addColorStop(1, 'rgba(180,220,110,0)');
+        c.fillStyle = ag; c.beginPath(); c.arc(0, 0, 22, 0, TAU); c.fill();
+        c.rotate(a);
         c.fillStyle = '#e9f5b0'; c.strokeStyle = '#9bb060'; c.lineWidth = 2;
         c.beginPath(); c.moveTo(14, 0); c.lineTo(-8, 4); c.lineTo(-4, 0); c.lineTo(-8, -4); c.closePath(); c.fill(); c.stroke();
         c.restore();
