@@ -576,18 +576,18 @@ footer{background:#04050a;border-top:1px solid #161c2c;padding:56px 0 34px}
    헤더는 줄바꿈 없이 한 줄(flex-wrap:nowrap)을 지키고, 넘치는 폭은
    로고와 버튼의 여백에서 회수한다. */
 @media (max-width:480px){
-  .hdr{flex-wrap:nowrap;padding:12px 12px;gap:10px}
-  .hdr .logo{gap:9px;min-width:0}
-  .hdr .logo .mark{width:30px;height:30px;border-radius:8px}
-  .hdr .logo b{font-size:15px}
-  .hdr .logo i{font-size:6.5px;letter-spacing:.2em;margin-top:4px}
-  .hdr-right{gap:8px;margin-left:auto;flex:0 1 auto;min-width:0}
-  .hdr .btn-line{padding:9px 12px;font-size:13px;gap:6px}
+  .hdr{flex-wrap:nowrap;padding:10px 8px;gap:6px}
+  .hdr .logo{gap:7px;min-width:0}
+  .hdr .logo .mark{width:26px;height:26px;border-radius:7px}
+  .hdr .logo .mark span{font-size:9px}
+  .hdr .logo b{font-size:14px}
+  .hdr .logo i{display:none}
+  .hdr-right{gap:6px;margin-left:auto;flex:0 1 auto;min-width:0}
+  .hdr .fb-open{padding:8px;font-size:12px}
+  .hdr .btn-line{padding:8px 10px;font-size:12px;gap:5px}
 }
 @media (max-width:380px){
-  /* 380px 이하에서는 로고의 영문 보조 라벨을 접어 폭을 더 비운다 */
-  .hdr .logo i{display:none}
-  .hdr{padding:11px 10px}
+  .hdr{padding:9px 7px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
