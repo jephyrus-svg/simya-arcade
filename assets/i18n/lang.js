@@ -4,9 +4,16 @@
    ---------------------------------------------------------
    · 사전은 assets/i18n/site.js (window.SIMYA_I18N_SITE) 에 있다.
      이 파일보다 먼저 불러야 한다. 없으면 한국어 원문 그대로 둔다.
-   · 언어 결정: URL ?lang=  >  localStorage  >  브라우저 언어  >  ko
+   · 언어 결정: URL ?lang=  >  언어 스위처로 직접 고른 값(localStorage)  >  이 탭에서 ?lang= 로 정해진 값  >  브라우저 언어  >  ko
      (?lang=zh, ?lang=zh-CN, ?lang=zh-Hans 는 모두 zh-Hans 로 정규화,
       ?lang=pt-BR, ?lang=pt-PT 는 pt, ?lang=in 은 id 로 정규화)
+   · 브라우저가 지원하지 않는 언어(fr·de·vi 등)면 en 으로 연다. 브라우저 언어를
+     하나도 읽지 못할 때만 ko.
+   · 자동 감지 결과는 저장하지 않는다 — 남기는 건 언어 스위처로 직접 고른 값(PICK_KEY)뿐이다.
+     자동 감지 값을 저장해 두면 그 값이 다음 방문에서 브라우저 언어를 덮어써 버린다.
+   · ?lang= 로 들어온 탭은 그 안에서 오락실을 돌아다녀도 같은 언어로 열린다(sessionStorage).
+     탭을 닫으면 사라져 다음 방문은 다시 브라우저 언어부터 본다.
+   · 게임 iframe 이 물려받을 '마지막으로 쓴 언어'는 STORE_KEY 에 따로 남긴다.
    · 화면 반영: [data-i18n] [data-i18n-html] [data-i18n-attr] [data-i18n-doc]
    · 값 안의 {n} {g} 같은 자리표시자는 I18N.setVars({...}) 로 채운다.
    · 언어 바뀌면 document 에 "simya:langchange" 이벤트가 뜬다(화면 다시 그리기용).
@@ -15,12 +22,15 @@
 (function (global) {
   "use strict";
 
-  var STORE_KEY = "simya-arcade-lang";
+  var STORE_KEY = "simya-arcade-lang";        /* 마지막으로 연 언어 — 게임 iframe 이 물려받는다 */
+  var PICK_KEY = "simya-arcade-lang-pick";    /* 방문자가 언어 스위처에서 직접 고른 언어 */
+  var TAB_KEY = "simya-arcade-lang-tab";      /* 이 탭에서 ?lang= 로 정해진 언어(탭을 닫으면 사라진다) */
   var LANGS = ["ko", "en", "ja", "zh-Hans", "hi", "es", "pt", "id"];
   var LABEL = { ko: "한국어", en: "EN", ja: "日本語", "zh-Hans": "中文", hi: "हिन्दी", es: "Español", pt: "Português", id: "Bahasa Indonesia" };
   var FULLNAME = { ko: "한국어", en: "English", ja: "日本語", "zh-Hans": "简体中文", hi: "हिन्दी", es: "Español", pt: "Português", id: "Bahasa Indonesia" };
   var OLOCALE = { ko: "ko_KR", en: "en_US", ja: "ja_JP", "zh-Hans": "zh_CN", hi: "hi_IN", es: "es_ES", pt: "pt_BR", id: "id_ID" };
-  var DEFAULT = "ko";
+  var DEFAULT = "ko";       /* 감지할 정보가 하나도 없을 때 */
+  var FOREIGN = "en";       /* 지원하지 않는 외국어(fr·de·vi 등)일 때 */
 
   var DICT = global.SIMYA_I18N_SITE || {};
   var state = { lang: DEFAULT, vars: {}, listeners: [], warned: {}, missing: {} };
@@ -34,19 +44,59 @@
     if (two === "hi") return "hi";
     return LANGS.indexOf(two) >= 0 ? two : "";
   }
+  /* fr, de-DE, vi-VN 처럼 '언어 코드' 꼴인가. (빈 값·C·POSIX 같은 쓰레기 값은 아님) */
+  function isLangCode(v) {
+    return /^[a-z]{2,3}([-_]|$)/i.test(String(v == null ? "" : v).trim());
+  }
+
+  /* 1순위 — 주소의 ?lang=. 지원하지 않는 언어를 콕 집어 달라고 했으면 en 으로. */
   function fromUrl() {
-    try { return normalize(new URLSearchParams(location.search).get("lang")); } catch (e) { return ""; }
+    var raw;
+    try { raw = new URLSearchParams(location.search).get("lang"); } catch (e) { return ""; }
+    if (!raw) return "";
+    var n = normalize(raw);
+    if (n) return n;
+    return isLangCode(raw) ? FOREIGN : "";
   }
+
+  /* 2순위 — 방문자가 스위처에서 직접 고른 값만. 자동 감지 값은 저장하지 않으므로 여기 없다.
+     (예전 버전이 남긴 STORE_KEY 는 자동 감지 결과일 수 있어 일부러 읽지 않는다.) */
   function fromStore() {
-    try { return normalize(localStorage.getItem(STORE_KEY)); } catch (e) { return ""; }
+    try { return normalize(localStorage.getItem(PICK_KEY)); } catch (e) { return ""; }
   }
+
+  /* 홍보 링크(?lang=en)로 들어온 탭은 그 안에서 오락실을 돌아다녀도 같은 언어로 열린다.
+     단, 탭을 닫으면 사라지고 다음 방문은 다시 브라우저 언어부터 본다(고정되지 않는다). */
+  function fromTab() {
+    try { return normalize(sessionStorage.getItem(TAB_KEY)); } catch (e) { return ""; }
+  }
+
+  /* 3순위 — 브라우저 언어. navigator.languages 를 순서대로 보고 지원하는 첫 언어를 쓴다.
+     하나도 걸리지 않는 외국어 브라우저면 en, 언어 정보가 아예 없으면 ""(= ko). */
   function fromBrowser() {
     var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    var foreign = false;
     for (var i = 0; i < list.length; i++) {
-      var n = normalize(list[i]);
+      var raw = String(list[i] == null ? "" : list[i]).trim();
+      if (!raw) continue;
+      var n = normalize(raw);
       if (n) return n;
+      if (isLangCode(raw)) foreign = true;
     }
-    return "";
+    return foreign ? FOREIGN : "";
+  }
+
+  /* 지금 언어가 어디서 왔는지 — "url" | "manual" | "tab" | "browser" | "default" */
+  function source() {
+    if (fromUrl()) return "url";
+    if (fromStore()) return "manual";
+    if (fromTab()) return "tab";
+    if (fromBrowser()) return "browser";
+    return "default";
+  }
+
+  function resolve() {
+    return fromUrl() || fromStore() || fromTab() || fromBrowser() || DEFAULT;
   }
 
   function interpolate(s, vars) {
@@ -149,7 +199,10 @@
     var next = normalize(lang) || DEFAULT;
     if (!DICT[next]) next = DEFAULT;
     if (opts.persist !== false) {
+      /* STORE_KEY = 마지막으로 쓴 언어(게임 iframe 이 물려받는다).
+         PICK_KEY = 방문자가 직접 고른 언어 — 다음 방문에서 브라우저 언어보다 먼저다. */
       try { localStorage.setItem(STORE_KEY, next); } catch (e) {}
+      if (opts.manual) { try { localStorage.setItem(PICK_KEY, next); } catch (e) {} }
     }
     var changed = next !== state.lang;
     state.lang = next;
@@ -209,7 +262,7 @@
     sel.value = state.lang;
     var lab = pick("lang.label");
     sel.setAttribute("aria-label", lab ? interpolate(lab) : "Language");
-    sel.addEventListener("change", function () { setLang(sel.value, { persist: true }); });
+    sel.addEventListener("change", function () { setLang(sel.value, { persist: true, manual: true }); });
     wrap.appendChild(globe);
     wrap.appendChild(sel);
     el.appendChild(wrap);
@@ -226,9 +279,12 @@
   }
 
   /* ---- 초기화 ---- */
-  state.lang = fromUrl() || fromStore() || fromBrowser() || DEFAULT;
+  state.lang = resolve();
   if (!DICT[state.lang]) state.lang = DEFAULT;
-  if (fromUrl()) { try { localStorage.setItem(STORE_KEY, state.lang); } catch (e) {} }
+  /* URL 로 들어온 언어는 이 탭에만 남기고(오락실 안에서 이동해도 유지),
+     '마지막으로 쓴 언어'로만 저장한다 — 다음 방문의 우선순위에는 쓰지 않는다. */
+  if (fromUrl()) { try { sessionStorage.setItem(TAB_KEY, state.lang); } catch (e) {} }
+  try { localStorage.setItem(STORE_KEY, state.lang); } catch (e) {}
   document.documentElement.setAttribute("lang", state.lang);
 
   function boot() {
@@ -239,9 +295,11 @@
   else boot();
 
   global.I18N = {
-    LANGS: LANGS, LABEL: LABEL, FULLNAME: FULLNAME, STORE_KEY: STORE_KEY, DEFAULT: DEFAULT,
+    LANGS: LANGS, LABEL: LABEL, FULLNAME: FULLNAME, STORE_KEY: STORE_KEY, PICK_KEY: PICK_KEY,
+    DEFAULT: DEFAULT, FOREIGN: FOREIGN,
     get lang() { return state.lang; },
-    resolve: function () { return fromUrl() || fromStore() || fromBrowser() || DEFAULT; },
+    resolve: resolve,
+    source: source,
     setLang: setLang, onChange: onChange, setVars: setVars,
     t: t, tOr: tOr, apply: apply, mountSelect: mountSelect, gameUrl: gameUrl,
     get dict() { return DICT; }
