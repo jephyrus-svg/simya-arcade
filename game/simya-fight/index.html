@@ -162,6 +162,11 @@ canvas{display:block;}
   text-shadow:0 0 10px rgba(255,90,60,.8),0 2px 0 #5c1a00;}
 .logo .sm{display:block; margin-top:.7em; font-size:.135em; letter-spacing:.4em; color:#bfaeff; font-weight:800; text-shadow:0 0 12px rgba(160,107,255,.7);}
 .title-tag{margin-top:clamp(6px,1.6vmin,18px); font-size:clamp(9px,1.55vmin,14px); letter-spacing:.24em; color:#d9c9ff; opacity:.86;}
+/* 빌드 표기 — 수정본이 실제로 열렸는지 한눈에 확인 */
+.ver{margin-top:clamp(4px,1vmin,10px); display:inline-flex; align-items:center; gap:6px; padding:2px 10px; border-radius:999px;
+  background:rgba(24,60,64,.55); border:1px solid rgba(120,240,230,.45);
+  font-size:clamp(8px,1.25vmin,11px); font-weight:900; letter-spacing:.14em; color:#a9fff7;}
+.ver b{color:#ffe9b0; letter-spacing:.06em;}
 .menu{margin-top:clamp(10px,2.2vmin,26px); display:flex; flex-direction:column; gap:clamp(5px,1.1vmin,10px); width:min(330px,80vw);}
 .mbtn{position:relative; padding:clamp(7px,1.5vmin,13px) clamp(10px,2vmin,22px); border:none;
   background:linear-gradient(180deg, rgba(46,30,70,.92), rgba(20,13,34,.92));
@@ -510,6 +515,7 @@ canvas{display:block;}
         <span class="sm">怒 · TOUKON LEGEND · 闘魂</span>
       </div>
       <div class="title-tag">8인의 오리지널 파이터 · 1대1 대전격투</div>
+      <div class="ver"><b id="buildVer">v1.2</b><span>입력 잔류 수정</span></div>
       <div class="menu">
         <button class="mbtn sel" data-act="solo"><span>1P vs CPU<small>AI와 3단계 난이도 대전</small></span></button>
         <button class="mbtn" data-act="versus"><span>2P 로컬 대전<small>한 판에 둘이서</small></span></button>
@@ -598,7 +604,7 @@ canvas{display:block;}
           <div class="krow"><span>일시정지</span><kbd>P 또는 Esc</kbd></div>
         </div>
       </div>
-      <div class="note">가드는 뒤로 홀드해도 됩니다. 잡기는 상대와 붙은 상태에서 → + 강P.<br>슈퍼 게이지가 가득 차면 SUPER 버튼으로 초필살기.</div>
+      <div class="note">가드는 뒤로 홀드해도 됩니다. 잡기는 상대와 붙은 상태에서 → + 강P.<br>슈퍼 게이지가 가득 차면 SUPER 버튼으로 초필살기.<br><span style="color:#8fe9e2">투혼격투 <b id="buildVerPause">v1.2</b> · 입력 잔류 수정 빌드</span></div>
     </div>
   </section>
 
@@ -701,19 +707,33 @@ function dirSoft(a, b){
   return false;
 }
 function isDiagSym(s){ const p = DIR_PARTS[String(s)] || ''; return p.length === 2; }
-function matchCmd(hist, seq, window){
+/* 커맨드 판정 점수 — 정확히 같은 방향이 3점, 관대 판정(대각↔축)이 1점.
+   같은 입력이 두 기술에 걸칠 때(예: →↘ 만으로는 236도 623도 가능) 점수가 높은 쪽을 고른다.
+   이게 없으면 승룡각(623)을 넣어도 먼저 검사하는 연격권(236)이 나가 버린다. */
+function matchCmdScore(hist, seq, window){
+  const need = String(seq).split('');
   const n = Math.min(hist.length, window||22);
   const h = hist.slice(hist.length-n);
-  let si = 0;
-  for (let i=0;i<h.length;i++){
-    if (!dirSoft(h[i], seq[si])) continue;
-    si++;
-    /* 대각 요구는 같은 입력으로 건너뛴다 (2→6 만으로 236, 2→4 만으로 214) */
-    while (si < seq.length && isDiagSym(seq[si]) && dirSoft(h[i], seq[si])) si++;
-    if (si >= seq.length) return true;
+  let best = 0;
+  for (let start=0; start<h.length; start++){
+    let si = 0, score = 0;
+    for (let i=start; i<h.length && si<need.length; i++){
+      const req = need[si];
+      const cur = String(h[i]);
+      if (cur === req) score += 3;
+      else if (dirSoft(cur, req)) score += 1;
+      else continue;
+      si++;
+      /* 대각 요구는 같은 입력으로 건너뛴다 (2→6 만으로 236, 2→4 만으로 214) */
+      while (si < need.length && isDiagSym(need[si]) && dirSoft(cur, need[si])){
+        score += (cur === need[si] ? 3 : 1); si++;
+      }
+    }
+    if (si >= need.length && score > best) best = score;
   }
-  return false;
+  return best;
 }
+function matchCmd(hist, seq, window){ return matchCmdScore(hist, seq, window) > 0; }
 
 const DIFFS = [
   { key:'easy',  name:'쉬움',  react:26, block:0.30, aggr:0.42, combo:0.22, aa:0.18, throwRate:0.05, spec:0.20, punish:0.15, retreat:0.18, superRate:0.25 },
@@ -2884,17 +2904,17 @@ function pickMove(st, f, pressed, only){
   const heavy = !!(pressed & (BTN.HP|BTN.HK));
   const wantP = !!(pressed & BTN.HP) || !!(pressed & BTN.LP);
   const wantK = !!(pressed & BTN.HK) || !!(pressed & BTN.LK);
-  // 특수기 (커맨드)
+  // 특수기 (커맨드) — 여러 기술이 동시에 걸리면 '가장 정확하게 들어온' 커맨드를 고른다
   if (!only){
+    let bestId = null, bestScore = 0;
     for (let i=0;i<c.specials.length;i++){
       const sp = c.specials[i];
       const btnOk = sp.btn==='P' ? isP : isK;
-      if (!btnOk) continue;
-      if (matchCmd(f.hist, sp.cmd, 22)){
-        const id = 's'+(i+1);
-        if (ms[id]) return ms[id];
-      }
+      if (!btnOk || !ms['s'+(i+1)]) continue;
+      const sc = matchCmdScore(f.hist, sp.cmd, 22);
+      if (sc > bestScore){ bestScore = sc; bestId = 's'+(i+1); }
     }
+    if (bestId) return ms[bestId];
   }
   // 공중
   if (f.air){
@@ -2992,7 +3012,10 @@ function endRoundNow(st){
 
 function nextRound(st){
   /* 새 라운드로 넘어갈 때 이전 라운드의 입력 잔류(눌린 방향·버튼)를 반드시 놓는다 */
-  if (typeof App!=='undefined' && App && App._resetTouch) App._resetTouch();
+  if (typeof App!=='undefined' && App){
+    if (App._resetTouch) App._resetTouch();
+    App.keys = {}; App._keyT = {}; App.padDir = 0; App.touchBits = 0;   // 라운드 사이 입력 잔류 제거
+  }
   const meters = [st.f[0].meter, st.f[1].meter];
   st.round++;
   st.f[0] = newFighter(st.p1id, 0, STAGE_W/2-90, meters[0]);
@@ -4964,6 +4987,7 @@ const App = {
   started:false, frame:0,
 
   boot(){
+    window.__BUILD = '1.2';                     // 빌드 표기(타이틀·일시정지 화면의 v1.2)
     this.cv = $('scene'); this.ctx = this.cv.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
     portLoadAll(); bgLoadAll();
@@ -5173,7 +5197,8 @@ const App = {
     sprLoad(p1); sprLoad(p2);
     this.st = newMatch(p1, p2, { mode:this.mode, diff:this.diff, seed:(Date.now()%100000)|0 });
     if (this._resetTouch) this._resetTouch();   // 이전 화면에서 남은 터치 입력 제거
-    this.keys = {};                              // 이전 화면에서 남은 키 입력 제거(누르고 있으면 키 반복으로 곧 다시 잡힘)
+    this.keys = {}; this._keyT = {};             // 이전 화면에서 남은 키 입력 제거(누르고 있으면 키 반복으로 곧 다시 잡힘)
+    this.padDir = 0; this.touchBits = 0;
     this.screen='fight'; this.paused=false; this.resultShown=false;
     this.showScreen(null);
     HUD.show(true);
@@ -5216,12 +5241,14 @@ const App = {
     const block = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyS','KeyD','KeyF','ShiftLeft','ShiftRight','KeyP','Escape'];
     /* 맥: Cmd/Ctrl/Option 을 누른 채 방향키를 누르면 OS 단축키(Mission Control·Spaces·Cmd+→ 등)가
        keyup 을 삼켜 방향키가 '눌린 채'로 남는다 → 보조키가 붙은 입력은 게임 키로 쓰지 않고 상태도 비운다 */
-    const clearKeys = ()=>{ this.keys = {}; };
+    const clearKeys = ()=>{ this.keys = {}; this._keyT = {}; };
+    this._clearKeys = clearKeys;
     window.addEventListener('keydown', e=>{
       if (e.metaKey || e.ctrlKey || e.altKey){ clearKeys(); return; }     // 브라우저·OS 단축키는 건드리지 않는다
       if (!e.code) return;                                               // 자동완성 등 code 없는 가짜 keydown 무시
       if (block.includes(e.code)) e.preventDefault();
       this.keys[e.code] = true;
+      this._keyT[e.code] = performance.now();                            // 키 반복마다 갱신 — '멈춘 키' 감시용
       if (e.repeat) return;
       AU.resume();
       if (e.code==='KeyM'){ this.toggleSound(); return; }
@@ -5242,12 +5269,27 @@ const App = {
     window.addEventListener('keyup', e=>{
       if (e.key==='Meta' || e.key==='Control' || e.key==='Alt' || e.key==='OS'){ clearKeys(); return; }
       this.keys[e.code]=false;
+      if (this._keyT) delete this._keyT[e.code];
     });
     window.addEventListener('blur', ()=>{ clearKeys(); if (this._resetTouch) this._resetTouch(); if (this.screen==='fight') this.togglePause(true); });
     /* 포커스가 안 바뀌는 탭 전환·Spaces 이동·우클릭 메뉴·페이지 이탈에서도 키 상태를 비운다 */
     document.addEventListener('visibilitychange', ()=>{ if (document.hidden) clearKeys(); });
     window.addEventListener('pagehide', clearKeys);
     window.addEventListener('contextmenu', ()=>{ clearKeys(); if (this._resetTouch) this._resetTouch(); });
+    /* 창으로 돌아왔을 때·다른 요소/iframe 으로 포커스가 옮겨갔을 때·화면을 눌렀을 때도 키 상태를 버린다.
+       keyup 을 못 받은 방향키가 남아 캐릭터가 계속 걸어가는 경우를 여기서 끊는다. */
+    window.addEventListener('focus', clearKeys);
+    document.addEventListener('focusin', clearKeys);
+    window.addEventListener('pointerdown', ()=>{ clearKeys(); }, true);
+  },
+  /* 키 반복(keydown)이 끊긴 채 8초 넘게 '눌린 채'로 남은 키는 떼어진 것으로 본다.
+     OS 단축키·창 전환·IME 등으로 keyup 을 잃어도 캐릭터가 영원히 걸어가지 않게 하는 안전망. */
+  pruneKeys(){
+    const t = this._keyT; if (!t) return;
+    const now = performance.now();
+    for (const code in t){
+      if (this.keys[code] && now - t[code] > 8000){ this.keys[code] = false; delete t[code]; }
+    }
   },
   titleKey(code){
     const btns = [...document.querySelectorAll('#scr-title .mbtn')];
@@ -5357,7 +5399,7 @@ const App = {
     const zone = $('padzone'), base = $('padbase'), knob = $('padknob');
     const rc = $('rotClose');
     if (rc) rc.addEventListener('click', ()=>{ this.rotDismissed = true; $('rotate').classList.remove('on'); });
-    let pid = null, cxp=0, cyp=0, R=1, ax=0, ay=0, engaged=false;
+    let pid = null, cxp=0, cyp=0, R=1, ax=0, ay=0, px=0, py=0, engaged=false, chkT=0, moved=0;
     const knobHome = ()=>{ knob.style.transform='translate(-50%,-50%)'; base.classList.remove('act'); };
     /* 조이스틱·버튼 입력을 전부 놓는 공통 초기화 — 손을 떼지 못한 채 포커스가 끊겨도 전진/점프가 남지 않게 */
     const resetTouch = ()=>{
@@ -5370,26 +5412,40 @@ const App = {
     this._resetTouch = resetTouch;
     /* 방향은 '손가락이 처음 닿은 자리(ax·ay)'에서 얼마나 밀었는지로 정한다.
        원 중심에서 재면 엄지를 살짝 얹고만 있어도 전진 입력이 잡혀 캐릭터가 저절로 걸어간다.
-       닿기만 해서는 방향 0, 그 자리에서 밀면 그 방향. */
+       닿기만 해서는 방향 0, 그 자리에서 밀면 그 방향.
+       ── 해담님 제보(가만히 있어도 상대 쪽으로 걸어감) 재발 방지 2단 ──
+       1) 0.3초 동안 5px 도 안 움직였으면 '손가락을 얹어 둔 것'으로 보고 기준점을 현재 위치로 옮긴다.
+          기준점이 손가락을 따라가므로 미세한 흔들림이 쌓여 방향으로 굳지 않는다.
+       2) 그래도 작게(0.40R 미만) 걸린 방향은 손가락이 멈춰 있으면 기준점이 따라붙어 스스로 풀린다.
+          크게 민 방향(가드·뒤로 걷기처럼 계속 누르는 조작)은 그대로 유지된다. */
     const setDir = (cx, cy, touching)=>{
+      const now = performance.now();
+      moved += Math.hypot(cx-px, cy-py);
+      if (now - chkT >= 300){
+        const lenNow = Math.hypot(cx-ax, cy-ay);
+        if (moved < 5) { ax = cx; ay = cy; }                       // 얹어 둔 손가락 → 기준점 추종
+        else if (engaged && lenNow < R*0.40){ ax += (cx-ax)*0.34; ay += (cy-ay)*0.34; }
+        chkT = now; moved = 0;
+      }
+      const ddx = cx-ax, ddy = cy-ay;
+      const len = Math.hypot(ddx, ddy);
       const dx = cx-cxp, dy = cy-cyp;                  // 노브 표시용(원 중심 기준)
       const kx = clamp(dx, -R*0.55, R*0.55), ky = clamp(dy, -R*0.55, R*0.55);
       knob.style.transform = 'translate(calc(-50% + '+kx+'px), calc(-50% + '+ky+'px))';
       let b = 0;
       if (touching){
-        const ddx = cx-ax, ddy = cy-ay;
-        const len = Math.hypot(ddx, ddy);
         /* 붙잡는 순간의 미세한 흔들림으로 걷지 않게 히스테리시스 */
-        if (len > R*0.22) engaged = true; else if (len < R*0.13) engaged = false;
+        if (len > R*0.26) engaged = true; else if (len < R*0.12) engaged = false;
         if (engaged && len > 0.001){
           const nx = ddx/len, ny = ddy/len;
           /* 대각선을 넓게 — 15°~74° 구간이 모두 U|R / U|L 로 잡힌다 */
           if (nx > 0.28) b |= BTN.R; else if (nx < -0.28) b |= BTN.L;
           if (ny < -0.26) b |= BTN.U; else if (ny > 0.40) b |= BTN.D;
         }
-      } else { engaged = false; }
+      } else { engaged = false; ax = cx; ay = cy; chkT = performance.now(); moved = 0; }
       this.padDir = b;
       base.classList.toggle('act', b!==0);
+      px = cx; py = cy;
     };
     const geom = ()=>{
       const r = base.getBoundingClientRect();
@@ -5404,6 +5460,7 @@ const App = {
       if (Math.hypot(e.clientX-cxp, e.clientY-cyp) > R*1.7) return;
       pid = e.pointerId;
       ax = e.clientX; ay = e.clientY;           // 닿은 자리가 기준점
+      px = ax; py = ay; moved = 0; chkT = performance.now();
       try { zone.setPointerCapture(pid); } catch(err){}
       setDir(e.clientX, e.clientY, false);      // 닿기만 해서는 방향이 잡히지 않는다
       AU.resume();
@@ -5484,6 +5541,8 @@ const App = {
     this.render(now);
   },
   tick(){
+    if (document.hidden && this._clearKeys) this._clearKeys();
+    this.pruneKeys();
     if (this.screen==='fight' && this.st){
       if (this.paused){ HUD.update(this.st); return; }
       const b1 = this.mode==='p2' ? this.readP2() : aiInput(this.st,1,this.diff);
