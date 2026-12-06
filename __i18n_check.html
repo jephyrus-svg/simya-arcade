@@ -45,6 +45,14 @@
   function load() {
   f.onload = function () {
     var w = f.contentWindow, d = f.contentDocument;
+    /* GitHub Pages 엣지 캐시(10분)에 옛 CSS가 남아 있으면 측정이 틀어진다.
+       스타일시트 주소에 캐시 무효화 파라미터를 붙여 새로 받게 한다. */
+    Array.prototype.forEach.call(d.querySelectorAll('link[rel="stylesheet"]'), function (l) {
+      var u = l.getAttribute("href") || "";
+      if (u.indexOf("http") !== 0 || u.indexOf("/assets/") > -1) {
+        l.setAttribute("href", u.split("?")[0] + "?cb=" + Date.now());
+      }
+    });
     w.addEventListener("error", function (e) { errs.push("error: " + (e.message || e.type)); });
     w.addEventListener("unhandledrejection", function (e) { errs.push("rejection: " + e.reason); });
     var origErr = w.console.error, origWarn = w.console.warn;
