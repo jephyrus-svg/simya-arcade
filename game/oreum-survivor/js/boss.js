@@ -132,6 +132,7 @@
     const bw2 = final ? Math.round(dm2[0] * 1.2) : Math.round(dm2[0] * .84), bh2 = final ? Math.round(dm2[1] * 1.2) : Math.round(dm2[1] * .86);
     OS.S = {
       AW, final, cam: 0, parts: [], txt: [], shots: [], waves: [], zones: [], fx: [], pend: [], mines: [],
+      impacts: [], cut: null, hpGhost: hp, hpLag: 0, hpShake: 0, hpFlash: 0, projN: 0,
       elapsed: 0, deadT: 0, subT: {}, charges, chargeT: 0, maxCharges: 3,
       intro: .9,
       p: { x: OS.W * .3, y: 0, vx: 0, vy: 0, face: 1, st: 'idle', atkT: 0, combo: 0, comboT: 0, dodgeT: 0, dodgeCD: 0, hurtT: 0, hitDone: true, run: 0, buffT: 0, atkProj: false },
@@ -148,19 +149,43 @@
   };
 
   /* ---------- 피해 ---------- */
-  OS.sideHitBoss = function (d, kb, silent) {
+  /* 타격 지점 연출 — 히트 스파크 + 충격 링. 좌표는 (x=월드, y=지면에서 띄운 높이). */
+  function addImpact(S, x, y, col, big) {
+    if (!S.impacts) S.impacts = [];
+    S.impacts.push({ x, y, t: big ? .38 : .28, dur: big ? .38 : .28, r: big ? 32 : 21, col: col || '#ffe08a', big: !!big, a: rnd(0, TAU) });
+    if (S.impacts.length > 28) S.impacts.shift();
+  }
+  OS.addImpact = addImpact;
+  /* 보스 피격 상자 — 그림 실루엣보다 살짝 넓게(전방 12~18px·위아래 여유).
+     돌진·물기처럼 빠르게 지나가는 동안에도 한 프레임 안에 판정이 잡히고,
+     점프 내려찍기는 착지 직전(발이 머리 위 124px 아래)부터 맞는다. */
+  OS.bossHurtBox = function (b) {
+    const padX = 14 + b.w * .03, padTop = 16, padBot = 18;
+    return { x0: b.x - b.w / 2 - padX, x1: b.x + b.w / 2 + padX, y0: b.y - padTop, y1: b.y + b.h + padBot };
+  };
+  OS.sideHitBoss = function (d, kb, silent, opt) {
     const S = OS.S, G = g(); if (!S) return;
     const b = S.b;
     if (b.st === 'dead' || b.st === 'wait' || b.st === 'intro') return;
     if (S.p.buffT > 0) { d *= 1.25; S.p.buffT = 0; }
     b.hp -= d;
+    const o = opt || {}, heavy = !!o.big;
     if (!silent) {
-      b.hitT = .1;
-      b.hitAnim = .24;          /* 피격 포즈 4프레임을 마저 보여 준다 */
+      /* 맞은 지점 — 때린 쪽(플레이어가 있는 쪽) 보스 몸통에 스파크를 터뜨린다 */
+      const ix = o.x !== undefined ? o.x : b.x + (S.p.x > b.x ? -1 : 1) * b.w * .22;
+      const iy = o.y !== undefined ? o.y : b.h * (.42 + Math.random() * .22);
+      b.hitT = heavy ? .19 : .14;
+      b.hitAnim = .26;          /* 피격 포즈 4프레임을 마저 보여 준다 */
       b.hitT0 = performance.now();
-      OS.sfx('bhit'); OS.shake = Math.max(OS.shake, .07);
-      S.txt.push({ x: b.x + rnd(-24, 24), y: b.h + rnd(20, 70), s: Math.round(d), col: '#ffe08a', life: .7 });
-      OS.burst(S.parts, b.x - S.p.face * 26, b.h * .55, '#d9c2ff', 4, 180);
+      OS.sfx(heavy ? 'heavy' : 'bhit');
+      OS.shake = Math.max(OS.shake, heavy ? .26 : .15);
+      S.lastShake = Math.max(S.lastShake || 0, OS.shake);   /* 검증용 — 이번 판 최대 흔들림 */
+      addImpact(S, ix, iy, o.col || '#ffe08a', heavy);
+      S.txt.push({ x: ix + rnd(-8, 8), y: iy + 18, s: String(Math.round(d)), col: heavy ? '#fff6c8' : '#ffe08a', life: heavy ? 1.05 : .85, big: heavy, vy: heavy ? 58 : 44 });
+      OS.burst(S.parts, ix, iy, o.col || '#d9c2ff', heavy ? 12 : 6, heavy ? 260 : 170);
+      S.hpLag = .12; S.hpShake = heavy ? .40 : .26; S.hpFlash = .20;
+    } else {
+      S.hpLag = Math.max(S.hpLag, .06); S.hpShake = Math.max(S.hpShake, .10);
     }
     if (kb && b.st !== 'charge' && b.st !== 'leap' && b.st !== 'lunge') b.x += kb;
     if (S.final && !b.enraged && b.hp > 0 && b.hp < b.maxhp * .5) {
@@ -171,6 +196,7 @@
     if (b.hp <= 0) {
       b.hp = 0; b.st = 'dead'; S.deadT = 1.7;
       OS.sfx('win'); OS.burst(S.parts, b.x, b.h * .5, '#c9a4ff', 46, 340); OS.shake = .5; OS.flash = .45;
+      for (let i = 0; i < 4; i++) addImpact(S, b.x + rnd(-b.w * .3, b.w * .3), b.h * rnd(.3, .8), i % 2 ? '#ffe08a' : HEROES[G.hero].col, true);
       G.bossKills++;
       if (G.bossTimes) G.bossTimes.push(Math.round(S.elapsed * 10) / 10);
       G.log.bossSec = G.bossTimes;
@@ -324,6 +350,15 @@
     S.elapsed += dt;
     G.p.inv -= dt; p.dodgeCD -= dt; p.comboT -= dt; p.buffT -= dt; b.hitT -= dt; b.hitAnim -= dt; b.enrageT -= dt; b.ph += dt; b.stun -= dt; b.slowT -= dt;
     if (G.p.hurtFx > 0) G.p.hurtFx -= dt;
+    /* 타격감 연출 타이머 — 충격 링·스킬 컷인·보스 체력바 잔상 */
+    if (S.cut) { S.cut.t -= dt; if (S.cut.t <= 0) S.cut = null; }
+    for (const im of S.impacts) im.t -= dt;
+    S.impacts = S.impacts.filter(im => im.t > 0);
+    S.hpShake = Math.max(0, S.hpShake - dt); S.hpFlash = Math.max(0, S.hpFlash - dt);
+    S.hpLag = Math.max(0, S.hpLag - dt);
+    if (S.hpLag > 0) { if (S.hpGhost < b.hp) S.hpGhost = b.hp; }
+    else S.hpGhost += (b.hp - S.hpGhost) * Math.min(1, dt * 7);
+    if (S.hpGhost < b.hp) S.hpGhost = b.hp;   /* 피해를 입으면 잔상은 즉시 뒤처진다 */
     if (b.burn > 0) { b.burn -= dt; OS.sideHitBoss(b.burnDps * dt, 0, true); if (b.hp <= 0) return; }
     /* 기술 충전 */
     if (S.charges < S.maxCharges) {
@@ -385,18 +420,29 @@
     }
     if (p.st === 'atk') {
       p.atkT -= dt;
-      if (!p.hitDone && p.atkT < .22) {
-        p.hitDone = true;
-        const reach = 86 * (1 + .1 * (G.pas.area || 0));
-        const x0 = p.face > 0 ? p.x : p.x - reach, x1 = p.face > 0 ? p.x + reach : p.x;
-        const inBox = x1 > b.x - b.w / 2 && x0 < b.x + b.w / 2 && p.y < b.y + b.h && p.y + 90 > b.y;
+      /* 판정은 한 프레임만 찍지 않는다 — 창(.04~.26초) 안에서 매 프레임 확인한다.
+         돌진·물기로 보스가 빠르게 지나가도 판정이 건너뛰어 "맞았는데 안 맞는" 일이 없다. */
+      if (!p.hitDone && p.atkT < .22 && p.atkT > .03) {
+        const box = OS.bossHurtBox(b);
+        const reach = 96 * (1 + .1 * (G.pas.area || 0));
+        const x0 = p.face > 0 ? p.x - 12 : p.x - reach, x1 = p.face > 0 ? p.x + reach : p.x + 12;
+        /* 세로 — 지면 공격은 머리(90)보다 조금 더 위(124)까지 닿는다. 점프 중에는 발이
+           그 아래로 내려온 순간부터 맞는다. */
+        const y0 = p.y - 10, y1 = p.y + 124;
+        const inBox = x1 > box.x0 && x0 < box.x1 && y1 > box.y0 && y0 < box.y1;
         if (inBox && b.st !== 'dead') {
-          const dmg = OS.pdmg() * (p.combo === 3 ? 1.6 : 1);
-          OS.sideHitBoss(dmg, p.face * (p.combo === 3 ? 18 : 6));
-          if (p.combo === 3) {
+          p.hitDone = true;
+          const heavy = p.combo === 3;
+          const dmg = OS.pdmg() * (heavy ? 1.6 : 1);
+          OS.sideHitBoss(dmg, p.face * (heavy ? 18 : 6), false, {
+            big: heavy, x: clamp(p.x + p.face * 54, box.x0, box.x1),
+            y: clamp(p.y + 62, 0, b.h * .9), col: HEROES[G.hero].col
+          });
+          if (heavy) {
             const u = G.weapons[HEROES[G.hero].w] || 0;
             const projDmg = OS.pdmg() * .8 * (1 + .10 * (u - 1));
-            S.shots.push({ own: 'p', x: p.x + p.face * 30, y: p.y + 44, vx: p.face * 380, vy: 0, r: 24, life: .7, dmg: projDmg, hit: false, kind: G.hero, a: 0, uniq: u });
+            S.shots.push({ own: 'p', x: p.x + p.face * 30, y: p.y + 50, vx: p.face * 400, vy: 0, r: 34, life: .7, dmg: projDmg, hit: false, kind: G.hero, a: 0, uniq: u, big: true });
+            S.projN = (S.projN || 0) + 1;   /* 검기 발사 횟수 (검증용) */
             if (G.weapons.reed) {
               for (let i = 0; i < G.weapons.reed; i++) {
                 S.shots.push({ own: 'p', x: p.x + p.face * 20, y: p.y + 50 + i * 6, vx: p.face * 520, vy: (i - (G.weapons.reed - 1) / 2) * 30, r: 8, life: .8, dmg: .3 * OS.pdmg(), hit: false, kind: 'arrow', a: 0 });
@@ -439,9 +485,14 @@
       if (s.own === 'p') {
         s.x += s.vx * dt; s.y += s.vy * dt;
         if (s.kind === 'arrow' || s.kind === 'petal') { s.vy *= .98; }
-        if (!s.hit && Math.abs(s.x - b.x) < b.w / 2 + s.r && s.y < b.y + b.h + s.r && s.y > b.y - s.r) {
+        /* 투사체도 보스 피격 상자(전방·상하 여유)로 판정 — 큰 검기는 넉넉히, 화살은 얇게 */
+        const pb = OS.bossHurtBox(b);
+        const padY = s.kind === 'arrow' ? 0 : 20;
+        if (!s.hit && s.x > pb.x0 - s.r && s.x < pb.x1 + s.r &&
+          s.y < pb.y1 + s.r + padY && s.y > pb.y0 - s.r - padY) {
           s.hit = true;
-          OS.sideHitBoss(s.dmg, Math.sign(s.vx) * 10);
+          OS.sideHitBoss(s.dmg, Math.sign(s.vx) * 10, false,
+            { big: !!s.big, x: s.x, y: clamp(s.y, 8, b.h + b.y), col: HEROES[G.hero].col });
           if (s.kind === 'arrow') { s.life = Math.min(s.life, .06); }
           if (s.kind === G.hero && s.uniq >= 3) heroFinish(G, s, b);
           s.life = Math.min(s.life, .12);
@@ -516,7 +567,7 @@
     /* 연출 */
     for (const q of S.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .94; q.vy *= .94; q.life -= dt; }
     S.parts = S.parts.filter(q => q.life > 0);
-    for (const t of S.txt) { t.y -= 34 * dt; t.life -= dt; }
+    for (const t of S.txt) { t.y -= (t.vy || 36) * dt; t.life -= dt; }
     S.txt = S.txt.filter(t => t.life > 0);
     /* 카메라 */
     const tc = clamp(p.x - OS.W * .38, 0, Math.max(0, S.AW - OS.W));
@@ -592,33 +643,46 @@
   }
 
   /* ---------- 기술/궁극기 ---------- */
+  /* 스킬·궁극 컷인 — 화면 암전 + 상단 배너 + 장군 색. 0.2~0.3초만, 조작을 막지 않는다. */
+  function startCut(S, name, col, ult) {
+    S.cut = { name, col: col || '#ffe08a', t: ult ? .9 : .66, dur: ult ? .9 : .66, ult: !!ult };
+  }
   function useSkill() {
     const S = OS.S, G = g(), p = S.p;
     if (S.charges <= 0) return;
     S.charges--; S.chargeT = 0;
     const u = G.weapons[HEROES[G.hero].w] || 1;
     const total = OS.pdmg() * (3 + .4 * u);
-    const k = G.hero, b = S.b;
-    OS.sfx('ult'); OS.shake = Math.max(OS.shake, .15);
-    if (k === 'sara') S.fx.push({ k: 'mistzone', x: p.x + p.face * 90, t: 3, dur: 3, tick: 0, dmg: total / 6, slow: .35 });
-    else if (k === 'saebyeol') S.fx.push({ k: 'orbit', t: 2.5, dur: 2.5, tick: 0, dmg: total / 8, a: 0 });
-    else if (k === 'songak') S.fx.push({ k: 'roll', x: p.x, dir: p.face, t: 2, dur: 2, tick: 0, dmg: total / 4, hitCd: 0 });
-    else if (k === 'biyang') S.fx.push({ k: 'vortex', x: b.x, t: 2.5, dur: 2.5, tick: 0, dmg: total / 8 });
-    else { S.fx.push({ k: 'chain', t: .25, dur: 1, hits: 0, dmg: total / 4 }); S.fx.push({ k: 'chainVis', t: .5, dur: .5 }); }
-    OS.addTxt(p.x, 150, HEROES[G.hero].skill + '!', '#ffe08a');
+    const k = G.hero, b = S.b, hc = HEROES[G.hero].col;
+    OS.sfx('ult'); OS.shake = Math.max(OS.shake, .3); OS.flash = Math.max(OS.flash, .10);
+    startCut(S, HEROES[G.hero].skill, hc, false);
+    /* 발동 순간 — 발밑에서 장군 색 충격이 터지고 보스 쪽에도 큰 스파크 */
+    addImpact(S, p.x + p.face * 40, 54, hc, true);
+    addImpact(S, b.x, b.h * .52, hc, true);
+    OS.burst(S.parts, p.x, 46, hc, 22, 320);
+    S.fx.push({ k: 'burst', x: p.x, dir: p.face, t: .5, dur: .5, col: hc, skill: true });
+    if (k === 'sara') S.fx.push({ k: 'mistzone', x: p.x + p.face * 100, t: 3, dur: 3, tick: 0, dmg: total / 6, slow: .35, skill: true });
+    else if (k === 'saebyeol') S.fx.push({ k: 'orbit', t: 2.5, dur: 2.5, tick: 0, dmg: total / 8, a: 0, skill: true });
+    else if (k === 'songak') S.fx.push({ k: 'roll', x: p.x, dir: p.face, t: 2, dur: 2, tick: 0, dmg: total / 4, hitCd: 0, skill: true });
+    else if (k === 'biyang') S.fx.push({ k: 'vortex', x: b.x, t: 2.5, dur: 2.5, tick: 0, dmg: total / 8, skill: true });
+    /* chain 은 t 를 dur 만큼 줘야 4연타가 모두 들어간다(예전 t=.25 → 1타만) */
+    else { S.fx.push({ k: 'chain', t: 1, dur: 1, hits: 0, dmg: total / 4, skill: true }); S.fx.push({ k: 'chainVis', t: .6, dur: .6, skill: true }); }
   }
   function useUltSide() {
     const S = OS.S, G = g(), p = S.p, b = S.b;
     if (G.ult < 100 || G.lvl < C.ULT_MIN_LVL) return;
     G.ult = 0;
     const k = G.hero, pd = OS.pdmg();
-    OS.sfx('ult'); OS.flash = .4; OS.shake = Math.max(OS.shake, .4);
+    OS.sfx('ult'); OS.flash = .4; OS.shake = Math.max(OS.shake, .5);
+    startCut(S, HEROES[G.hero].ult, HEROES[G.hero].col, true);
+    addImpact(S, b.x, b.h * .55, HEROES[G.hero].col, true);
+    addImpact(S, p.x, 60, '#ffe08a', true);
+    S.fx.push({ k: 'burst', x: p.x, dir: p.face, t: .8, dur: .8, col: HEROES[G.hero].col, ult: true });
     if (k === 'sara') S.fx.push({ k: 'mistzone', x: b.x, t: 5, dur: 5, tick: 0, dmg: .5 * pd, slow: .4, big: true });
     else if (k === 'saebyeol') S.fx.push({ k: 'waves', t: 1.6, dur: 1.6, n: 0, dmg: 1.2 * pd });
     else if (k === 'songak') { S.fx.push({ k: 'dash', t: .5, dur: .5, dmg: 3 * pd }); G.p.inv = Math.max(G.p.inv, .5); }
     else if (k === 'biyang') S.fx.push({ k: 'pullvortex', x: b.x, t: 3, dur: 3, tick: 0, dmg: .6 * pd });
-    else { S.fx.push({ k: 'chain', t: .25, dur: 1.5, hits: 0, dmg: .7 * pd, n: 6 }); S.fx.push({ k: 'chainVis', t: .6, dur: .6 }); }
-    OS.addTxt(p.x, 150, HEROES[G.hero].ult + '!', '#ffe08a');
+    else { S.fx.push({ k: 'chain', t: 1.5, dur: 1.5, hits: 0, dmg: .7 * pd, n: 6, ult: true }); S.fx.push({ k: 'chainVis', t: .8, dur: .8, ult: true }); }
   }
   function heroDodge(G, p, u) {
     const S = OS.S, b = S.b;

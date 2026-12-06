@@ -8,8 +8,12 @@
   const SPR = window.OSS;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const fmt = t => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
-  /* 시작 화면 버전 표기 — 게임을 고칠 때마다 이 숫자를 올린다 (v1.2: 돌던지기 연출·번개·이펙트 보강) */
-  OS.VER = '1.2';
+  /* 다국어 — URL ?lang= > localStorage(simya-arcade-lang) > 브라우저 언어 > ko */
+  const I18N = window.OSI18N;
+  const T = (k, v, d) => I18N.t(k, v, d);
+  /* 시작 화면 버전 표기 — 게임을 고칠 때마다 이 숫자를 올린다
+     (v1.3: 보스전 타격감·기술 컷인·다국어 ko/en/ja) */
+  OS.VER = '1.3';
   const ov = document.getElementById('ov');
   const pad = document.getElementById('padzone');
   const sc = document.getElementById('sc');
@@ -19,13 +23,43 @@
   const ultTxt = document.getElementById('ultTxt');
   const uPct = document.getElementById('uPct');
   const kChg = document.getElementById('kChg');
+  const sL = document.getElementById('sL'), sR = document.getElementById('sR');
+  const sJ = document.getElementById('sJ'), sD = document.getElementById('sD'), sA = document.getElementById('sA');
+  const sK = document.getElementById('sK'), sU = document.getElementById('sU');
   const qs = new URLSearchParams(location.search);
   const TEST = qs.get('test') === '1';
   OS.TEST = TEST;
 
   /* ---------- 화면 ---------- */
   function hideOv() { ov.className = 'hide'; ov.innerHTML = ''; }
-  function showOv(html, dim) { ov.className = dim || 'dim'; ov.innerHTML = html; }
+  function showOv(html, dim) {
+    ov.className = dim || 'dim'; ov.innerHTML = html;
+    const sel = ov.querySelector('[data-lang]');
+    if (sel) sel.addEventListener('change', e => {
+      e.preventDefault();
+      I18N.setLang(e.target.value);
+      OS.ensureAudio(); OS.sfx('click');
+      applyStatic();
+      if (OS._rerender) OS._rerender();
+    });
+  }
+  /* 언어 전환 — 화면 밖(HTML 버튼·문서 제목·<html lang>)까지 한 번에 맞춘다 */
+  function applyStatic() {
+    try { document.documentElement.lang = I18N.lang; } catch (e) { }
+    document.title = T('doc.title', null, '탐라 500장군 · 오름 서바이버');
+    bPause.setAttribute('aria-label', T('hud.pause', null, '일시정지'));
+    const first = (el, k) => { if (el && el.firstChild && el.firstChild.nodeType === 3) el.firstChild.nodeValue = T(k); };
+    first(sJ, 'hud.jump'); first(sD, 'hud.dodge'); first(sA, 'hud.attack'); first(sK, 'hud.skill'); first(sU, 'hud.ultBtn');
+    sJ.setAttribute('aria-label', T('hud.jump', null, '점프'));
+    sD.setAttribute('aria-label', T('hud.dodge', null, '회피'));
+    sA.setAttribute('aria-label', T('hud.attack', null, '공격'));
+    sK.setAttribute('aria-label', T('hud.skill', null, '기술'));
+    sU.setAttribute('aria-label', T('hud.ultBtn', null, '궁극기'));
+    sL.setAttribute('aria-label', T('hud.left', null, '왼쪽'));
+    sR.setAttribute('aria-label', T('hud.right', null, '오른쪽'));
+    lastHud = '';
+  }
+  OS.applyStatic = applyStatic;
   function on(sel, fn) { const e = ov.querySelector(sel); if (e) e.addEventListener('click', ev => { ev.preventDefault(); OS.ensureAudio(); OS.sfx('click'); fn(ev); }); }
   function shapeSvg(shape, col, size) {
     const s = {
@@ -64,7 +98,12 @@
   }
   OS.arcadeTarget = arcadeTarget;
   OS.goArcade = goArcade;
-  function homeBtn() { return `<button class="b alt home" data-a="arcade">🏠 오락실로</button>`; }
+  function homeBtn() { return `<button class="b alt home" data-a="arcade">🏠 ${T('btn.arcade', null, '오락실로')}</button>`; }
+  /* 언어 전환 — 타이틀·일시정지 화면에만 놓는다(플레이 중 실수 방지) */
+  function langRow() {
+    const opts = I18N.LANGS.map(l => `<option value="${l}"${l === I18N.lang ? ' selected' : ''}>${I18N.LABEL[l]}</option>`).join('');
+    return `<div class="langrow"><span>${T('lang.label', null, '언어')}</span><select class="langsel" data-lang aria-label="${T('lang.label', null, '언어')}">${opts}</select></div>`;
+  }
   function adSlot() {
     if (!ADS || !ADS.on) return '';
     return `<div class="adslot" aria-hidden="true"><span class="ad-tag">${ADS.label}</span><b>${ADS.sponsor}</b><span class="ad-line">${ADS.line}</span><span class="ad-handle">${ADS.handle}</span></div>`;
@@ -87,8 +126,9 @@
     if (uPct && uPct.textContent !== txt) uPct.textContent = txt;
     const can = OS.canUlt && OS.canUlt();
     if (bUlt.classList.contains('ready') !== can) bUlt.classList.toggle('ready', can);
-    if (ultTxt.textContent !== (G && G.lvl < C.ULT_MIN_LVL ? 'Lv6' : '궁극')) ultTxt.textContent = G && G.lvl < C.ULT_MIN_LVL ? 'Lv6' : '궁극';
-    if (G && G.lvl >= C.ULT_MIN_LVL && can) ultTxt.textContent = '궁극!';
+    const uName = G && G.lvl < C.ULT_MIN_LVL ? 'Lv6' : T('hud.ult', null, '궁극');
+    if (ultTxt.textContent !== uName) ultTxt.textContent = uName;
+    if (G && G.lvl >= C.ULT_MIN_LVL && can) ultTxt.textContent = T('hud.ultReady', null, '궁극!');
     const S = OS.S;
     const ch = S ? S.charges : 0;
     if (kChg) kChg.textContent = '●'.repeat(ch) + '○'.repeat(3 - ch);
@@ -194,18 +234,18 @@
     const G = OS.G, heroW = HEROES[G.hero].w;
     if (c.kind === 'uw') {
       const U = UNIQ[heroW], lv = G.weapons[heroW] || 0;
-      return { name: U.name, ico: shapeSvg(HEROES[G.hero].shape, HEROES[G.hero].col), lv: 'Lv ' + lv + ' → ' + (lv + 1), desc: lv ? U.desc[Math.min(2, Math.floor((lv - 1) / 3))] : U.desc[0], tag: '고유 무기' };
+      return { name: U.name, ico: shapeSvg(HEROES[G.hero].shape, HEROES[G.hero].col), lv: 'Lv ' + lv + ' → ' + (lv + 1), desc: lv ? U.desc[Math.min(2, Math.floor((lv - 1) / 3))] : U.desc[0], tag: T('tag.uw', null, '고유 무기') };
     }
     if (c.kind === 'sw') {
       const S = SUBS[c.id], lv = G.weapons[c.id] || 0;
-      return { name: S.name, ico: shapeSvg('diamond', '#8fd0e8'), lv: lv ? 'Lv ' + lv + ' → ' + (lv + 1) : '새 기술', desc: S.desc, tag: lv ? '보조 무기' : '새 보조 무기' };
+      return { name: S.name, ico: shapeSvg('diamond', '#8fd0e8'), lv: lv ? 'Lv ' + lv + ' → ' + (lv + 1) : T('card.newSkill', null, '새 기술'), desc: S.desc, tag: lv ? T('tag.sw', null, '보조 무기') : T('tag.newSub', null, '새 보조 무기') };
     }
     if (c.kind === 'p') {
       const P = PASC[c.id], lv = G.pas[c.id] || 0;
-      return { name: P.name, ico: shapeSvg('star', P.col), lv: 'Lv ' + lv + ' → ' + (lv + 1), desc: P.d, tag: '패시브' };
+      return { name: P.name, ico: shapeSvg('star', P.col), lv: 'Lv ' + lv + ' → ' + (lv + 1), desc: P.d, tag: T('tag.pas', null, '패시브') };
     }
-    if (c.kind === 'lb') return { name: '한계돌파 ★' + (G.lb || 0), ico: shapeSvg('star', '#ffd76a'), lv: '모든 무기 피해 +8% (최대 ★3)', desc: '더 올릴 것이 없을 때의 마지막 강화', tag: '한계돌파' };
-    return { name: '감귤 한 상자', ico: shapeSvg('circle', '#ffa94d'), lv: 'HP 25% 회복', desc: '체력을 회복하고 계속합니다', tag: '회복' };
+    if (c.kind === 'lb') return { name: T('card.lb', { n: G.lb || 0 }, '한계돌파 ★{n}'), ico: shapeSvg('star', '#ffd76a'), lv: T('card.lbLv', null, '모든 무기 피해 +8% (최대 ★3)'), desc: T('card.lbDesc', null, '더 올릴 것이 없을 때의 마지막 강화'), tag: T('tag.lb', null, '한계돌파') };
+    return { name: T('card.heal', null, '감귤 한 상자'), ico: shapeSvg('circle', '#ffa94d'), lv: T('card.healLv', null, 'HP 25% 회복'), desc: T('card.healDesc', null, '체력을 회복하고 계속합니다'), tag: T('tag.heal', null, '회복') };
   }
   function pickWeighted(pool, n, out) {
     for (let k = 0; k < n; k++) {
@@ -290,14 +330,15 @@
       return `<button class="card" data-i="${i}">${info.ico}<div><b>${info.name} <span class="tag">${info.tag}</span></b><i>${info.lv}</i><span>${info.desc}</span></div></button>`;
     }).join('');
     const lock = performance.now() < lockUntil ? ' lockout' : '';
-    showOv(`<div class="panel"><h2>레벨 ${G.lvl} <span style="font-size:14px;color:#ffcf86">${curBanish ? '· 제외할 카드를 고르세요' : '· 기술 하나를 고르세요'}</span></h2>
+    OS._rerender = renderLevelUp;
+    showOv(`<div class="panel"><h2>${T('lvl.title', { lv: G.lvl }, '레벨 {lv}')} <span style="font-size:14px;color:#ffcf86">${curBanish ? T('lvl.banish', null, '· 제외할 카드를 고르세요') : T('lvl.pick', null, '· 기술 하나를 고르세요')}</span></h2>
       <div class="cards">${body}</div>
       <div class="row">
-        <button class="b alt" data-a="reroll" ${G.reroll <= 0 ? 'disabled' : ''}>리롤 ${G.reroll}</button>
-        <button class="b alt" data-a="banish" ${G.banish <= 0 ? 'disabled' : ''}>제외 ${G.banish}</button>
-        <button class="b alt" data-a="skip">건너뛰기</button>
+        <button class="b alt" data-a="reroll" ${G.reroll <= 0 ? 'disabled' : ''}>${T('lvl.reroll', { n: G.reroll }, '리롤 {n}')}</button>
+        <button class="b alt" data-a="banish" ${G.banish <= 0 ? 'disabled' : ''}>${T('lvl.banishBtn', { n: G.banish }, '제외 {n}')}</button>
+        <button class="b alt" data-a="skip">${T('lvl.skip', null, '건너뛰기')}</button>
       </div>
-      <div class="tiny">건너뛰면 감귤 한 상자(HP ${Math.round(G.p.maxhp * .25)} 회복)</div></div>`, 'dim' + lock);
+      <div class="tiny">${T('lvl.skipHint', { n: Math.round(G.p.maxhp * .25) }, '건너뛰면 감귤 한 상자(HP {n} 회복)')}</div></div>`, 'dim' + lock);
     if (performance.now() < lockUntil) setTimeout(() => { if (OS.state === 'levelup') ov.classList.remove('lockout'); }, C.LEVELUP_LOCK * 1000);
     ov.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => {
       if (performance.now() < lockUntil) return;
@@ -376,7 +417,7 @@
       const col = r.t === 'awake' ? '#ffd76a' : r.t === 'w' ? '#8fd0e8' : r.t === 'p' ? '#ff9ec7' : '#ffb84d';
       return `<div class="card" style="cursor:default;border-color:${r.t === 'awake' ? '#ffd76a' : '#4b4234'}"><div class="ico" style="background:${col}22;color:${col}">${r.t === 'awake' ? '★' : r.t === 'w' ? '⚔' : r.t === 'p' ? '✦' : '●'}</div><div><b>${r.name}</b><span>${r.desc || ''}</span></div></div>`;
     }).join('');
-    showOv(`<div class="panel"><h2 class="sm">보물 상자</h2><div class="cards">${rows}</div><div class="tiny">${results.length}개 보상</div><button class="b" data-a="ok">계속</button></div>`, 'clear');
+    showOv(`<div class="panel"><h2 class="sm">${T('chest.title', null, '보물 상자')}</h2><div class="cards">${rows}</div><div class="tiny">${T('chest.count', { n: results.length }, '{n}개 보상')}</div><button class="b" data-a="ok">${T('btn.continue', null, '계속')}</button></div>`, 'clear');
     const close = () => { if (OS.state !== 'chest') return; hideOv(); OS.state = 'play'; OS.last = performance.now(); OS.updHudButtons(); };
     on('[data-a=ok]', close);
     clearTimeout(OS._chestT);
@@ -392,13 +433,14 @@
     const gain = OS.finishRun(false);
     OS.updHudButtons();
     const G = OS.G;
-    showOv(`<div class="panel"><h2>쓰러졌습니다</h2>
-      <div class="stat">${STAGES[G.stage].name} · ${HEROES[G.hero].name} 장군<br>버틴 시간 ${fmt(G.t)} · Lv ${G.lvl} · 처치 ${G.kills}<br>보스 격파 ${G.bossKills}회</div>
-      <div class="meta-citrus">감귤 +${gain}</div>
-      <div class="tiny">이번 판 건진 감귤입니다 (사망 시 60% 정산)</div>
-      <button class="b" data-a="again">다시 도전</button>
-      <button class="b alt" data-a="stage">스테이지 선택</button>
-      <button class="b alt" data-a="title">타이틀</button>
+    OS._rerender = showTitle;
+    showOv(`<div class="panel"><h2>${T('over.title', null, '쓰러졌습니다')}</h2>
+      <div class="stat">${T('over.stat1', { stage: STAGES[G.stage].name, hero: HEROES[G.hero].name }, '{stage} · {hero} 장군')}<br>${T('over.stat2', { t: fmt(G.t), lvl: G.lvl, kills: G.kills }, '버틴 시간 {t} · Lv {lvl} · 처치 {kills}')}<br>${T('over.stat3', { n: G.bossKills }, '보스 격파 {n}회')}</div>
+      <div class="meta-citrus">${T('over.gain', { n: gain }, '감귤 +{n}')}</div>
+      <div class="tiny">${T('over.note', null, '이번 판 건진 감귤입니다 (사망 시 60% 정산)')}</div>
+      <button class="b" data-a="again">${T('btn.again', null, '다시 도전')}</button>
+      <button class="b alt" data-a="stage">${T('btn.stage', null, '오름 선택')}</button>
+      <button class="b alt" data-a="title">${T('btn.title', null, '타이틀')}</button>
       ${homeBtn()}
       ${adSlot()}</div>`, 'dim');
     on('[data-a=again]', () => { startRun(G.hero, G.stage, G.preset); });
@@ -416,15 +458,16 @@
     const next = G.stage + 1;
     const unlocked = next < STAGES.length && [0, 1, 2].includes(G.preset);
     let best = '';
-    try { const bb = JSON.parse(OS.loadK('os_best') || 'null'); if (bb) best = `최고 기록 Lv ${bb.lvl} · ${fmt(bb.t)}`; } catch (e) { }
-    showOv(`<div class="panel"><div class="logo"><span class="s">오름 정복</span><span class="m" style="font-size:34px">${STAGES[G.stage].name}</span></div>
-      <div class="stat">${HEROES[G.hero].name} 장군 · Lv ${G.lvl}<br>시간 ${fmt(G.t)} · 처치 ${G.kills}<br>보스 격파 ${G.bossKills}회</div>
-      <div class="meta-citrus">감귤 +${gain}</div>
+    try { const bb = JSON.parse(OS.loadK('os_best') || 'null'); if (bb) best = T('clear.best', { lvl: bb.lvl, t: fmt(bb.t) }, '최고 기록 Lv {lvl} · {t}'); } catch (e) { }
+    OS._rerender = showTitle;
+    showOv(`<div class="panel"><div class="logo"><span class="s">${T('clear.kicker', null, '오름 정복')}</span><span class="m" style="font-size:34px">${STAGES[G.stage].name}</span></div>
+      <div class="stat">${T('over.stat1', { stage: STAGES[G.stage].name, hero: HEROES[G.hero].name }, '{stage} · {hero} 장군')} · Lv ${G.lvl}<br>${T('clear.stat2', { t: fmt(G.t), kills: G.kills }, '시간 {t} · 처치 {kills}')}<br>${T('over.stat3', { n: G.bossKills }, '보스 격파 {n}회')}</div>
+      <div class="meta-citrus">${T('over.gain', { n: gain }, '감귤 +{n}')}</div>
       ${best ? `<div class="tiny" style="margin-bottom:2px">${best}</div>` : ''}
-      ${unlocked ? `<div class="tiny" style="color:#ffe6a8;margin:6px 0 18px">${STAGES[next].name}이(가) 열렸습니다!</div>` : '<div style="height:10px"></div>'}
-      <button class="b" data-a="next">${unlocked ? STAGES[next].name + ' 도전' : '다시 하기'}</button>
-      <button class="b alt" data-a="stage">스테이지 선택</button>
-      <button class="b alt" data-a="title">타이틀</button>
+      ${unlocked ? `<div class="tiny" style="color:#ffe6a8;margin:6px 0 18px">${T('clear.unlocked', { name: STAGES[next].name }, '{name}이(가) 열렸습니다!')}</div>` : '<div style="height:10px"></div>'}
+      <button class="b" data-a="next">${unlocked ? T('btn.challenge', { name: STAGES[next].name }, '{name} 도전') : T('btn.playAgain', null, '다시 하기')}</button>
+      <button class="b alt" data-a="stage">${T('btn.stage', null, '오름 선택')}</button>
+      <button class="b alt" data-a="title">${T('btn.title', null, '타이틀')}</button>
       ${homeBtn()}
       ${adSlot()}</div>`, 'dim');
     on('[data-a=next]', () => startRun(G.hero, unlocked ? next : G.stage, G.preset));
@@ -436,7 +479,7 @@
   /* ---------- 타이틀 ---------- */
   let logoTaps = 0, logoTimer = 0;
   function bestStr() {
-    try { const b = JSON.parse(OS.loadK('os_best') || 'null'); if (b) return `최고 기록: Lv ${b.lvl} · ${fmt(b.t)} · 보스 ${b.bk}회`; } catch (e) { }
+    try { const b = JSON.parse(OS.loadK('os_best') || 'null'); if (b) return T('title.best', { lvl: b.lvl, t: fmt(b.t), bk: b.bk }, '최고 기록: Lv {lvl} · {t} · 보스 {bk}회'); } catch (e) { }
     return '';
   }
   function showTitle() {
@@ -444,14 +487,16 @@
     OS.updHudButtons();
     const M = OS.meta;
     const totalClears = Object.values(M.clears || {}).reduce((a, c) => a + (c.normal || 0) + (c.hard || 0) + (c.easy || 0), 0);
+    OS._rerender = showTitle;
     showOv(`<div class="panel">
-      <div class="logo" id="logo"><span class="s">탐라 500장군</span><span class="m">오름 서바이버</span><span class="k">제주 오름 · 5장군 · 5스테이지</span><span class="v">v${OS.VER}</span></div>
-      <div class="sub">이동만 하면 장군이 알아서 싸워요.<br>구슬을 모아 자라고, 5분·9분의 요괴와<br>옆에서 보는 1대1 결투를 벌이세요.</div>
-      <button class="b" data-a="start">모험 시작</button>
-      <button class="b alt" data-a="meta">감귤 강화 · ${M.citrus}개 보유</button>
-      <button class="b alt" data-a="help">조작 · 도움말</button>
+      <div class="logo" id="logo"><span class="s">${T('title.kicker', null, '탐라 500장군')}</span><span class="m">${T('title.name', null, '오름 서바이버')}</span><span class="k">${T('title.tag', null, '제주 오름 · 5장군 · 5스테이지')}</span><span class="v">v${OS.VER}</span></div>
+      <div class="sub">${T('title.sub', null, '이동만 하면 장군이 알아서 싸워요.<br>구슬을 모아 자라고, 5분·9분의 요괴와<br>옆에서 보는 1대1 결투를 벌이세요.')}</div>
+      <button class="b" data-a="start">${T('title.start', null, '모험 시작')}</button>
+      <button class="b alt" data-a="meta">${T('title.meta', { n: M.citrus }, '감귤 강화 · {n}개 보유')}</button>
+      <button class="b alt" data-a="help">${T('title.help', null, '조작 · 도움말')}</button>
       ${homeBtn()}
-      <div class="note">${bestStr()}<br>클리어 ${totalClears}회 · v${OS.VER} 본 게임<br>등장 요괴와 이야기는 창작입니다.</div>
+      ${langRow()}
+      <div class="note">${bestStr()}<br>${T('title.clears', { n: totalClears, v: OS.VER }, '클리어 {n}회 · v{v} 본 게임')}<br>${T('title.disclaimer', null, '등장 요괴와 이야기는 창작입니다.')}</div>
       ${adSlot()}</div>`, '');
     on('[data-a=start]', showHero);
     on('[data-a=meta]', showMeta);
@@ -465,18 +510,15 @@
         logoTaps = 0;
         const data = OS.loadK('os_log') || '[]';
         try { navigator.clipboard.writeText(data); } catch (e) { }
-        const n = document.querySelector('.note'); if (n) n.textContent = '플레이 기록(JSON)을 복사했습니다.';
+        const n = document.querySelector('.note'); if (n) n.textContent = T('title.copied', null, '플레이 기록(JSON)을 복사했습니다.');
       }
     });
   }
   function showHelp() {
-    showOv(`<div class="panel"><h2 class="sm">조작</h2>
-      <div class="stat" style="text-align:left;font-size:13px">· 필드: 화면을 눌러 끌면 그 자리 기준으로 이동 (자동 공격)<br>
-      · 레벨업: 카드 3~4장 중 하나 선택 · 리롤·제외 가능<br>
-      · 보스전: ◀ ▶ 이동, 점프(공백), 공격(J 3연타),<br>&nbsp;&nbsp;회피(Shift), 기술(K), 궁극(U)<br>
-      · 회피 직후 첫 공격은 1.25배<br>
-      · 보물 상자는 밟아서 엽니다</div>
-      <button class="b" data-a="back">뒤로</button></div>`, 'dim');
+    OS._rerender = showHelp;
+    showOv(`<div class="panel"><h2 class="sm">${T('help.title', null, '조작')}</h2>
+      <div class="stat" style="text-align:left;font-size:13px">${T('help.body', null, '· 필드: 화면을 눌러 끌면 그 자리 기준으로 이동 (자동 공격)<br>· 레벨업: 카드 3~4장 중 하나 선택 · 리롤·제외 가능<br>· 보스전: ◀ ▶ 이동, 점프(공백), 공격(J 3연타),<br>&nbsp;&nbsp;회피(Shift), 기술(K), 궁극(U)<br>· 회피 직후 첫 공격은 1.25배<br>· 보물 상자는 밟아서 엽니다')}</div>
+      <button class="b" data-a="back">${T('btn.back', null, '뒤로')}</button></div>`, 'dim');
     on('[data-a=back]', showTitle);
   }
 
@@ -487,10 +529,11 @@
       const h = HEROES[k];
       return `<button class="hero ${OS.hero === k ? 'on' : ''}" data-h="${k}">${heroIcon(k)}<b>${h.name}</b><i style="font-style:normal;font-size:10px;color:#ffcf86">${UNIQ[h.w].name}</i><span>${h.desc}</span></button>`;
     }).join('');
-    showOv(`<div class="panel"><h2>장군 선택</h2><div class="tiny">장군마다 고유 무기와 궁극기가 다릅니다. 5명 모두 처음부터 열려 있어요.</div>
+    OS._rerender = showHero;
+    showOv(`<div class="panel"><h2>${T('hero.title', null, '장군 선택')}</h2><div class="tiny">${T('hero.hint', null, '장군마다 고유 무기와 궁극기가 다릅니다. 5명 모두 처음부터 열려 있어요.')}</div>
       <div class="heroes">${cards}</div>
-      <button class="b" data-a="go">${HEROES[OS.hero].name} 장군으로</button>
-      <button class="b alt" data-a="back">뒤로</button></div>`, 'dim');
+      <button class="b" data-a="go">${T('hero.go', { name: HEROES[OS.hero].name }, '{name} 장군으로')}</button>
+      <button class="b alt" data-a="back">${T('btn.back', null, '뒤로')}</button></div>`, 'dim');
     ov.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => {
       OS.ensureAudio(); OS.sfx('click');
       OS.hero = b.dataset.h; showHero();
@@ -512,20 +555,22 @@
     const rows = STAGES.map((s, i) => {
       const open = stageUnlocked(i);
       const c = OS.meta.clears[s.id] || {};
-      const mark = c.hard ? '어려움 클리어' : c.normal ? '보통 클리어' : c.easy ? '쉬움 클리어' : '';
+      const mark = c.hard ? T('stage.mark.hard', null, '어려움 클리어') : c.normal ? T('stage.mark.normal', null, '보통 클리어') : c.easy ? T('stage.mark.easy', null, '쉬움 클리어') : '';
       return `<button class="stage ${OS.stageSel === i ? 'on' : ''} ${open ? '' : 'lock'}" data-s="${i}" ${open ? '' : 'disabled'}>
-        <div class="no">${open ? s.no : '🔒'}</div><div class="nm"><b>${s.name}</b><span>${open ? s.gimmickName : '이전 오름을 보통 이상으로 클리어하면 열립니다'}${mark ? ' · ' + mark : ''}</span></div></button>`;
+        <div class="no">${open ? s.no : '🔒'}</div><div class="nm"><b>${s.name}</b><span>${open ? s.gimmickName : T('stage.locked', null, '이전 오름을 보통 이상으로 클리어하면 열립니다')}${mark ? ' · ' + mark : ''}</span></div></button>`;
     }).join('');
     const preset = OS.meta.preset;
-    showOv(`<div class="panel"><h2>오름 선택</h2>
-      <div class="tiny">${HEROES[OS.hero].name} 장군 · 적 HP ×${C.STAGE[Math.max(0, OS.stageSel || 0)].hp} · ${STAGES[Math.max(0, OS.stageSel || 0)].gimmickName}</div>
+    const si = Math.max(0, OS.stageSel || 0);
+    OS._rerender = showStage;
+    showOv(`<div class="panel"><h2>${T('stage.title', null, '오름 선택')}</h2>
+      <div class="tiny">${T('stage.head', { hero: HEROES[OS.hero].name, hp: C.STAGE[si].hp, gimmick: STAGES[si].gimmickName }, '{hero} 장군 · 적 HP ×{hp} · {gimmick}')}</div>
       <div class="stages">${rows}</div>
       <div class="presets">
         ${C.PRESET_NAME.map((n, i) => `<button data-p="${i}" class="${preset === i ? 'on' : ''}">${n}</button>`).join('')}
       </div>
-      <button class="b" data-a="go">${STAGES[OS.stageSel || 0].name} 시작</button>
-      <button class="b alt" data-a="back">뒤로</button>
-      <div class="tiny">감귤 보상 ×${C.STAGE[OS.stageSel || 0].citrus} · 한 판 약 11~12분</div></div>`, 'dim');
+      <button class="b" data-a="go">${T('stage.start', { name: STAGES[si].name }, '{name} 시작')}</button>
+      <button class="b alt" data-a="back">${T('btn.back', null, '뒤로')}</button>
+      <div class="tiny">${T('stage.footer', { x: C.STAGE[si].citrus }, '감귤 보상 ×{x} · 한 판 약 11~12분')}</div></div>`, 'dim');
     ov.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
       if (b.disabled) return;
       OS.ensureAudio(); OS.sfx('click');
@@ -558,13 +603,14 @@
       const cost = maxed ? 0 : upCost(u, lv);
       return `<div class="up"><div style="flex:1"><b>${u.name}</b><span>${u.eff}</span></div>
         <div class="lv">${lv}/${u.max}</div>
-        <button data-u="${u.id}" ${maxed || M.citrus < cost ? 'disabled' : ''}>${maxed ? '최대' : cost + ' 감귤'}</button></div>`;
+        <button data-u="${u.id}" ${maxed || M.citrus < cost ? 'disabled' : ''}>${maxed ? T('meta.max', null, '최대') : T('meta.cost', { n: cost }, '{n} 감귤')}</button></div>`;
     }).join('');
-    showOv(`<div class="panel"><h2 class="sm">감귤 강화</h2>
+    OS._rerender = showMeta;
+    showOv(`<div class="panel"><h2 class="sm">${T('meta.title', null, '감귤 강화')}</h2>
       <div class="meta-citrus">🍊 ${M.citrus}</div>
-      <div class="tiny">한 판이 끝나면 감귤이 쌓입니다. 강화는 모든 판에 적용됩니다.</div>
+      <div class="tiny">${T('meta.hint', null, '한 판이 끝나면 감귤이 쌓입니다. 강화는 모든 판에 적용됩니다.')}</div>
       <div style="text-align:left;margin:8px 0">${rows}</div>
-      <button class="b" data-a="back">타이틀</button></div>`, 'dim');
+      <button class="b" data-a="back">${T('btn.title', null, '타이틀')}</button></div>`, 'dim');
     ov.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => {
       const u = META_UP.find(x => x.id === b.dataset.u);
       const lv = M.up[u.id] || 0;
@@ -593,29 +639,31 @@
   function renderPause() {
     const M = OS.meta, s = M.settings;
     const G = OS.G;
-    const tog = (id, label, val) => `<button class="b alt" data-t="${id}">${label}: ${val ? '켬' : '끔'}</button>`;
+    const tog = (id, label, val) => `<button class="b alt" data-t="${id}">${label}: ${val ? T('set.on', null, '켬') : T('set.off', null, '끔')}</button>`;
     let build = '';
     if (G) {
       const heroW = HEROES[G.hero].w;
       const items = [heroW, ...Object.keys(G.weapons).filter(k => k !== heroW)];
       build = items.map(k => {
         const d = UNIQ[k] || SUBS[k];
-        return `${d.name} ${G.awakened[k] ? '★각성' : 'Lv' + G.weapons[k]}`;
+        return `${d.name} ${G.awakened[k] ? T('pause.awake', null, '★각성') : 'Lv' + G.weapons[k]}`;
       }).join(' · ');
       build += Object.keys(G.pas).map(k => ` / ${PASC[k].name} ${G.pas[k]}`).join('');
     }
-    showOv(`<div class="panel"><h2 class="sm">일시정지</h2>
-      ${G ? `<div class="tiny">${STAGES[G.stage].name} · ${HEROES[G.hero].name} · ${fmt(G.t)} · Lv ${G.lvl} · 처치 ${G.kills}</div>` : ''}
-      <div class="row"><button class="b" data-a="res">계속하기</button></div>
+    OS._rerender = renderPause;
+    showOv(`<div class="panel"><h2 class="sm">${T('pause.title', null, '일시정지')}</h2>
+      ${G ? `<div class="tiny">${T('pause.status', { stage: STAGES[G.stage].name, hero: HEROES[G.hero].name, t: fmt(G.t), lvl: G.lvl, kills: G.kills }, '{stage} · {hero} · {t} · Lv {lvl} · 처치 {kills}')}</div>` : ''}
+      <div class="row"><button class="b" data-a="res">${T('pause.resume', null, '계속하기')}</button></div>
       <div class="grid2">
-      ${tog('muted', '소리', !s.muted)}${tog('vib', '진동', s.vib)}${tog('shake', '화면 흔들림', s.shake)}
-      ${tog('dmgTxt', '피해 숫자', s.dmgTxt)}${tog('lefty', '왼손잡이', s.lefty)}${tog('joyFixed', '조이스틱 고정', s.joyFixed)}
-      <button class="b alt" data-a="quality">품질: ${s.quality ? '낮음' : '자동'}</button>
+      ${tog('muted', T('set.sound', null, '소리'), !s.muted)}${tog('vib', T('set.vib', null, '진동'), s.vib)}${tog('shake', T('set.shake', null, '화면 흔들림'), s.shake)}
+      ${tog('dmgTxt', T('set.dmg', null, '피해 숫자'), s.dmgTxt)}${tog('lefty', T('set.lefty', null, '왼손잡이'), s.lefty)}${tog('joyFixed', T('set.joy', null, '조이스틱 고정'), s.joyFixed)}
+      <button class="b alt" data-a="quality">${T('set.quality', { q: s.quality ? T('set.low', null, '낮음') : T('set.auto', null, '자동') }, '품질: {q}')}</button>
       </div>
-      <div class="tiny" style="margin:8px 0 2px;text-align:left">현재 빌드<br>${build || '-'}</div>
-      <button class="b alt" data-a="restart">이번 판 다시 시작</button>
-      <button class="b alt" data-a="title">그만두고 타이틀</button>
+      <div class="tiny" style="margin:8px 0 2px;text-align:left">${T('pause.build', null, '현재 빌드')}<br>${build || '-'}</div>
+      <button class="b alt" data-a="restart">${T('pause.restart', null, '이번 판 다시 시작')}</button>
+      <button class="b alt" data-a="title">${T('pause.quit', null, '그만두고 타이틀')}</button>
       ${homeBtn()}
+      ${langRow()}
       ${adSlot()}</div>`, 'dim');
     on('[data-a=res]', OS.resume);
     on('[data-a=restart]', () => { if (G) startRun(G.hero, G.stage, G.preset); });
@@ -642,7 +690,7 @@
     if (!(raw >= 0)) raw = 0;
     OS.last = now;
     const dt = Math.min(raw, .05);
-    if (OS.state === 'play') {
+    if (OS.state === 'play' && !OS.freeze) {
       if (OS.mode === 'top') OS.updateField(dt);
       else if (OS.mode === 'warn') OS.updateWarn(dt);
       else if (OS.mode === 'trans') OS.updateTrans(Math.min(raw, .12));
@@ -671,6 +719,8 @@
 
   /* ---------- 부트 ---------- */
   OS.boot = function () {
+    I18N.applyData();
+    applyStatic();
     if (!OS.bound) { OS.bindCanvas(); OS.bound = true; }
     OS.qualityCap = OS.meta.settings.quality ? 1 : 2;
     OS.lowQ = OS.meta.settings.quality ? 1 : 0;
@@ -695,6 +745,9 @@
     lay() { return { W: OS.W, H: OS.H, SA: { ...OS.SA }, GY: OS.GY, lowQ: OS.lowQ, dpr: OS.DPR }; },
     presets() { return C.PRESET.map(p => ({ ...p })); },
     arcade() { return { target: arcadeTarget(), framed: !!(window.top && window.top !== window.self) }; },
+    lang() { return { lang: I18N.lang, missing: I18N.missing, store: (() => { try { return localStorage.getItem(I18N.STORE); } catch (e) { return null; } })() }; },
+    txts() { return (OS.txtLog || []).slice(); },
+    clearTxts() { OS.txtLog = []; },
     ads() {
       const out = { on: !!(ADS && ADS.on), world: [], screen: !!ov.querySelector('.adslot'), home: !!ov.querySelector('[data-a=arcade]') };
       if (OS.G && OS.adSpots) out.world = OS.adSpots(OS.G).map(s => ({ id: s.id, x: Math.round(s.x), y: Math.round(s.y) }));
@@ -733,6 +786,8 @@
     hooks.give = n => { OS.G.weapons.reed = 5; OS.G.pas.area = 1; OS.G.pas.luck = 3; };
     hooks.citrus = n => { OS.meta.citrus = n; OS.saveMeta(); };
     hooks.resetMeta = () => { try { localStorage.removeItem('os_meta_v1'); localStorage.removeItem('os_log'); } catch (e) { } OS.loadMeta(); };
+    hooks.setLang = l => { I18N.setLang(l); applyStatic(); if (OS._rerender) OS._rerender(); };
+    hooks.freeze = f => { OS.freeze = !!f; };   /* 검증용 — 프레임을 멈춰 이펙트를 정확히 캡처 */
     hooks.dodge = () => { if (OS.S) { OS.S.p.st = 'dodge'; OS.S.p.dodgeT = .3; OS.S.p.buffT = 1.5; } };
     hooks.winStage = () => { if (OS.G) { OS.G.finalWon = true; OS.G.victoryT = .01; } };
   }
