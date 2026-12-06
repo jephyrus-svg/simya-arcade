@@ -33,6 +33,16 @@
   }
   function text(el) { return el ? (el.textContent || "").trim().replace(/\s+/g, " ") : null; }
 
+  /* GitHub Pages 캐시(10분) 때문에 CSS가 옛 버전으로 남는 것을 피하려면
+     iframe 을 띄우기 전에 새로 받아 캐시를 갱신한다. */
+  var assets = ["/assets/home.css", "/assets/daily.css", "/assets/i18n/lang.css", "/assets/feedback.css",
+                "/assets/i18n/site.js", "/assets/i18n/lang.js", "/assets/i18n/games.js",
+                "/assets/home.js", "/assets/daily.js", "/assets/feedback.js", "/assets/arcade.js"];
+  Promise.all(assets.map(function (u) {
+    return fetch(u + "?cb=" + Date.now(), { cache: "reload" }).catch(function () {});
+  })).then(function () { load(); });
+
+  function load() {
   f.onload = function () {
     var w = f.contentWindow, d = f.contentDocument;
     w.addEventListener("error", function (e) { errs.push("error: " + (e.message || e.type)); });
@@ -52,6 +62,8 @@
       docScrollWidth: d.documentElement.scrollWidth,
       bodyScrollWidth: d.body.scrollWidth,
       headerFits: d.documentElement.scrollWidth <= w.innerWidth,
+      layoutWidth: d.documentElement.clientWidth,
+      rightMost: (function () { var m = 0; var all = d.querySelectorAll(".hdr *"); for (var i = 0; i < all.length; i++) { var r = all[i].getBoundingClientRect().right; if (r > m) m = r; } return Math.round(m); })(),
       title: d.title,
       hdr: rect(d.querySelector(".hdr")),
       logo: rect(d.querySelector(".hdr .logo")),
@@ -87,8 +99,8 @@
     res.offScreen = [];
     Array.prototype.forEach.call(d.querySelectorAll(".hdr, .hdr *"), function (el) {
       var b = el.getBoundingClientRect();
-      if (b.width > 0 && b.right > w.innerWidth + 0.5) {
-        res.offScreen.push((el.id ? "#" + el.id : "." + String(el.className).split(" ")[0]) + " right=" + Math.round(b.right) + " (vw " + w.innerWidth + ")");
+      if (b.width > 0 && b.right > d.documentElement.clientWidth + 0.5) {
+        res.offScreen.push((el.id ? "#" + el.id : "." + String(el.className).split(" ")[0]) + " right=" + Math.round(b.right) + " (vw " + d.documentElement.clientWidth + ")");
       }
     });
 
@@ -132,7 +144,8 @@
     }, 400);
   }
 
-  f.src = "/index.html?lang=" + encodeURIComponent(lang) + "&w=" + W;
+  f.src = "/index.html?lang=" + encodeURIComponent(lang) + "&w=" + W + "&cb=" + Date.now();
+  }
 })();
 </script>
 </body>
