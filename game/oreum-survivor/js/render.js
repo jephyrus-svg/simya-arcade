@@ -979,14 +979,14 @@
       }
       c.restore();
     }
-    /* 파동 — 외관 글로우 + 밝은 코어 두 겹으로 바닥에서도 도드라지게 */
+    /* 파동 — 외곽 글로우 + 밝은 코어 두 겹으로 바닥에서도 도드라지고, 사라질 때까지 최소 밝기를 지킨다 */
     for (const w of G.waves) {
-      const k = clamp(w.t * 2, 0, .9), col = w.col || '255,220,150';
-      c.strokeStyle = `rgba(${col},${k * .26})`; c.lineWidth = 20;
+      const k = clamp(.28 + w.t * 1.8, .28, .96), col = w.col || '255,220,150';
+      c.strokeStyle = `rgba(${col},${k * .34})`; c.lineWidth = 20;
       c.beginPath(); c.arc(w.x, w.y, w.r, 0, TAU); c.stroke();
-      c.strokeStyle = `rgba(${col},${k * .85})`; c.lineWidth = 7;
+      c.strokeStyle = `rgba(${col},${k * .95})`; c.lineWidth = 7;
       c.beginPath(); c.arc(w.x, w.y, w.r, 0, TAU); c.stroke();
-      c.strokeStyle = `rgba(255,252,238,${k * .6})`; c.lineWidth = 2;
+      c.strokeStyle = `rgba(255,252,238,${k * .70})`; c.lineWidth = 2.2;
       c.beginPath(); c.arc(w.x, w.y, w.r, 0, TAU); c.stroke();
     }
     /* 날아가는 현무암 돌멩이 — 출발점에서 목표점으로 포물선을 그리며 회전한다 */
