@@ -24,6 +24,7 @@
   var langs = (q.get("langs") || q.get("lang") || "es").split(",").filter(Boolean);
   var W = parseInt(q.get("w") || "390", 10);
   var H = parseInt(q.get("h") || "844", 10);
+  var PATH = q.get("path") || "/index.html";
   var row = document.getElementById("row");
   var out = document.getElementById("out");
   var results = {}, done = 0, errs = [], warns = [];
@@ -69,6 +70,16 @@
     res.homerun = cardText("homerun");
     res.oreum = cardText("oreum-survivor");
 
+    var bar = d.querySelector(".playbar");
+    if (bar) {
+      res.playbar = rect(bar);
+      var bad = [];
+      Array.prototype.forEach.call(bar.querySelectorAll("*"), function (el) {
+        var b = el.getBoundingClientRect();
+        if (b.width > 0 && b.right > d.documentElement.clientWidth + 0.5) bad.push((el.id ? "#" + el.id : "." + String(el.className).split(" ")[0]) + " right=" + Math.round(b.right));
+      });
+      res.playbarOff = bad;
+    }
     res.rightMost = 0;
     res.offScreen = [];
     Array.prototype.forEach.call(d.querySelectorAll(".hdr, .hdr *"), function (el) {
@@ -78,7 +89,7 @@
         res.offScreen.push((el.id ? "#" + el.id : "." + String(el.className).split(" ")[0]) + " right=" + Math.round(b.right) + " / " + d.documentElement.clientWidth);
       }
     });
-    res.headerFits = res.headerFits && res.offScreen.length === 0 && res.rightMost <= d.documentElement.clientWidth;
+    res.headerFits = res.headerFits && res.offScreen.length === 0 && (!res.playbar || res.playbarOff.length === 0);
 
     /* 사전 누락: 화면이 쓰는 data-i18n* 키가 대상 언어 사전에 있는지 */
     var dict = (w.I18N && w.I18N.dict && w.I18N.dict[lang]) || {};
@@ -150,7 +161,7 @@
         }, 350);
       }, 1300);
     };
-    f.src = "/index.html?lang=" + encodeURIComponent(lang) + "&w=" + W + "&cb=" + Date.now();
+    f.src = PATH + (PATH.indexOf("?") >= 0 ? "&" : "?") + "lang=" + encodeURIComponent(lang) + "&w=" + W + "&cb=" + Date.now();
   }
 
   langs.forEach(runLang);
