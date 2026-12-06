@@ -604,7 +604,7 @@
     else if (k === 'saebyeol') S.fx.push({ k: 'orbit', t: 2.5, dur: 2.5, tick: 0, dmg: total / 8, a: 0 });
     else if (k === 'songak') S.fx.push({ k: 'roll', x: p.x, dir: p.face, t: 2, dur: 2, tick: 0, dmg: total / 4, hitCd: 0 });
     else if (k === 'biyang') S.fx.push({ k: 'vortex', x: b.x, t: 2.5, dur: 2.5, tick: 0, dmg: total / 8 });
-    else S.fx.push({ k: 'chain', t: .25, dur: 1, hits: 0, dmg: total / 4 });
+    else { S.fx.push({ k: 'chain', t: .25, dur: 1, hits: 0, dmg: total / 4 }); S.fx.push({ k: 'chainVis', t: .5, dur: .5 }); }
     OS.addTxt(p.x, 150, HEROES[G.hero].skill + '!', '#ffe08a');
   }
   function useUltSide() {
@@ -617,7 +617,7 @@
     else if (k === 'saebyeol') S.fx.push({ k: 'waves', t: 1.6, dur: 1.6, n: 0, dmg: 1.2 * pd });
     else if (k === 'songak') { S.fx.push({ k: 'dash', t: .5, dur: .5, dmg: 3 * pd }); G.p.inv = Math.max(G.p.inv, .5); }
     else if (k === 'biyang') S.fx.push({ k: 'pullvortex', x: b.x, t: 3, dur: 3, tick: 0, dmg: .6 * pd });
-    else S.fx.push({ k: 'chain', t: .25, dur: 1.5, hits: 0, dmg: .7 * pd, n: 6 });
+    else { S.fx.push({ k: 'chain', t: .25, dur: 1.5, hits: 0, dmg: .7 * pd, n: 6 }); S.fx.push({ k: 'chainVis', t: .6, dur: .6 }); }
     OS.addTxt(p.x, 150, HEROES[G.hero].ult + '!', '#ffe08a');
   }
   function heroDodge(G, p, u) {
@@ -639,14 +639,14 @@
     else if (G.hero === 'muljang') { for (let i = 0; i < 3; i++) setTimeout(() => { if (OS.S) OS.sideHitBoss(.4 * pd, 0); }, 120 * (i + 1)); }
   }
   function airAttack(G, p) {
-    const S = OS.S;
+    const S = OS.S, b = S.b;
     const keys = ['harp', 'stone'].filter(k => G.weapons[k]);
     for (const k of keys) {
       const t = S.subT['air' + k] || 0;
       if (t > 0) continue;
       S.subT['air' + k] = k === 'harp' ? 3 : 2;
-      if (k === 'harp') { S.fx.push({ k: 'spear', t: .3, dur: .3, dmg: 1.2 * OS.pdmg() }); OS.sfx('swing'); }
-      else { S.fx.push({ k: 'stone', t: .35, dur: .35, dmg: .9 * OS.pdmg() }); OS.sfx('rock'); }
+      if (k === 'harp') { S.fx.push({ k: 'spear', t: .45, dur: .45, dmg: 1.2 * OS.pdmg(), x: p.x, y: 0, tx: b.x }); OS.sfx('swing'); }
+      else { S.fx.push({ k: 'stone', t: .45, dur: .45, dmg: .9 * OS.pdmg(), x: p.x, y: 0, tx: b.x, ty: 55 }); OS.sfx('rock'); }
     }
   }
   function updateSubsSide(dt) {
@@ -658,7 +658,7 @@
     }
     if (G.weapons.thun) {
       S.subT.thun = (S.subT.thun === undefined ? 6 : S.subT.thun) - dt;
-      if (S.subT.thun <= 0) { S.subT.thun = 6; S.fx.push({ k: 'thun', t: .25, dur: .25, dmg: .8 * OS.pdmg() }); }
+      if (S.subT.thun <= 0) { S.subT.thun = 6; S.fx.push({ k: 'thun', t: .45, dur: .45, dmg: .8 * OS.pdmg() }); }
     }
   }
   function updateFx(dt) {
@@ -694,7 +694,7 @@
         if (!f.hit) { f.hit = true; OS.sideHitBoss(f.dmg, 0); }
         if (f.t < .25 && !f.hit2) { f.hit2 = true; OS.sideHitBoss(f.dmg, 0); }
       } else if (f.k === 'thun') {
-        if (!f.done) { f.done = true; OS.sideHitBoss(f.dmg, 0); S.fx.push({ k: 'bolt', t: .2, dur: .2 }); OS.sfx('heavy'); }
+        if (!f.done) { f.done = true; OS.sideHitBoss(f.dmg, 0); S.fx.push({ k: 'bolt', t: .5, dur: .5 }); OS.sfx('heavy'); }
       }
     }
     S.fx = S.fx.filter(f => f.t > 0);

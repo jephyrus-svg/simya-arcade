@@ -8,6 +8,8 @@
   const SPR = window.OSS;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const fmt = t => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  /* 시작 화면 버전 표기 — 게임을 고칠 때마다 이 숫자를 올린다 (v1.2: 돌던지기 연출·번개·이펙트 보강) */
+  OS.VER = '1.2';
   const ov = document.getElementById('ov');
   const pad = document.getElementById('padzone');
   const sc = document.getElementById('sc');
@@ -443,13 +445,13 @@
     const M = OS.meta;
     const totalClears = Object.values(M.clears || {}).reduce((a, c) => a + (c.normal || 0) + (c.hard || 0) + (c.easy || 0), 0);
     showOv(`<div class="panel">
-      <div class="logo" id="logo"><span class="s">탐라 500장군</span><span class="m">오름 서바이버</span><span class="k">제주 오름 · 5장군 · 5스테이지</span></div>
+      <div class="logo" id="logo"><span class="s">탐라 500장군</span><span class="m">오름 서바이버</span><span class="k">제주 오름 · 5장군 · 5스테이지</span><span class="v">v${OS.VER}</span></div>
       <div class="sub">이동만 하면 장군이 알아서 싸워요.<br>구슬을 모아 자라고, 5분·9분의 요괴와<br>옆에서 보는 1대1 결투를 벌이세요.</div>
       <button class="b" data-a="start">모험 시작</button>
       <button class="b alt" data-a="meta">감귤 강화 · ${M.citrus}개 보유</button>
       <button class="b alt" data-a="help">조작 · 도움말</button>
       ${homeBtn()}
-      <div class="note">${bestStr()}<br>클리어 ${totalClears}회 · v1 본 게임<br>등장 요괴와 이야기는 창작입니다.</div>
+      <div class="note">${bestStr()}<br>클리어 ${totalClears}회 · v${OS.VER} 본 게임<br>등장 요괴와 이야기는 창작입니다.</div>
       ${adSlot()}</div>`, '');
     on('[data-a=start]', showHero);
     on('[data-a=meta]', showMeta);

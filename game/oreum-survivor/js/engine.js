@@ -649,7 +649,7 @@ const OS = {};
       cur = nearest(cur.x, cur.y, U.jump, seen);
     }
     if (!g.chains) g.chains = [];
-    g.chains.push({ pts, life: .22 });
+    g.chains.push({ pts, life: .38 });
     OS.sfx('chain');
   }
   /* --- 보조 무기 --- */
@@ -699,7 +699,10 @@ const OS = {};
       for (let i = 0; i < n; i++) {
         const a = base + (i - (n - 1) / 2) * (A ? .28 : 0);
         const x1 = p.x + Math.cos(a) * S.len, y1 = p.y + Math.sin(a) * S.len;
-        g.beams.push({ x0: p.x, y0: p.y, x1, y1, t: .16, col: '#bfe9ff', w: 10 });
+        g.beams.push({ x0: p.x, y0: p.y, x1, y1, t: .42, dur: .42, col: '#bfe9ff', w: 16, spear: true, a });
+        /* 작살 끝 물보라 — 궤적이 사라진 뒤에도 한동안 남는다 */
+        OS.burst(g.parts, x1, y1, '#dff6ff', 10, 170);
+        OS.burst(g.parts, x1, y1, '#8fd8f0', 6, 110);
         for (const e of g.en) {
           if (e.dead) continue;
           const t = clamp(((e.x - p.x) * Math.cos(a) + (e.y - p.y) * Math.sin(a)) / S.len, 0, 1);
@@ -719,8 +722,9 @@ const OS = {};
       }
       for (const [x, y] of list) {
         for (const e of g.en) if (!e.dead && dist2(x, y, e.x, e.y) < (rad + e.r) * (rad + e.r)) OS.hurtEnemy(e, S.dmg[lv - 1] * M, 0, 0);
-        g.beams.push({ bolt: true, x0: x + rnd(-20, 20), y0: y - 260, x1: x, y1: y, t: .18, col: '#fff3a0', w: 5 });
-        OS.burst(g.parts, x, y, '#fff0a0', 6, 150);
+        g.beams.push({ bolt: true, x0: x + rnd(-26, 26), y0: y - 320, x1: x, y1: y, t: .5, dur: .5, col: '#fff3a0', w: 14, seed: Math.random() * 1000 });
+        OS.burst(g.parts, x, y, '#fff0a0', 10, 200);
+        OS.burst(g.parts, x, y, '#bfe6ff', 6, 130);
       }
       if (A && cast % S.awake.every === 0) {
         for (const e of g.en) if (!e.dead && inView(e.x, e.y, 60)) OS.hurtEnemy(e, S.awake.fullDmg * M, 0, 0);
@@ -758,7 +762,7 @@ const OS = {};
       for (let i = 0; i < n; i++) {
         const e = randInViewEnemy();
         const tx = e ? e.x + rnd(-10, 10) : p.x + rnd(-150, 150), ty = e ? e.y + rnd(-10, 10) : p.y + rnd(-150, 150);
-        g.zones.push({ k: 'throw', x: tx, y: ty, r: 0, t: .42, tick: 0, dmg: 0, fromX: p.x, fromY: p.y, rad, dmg2: S.dmg[lv - 1] * M, shards: A ? S.awake.shards : 0, shardDmg: A ? S.awake.shardDmg * M : 0 });
+        g.zones.push({ k: 'throw', x: tx, y: ty, r: 0, t: .42, dur: .42, tick: 0, dmg: 0, fromX: p.x, fromY: p.y - 14, rad, dmg2: S.dmg[lv - 1] * M, shards: A ? S.awake.shards : 0, shardDmg: A ? S.awake.shardDmg * M : 0, spin: rnd(0, TAU), arc: 86 + Math.min(70, Math.hypot(tx - p.x, ty - p.y) * .22) });
       }
       OS.sfx('swing');
     }
@@ -947,7 +951,12 @@ const OS = {};
         if (z.t <= 0 && !z.done) {
           z.done = true; z.dead = true;
           for (const e of g.en) if (!e.dead && dist2(z.x, z.y, e.x, e.y) < (z.rad + e.r) * (z.rad + e.r)) OS.hurtEnemy(e, z.dmg2, 0, 0);
-          OS.burst(g.parts, z.x, z.y, '#c0a070', 10, 180);
+          /* 착탄 충격파 링 + 현무암 파편이 뚜렷하게 터진다 */
+          g.waves.push({ x: z.x, y: z.y, r: 10, max: z.rad, t: .35, col: '215,180,120' });
+          g.waves.push({ x: z.x, y: z.y, r: 4, max: z.rad * .55, t: .22, col: '255,238,200' });
+          OS.burst(g.parts, z.x, z.y, '#c0a070', 12, 200);
+          OS.burst(g.parts, z.x, z.y - 4, '#8a7550', 8, 150);
+          OS.burst(g.parts, z.x, z.y, '#f0dfae', 6, 240);
           if (z.shards) for (let i = 0; i < z.shards; i++) {
             const a = i / z.shards * TAU + .3;
             g.proj.push({ x: z.x, y: z.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, r: 8, life: .6, dmg: z.shardDmg, hit: new Set(), rot: 0, kind: 'stone', col: '#d8c090' });
@@ -1466,7 +1475,7 @@ const OS = {};
             let cur = e, d = 60 * M, seen = new Set(), pts = [[p.x, p.y]];
             for (let h = 0; h < 5 && cur; h++) { seen.add(cur); pts.push([cur.x, cur.y]); OS.hurtEnemy(cur, d, 0, 0); d *= .8; cur = OS.nearest(cur.x, cur.y, 150, seen); }
             if (!g.chains) g.chains = [];
-            g.chains.push({ pts, life: .25 });
+            g.chains.push({ pts, life: .40 });
           }
         }
       }
