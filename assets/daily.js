@@ -199,11 +199,12 @@
     e.p[id] = playsOf(e, id) + 1;
     prune(st);
     save(st);
-    /* 목표 달성 판정은 게임 목록이 필요하므로 비동기로 한 번 더 */
+    /* 목표 달성 판정은 게임 목록이 필요하므로 비동기로 한 번 더.
+       '이 게임 + 다른 게임' 목표는 도전 게임이 아닌 판에서도 완성되므로 모든 판에서 확인한다. */
     gamesPromise().then(function (games) {
       if (!games.length) return;
       var ch = challenge(games, today());
-      if (!ch || ch.id !== id) return;
+      if (!ch) return;
       var st2 = load(), d2 = today(), e2 = entry(st2, d2);
       if (goalDone(e2, ch) && !e2.c) {
         e2.c = 1;
@@ -304,6 +305,8 @@
       if (!ch) { root.setAttribute("data-state", "error"); return; }
       var st = load();
       var e = st.days[dateStr] || null;
+      /* 기록은 맞는데 달성 표시가 비어 있으면(예전 기록·직링크 유입) 여기서 한 번 맞춰 둔다 */
+      if (e && !e.c && goalDone(e, ch)) { e.c = 1; save(st); }
       var prog = challengeProgress(e, ch);
       var stt = stats(st, dateStr);
       var tier = tierOf(stt.xp);
