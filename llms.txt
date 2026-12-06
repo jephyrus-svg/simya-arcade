@@ -18,6 +18,9 @@
 - 日本語 [ja]: https://allnightarcade.com/?lang=ja
 - 简体中文 [zh-Hans]: https://allnightarcade.com/?lang=zh-Hans
 - हिन्दी [hi]: https://allnightarcade.com/?lang=hi
+- Español [es]: https://allnightarcade.com/?lang=es
+- Português [pt]: https://allnightarcade.com/?lang=pt
+- Bahasa Indonesia [id]: https://allnightarcade.com/?lang=id
 
 ## 기본 사실
 

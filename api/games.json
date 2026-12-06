@@ -31,6 +31,21 @@
       "code": "hi",
       "name": "हिन्दी",
       "url": "https://allnightarcade.com/?lang=hi"
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "url": "https://allnightarcade.com/?lang=es"
+    },
+    {
+      "code": "pt",
+      "name": "Português",
+      "url": "https://allnightarcade.com/?lang=pt"
+    },
+    {
+      "code": "id",
+      "name": "Bahasa Indonesia",
+      "url": "https://allnightarcade.com/?lang=id"
     }
   ],
   "facts": {

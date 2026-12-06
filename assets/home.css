@@ -570,6 +570,25 @@ footer{background:#04050a;border-top:1px solid #161c2c;padding:56px 0 34px}
   .mobile-cta a.sec{flex:0 0 auto;background:transparent;color:var(--cyan);border:1px solid #2a6a74}
   body{padding-bottom:86px}
 }
+/* ---------- 아주 좁은 폰(≤480px): 헤더 한 줄 유지 ----------
+   언어 선택이 8개 국어로 늘어도(가장 긴 라벨 'Bahasa Indonesia') 오른쪽
+   '바로 입장 →' 버튼이 잘리지 않도록 여백·글자·아이콘을 함께 줄인다.
+   헤더는 줄바꿈 없이 한 줄(flex-wrap:nowrap)을 지키고, 넘치는 폭은
+   로고와 버튼의 여백에서 회수한다. */
+@media (max-width:480px){
+  .hdr{flex-wrap:nowrap;padding:12px 12px;gap:10px}
+  .hdr .logo{gap:9px;min-width:0}
+  .hdr .logo .mark{width:30px;height:30px;border-radius:8px}
+  .hdr .logo b{font-size:15px}
+  .hdr .logo i{font-size:6.5px;letter-spacing:.2em;margin-top:4px}
+  .hdr-right{gap:8px;margin-left:auto;flex:0 1 auto;min-width:0}
+  .hdr .btn-line{padding:9px 12px;font-size:13px;gap:6px}
+}
+@media (max-width:380px){
+  /* 380px 이하에서는 로고의 영문 보조 라벨을 접어 폭을 더 비운다 */
+  .hdr .logo i{display:none}
+  .hdr{padding:11px 10px}
+}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}

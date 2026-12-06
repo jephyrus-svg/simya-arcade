@@ -70,6 +70,13 @@
   .langpick .globe { display: none; }
   .langpick { padding-left: 9px; }
 }
+/* 아주 좁은 폰(≤480px): 선택 상자 폭을 묶어 'Bahasa Indonesia'까지
+   한 줄에 보이게 하고, 헤더 버튼과 부딪히지 않도록 여백을 줄인다. */
+@media (max-width: 480px) {
+  .langpick { padding: 4px 6px 4px 7px; gap: 4px; max-width: 46vw; }
+  .langpick .langsel { font-size: 10.5px; padding-right: 11px; max-width: 8.2em; }
+  .hdr-right .langpick-host { margin-right: 0; }
+}
 @media (max-width: 720px) {
   .playbar h1 { font-size: 13px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

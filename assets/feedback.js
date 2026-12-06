@@ -6,7 +6,7 @@
  *   → 구글 페이지로 튕기지 않고, 모달 안에서 바로 "접수됐어요" 를 보여 준다.
  * · 구글 폼 구조를 바꾸면 아래 FORM.entries 의 entry 번호를 함께 고쳐야 한다.
  *   (viewform HTML 의 FB_PUBLIC_LOAD_DATA_ 에서 확인할 수 있다)
- * · 언어는 <html lang> 을 따라간다(ko / en / ja / zh-Hans / hi).
+ * · 언어는 <html lang> 을 따라간다(ko / en / ja / zh-Hans / hi / es / pt / id).
  */
 (function (global) {
   "use strict";
@@ -116,12 +116,69 @@
       failTitle: "भेजा नहीं जा सका",
       failBody: "थोड़ी देर बाद फिर कोशिश करें। बार-बार न हो तो Google फ़ॉर्म से भेजें।",
       failLink: "Google फ़ॉर्म खोलें"
+    },
+    es: {
+      cta: "Dejar un comentario", bar: "Comentarios", nav: "Comentarios",
+      title: "Enviar comentarios",
+      lead: "Puedes escribir sin iniciar sesión. Errores, pedidos de arreglo e ideas de juegos nuevos son bienvenidos.",
+      kicker: "PLAYER FEEDBACK",
+      kind: "Tipo", kinds: ["🐛 Error", "🔧 Pedido de arreglo", "🎮 Idea de juego", "💡 Otro"],
+      body: "Mensaje", bodyPh: "¿Qué falló y cómo te gustaría que se arreglara?",
+      contact: "Apodo / contacto (opcional)", contactPh: "Déjalo si quieres respuesta",
+      game: "Juego", page: "Página",
+      fine: "Se envían también la dirección de la página y los datos del dispositivo. Solo los ve el operador del sitio.",
+      send: "Enviar", sending: "Enviando…",
+      needKind: "Elige un tipo.", needBody: "Escribe el mensaje.",
+      doneTitle: "¡Gracias!", doneBody: "Recibimos tus comentarios. Los revisaremos y arreglaremos lo que podamos.",
+      again: "Enviar otro", close: "Cerrar",
+      failTitle: "No se pudo enviar",
+      failBody: "Inténtalo de nuevo en un momento. Si sigue fallando, puedes enviarlo con el formulario de Google.",
+      failLink: "Abrir el formulario de Google"
+    },
+    pt: {
+      cta: "Deixar comentário", bar: "Comentário", nav: "Comentário",
+      title: "Enviar comentário",
+      lead: "Dá para escrever sem login. Relatos de erro, pedidos de ajuste e ideias de jogos novos são bem-vindos.",
+      kicker: "PLAYER FEEDBACK",
+      kind: "Tipo", kinds: ["🐛 Relato de erro", "🔧 Pedido de ajuste", "🎮 Ideia de jogo", "💡 Outro"],
+      body: "Mensagem", bodyPh: "O que deu errado e como você gostaria que fosse corrigido?",
+      contact: "Apelido / contato (opcional)", contactPh: "Deixe se quiser resposta",
+      game: "Jogo", page: "Página",
+      fine: "O endereço da página e os dados do aparelho vão junto. Só o responsável pelo site vê o que você envia.",
+      send: "Enviar", sending: "Enviando…",
+      needKind: "Escolha um tipo.", needBody: "Escreva a mensagem.",
+      doneTitle: "Obrigado!", doneBody: "Recebemos seu comentário. Vamos ver e corrigir o que for possível.",
+      again: "Enviar outro", close: "Fechar",
+      failTitle: "Não foi possível enviar",
+      failBody: "Tente de novo em instantes. Se continuar falhando, dá para enviar pelo formulário do Google.",
+      failLink: "Abrir o formulário do Google"
+    },
+    id: {
+      cta: "Tinggalkan masukan", bar: "Masukan", nav: "Masukan",
+      title: "Kirim masukan",
+      lead: "Bisa ditulis tanpa login. Laporan galat, permintaan perbaikan, dan ide game baru semuanya diterima.",
+      kicker: "PLAYER FEEDBACK",
+      kind: "Jenis", kinds: ["🐛 Laporan galat", "🔧 Permintaan perbaikan", "🎮 Ide game", "💡 Lainnya"],
+      body: "Pesan", bodyPh: "Apa yang bermasalah dan ingin diperbaiki bagaimana?",
+      contact: "Nama panggilan / kontak (opsional)", contactPh: "Isi kalau ingin dibalas",
+      game: "Game", page: "Halaman",
+      fine: "Alamat halaman dan info perangkat ikut terkirim. Hanya pengelola situs yang melihat isinya.",
+      send: "Kirim", sending: "Mengirim…",
+      needKind: "Pilih jenisnya.", needBody: "Tulis pesannya.",
+      doneTitle: "Terima kasih!", doneBody: "Masukanmu sudah diterima. Kami akan memeriksa dan memperbaikinya.",
+      again: "Kirim lagi", close: "Tutup",
+      failTitle: "Gagal mengirim",
+      failBody: "Coba lagi sebentar lagi. Kalau terus gagal, bisa dikirim lewat formulir Google.",
+      failLink: "Buka formulir Google"
     }
   };
 
   function lang() {
-    var l = (document.documentElement.getAttribute("lang") || "ko").toLowerCase();
+    var l = (document.documentElement.getAttribute("lang") || "ko").toLowerCase().replace(/_/g, "-");
     if (l.indexOf("zh") === 0) return "zh-Hans";
+    if (l.indexOf("in") === 0) return "id";         /* 예전 인도네시아어 코드 */
+    var two = l.slice(0, 2);                         /* pt-BR → pt, es-419 → es */
+    if (STR[two]) return two;
     if (STR[l]) return l;
     return "ko";
   }

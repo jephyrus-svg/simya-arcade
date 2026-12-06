@@ -1,11 +1,12 @@
 /* =========================================================
    심야오락실 (All Night Arcade) — 사이트 공통 다국어 런타임
-   ko / en / ja / zh-Hans / hi
+   ko / en / ja / zh-Hans / hi / es / pt / id
    ---------------------------------------------------------
    · 사전은 assets/i18n/site.js (window.SIMYA_I18N_SITE) 에 있다.
      이 파일보다 먼저 불러야 한다. 없으면 한국어 원문 그대로 둔다.
    · 언어 결정: URL ?lang=  >  localStorage  >  브라우저 언어  >  ko
-     (?lang=zh, ?lang=zh-CN, ?lang=zh-Hans 는 모두 zh-Hans 로 정규화)
+     (?lang=zh, ?lang=zh-CN, ?lang=zh-Hans 는 모두 zh-Hans 로 정규화,
+      ?lang=pt-BR, ?lang=pt-PT 는 pt, ?lang=in 은 id 로 정규화)
    · 화면 반영: [data-i18n] [data-i18n-html] [data-i18n-attr] [data-i18n-doc]
    · 값 안의 {n} {g} 같은 자리표시자는 I18N.setVars({...}) 로 채운다.
    · 언어 바뀌면 document 에 "simya:langchange" 이벤트가 뜬다(화면 다시 그리기용).
@@ -15,10 +16,10 @@
   "use strict";
 
   var STORE_KEY = "simya-arcade-lang";
-  var LANGS = ["ko", "en", "ja", "zh-Hans", "hi"];
-  var LABEL = { ko: "한국어", en: "EN", ja: "日本語", "zh-Hans": "中文", hi: "हिन्दी" };
-  var FULLNAME = { ko: "한국어", en: "English", ja: "日本語", "zh-Hans": "简体中文", hi: "हिन्दी" };
-  var OLOCALE = { ko: "ko_KR", en: "en_US", ja: "ja_JP", "zh-Hans": "zh_CN", hi: "hi_IN" };
+  var LANGS = ["ko", "en", "ja", "zh-Hans", "hi", "es", "pt", "id"];
+  var LABEL = { ko: "한국어", en: "EN", ja: "日本語", "zh-Hans": "中文", hi: "हिन्दी", es: "Español", pt: "Português", id: "Bahasa Indonesia" };
+  var FULLNAME = { ko: "한국어", en: "English", ja: "日本語", "zh-Hans": "简体中文", hi: "हिन्दी", es: "Español", pt: "Português", id: "Bahasa Indonesia" };
+  var OLOCALE = { ko: "ko_KR", en: "en_US", ja: "ja_JP", "zh-Hans": "zh_CN", hi: "hi_IN", es: "es_ES", pt: "pt_BR", id: "id_ID" };
   var DEFAULT = "ko";
 
   var DICT = global.SIMYA_I18N_SITE || {};
@@ -28,6 +29,7 @@
     var s = String(v == null ? "" : v).toLowerCase().replace(/_/g, "-");
     if (!s) return "";
     if (s.indexOf("zh") === 0) return "zh-Hans";
+    if (s.indexOf("in") === 0) return "id";   /* 예전 인도네시아어 코드 */
     var two = s.slice(0, 2);
     if (two === "hi") return "hi";
     return LANGS.indexOf(two) >= 0 ? two : "";
