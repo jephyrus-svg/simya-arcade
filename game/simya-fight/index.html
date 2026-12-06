@@ -515,7 +515,7 @@ canvas{display:block;}
         <span class="sm">怒 · TOUKON LEGEND · 闘魂</span>
       </div>
       <div class="title-tag">8인의 오리지널 파이터 · 1대1 대전격투</div>
-      <div class="ver"><b id="buildVer">v1.3</b><span>배경 스크롤·카메라 수정</span></div>
+      <div class="ver"><b id="buildVer">v1.4</b><span>발밑 바닥 고정·조이스틱 수정</span></div>
       <div class="menu">
         <button class="mbtn sel" data-act="solo"><span>1P vs CPU<small>AI와 3단계 난이도 대전</small></span></button>
         <button class="mbtn" data-act="versus"><span>2P 로컬 대전<small>한 판에 둘이서</small></span></button>
@@ -604,7 +604,7 @@ canvas{display:block;}
           <div class="krow"><span>일시정지</span><kbd>P 또는 Esc</kbd></div>
         </div>
       </div>
-      <div class="note">가드는 뒤로 홀드해도 됩니다. 잡기는 상대와 붙은 상태에서 → + 강P.<br>슈퍼 게이지가 가득 차면 SUPER 버튼으로 초필살기.<br><span style="color:#8fe9e2">투혼격투 <b id="buildVerPause">v1.3</b> · 배경 스크롤·카메라 수정 빌드</span></div>
+      <div class="note">가드는 뒤로 홀드해도 됩니다. 잡기는 상대와 붙은 상태에서 → + 강P.<br>슈퍼 게이지가 가득 차면 SUPER 버튼으로 초필살기.<br><span style="color:#8fe9e2">투혼격투 <b id="buildVerPause">v1.4</b> · 발밑 바닥 고정·조이스틱 수정 빌드</span></div>
     </div>
   </section>
 
@@ -2742,8 +2742,13 @@ function control(st, i, b){
   const holdF = !!(b & fwdBit), holdB = !!(b & backBit);
   const holdU = !!(b & BTN.U), holdD = !!(b & BTN.D);
 
-  // 자동 페이싱
-  if (!f.air && (isActionable(f) || f.st==='blockstun')) f.facing = op.x >= f.x ? 1 : -1;
+  // 자동 페이싱 — 상대가 몸통을 8px 넘어서야 돌아본다.
+  // 예전엔 매 프레임 op.x>=f.x 로 뒤집혀서, 상대가 경계에 걸치면 좌우로 떨었다.
+  // 그때마다 '뒤'로 민 방향이 '앞'으로 뒤집혀 제자리 움찔·헛대시가 생겼다(v1.4).
+  if (!f.air && (isActionable(f) || f.st==='blockstun')){
+    const nf = f.facing > 0 ? (op.x < f.x - 8 ? -1 : 1) : (op.x > f.x + 8 ? 1 : -1);
+    if (nf !== f.facing){ f.facing = nf; f.tapDir = 0; f.tapT = 99; }   // 방향이 뒤집히면 더블탭 기억도 지운다(헛대시 방지)
+  }
 
   // 가드 상태 갱신
   f.guardHeld = !f.air && (holdB || !!(b & BTN.GUARD)) && !isStunned(f) && f.st!=='attack';
@@ -3476,11 +3481,14 @@ function drawScene(ctx, st, t){
   ctx.save();
   // 줌은 화면 하단 중앙 기준
   ctx.translate(W/2, H+40); ctx.scale(z, z); ctx.translate(-W/2, -(H+40));
-  drawStage(ctx, st, cam.x, t);
+  const bgOk = drawStage(ctx, st, cam.x, t);
   // 월드
   const shakeX = cam.shake ? Math.sin(st.frame*2.7)*cam.shake*0.9 : 0;
   const shakeY = cam.shake ? Math.cos(st.frame*3.3)*cam.shake*0.55 : 0;
   ctx.translate(-cam.x + shakeX, shakeY);
+  /* v1.4 — 바닥은 카메라와 1:1(월드 좌표). 배경 이미지의 시차 바닥 위에 그리지 않고,
+     배경은 바닥선 위까지만 남기고 이 함수가 발밑 땅을 새로 깐다(0px 미끄러짐). */
+  if (bgOk) drawFloorWorld(ctx, st, cam.x, t);
   drawProjectiles(ctx, st);
   drawFighters(ctx, st, t);
   drawFx(ctx, st, t);
@@ -3490,11 +3498,12 @@ function drawScene(ctx, st, t){
 
 function drawStage(ctx, st, camX, t){
   const S = st.stageId;
-  if (drawStageBg(ctx, S, camX)) { drawArenaAds(ctx, st, camX, t); return; }
+  if (drawStageBg(ctx, S, camX)) { drawArenaAds(ctx, st, camX, t); return true; }
   if (S==='temple') stageTemple(ctx, camX, t, st);
   else if (S==='iron') stageIron(ctx, camX, t, st);
   else stageHarbor(ctx, camX, t, st);
   drawArenaAds(ctx, st, camX, t);
+  return false;
 }
 
 /* ---------------- 인게임 광고 슬롯: 경기장 상단 스폰서 스크린 (slot: action.street) ----------------
@@ -4012,6 +4021,7 @@ function sprDrawFighter(ctx, f, x, y, facing, opt){
 }
 
 /* 배경 이미지 (있으면). 성공하면 true */
+const FLOOR_SEAM = 230;            // 배경 이미지에서 잘라 낼 바닥선(이 아래는 월드 바닥이 대신 그린다)
 function drawStageBg(ctx, stageId, camX){
   const info = BG_INFO[stageId], img = BG_IMG[stageId];
   if (!info || !img || !img.complete || !img.naturalWidth) return false;
@@ -4024,13 +4034,19 @@ function drawStageBg(ctx, stageId, camX){
   const y = 205 - info.ground * drawH;
   const sm = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = true;
+  /* 배경 이미지에 박혀 있는 바닥(발밑 땅)은 여기서 잘라 낸다.
+     이 이미지는 시차 0.15로 흐르는데 캐릭터는 1.0으로 흐르기 때문에, 그대로 두면
+     가만히 선 캐릭터가 땅 위를 미끄러진다(해담님 제보). 바닥은 drawFloorWorld가 맡는다. */
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, FLOOR_SEAM + 1); ctx.clip();
   ctx.drawImage(img, x, y, drawW, drawH);
-  ctx.imageSmoothingEnabled = sm;
   // 아래쪽 어둡게 (바닥 접지·가독)
   const g = ctx.createLinearGradient(0, H*0.62, 0, H);
   g.addColorStop(0, 'rgba(6,4,12,0)');
   g.addColorStop(1, 'rgba(6,4,12,0.34)');
   ctx.fillStyle = g; ctx.fillRect(0, H*0.62, W, H*0.38);
+  ctx.restore();
+  ctx.imageSmoothingEnabled = sm;
   // 위쪽 살짝 (HUD 가독)
   const g2 = ctx.createLinearGradient(0, 0, 0, H*0.3);
   g2.addColorStop(0, 'rgba(4,2,8,0.30)');
@@ -4039,6 +4055,58 @@ function drawStageBg(ctx, stageId, camX){
   return true;
 }
 
+/* ---------------- 월드 바닥 (v1.4) ----------------
+   배경 이미지와 달리 카메라와 1:1로 움직인다. 그래서 정지한 캐릭터의 발과 땅이
+   정확히 같이 움직이고, 상대가 움직여 카메라가 흘러도 발밑이 미끄러지지 않는다.
+   바닥 그림은 각 스테이지 그림(부두=목판, 산사=석판, 철공소=철판)을 그대로 쓴다. */
+function drawFloorWorld(ctx, st, camX, t){
+  const S = st.stageId;
+  const y0 = FLOOR_SEAM, y1 = H + 2;
+  const x0 = camX - 8, x1 = camX + W + 8;         // 그리는 좌표는 월드(이미 translate(-cam.x) 안)
+  if (floorImage(ctx, S, camX, y0, y1)){          // 스테이지 그림의 바닥을 그대로 1:1로 깐다
+    // 배경과 이어지는 경계 — 아주 얇게만 섞는다
+    const top = ctx.createLinearGradient(0, y0, 0, y0 + 3);
+    top.addColorStop(0, 'rgba(10,8,14,0.22)'); top.addColorStop(1, 'rgba(10,8,14,0)');
+    ctx.fillStyle = top; ctx.fillRect(x0, y0, x1 - x0, 3);
+    const bot = ctx.createLinearGradient(0, H - 22, 0, H);
+    bot.addColorStop(0, 'rgba(4,3,8,0)'); bot.addColorStop(1, 'rgba(4,3,8,0.28)');
+    ctx.fillStyle = bot; ctx.fillRect(x0, H - 22, x1 - x0, 24);
+    return;
+  }
+  /* 그림을 못 쓸 때의 최소 안전판 — 검은 띠가 남지 않게 스테이지 색만 깐다 */
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, S === 'iron' ? '#4a1a20' : (S === 'temple' ? '#4a4159' : '#4b3140'));
+  g.addColorStop(1, S === 'iron' ? '#2c1015' : (S === 'temple' ? '#2c2638' : '#2a1a1e'));
+  ctx.fillStyle = g; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+}
+/* 스테이지 그림의 바닥 띠를 그대로 월드 1:1로 깐다.
+   배경(시차 0.15)과 같은 그림·같은 밝기라 바닥선에서 이음매가 보이지 않고,
+   미러 타일이라 타일 경계도 매끈하다(그림 폭 730px마다 한 번). */
+function floorImage(ctx, stageId, camX, y0, y1){
+  const info = BG_INFO[stageId], img = BG_IMG[stageId];
+  if (!info || !img || !img.complete || !img.naturalWidth) return false;
+  const drawW = W * 1.52, drawH = drawW * img.height / img.width;
+  const s = drawW / img.width;
+  const yTop = 205 - info.ground * drawH;
+  const sy = clamp((y0 - yTop) / s, 0, img.height - 1);
+  const sh = clamp((y1 - yTop) / s, 0, img.height) - sy;
+  if (sh <= 1) return false;
+  const tile = drawW;                              // 타일 폭(월드 px) = 배경 그림 폭
+  const dh = y1 - y0;
+  const sm = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = true;
+  const i0 = Math.floor(camX / tile) - 1, i1 = Math.ceil((camX + W) / tile) + 1;
+  for (let i = i0; i <= i1; i++){
+    const wx = i * tile;                           // 월드 좌표(카메라 이동은 바깥 translate가 이미 적용)
+    ctx.save();
+    ctx.translate(wx + ((i & 1) ? tile : 0), y0);  // 거울 타일은 오른쪽 끝에서 뒤집어 그린다
+    if (i & 1) ctx.scale(-1, 1);                   // 홀수 타일은 거울 — 이음매 없음
+    ctx.drawImage(img, 0, sy, img.width, sh, 0, 0, tile, dh);
+    ctx.restore();
+  }
+  ctx.imageSmoothingEnabled = sm;
+  return true;
+}
 function drawOneFighter(ctx, st, f, t, i){
   const art = ART[f.cid];
   const pose = poseFor(f);
@@ -4993,7 +5061,7 @@ const App = {
   started:false, frame:0,
 
   boot(){
-    window.__BUILD = '1.3';                     // 빌드 표기(타이틀·일시정지 화면의 v1.3)
+    window.__BUILD = '1.4';                     // 빌드 표기(타이틀·일시정지 화면의 v1.4)
     this.cv = $('scene'); this.ctx = this.cv.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
     portLoadAll(); bgLoadAll();
@@ -5405,53 +5473,60 @@ const App = {
     const zone = $('padzone'), base = $('padbase'), knob = $('padknob');
     const rc = $('rotClose');
     if (rc) rc.addEventListener('click', ()=>{ this.rotDismissed = true; $('rotate').classList.remove('on'); });
-    let pid = null, cxp=0, cyp=0, R=1, ax=0, ay=0, px=0, py=0, engaged=false, chkT=0, moved=0;
+    let pid = null, cxp=0, cyp=0, R=1, ax=0, ay=0, engaged=false;
+    let lockBits = 0, lockUx = 0, lockUy = 0;     // 지금 잡혀 있는 방향(고정)
     const knobHome = ()=>{ knob.style.transform='translate(-50%,-50%)'; base.classList.remove('act'); };
     /* 조이스틱·버튼 입력을 전부 놓는 공통 초기화 — 손을 떼지 못한 채 포커스가 끊겨도 전진/점프가 남지 않게 */
     const resetTouch = ()=>{
-      pid = null; engaged = false; this.padDir = 0; this.touchBits = 0;
+      pid = null; engaged = false; lockBits = 0; this.padDir = 0; this.touchBits = 0;
       knobHome();
       document.querySelectorAll('.tbtn').forEach(el=>{ el._bpid = null; el.classList.remove('press'); });
     };
     /* 조이스틱 손가락만 떼는 경우 — 다른 손가락이 누르고 있는 기술 버튼은 그대로 둔다 */
-    const stickUp = ()=>{ pid = null; engaged = false; this.padDir = 0; knobHome(); };
+    const stickUp = ()=>{ pid = null; engaged = false; lockBits = 0; this.padDir = 0; knobHome(); };
     this._resetTouch = resetTouch;
-    /* 방향은 '손가락이 처음 닿은 자리(ax·ay)'에서 얼마나 밀었는지로 정한다.
-       원 중심에서 재면 엄지를 살짝 얹고만 있어도 전진 입력이 잡혀 캐릭터가 저절로 걸어간다.
-       닿기만 해서는 방향 0, 그 자리에서 밀면 그 방향.
-       ── 해담님 제보(가만히 있어도 상대 쪽으로 걸어감) 재발 방지 2단 ──
-       1) 0.3초 동안 5px 도 안 움직였으면 '손가락을 얹어 둔 것'으로 보고 기준점을 현재 위치로 옮긴다.
-          기준점이 손가락을 따라가므로 미세한 흔들림이 쌓여 방향으로 굳지 않는다.
-       2) 그래도 작게(0.40R 미만) 걸린 방향은 손가락이 멈춰 있으면 기준점이 따라붙어 스스로 풀린다.
-          크게 민 방향(가드·뒤로 걷기처럼 계속 누르는 조작)은 그대로 유지된다. */
+    /* ── 방향 입력 (v1.4 재작성) ──────────────────────────────────────────────
+       방향은 '손가락이 처음 닿은 자리(ax·ay)'에서 얼마나 밀었는지로 정한다.
+       원 중심에서 재면 엄지를 살짝 얹고만 있어도 전진이 잡혀 저절로 걸어가므로,
+       닿은 자리가 기준점이고 닿기만 해서는 방향 0.
+
+       v1.2의 '기준점 추종'(0.3초마다 기준점이 손끝으로 붙는 규칙)은 지웠다.
+       그것이 해담님 제보의 원인이었다:
+         · 뒤로 살짝(0.40R 미만) 잡고 있으면 기준점이 0.3초마다 손끝으로 기어와
+           방향이 스스로 풀렸다(캐릭터가 움찔 멈춤).
+         · 기준점이 손끝에 붙은 뒤 손가락이 몇 px만 흘러도 그 방향이 0.26R를 넘는 순간
+           '앞으로'로 다시 잡혔다(제자리에서 앞으로 붙는 움찔).
+       대신 아래 3개로 고정한다:
+         ① 기준점은 손을 뗄 때까지 움직이지 않는다.
+         ② 한 번 잡힌 방향은 32° 넘게 꺾어야 바뀐다 — 손가락 떨림(±3px ≈ 6°)으로는 안 바뀐다.
+         ③ 방향을 놓으려면 기준점 0.13R 안으로 돌아와야 하고, 반대쪽은 다시 0.30R 밀어야 잡힌다. */
+    const ENG = 0.30, REL = 0.13, TURN_COS = 0.848;       // 32°
+    const quantize = (ux, uy)=>{                          // 단위벡터 → 버튼 비트(대각선 넓게)
+      let b = 0;
+      if (ux > 0.28) b |= BTN.R; else if (ux < -0.28) b |= BTN.L;
+      if (uy < -0.26) b |= BTN.U; else if (uy > 0.40) b |= BTN.D;
+      return b;
+    };
     const setDir = (cx, cy, touching)=>{
-      const now = performance.now();
-      moved += Math.hypot(cx-px, cy-py);
-      if (now - chkT >= 300){
-        const lenNow = Math.hypot(cx-ax, cy-ay);
-        if (moved < 5) { ax = cx; ay = cy; }                       // 얹어 둔 손가락 → 기준점 추종
-        else if (engaged && lenNow < R*0.40){ ax += (cx-ax)*0.34; ay += (cy-ay)*0.34; }
-        chkT = now; moved = 0;
-      }
       const ddx = cx-ax, ddy = cy-ay;
       const len = Math.hypot(ddx, ddy);
-      const dx = cx-cxp, dy = cy-cyp;                  // 노브 표시용(원 중심 기준)
+      /* 노브는 손가락 자리를 따라간다(원 중심 기준, 반지름의 55%까지만) */
+      const dx = cx-cxp, dy = cy-cyp;
       const kx = clamp(dx, -R*0.55, R*0.55), ky = clamp(dy, -R*0.55, R*0.55);
       knob.style.transform = 'translate(calc(-50% + '+kx+'px), calc(-50% + '+ky+'px))';
-      let b = 0;
-      if (touching){
-        /* 붙잡는 순간의 미세한 흔들림으로 걷지 않게 히스테리시스 */
-        if (len > R*0.26) engaged = true; else if (len < R*0.12) engaged = false;
-        if (engaged && len > 0.001){
-          const nx = ddx/len, ny = ddy/len;
-          /* 대각선을 넓게 — 15°~74° 구간이 모두 U|R / U|L 로 잡힌다 */
-          if (nx > 0.28) b |= BTN.R; else if (nx < -0.28) b |= BTN.L;
-          if (ny < -0.26) b |= BTN.U; else if (ny > 0.40) b |= BTN.D;
-        }
-      } else { engaged = false; ax = cx; ay = cy; chkT = performance.now(); moved = 0; }
-      this.padDir = b;
-      base.classList.toggle('act', b!==0);
-      px = cx; py = cy;
+      if (!touching){ engaged = false; lockBits = 0; ax = cx; ay = cy; this.padDir = 0; base.classList.remove('act'); return; }
+      if (len < R*REL){                                   // 기준점으로 돌아오면 놓는다
+        if (engaged || lockBits){ engaged = false; lockBits = 0; this.padDir = 0; base.classList.remove('act'); }
+        return;
+      }
+      const ux = ddx/len, uy = ddy/len;
+      if (!engaged){
+        if (len > R*ENG){ engaged = true; lockBits = quantize(ux, uy); lockUx = ux; lockUy = uy; }
+      } else if (lockBits && (ux*lockUx + uy*lockUy) < TURN_COS){
+        lockBits = quantize(ux, uy); lockUx = ux; lockUy = uy;   // 확실히 꺾었을 때만 방향 변경
+      }
+      this.padDir = engaged ? lockBits : 0;
+      base.classList.toggle('act', this.padDir!==0);
     };
     const geom = ()=>{
       const r = base.getBoundingClientRect();
@@ -5465,8 +5540,7 @@ const App = {
       /* 조이스틱 원(주변 여유 포함 R*1.7) 안에서만 시작 — 화면 아래 넓은 빈 곳을 스쳐도 방향이 안 눌린다 */
       if (Math.hypot(e.clientX-cxp, e.clientY-cyp) > R*1.7) return;
       pid = e.pointerId;
-      ax = e.clientX; ay = e.clientY;           // 닿은 자리가 기준점
-      px = ax; py = ay; moved = 0; chkT = performance.now();
+      ax = e.clientX; ay = e.clientY;           // 닿은 자리가 기준점(손을 뗄 때까지 고정)
       try { zone.setPointerCapture(pid); } catch(err){}
       setDir(e.clientX, e.clientY, false);      // 닿기만 해서는 방향이 잡히지 않는다
       AU.resume();
