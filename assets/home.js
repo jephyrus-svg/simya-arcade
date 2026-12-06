@@ -56,6 +56,9 @@
     var k = map[String(g.players || "")];
     return k ? L(k, g.players) : g.players;
   }
+  /* 신작 표시 — games.json 의 isNew: true 인 게임에만 붙는다 */
+  function isNew(g) { return !!g.isNew; }
+  function newLabel() { return L("card.new", "신작"); }
 
   /* --- 별 배경 --- */
   (function stars() {
@@ -168,6 +171,8 @@
       for (var d = 0; d < old.length; d++) old[d].parentNode.removeChild(old[d]);
       if (timer) { clearInterval(timer); timer = null; }
 
+      var cabNew = $("#cabNew");
+      if (cabNew) cabNew.textContent = newLabel();
       var shots = picks.map(function (g) {
         var cover = safePath(g.cover, ["assets/", "game/"]) || DEFAULT_COVER;
         var el = document.createElement("div");
@@ -181,7 +186,9 @@
         for (var k = 0; k < shots.length; k++) shots[k].classList.toggle("on", k === n);
         title.textContent = gtitle(picks[n]);
         cab.setAttribute("href", playUrl(picks[n].id));
-        cab.setAttribute("aria-label", gtitle(picks[n]) + " · " + L("card.play", "PLAY ▶"));
+        var mark = isNew(picks[n]) ? " · " + newLabel() : "";
+        cab.setAttribute("aria-label", gtitle(picks[n]) + mark + " · " + L("card.play", "PLAY ▶"));
+        if (cabNew) cabNew.classList.toggle("on", isNew(picks[n]));
       }
       show(0);
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -211,6 +218,7 @@
           '<img src="' + esc(cover) + '" alt="' + esc(L("card.coveralt", "{title} 커버", { title: gtitle(g) })) + '" ' +
             (i === 0 ? "" : 'loading="lazy" ') + 'onerror="' + FALLBACK_IMG + '">' +
           '<div class="veil"></div>' +
+          (isNew(g) ? '<span class="new">' + esc(newLabel()) + "</span>" : "") +
           '<div class="go" aria-hidden="true">↗</div>' +
           '<div class="txt">' +
             '<span class="tag">' + esc(tag) + "</span>" +
@@ -242,10 +250,13 @@
         var cover = safePath(g.cover, ["assets/", "game/"]) || DEFAULT_COVER;
         /* 레일에서 먼저 권하는 다섯 대에만 '추천' 배지를 붙인다(나머지 featured 는 그대로 데이터에 남아 있음) */
         var isPick = picks.some(function (p) { return p.id === g.id; });
-        var badge = g.id === last
-          ? '<span class="badge resume">' + esc(L("card.resume", "이어서")) + "</span>"
-          : isPick ? '<span class="badge">' + esc(L("card.pick", "추천")) + "</span>" : "";
-        return '<a class="card" href="' + playUrl(g.id) + '">' +
+        /* 신작이 가장 먼저 보이게 하고, 그다음 이어서·추천 순서로 배지를 하나만 붙인다 */
+        var badge = isNew(g)
+          ? '<span class="badge new">' + esc(newLabel()) + "</span>"
+          : g.id === last
+            ? '<span class="badge resume">' + esc(L("card.resume", "이어서")) + "</span>"
+            : isPick ? '<span class="badge">' + esc(L("card.pick", "추천")) + "</span>" : "";
+        return '<a class="card" href="' + playUrl(g.id) + '"' + (isNew(g) ? ' data-new="1"' : '') + '>' +
           '<div class="thumb">' +
             '<img src="' + esc(cover) + '" alt="' + esc(L("card.coveralt", "{title} 커버", { title: gtitle(g) })) + '" loading="lazy" onerror="' + FALLBACK_IMG + '">' +
             badge +
