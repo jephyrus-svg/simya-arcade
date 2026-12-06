@@ -3,28 +3,30 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>i18n 390 check</title>
+<title>i18n check</title>
 <style>
   body { margin: 0; background: #101014; color: #e8e8ee; font: 12px/1.5 ui-monospace, monospace; }
-  #frame { display: block; border: 0; background: #000; }
+  .row { display: flex; align-items: flex-start; gap: 8px; }
+  .col { flex: 0 0 auto; }
+  .col h2 { margin: 4px 6px; font: 700 11px/1.2 ui-monospace, monospace; color: #9ad; }
+  iframe { display: block; border: 0; background: #000; }
   #out { padding: 10px 12px; white-space: pre-wrap; }
 </style>
 </head>
 <body>
-<!-- 일시 점검용 페이지(배포 확인 후 삭제). 실사이트를 같은 출처 iframe 으로 좁은 폭에 띄워
-     헤더 잘림·사전 누락·콘솔 경고를 재는 용도. -->
-<iframe id="frame"></iframe>
+<!-- 일시 점검용 페이지(배포 확인 뒤 삭제). 실사이트를 같은 출처 iframe 으로 좁은 폭에 띄워
+     헤더 잘림·사전 누락·언어별 문구를 한 번에 잰다. ?langs=es,pt,id&w=390&h=844 -->
+<div class="row" id="row"></div>
 <pre id="out">running…</pre>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var lang = q.get("lang") || "es";
+  var langs = (q.get("langs") || q.get("lang") || "es").split(",").filter(Boolean);
   var W = parseInt(q.get("w") || "390", 10);
   var H = parseInt(q.get("h") || "844", 10);
-  var f = document.getElementById("frame");
+  var row = document.getElementById("row");
   var out = document.getElementById("out");
-  var errs = [], warns = [];
-  f.width = W; f.height = H;
+  var results = {}, done = 0, errs = [], warns = [];
 
   function rect(el) {
     if (!el) return null;
@@ -33,50 +35,17 @@
   }
   function text(el) { return el ? (el.textContent || "").trim().replace(/\s+/g, " ") : null; }
 
-  /* GitHub Pages 캐시(10분) 때문에 CSS가 옛 버전으로 남는 것을 피하려면
-     iframe 을 띄우기 전에 새로 받아 캐시를 갱신한다. */
-  var assets = ["/assets/home.css", "/assets/daily.css", "/assets/i18n/lang.css", "/assets/feedback.css",
-                "/assets/i18n/site.js", "/assets/i18n/lang.js", "/assets/i18n/games.js",
-                "/assets/home.js", "/assets/daily.js", "/assets/feedback.js", "/assets/arcade.js"];
-  Promise.all(assets.map(function (u) {
-    return fetch(u + "?cb=" + Date.now(), { cache: "reload" }).catch(function () {});
-  })).then(function () { load(); });
-
-  function load() {
-  f.onload = function () {
-    var w = f.contentWindow, d = f.contentDocument;
-    /* GitHub Pages 엣지 캐시(10분)에 옛 CSS가 남아 있으면 측정이 틀어진다.
-       스타일시트 주소에 캐시 무효화 파라미터를 붙여 새로 받게 한다. */
-    Array.prototype.forEach.call(d.querySelectorAll('link[rel="stylesheet"]'), function (l) {
-      var u = l.getAttribute("href") || "";
-      if (u.indexOf("http") !== 0 || u.indexOf("/assets/") > -1) {
-        l.setAttribute("href", u.split("?")[0] + "?cb=" + Date.now());
-      }
-    });
-    w.addEventListener("error", function (e) { errs.push("error: " + (e.message || e.type)); });
-    w.addEventListener("unhandledrejection", function (e) { errs.push("rejection: " + e.reason); });
-    var origErr = w.console.error, origWarn = w.console.warn;
-    w.console.error = function () { errs.push("console.error: " + Array.prototype.join.call(arguments, " ")); origErr.apply(w.console, arguments); };
-    w.console.warn = function () { warns.push(Array.prototype.join.call(arguments, " ")); origWarn.apply(w.console, arguments); };
-    setTimeout(function () { run(w, d); }, 1600);
-  };
-
-  function run(w, d) {
+  function measure(lang, w, d) {
     var res = {
       lang: lang,
       htmlLang: d.documentElement.getAttribute("lang"),
-      url: w.location.pathname + w.location.search,
-      innerWidth: w.innerWidth,
-      docScrollWidth: d.documentElement.scrollWidth,
-      bodyScrollWidth: d.body.scrollWidth,
-      headerFits: d.documentElement.scrollWidth <= w.innerWidth,
-      layoutWidth: d.documentElement.clientWidth,
-      rightMost: (function () { var m = 0; var all = d.querySelectorAll(".hdr *"); for (var i = 0; i < all.length; i++) { var r = all[i].getBoundingClientRect().right; if (r > m) m = r; } return Math.round(m); })(),
       title: d.title,
+      layoutWidth: d.documentElement.clientWidth,
+      docScrollWidth: d.documentElement.scrollWidth,
+      headerFits: d.documentElement.scrollWidth <= w.innerWidth,
       hdr: rect(d.querySelector(".hdr")),
       logo: rect(d.querySelector(".hdr .logo")),
       langPick: rect(d.querySelector("#langHost")),
-      langPickText: text(d.querySelector("#langHost select")),
       langOptions: Array.prototype.map.call(d.querySelectorAll("#langHost option"), function (o) { return o.textContent; }),
       fb: rect(d.querySelector(".hdr .fb-open")),
       playBtn: rect(d.querySelector("#hdrPlay")),
@@ -90,27 +59,26 @@
         cta: text(d.querySelector("#dailyCtaTxt")),
         tier: text(d.querySelector("#dailyTier")),
         state: d.querySelector("#dailyCard") ? d.querySelector("#dailyCard").getAttribute("data-state") : null
-      },
-      homerun: text((function () {
-        var cards = d.querySelectorAll("#shelf .card");
-        for (var i = 0; i < cards.length; i++) if ((cards[i].getAttribute("href") || "").indexOf("homerun") >= 0) return cards[i];
-        return null;
-      })()),
-      oreum: text((function () {
-        var cards = d.querySelectorAll("#shelf .card");
-        for (var i = 0; i < cards.length; i++) if ((cards[i].getAttribute("href") || "").indexOf("oreum-survivor") >= 0) return cards[i];
-        return null;
-      })())
+      }
     };
+    function cardText(key) {
+      var cards = d.querySelectorAll("#shelf .card");
+      for (var i = 0; i < cards.length; i++) if ((cards[i].getAttribute("href") || "").indexOf(key) >= 0) return text(cards[i]);
+      return null;
+    }
+    res.homerun = cardText("homerun");
+    res.oreum = cardText("oreum-survivor");
 
-    /* 헤더 오른쪽 요소가 화면 밖으로 나갔는지 */
+    res.rightMost = 0;
     res.offScreen = [];
     Array.prototype.forEach.call(d.querySelectorAll(".hdr, .hdr *"), function (el) {
       var b = el.getBoundingClientRect();
+      if (b.right > res.rightMost) res.rightMost = Math.round(b.right);
       if (b.width > 0 && b.right > d.documentElement.clientWidth + 0.5) {
-        res.offScreen.push((el.id ? "#" + el.id : "." + String(el.className).split(" ")[0]) + " right=" + Math.round(b.right) + " (vw " + d.documentElement.clientWidth + ")");
+        res.offScreen.push((el.id ? "#" + el.id : "." + String(el.className).split(" ")[0]) + " right=" + Math.round(b.right) + " / " + d.documentElement.clientWidth);
       }
     });
+    res.headerFits = res.headerFits && res.offScreen.length === 0 && res.rightMost <= d.documentElement.clientWidth;
 
     /* 사전 누락: 화면이 쓰는 data-i18n* 키가 대상 언어 사전에 있는지 */
     var dict = (w.I18N && w.I18N.dict && w.I18N.dict[lang]) || {};
@@ -130,30 +98,62 @@
     res.dictKeys = Object.keys(dict).length;
 
     /* 화면에 남은 한글(브랜드명·운영자 이름 제외) */
-    var hangul = [];
-    var brand = /해담|심야오락실|@headamscience/;
-    var walker = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, null, false);
-    var n;
+    var hangul = [], brand = /해담|심야오락실|@headamscience/;
+    var walker = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, null, false), n;
     while ((n = walker.nextNode())) {
       var t = (n.nodeValue || "").trim();
-      if (t && /[\uac00-\ud7a3]/.test(t) && !brand.test(t)) hangul.push(t.slice(0, 60));
-      if (hangul.length > 12) break;
+      if (t && /[\uac00-\ud7a3]/.test(t) && !brand.test(t)) hangul.push(t.slice(0, 50));
+      if (hangul.length > 8) break;
     }
-    res.hangulLeft = hangul.slice(0, 12);
-
-    /* 언어 다시 칠하기 경로에서 나오는 경고·에러 */
-    try { w.I18N.setLang(lang, { force: true }); } catch (e) { errs.push("setLang: " + e.message); }
-    setTimeout(function () {
-      res.warnings = warns.slice(0, 12);
-      res.warnCount = warns.length;
-      res.errors = errs.slice(0, 12);
-      out.textContent = JSON.stringify(res, null, 1);
-      document.title = "done:" + lang;
-    }, 400);
+    res.hangulLeft = hangul.slice(0, 8);
+    return res;
   }
 
-  f.src = "/index.html?lang=" + encodeURIComponent(lang) + "&w=" + W + "&cb=" + Date.now();
+  function runLang(lang) {
+    var col = document.createElement("div");
+    col.className = "col";
+    var h = document.createElement("h2");
+    h.textContent = lang + " / " + W;
+    col.appendChild(h);
+    var f = document.createElement("iframe");
+    f.width = W; f.height = H;
+    col.appendChild(f);
+    row.appendChild(col);
+
+    f.onload = function () {
+      var w = f.contentWindow, d = f.contentDocument;
+      var err = [], warn = [];
+      w.addEventListener("error", function (e) { err.push("error: " + (e.message || e.type)); });
+      w.addEventListener("unhandledrejection", function (e) { err.push("rejection: " + e.reason); });
+      var oe = w.console.error, ow = w.console.warn;
+      w.console.error = function () { err.push("console.error: " + Array.prototype.join.call(arguments, " ")); oe.apply(w.console, arguments); };
+      w.console.warn = function () { warn.push(Array.prototype.join.call(arguments, " ")); ow.apply(w.console, arguments); };
+      /* GitHub Pages 엣지 캐시(10분)에 옛 CSS가 남아 있으면 측정이 틀어진다. */
+      Array.prototype.forEach.call(d.querySelectorAll('link[rel="stylesheet"]'), function (l) {
+        var u = l.getAttribute("href") || "";
+        if (u.indexOf("http") !== 0 || u.indexOf("/assets/") > -1) l.setAttribute("href", u.split("?")[0] + "?cb=" + Date.now());
+      });
+      /* 언어 다시 칠하기 경로까지 확인 */
+      setTimeout(function () {
+        try { w.I18N.setLang(lang, { force: true }); } catch (e) { err.push("setLang: " + e.message); }
+        setTimeout(function () {
+          var res = measure(lang, w, d);
+          res.warnCount = warn.length;
+          res.warnings = warn.slice(0, 6);
+          res.errors = err.slice(0, 6);
+          results[lang] = res;
+          errs = errs.concat(err); warns = warns.concat(warn);
+          if (++done === langs.length) {
+            out.textContent = JSON.stringify(results, null, 1);
+            document.title = "done";
+          }
+        }, 350);
+      }, 1300);
+    };
+    f.src = "/index.html?lang=" + encodeURIComponent(lang) + "&w=" + W + "&cb=" + Date.now();
   }
+
+  langs.forEach(runLang);
 })();
 </script>
 </body>
