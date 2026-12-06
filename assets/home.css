@@ -582,9 +582,9 @@ footer{background:#04050a;border-top:1px solid #161c2c;padding:56px 0 34px}
   .hdr .logo .mark span{font-size:9px}
   .hdr .logo b{font-size:14px}
   .hdr .logo i{display:none}
-  .hdr-right{gap:6px;margin-left:auto;flex:0 1 auto;min-width:0}
+  .hdr-right{gap:5px;margin-left:auto;flex:0 1 auto;min-width:0}
   .hdr .fb-open{padding:8px;font-size:12px}
-  .hdr .btn-line{padding:8px 10px;font-size:12px;gap:5px}
+  .hdr .btn-line{padding:8px 9px;font-size:12px;gap:5px}
 }
 @media (max-width:380px){
   .hdr{padding:9px 7px}

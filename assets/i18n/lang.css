@@ -74,7 +74,7 @@
    한 줄에 보이게 하고, 헤더 버튼과 부딪히지 않도록 여백을 줄인다. */
 @media (max-width: 480px) {
   .langpick { padding: 4px 5px 4px 6px; gap: 3px; max-width: 52vw; }
-  .langpick .langsel { font-size: 10.5px; padding-right: 10px; max-width: 9em; }
+  .langpick .langsel { font-size: 10.5px; padding-right: 10px; max-width: 9.8em; }
   .hdr-right .langpick-host { margin-right: 0; }
 }
 @media (max-width: 720px) {
