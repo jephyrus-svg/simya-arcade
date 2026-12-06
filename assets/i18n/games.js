@@ -7,6 +7,9 @@
    ========================================================= */
 window.SIMYA_I18N_GAMES = {
   en: {
+
+    homerun: { title: "Midnight Home Run King", blurb: "One-touch neon baseball: a single tap at the right moment sends the ball over the wall. Read five ace pitchers' stuff across five ballparks, clear each home run derby, then break the boss pitcher's momentum before three outs to unlock the next park." },
+    "oreum-survivor": { title: "Oreum Survivor", blurb: "A top-down survivor: pick one of five Jeju generals and climb five Jeju oreum hills. Your general swings on his own as you move and gems level up his weapon, until each hill's mid-boss and the 9-minute final duel." },
     paintout: { title: "Paint Out", blurb: "A territory-painting arcade: the path you walk becomes your land. Trace back to your own border to claim everything enclosed at once, and pass 80% of the screen to take the stage. Dodge ink goblins and their purple stains, and chain captures inside the 7-second combo window." },
     stoneboy: { title: "Stone Boy", blurb: "A side-scrolling action game about a straw-hatted cave boy who guards his island village with a stone club. Run, jump and throw while fruit refills the draining timer, through beach village, palm jungle and volcano slope to the Fire-Spark King." },
     bangulbyeol: { title: "Bubble Star Adventure", blurb: "A bubble action game: a raincoat toad traps enemies in bubbles and pops them with a jump, and leftover bubbles become steps to higher floors. Twelve stages, three bosses and chain combos." },
@@ -55,6 +58,9 @@ window.SIMYA_I18N_GAMES = {
   },
 
   ja: {
+
+    homerun: { title: "深夜ホームラン王", blurb: "ネオン球場でタップ1回のタイミングが壁を越えるワンタッチ野球。5つの球場でエース投手5人の球種を読み、ホームランダービーを突破。ボス投手の勢いを削り切れば次の球場が開く。" },
+    "oreum-survivor": { title: "オルムサバイバー", blurb: "5人の将軍から一人を選び、済州のオルム5つを順に登るトップダウンサバイバー。移動するだけで将軍の技が敵を斬り、玉を集めてレベルアップ。各オルムのギミックを越え、5分の中ボスと9分のラスボスと1対1で決着する。" },
     paintout: { title: "エリア王", blurb: "歩いた道が自分の領土になる陣取りアーケード。自分の領地まで戻って囲んだ内側をまとめて塗り、画面の80%を超えればステージ制圧。インク小鬼と紫のインクを避け、7秒のコンボをつないで得点を伸ばす。" },
     stoneboy: { title: "ストーンボーイ", blurb: "麦わら帽子の原始の少年が石の棍棒ひとつで島の村を守る横スクロールアクション。走って、跳んで、投げて、減っていくタイマーを果物で伸ばしながら、浜辺の村・ヤシの密林・火山の斜面を越えて火の島の山頂へ。" },
     bangulbyeol: { title: "バブルスターの大冒険", blurb: "レインコートのガマのゲコが泡で敵を閉じ込め、踏んで弾く泡アクション。残った泡は足場になって上の階へ登れる。全12ステージ、ボス3体、連続コンボ。" },
@@ -103,6 +109,9 @@ window.SIMYA_I18N_GAMES = {
   },
 
   "zh-Hans": {
+
+    homerun: { title: "深夜本垒王", blurb: "霓虹球场上的单点棒球：一次点击的时机就能把球送出墙外。在五座球场读懂五位王牌投手的球种，通过本垒打大赛，再在三次出局前打掉首领投手的气势，才能开启下一座球场。" },
+    "oreum-survivor": { title: "岳峰幸存者", blurb: "从五位将军中选一位，依次攀登济州五座岳峰的俯视视角生存游戏。移动时将军会自动出招，收集珠子升级；越过每座山的机关后，与5分钟的中首领和9分钟的最终首领一决胜负。" },
     paintout: { title: "圈地王", blurb: "走过的路会变成自己地盘的圈地街机。沿原路回到自己的领地，把围住的内侧一次涂满，涂过屏幕的八成即可拿下关卡。躲开墨水小鬼和紫色墨迹，在七秒内接连完成区域拿连击倍率。" },
     stoneboy: { title: "石棍少年", blurb: "戴草帽的原始少年用一根石棍守护海岛村落的横版动作。奔跑、跳跃、投掷，用水果延长不断减少的计时，越过海边村庄、椰林和火山斜坡，登上火之岛山顶。" },
     bangulbyeol: { title: "气泡星大冒险", blurb: "穿雨衣的蟾蜍咕咕用气泡困住敌人再踩破的气泡动作游戏。剩下的气泡还能当踏板爬上上一层。共十二关、三个头目和连续连击。" },
@@ -151,6 +160,9 @@ window.SIMYA_I18N_GAMES = {
   },
 
   hi: {
+
+    homerun: { title: "Midnight Home Run King", blurb: "नियॉन स्टेडियम में एक टैप की सही टाइमिंग से गेंद बाड़ के पार — वन-टच बेसबॉल। पाँच स्टेडियम में पाँच एस पिचरों की गेंद पढ़कर होम रन डर्बी पार करें, फिर तीन आउट से पहले बॉस पिचर का दबाव तोड़कर अगला स्टेडियम खोलें।" },
+    "oreum-survivor": { title: "Oreum Survivor", blurb: "पाँच जनरल में से एक चुनकर जेजू के पाँच ओरुम चढ़ने वाला टॉप-डाउन सर्वाइवर। चलते ही जनरल खुद वार करता है और मोती से हथियार का लेवल बढ़ता है; हर पहाड़ की बाधा पार कर 5 मिनट के मिड-बॉस और 9 मिनट के अंतिम बॉस से भिड़ें।" },
     paintout: { title: "पेंटआउट (इलाक़े का राजा)", blurb: "चली गई राह आपका इलाक़ा बन जाती है — इलाक़ा रंगने वाला आर्केड। अपनी सीमा तक लौटकर घिरे हिस्से को एक साथ रंगें, और स्क्रीन का 80% रंगकर स्टेज जीतें। स्याही भूतों और बैंगनी दाग़ से बचें, सात सेकंड में अगला क्षेत्र पूरा करके कॉम्बो बढ़ाएँ।" },
     stoneboy: { title: "स्टोन बॉय", blurb: "पुआल की टोपी वाला आदिम लड़का पत्थर की लाठी से द्वीप का गाँव बचाता है — साइड-स्क्रॉलिंग एक्शन। दौड़ें, कूदें, फेंकें और फलों से घटती टाइमर बढ़ाते हुए समुद्र-तट के गाँव, नारियल के जंगल और ज्वालामुखी ढलान से पार होकर आग के द्वीप की चोटी तक।" },
     bangulbyeol: { title: "बबल स्टार एडवेंचर", blurb: "रेनकोट पहने मेंढक गेकू बुलबुलों में दुश्मनों को फँसाकर कूदकर फोड़ता है, और बचे बुलबुले ऊपर की मंज़िल तक पहुँचने की सीढ़ी बनते हैं। बारह स्टेज, तीन बॉस और लगातार कॉम्बो।" },

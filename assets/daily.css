@@ -1,0 +1,168 @@
+/* ============================================================
+   심야오락실 — 오늘의 도전 · 이번 주 기록 위젯 (assets/daily.css)
+   index.html 위젯 + play.html 달성 토스트. 색·글꼴은 home.css 변수 그대로.
+   ============================================================ */
+
+.daily-block{padding:48px 0 0}
+
+.daily{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;
+  align-items:center;
+  gap:26px;
+  padding:20px 24px;
+  border-radius:16px;
+  border:1px solid #263048;
+  background:
+    radial-gradient(520px 160px at 8% 0%,rgba(62,242,255,.10),transparent 70%),
+    radial-gradient(420px 180px at 92% 120%,rgba(255,47,135,.10),transparent 70%),
+    linear-gradient(135deg,rgba(17,20,33,.96),rgba(9,10,17,.96));
+  box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+  overflow:hidden;
+}
+.daily::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(62,242,255,.65),rgba(255,47,135,.55),transparent);
+}
+.daily[data-state="done"]{border-color:#2f5d47}
+.daily[data-state="done"]::before{background:linear-gradient(90deg,transparent,rgba(169,255,77,.8),rgba(62,242,255,.5),transparent)}
+
+/* ---- 왼쪽: 오늘의 도전 ---- */
+.daily-main{min-width:0}
+.daily-kicker{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:0 0 6px;font-family:var(--pix);font-weight:400;font-size:11px;
+  letter-spacing:.06em;color:var(--cyan);
+}
+.daily-kicker i{
+  width:7px;height:7px;border-radius:50%;background:var(--pink);
+  box-shadow:0 0 10px var(--pink);animation:blink 1.8s infinite;flex-shrink:0;
+}
+.daily-date{
+  font-family:var(--en);font-size:9px;letter-spacing:.12em;color:var(--muted2);
+  padding-left:2px;
+}
+.daily-done{
+  font-family:var(--sans);font-style:normal;font-size:10px;font-weight:800;letter-spacing:.02em;
+  color:#0a1a0d;background:var(--lime);border-radius:999px;padding:2px 8px;
+  box-shadow:0 0 14px rgba(169,255,77,.45);
+}
+.daily-game{
+  margin:0 0 4px;font-family:var(--pix);font-weight:400;
+  font-size:clamp(19px,2vw,25px);line-height:1.3;color:#fff;
+  text-shadow:0 0 22px rgba(62,242,255,.25);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.daily-goal{margin:0;font-size:14px;color:#c3c9dd;word-break:keep-all}
+.daily-goal b{color:var(--amber);font-weight:700}
+
+/* ---- 가운데: 연속 출석 + 주간 스탬프 ---- */
+.daily-mid{display:flex;align-items:center;gap:16px;min-width:0}
+.daily-streak{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:64px;padding-right:16px;border-right:1px solid #232b41;flex-shrink:0;
+}
+.daily-streak b{
+  font-family:var(--en);font-size:20px;line-height:1;color:var(--amber);
+  text-shadow:0 0 16px rgba(255,194,71,.5);
+}
+.daily-streak span{font-size:10px;color:var(--muted2);margin-top:6px;letter-spacing:.02em;white-space:nowrap}
+.daily-week{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:5px;
+  list-style:none;margin:0;padding:0;flex:1;min-width:0;
+}
+.daily-stamp{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 2px 6px;border-radius:8px;border:1px solid #202840;
+  background:rgba(10,12,20,.7);color:#6d7490;
+}
+.daily-stamp .w{font-size:9px;letter-spacing:.04em}
+.daily-stamp .d{font-family:var(--en);font-size:10px;color:#4d5470}
+.daily-stamp.on{border-color:#2f6a72;background:rgba(62,242,255,.10);color:var(--cyan)}
+.daily-stamp.on .d{color:#bfefff}
+.daily-stamp.has-ch{border-color:#6c5a1f;background:rgba(255,194,71,.12)}
+.daily-stamp.has-ch .s{
+  position:absolute;top:-6px;right:-4px;font-size:9px;color:var(--amber);
+  text-shadow:0 0 8px rgba(255,194,71,.9);
+}
+.daily-stamp.today{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,47,135,.35),0 0 16px rgba(255,47,135,.25);color:#ffd0e3}
+.daily-stamp.today .d{color:#fff}
+
+/* ---- 오른쪽: 티어 · XP · 버튼 ---- */
+.daily-side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:172px}
+.daily-tier{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.daily-tier .tl{
+  font-family:var(--pix);font-size:12px;color:var(--violet);
+  text-shadow:0 0 14px rgba(139,92,255,.5);white-space:nowrap;
+}
+.daily-tier .xp{font-family:var(--en);font-size:9px;color:var(--muted);white-space:nowrap}
+.daily-bar{
+  height:6px;border-radius:99px;background:#151a28;border:1px solid #232b41;overflow:hidden;
+}
+.daily-bar i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--violet),var(--cyan));
+  box-shadow:0 0 12px rgba(62,242,255,.5);
+  transition:width .5s ease;
+}
+.daily-cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 16px;border-radius:10px;font-family:var(--pix);font-size:13px;
+  color:#0a0410;background:linear-gradient(120deg,var(--amber),#ff8a3d);
+  box-shadow:0 10px 30px rgba(255,138,61,.28),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .16s,box-shadow .2s;text-align:center;
+}
+.daily-cta:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(255,138,61,.42),inset 0 1px 0 rgba(255,255,255,.55)}
+.daily[data-state="done"] .daily-cta{
+  background:linear-gradient(120deg,#8ff2b0,#3ef2ff);color:#04121a;
+  box-shadow:0 10px 30px rgba(62,242,255,.25),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.daily-share{
+  border:1px solid #2a3350;background:transparent;color:#9aa0b8;
+  border-radius:8px;padding:7px 10px;font-size:11px;cursor:pointer;
+  transition:color .2s,border-color .2s,background .2s;white-space:nowrap;
+}
+.daily-share:hover{color:var(--cyan);border-color:#2a6a74;background:rgba(62,242,255,.06)}
+.daily-share.copied{color:#0a0410;background:var(--lime);border-color:var(--lime);font-weight:700}
+
+/* ---- 달성 토스트 (play.html) ---- */
+.daily-toast{
+  position:fixed;left:14px;bottom:18px;z-index:95;
+  max-width:min(300px,calc(100vw - 28px));
+  padding:11px 15px;border-radius:11px;
+  border:1px solid #3ecf8e;background:rgba(8,20,14,.96);color:#d8ffe7;
+  font-family:var(--sans);font-size:13px;font-weight:700;
+  box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 22px rgba(169,255,77,.25);
+  opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s;
+  pointer-events:none;
+}
+.daily-toast.on{opacity:1;transform:none}
+
+/* ---- 반응형 ---- */
+@media (max-width:1000px){
+  .daily{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 22px;padding:18px 20px}
+  .daily-side{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;min-width:0}
+  .daily-tier{flex:1 1 120px}
+  .daily-bar{flex:2 1 120px;order:3;width:100%}
+  .daily-cta{padding:11px 18px}
+  .daily-share{padding:8px 12px}
+}
+@media (max-width:760px){
+  .daily-block{padding:34px 0 0}
+  .daily{grid-template-columns:1fr;gap:16px;padding:16px 16px 18px;border-radius:14px}
+  .daily-mid{gap:12px}
+  .daily-streak{min-width:54px;padding-right:12px}
+  .daily-streak b{font-size:17px}
+  .daily-streak span{font-size:9px}
+  .daily-week{gap:3px}
+  .daily-stamp{padding:6px 0 5px;border-radius:6px}
+  .daily-stamp .w{font-size:8px}
+  .daily-stamp .d{font-size:9px}
+  .daily-side{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:9px}
+  .daily-tier{flex:0 0 auto;justify-content:space-between}
+  .daily-bar{flex:0 0 auto;order:0;width:100%}
+  .daily-cta{width:100%;padding:13px 16px;font-size:13px}
+  .daily-share{width:100%;padding:9px 10px}
+  .daily-toast{left:12px;right:12px;bottom:14px;max-width:none;text-align:center}
+}

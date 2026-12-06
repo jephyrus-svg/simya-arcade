@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- Google Analytics (GA4) — allnightarcade.com 측정 ID -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-22HECYH76B"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-22HECYH76B');
+  </script>
   <meta name="theme-color" content="#07060a" />
   <title data-i18n-doc="doc.title">심야오락실 All Night Arcade — 설치 없이 바로 하는 무료 HTML 게임 오락실</title>
   <meta name="description" content="심야오락실(All Night Arcade) — 설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 화룡의 둥지·투혼격투·오름 서바이버·심야 홈런왕부터 추억의 클래식까지 45종을 클릭하면 바로 시작됩니다." data-i18n-attr="content=doc.desc" />
@@ -48,6 +56,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;800&family=Noto+Serif+KR:wght@700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" rel="stylesheet" />
   <link rel="stylesheet" href="assets/home.css" />
+  <link rel="stylesheet" href="assets/daily.css" />
   <link rel="stylesheet" href="assets/i18n/lang.css" />
   <link rel="stylesheet" href="assets/feedback.css" />
 
@@ -77,20 +86,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000" crossorigin="anonymous"></script>
   -->
 
-  <!--
-    구글 애널리틱스(GA4) — 측정 ID 를 발급받은 뒤에만 켠다 (지금은 주석 상태)
-    G-XXXXXXXXXX 두 곳을 실제 측정 ID 로 바꾸고 주석을 풀면 된다. 발급: https://analytics.google.com
-    play.html·안내 페이지에도 같은 조각을 넣어야 사이트 전체가 집계된다.
-  -->
-  <!--
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-XXXXXXXXXX');
-  </script>
-  -->
+  <!-- GA4 는 <head> 맨 위(viewport 바로 아래)에 켜 두었다. play.html·안내 페이지도 같은 조각. -->
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebSite","name":"심야오락실","alternateName":["All Night Arcade","올나잇아케이드","SIMYA ARCADE"],"url":"https://allnightarcade.com/","description":"심야오락실(All Night Arcade) — 설치 없이 브라우저에서 바로 하는 무료 HTML 게임 오락실. 90년대 오락실 감성의 네온 게임과 추억의 클래식 게임 45종을 한곳에 모았습니다.","inLanguage":"ko"}
@@ -250,6 +246,30 @@
     <!-- 어트랙트 모드 티커 -->
     <div class="ticker" aria-label="전체 게임 제목" data-i18n-attr="aria-label=ticker.aria">
       <div class="run" id="ticker"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 오늘의 도전 · 이번 주 기록 ===================== -->
+  <!-- 값은 assets/daily.js 가 채운다. 기록은 이 브라우저(localStorage)에만 남는다. -->
+  <section class="block daily-block" id="daily">
+    <div class="wrap">
+      <div class="daily" id="dailyCard" data-state="loading" role="region" aria-label="오늘의 도전과 이번 주 기록" data-i18n-attr="aria-label=daily.aria.section">
+        <div class="daily-main">
+          <h2 class="daily-kicker"><i aria-hidden="true"></i><span data-i18n="daily.kicker">오늘의 도전</span><span class="daily-date" id="dailyDate"></span><span class="daily-done" id="dailyDone" hidden data-i18n="daily.done">달성</span></h2>
+          <p class="daily-game" id="dailyGame">—</p>
+          <p class="daily-goal" id="dailyGoal"></p>
+        </div>
+        <div class="daily-mid">
+          <div class="daily-streak"><b id="dailyStreak">0</b><span data-i18n="daily.streak">연속 출석</span></div>
+          <ol class="daily-week" id="dailyWeek" data-i18n-attr="aria-label=daily.week"></ol>
+        </div>
+        <div class="daily-side">
+          <div class="daily-tier"><span class="tl" id="dailyTier">브론즈</span><span class="xp" id="dailyXp">0 XP</span></div>
+          <div class="daily-bar" role="progressbar" aria-label="주간 XP" data-i18n-attr="aria-label=daily.xpbar" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><i id="dailyBar"></i></div>
+          <a class="daily-cta" id="dailyCta" href="#games"><span id="dailyCtaTxt">바로 도전 →</span></a>
+          <button class="daily-share" id="dailyShare" type="button" data-i18n="daily.share">기록 복사</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -514,5 +534,6 @@
 <script defer src="assets/i18n/games.js"></script>
 <script defer src="assets/home.js"></script>
 <script defer src="assets/feedback.js"></script>
+<script defer src="assets/daily.js"></script>
 </body>
 </html>
