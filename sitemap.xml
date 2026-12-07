@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://allnightarcade.com/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://allnightarcade.com/?lang=ko" />
     <xhtml:link rel="alternate" hreflang="en" href="https://allnightarcade.com/?lang=en" />
@@ -347,14 +347,5 @@
     <lastmod>2026-12-02</lastmod>
     <priority>0.5</priority>
   </url>
-  <url>
-    <loc>https://allnightarcade.com/privacy/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://allnightarcade.com/terms/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.3</priority>
-  </url>
+  <!-- privacy/ · terms/ 는 noindex 정책 페이지라 사이트맵에 넣지 않는다(색인 대상 아님). -->
 </urlset>
