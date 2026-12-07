@@ -336,6 +336,8 @@ body[data-theme="cabin"] .ad-print {
     linear-gradient(180deg, #20140c, #3b2413 70%, #1a1008);
 }
 body.has-adimg .ad-print { display: none; }
+body.has-adimg .ad-frame { padding: 0; background: none; box-shadow: 0 10px 20px -10px rgba(0,0,0,.7); }
+body.has-adimg .ad-frame img { border-radius: 2px; }
 
 /* ---------------- 테마 장치 ---------------- */
 .ctl { position: fixed; z-index: 45; display: block; }

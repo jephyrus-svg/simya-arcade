@@ -859,7 +859,8 @@
         var k = document.createElement('img');
         k.src = OBJ.knob; k.alt = ''; k.className = 'knob-img';
         k.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain';
-        if (el.knob.firstChild) el.knob.firstChild.style.display = 'none';
+        var old = el.knob.querySelector('.knob-art');
+        if (old) old.style.display = 'none';
         el.knob.appendChild(k);
       }
       layout();
