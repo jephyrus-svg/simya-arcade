@@ -226,8 +226,9 @@
       put(el.knob, 16, 16, 52, 52);
       var adW = Math.max(90, Math.min(156, R.l - safe - 40));
       put(el.ad, 24, 96, adW, adW * 1.34);
-      put(el.ctl, R.r + safe + 24, R.t + 26, 74, 74);
-      setCtlAxis('row');
+      if (theme === 'cabin') put(el.ctl, R.r + safe + 18, R.t + 18, 86, 112);
+      else put(el.ctl, R.r + safe + 18, R.t + 22, 104, 82);
+      setCtlAxis(theme === 'cabin' ? 'col' : 'row');
 
     } else if (m === 'portrait') {
       var band2 = vh - belowTop - 268;
@@ -244,8 +245,8 @@
       put(el.title, 68, 22, Math.max(90, vw - 152), 24);
       put(el.knob, 12, 12, 48, 48);
       put(el.ad, 20, vh - 76, vw - 40, 52);
-      put(el.ctl, vw - 60, 14, 46, 46);
-      setCtlAxis('row');
+      if (theme === 'cabin') put(el.ctl, vw - 62, 10, 50, 64); else put(el.ctl, vw - 74, 12, 64, 50);
+      setCtlAxis(theme === 'cabin' ? 'col' : 'row');
 
     } else {
       var colX = R.r + safe + 12, colW = Math.max(90, vw - colX - 10);
@@ -259,8 +260,8 @@
       placeNames(8, belowTop + 24, vw - 16, 40, 'row');
       put(el.version, colX, 342, 92, 14);
       put(el.ad, colX, 206, Math.min(colW - 58, 96), 62);
-      put(el.ctl, colX + colW - 50, 206, 46, 46);
-      setCtlAxis('col');
+      put(el.ctl, colX + colW - 62, 198, 56, 62);
+      setCtlAxis(theme === 'cabin' ? 'col' : 'row');
     }
 
     buildPanelTexture();

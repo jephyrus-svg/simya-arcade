@@ -342,6 +342,7 @@ body.has-adimg .ad-print { display: none; }
 .ctl-img { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .ctl-img[src]:not([src=""]) { display: block; }
 .ctl-art { position: absolute; inset: 0; display: block; }
+.ctl.has-img .ctl-art { display: none; }
 .ctl-art i {
   position: absolute; border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, var(--brassHi), var(--brass) 46%, #6d5120);
