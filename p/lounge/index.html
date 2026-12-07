@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#16100c" />
+<meta name="robots" content="noindex, nofollow" />
+<title>심야 풍경 라운지 — 창문 너머 전국 24시간 풍경</title>
+<meta name="description" content="바람에 흔들리는 커튼 사이로 전국 15곳의 실시간 풍경이 보이는 창문. 내 방·사무실·오두막 세 가지 창가와 창턱의 오락기, 포춘쿠키, 턴테이블." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/lounge.css" />
+</head>
+<body data-theme="room">
+
+<!-- ── 방: 벽·바닥·빛 (장식 레이어) ───────────────────────────── -->
+<div class="room" aria-hidden="true">
+  <div class="wall"></div>
+  <div class="wall-mat" id="wallMat"></div>
+  <div class="wall-grain"></div>
+  <div class="wall-tex"></div>
+  <div class="desk" id="desk"></div>
+  <div class="desk-sheen"></div>
+  <div class="light-patch" id="lightPatch"></div>
+  <div class="vignette"></div>
+</div>
+
+<!-- ── 창문 유리 (플레이어) ──────────────────────────────────── -->
+<div class="win" id="win">
+  <img class="poster" id="poster" src="" alt="" decoding="async" />
+  <iframe id="live" title="창밖 실시간 풍경" allow="autoplay; encrypted-media; picture-in-picture; compute-pressure" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <p class="still-note" id="stillNote" hidden></p>
+</div>
+
+<!-- ── 창틀·창대 (전부 유리 바깥) ─────────────────────────────── -->
+<div class="trim" id="trim" aria-hidden="true">
+  <i class="rv l"></i><i class="rv r"></i><i class="rv t"></i>
+  <i class="mull a"></i><i class="mull b"></i>
+  <i class="case t"></i><i class="case l"></i><i class="case r"></i><i class="case b"></i>
+  <i class="sill-top"></i><i class="sill-face"></i><i class="nosing"></i>
+  <i class="sill-shadow"></i><i class="light-band"></i>
+</div>
+
+<canvas class="curtain" id="curtain" aria-hidden="true"></canvas>
+
+<!-- ── 벽에 걸린 것들 ───────────────────────────────────────── -->
+<header class="head">
+  <button class="knob" id="exitKnob" type="button" aria-label="심야오락실로 나가기">
+    <span class="knob-art" aria-hidden="true"><i class="k-plate"></i><i class="k-rose"></i><i class="k-key"></i></span>
+  </button>
+  <h1 class="title"><span class="t-dot" aria-hidden="true"></span><span data-i18n="lounge.title">심야 풍경 라운지</span></h1>
+  <a class="ad-frame" id="adFrame" href="https://allnightarcade.com/" aria-label="심야오락실">
+    <img id="adImg" alt="" aria-hidden="true" />
+    <span class="ad-print" aria-hidden="true"></span>
+  </a>
+</header>
+
+<!-- ── 테마 장치 (열쇠고리 / 토글 / 랜턴) ─────────────────────── -->
+<div class="ctl" id="ctl" role="group" aria-label="창문 테마 고르기">
+  <img class="ctl-img" id="ctlImg" alt="" aria-hidden="true" />
+  <span class="ctl-art" aria-hidden="true"><i></i><i></i><i></i></span>
+  <button type="button" data-theme="room" data-i18n-aria="theme.room" aria-label="내 방"><span></span></button>
+  <button type="button" data-theme="office" data-i18n-aria="theme.office" aria-label="사무실 책상 앞"><span></span></button>
+  <button type="button" data-theme="cabin" data-i18n-aria="theme.cabin" aria-label="판타지 오두막"><span></span></button>
+</div>
+
+<!-- ── 창턱 소품 3종 ────────────────────────────────────────── -->
+<nav class="props" aria-label="창턱 소품">
+  <button class="prop arcade" id="pArcade" type="button" data-i18n-aria="aria.arcade" aria-label="오락실 복귀 게임기">
+    <span class="art" aria-hidden="true">
+      <i class="a-cab"></i><i class="a-marq"></i><i class="a-scr"></i>
+      <i class="a-deck"></i><i class="a-joy"></i><i class="a-btn"></i><i class="a-feet"></i>
+    </span>
+    <img class="shot" id="pArcadeImg" alt="" aria-hidden="true" />
+  </button>
+
+  <button class="prop cookie" id="pCookie" type="button" data-i18n-aria="aria.cookie" aria-label="오늘의 운세 포춘쿠키">
+    <span class="art" aria-hidden="true">
+      <i class="c-plate"></i><i class="c-body a"></i><i class="c-body b"></i><i class="c-body c"></i>
+    </span>
+    <img class="shot" id="pCookieImg" alt="" aria-hidden="true" />
+  </button>
+
+  <button class="prop music" id="pMusic" type="button" data-i18n-aria="aria.turntable" aria-label="자연 음향 턴테이블" aria-pressed="false">
+    <span class="art" aria-hidden="true">
+      <i class="t-case"></i><i class="t-plat"></i><i class="t-disc"></i><i class="t-arm"></i><i class="t-knob"></i>
+    </span>
+    <img class="shot" id="pMusicImg" alt="" aria-hidden="true" />
+  </button>
+</nav>
+
+<!-- ── 출처 명판 (청동) ─────────────────────────────────────── -->
+<a class="plaque" id="plaque" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">
+  <span class="p-fix" data-i18n="plaque.live">공식 라이브</span><span class="p-dot" aria-hidden="true">·</span><span class="p-name" id="plaqueName">남산·한강</span>
+</a>
+
+<p class="hint" id="hint" data-i18n="hint.first">창틀 소품을 눌러보세요</p>
+
+<!-- ── 지역 이름패 ──────────────────────────────────────────── -->
+<nav class="places" id="places" aria-label="지역 고르기"></nav>
+
+<!-- ── 버전 각인 ───────────────────────────────────────────── -->
+<p class="version" data-i18n="version">라운지 v1.0</p>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ── 포춘쿠키 띠지 ────────────────────────────────────────── -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-back" data-close></div>
+  <div class="slip" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+    <button class="slip-x" id="fClose" type="button" aria-label="닫기">✕</button>
+    <p class="slip-kicker" id="fTitle" data-i18n="fortune.kicker">오늘의 한 마디</p>
+    <p class="slip-msg" id="fMsg"></p>
+    <p class="slip-note" data-i18n="fortune.note">이 쿠키는 재미로만 즐겨 주세요</p>
+    <a class="slip-go" href="https://allnightarcade.com/" target="_blank" rel="noopener" data-i18n="fortune.go">심야오락실 바로가기</a>
+  </div>
+</div>
+
+<audio id="bgm" src="assets/bgm.mp3" loop preload="none"></audio>
+<script src="assets/lounge.js"></script>
+</body>
+</html>
