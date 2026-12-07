@@ -1,0 +1,16 @@
+{
+ "generated": "pack.py",
+ "assets": [
+  "mat_cabin_wall.webp",
+  "mat_office_wall.webp",
+  "mat_room_wall.webp",
+  "obj_ad_frame.webp",
+  "obj_arcade_cabinet.webp",
+  "obj_cookie_plate.webp",
+  "obj_door_knob.webp",
+  "obj_keyring.webp",
+  "obj_lantern.webp",
+  "obj_toggle.webp",
+  "obj_turntable.webp"
+ ]
+}
