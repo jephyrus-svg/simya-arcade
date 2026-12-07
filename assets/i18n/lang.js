@@ -5,6 +5,10 @@
    · 사전은 assets/i18n/site.js (window.SIMYA_I18N_SITE) 에 있다.
      이 파일보다 먼저 불러야 한다. 없으면 한국어 원문 그대로 둔다.
    · 언어 결정: URL ?lang=  >  언어 스위처로 직접 고른 값(localStorage)  >  이 탭에서 ?lang= 로 정해진 값  >  브라우저 언어  >  ko
+     단, 검색·AI 크롤러(User-Agent 로 판별)에게는 '브라우저 언어' 단계를 건너뛰고 HTML 에 적힌
+     한국어 기본값을 그대로 준다. 크롤러는 보통 en-US 로 접속해 이 페이지를 영어로 렌더링해
+     가져가는데, 그러면 '심야오락실' 한국어 검색에서 메인 페이지가 대표 페이지로 잡히지 않는다.
+     다른 언어판은 ?lang= 주소와 hreflang 으로 그대로 열려 있다.
      (?lang=zh, ?lang=zh-CN, ?lang=zh-Hans 는 모두 zh-Hans 로 정규화,
       ?lang=pt-BR, ?lang=pt-PT 는 pt, ?lang=in 은 id 로 정규화)
    · 브라우저가 지원하지 않는 언어(fr·de·vi 등)면 en 으로 연다. 브라우저 언어를
@@ -86,17 +90,25 @@
     return foreign ? FOREIGN : "";
   }
 
+  /* 검색엔진·AI 크롤러인가. 이들에게는 브라우저 언어 자동 감지를 쓰지 않는다(위 주석 참고).
+     실제 방문자 UA 에는 이런 이름이 없으므로, 사람이 보는 화면 동작은 그대로다. */
+  var CRAWLER_RE = /googlebot|google-inspectiontool|googleother|storebot-google|adsbot|mediapartners-google|bingbot|bingpreview|yandex|baiduspider|duckduckbot|slurp|yeti\/|naverbot|daumoa|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-searchbot|claude-user|perplexitybot|applebot|facebookexternalhit|kakaotalk-scrap|slackbot|telegrambot|discordbot|linkedinbot|twitterbot|embedly|iframely|lighthouse|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|seznambot/i;
+  function isCrawler() {
+    try { return CRAWLER_RE.test(navigator.userAgent || ""); } catch (e) { return false; }
+  }
+
   /* 지금 언어가 어디서 왔는지 — "url" | "manual" | "tab" | "browser" | "default" */
   function source() {
     if (fromUrl()) return "url";
     if (fromStore()) return "manual";
     if (fromTab()) return "tab";
+    if (isCrawler()) return "default";
     if (fromBrowser()) return "browser";
     return "default";
   }
 
   function resolve() {
-    return fromUrl() || fromStore() || fromTab() || fromBrowser() || DEFAULT;
+    return fromUrl() || fromStore() || fromTab() || (isCrawler() ? "" : fromBrowser()) || DEFAULT;
   }
 
   function interpolate(s, vars) {
