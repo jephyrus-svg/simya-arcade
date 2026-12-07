@@ -3,222 +3,107 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#07070f" />
+<meta name="theme-color" content="#1a1310" />
 <meta name="robots" content="noindex, nofollow" />
-<title>심야 풍경 라운지 · 2027 해돋이 라이브 — 전국 24시간 풍경·새해 일출</title>
-<meta name="description" content="전국 13곳의 24시간 실시간 풍경과 2027년 1월 1일 새해 첫 일출을 한 화면에서. 잔잔한 카페 힐링 음악과 함께하는 심야 풍경 라운지." />
+<title>심야 풍경 라운지 — 창문 너머 전국 24시간 풍경</title>
+<meta name="description" content="바람에 흔들리는 시폰 커튼 사이로 전국 13곳의 실시간 풍경이 보이는 창문. 내 방·사무실·오두막 세 가지 창가와 포춘쿠키, 카페 힐링 음악." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" rel="stylesheet" />
-<link rel="stylesheet" href="assets/lounge.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/window.css" />
 </head>
-<body id="top">
-<div class="sky" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
+<body class="theme-room">
 
-<!-- ================= 헤더 ================= -->
-<header class="hdr">
-  <a class="brand" href="#top" aria-label="심야 풍경 라운지 맨 위로">
-    <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 40 40" width="30" height="30">
-        <defs>
-          <linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#ff8f5e"/>
-          </linearGradient>
-        </defs>
-        <circle cx="20" cy="24" r="7.5" fill="url(#sunG)"/>
-        <path d="M2 29h36M2 34h36" stroke="#5ad7ff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
-        <path d="M9 12.5 20 6l11 6.5" fill="none" stroke="#9d8bff" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
-        <circle cx="31" cy="10" r="1.1" fill="#e9f2ff" opacity=".9"/>
-        <circle cx="11" cy="8" r=".9" fill="#e9f2ff" opacity=".7"/>
-      </svg>
-    </span>
-    <span class="brand-txt">
-      <b>심야 풍경 라운지</b>
-      <i>SIMYA VIEW LOUNGE</i>
-    </span>
-  </a>
+<div class="wall" aria-hidden="true"></div>
+<div class="floor" aria-hidden="true"></div>
+<div class="sunpatch" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
 
-  <div class="dday" aria-live="off">
-    <p class="dday-label"><span class="dot-live" aria-hidden="true"></span>2027 새해 첫 일출 · 독도 07:26</p>
-    <div class="dday-clock">
-      <span class="u"><b id="cd-d">25</b><i>일</i></span>
-      <span class="u"><b id="cd-h">16</b><i>시간</i></span>
-      <span class="u"><b id="cd-m">10</b><i>분</i></span>
-      <span class="u"><b id="cd-s">00</b><i>초</i></span>
-    </div>
-  </div>
-
-  <div class="hdr-right">
-    <button class="sound-pill" id="hdrSound" type="button" aria-pressed="false" aria-label="카페 힐링 BGM 켜기">
-      <svg class="ico-note" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 18.5a2.6 2.6 0 1 1-1.6-2.4V5.2l10-2v3.1l-8.4 1.7v9.8Z" fill="currentColor"/></svg>
-      <span id="hdrSoundTxt">힐링 BGM</span>
+<header class="top">
+  <p class="mark"><span class="mark-dot" aria-hidden="true"></span>심야 풍경 라운지</p>
+  <div class="themes" role="group" aria-label="창문 테마 고르기">
+    <button type="button" class="theme-btn on" data-theme="room" aria-pressed="true" aria-label="내 방 창문">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-4 8 4v11"/><path d="M9.5 20v-6h5v6"/><path d="M4 12.5h16"/></svg>
+      <span>내 방</span>
     </button>
-    <a class="btn-home" href="https://allnightarcade.com/">
-      <span aria-hidden="true">⌂</span> 심야오락실
-    </a>
+    <button type="button" class="theme-btn" data-theme="office" aria-pressed="false" aria-label="사무실 책상 앞 창문">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="11.5" rx="1.4"/><path d="M8.5 20h7M12 16v4"/></svg>
+      <span>사무실</span>
+    </button>
+    <button type="button" class="theme-btn" data-theme="cabin" aria-pressed="false" aria-label="판타지 오두막집 창문">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5V11a7 7 0 0 1 14 0v9.5z"/><path d="M12 4v16.5"/><circle cx="12" cy="9" r="1.4"/></svg>
+      <span>오두막</span>
+    </button>
   </div>
 </header>
 
-<main>
-  <!-- ================= 메인 뷰어 ================= -->
-  <section class="hero wrap">
-    <div class="viewer" id="viewer">
-      <img class="poster" id="poster" src="thumbs/ZI65qc2i0VI.jpg" alt="서울 남산과 한강의 실시간 화면" />
-      <div class="scrim" aria-hidden="true"></div>
-
-      <div class="viewer-top">
-        <span class="live-pill"><i></i><span id="livePillTxt">LIVE 24/7</span></span>
-        <span class="quality" id="qualityTxt">YouTube 라이브 · 24시간 상시</span>
-      </div>
-
-      <button class="play" id="playBtn" type="button" aria-label="남산·한강 실시간 라이브 재생">
-        <span class="play-ring" aria-hidden="true"></span>
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-      </button>
-      <p class="viewer-hint">미리보기 화면 · 누르면 실시간 재생</p>
-    </div>
-
-    <div class="nowplaying">
-      <div class="np-left">
-        <p class="eyebrow" id="spotMeta">서울 · 서울 한강 라이브 247</p>
-        <h1 id="spotName">남산·한강</h1>
-        <div class="chips">
-          <span class="chip chip-sun" id="hudSun">☀ 1월 1일 07:46</span>
-          <span class="chip" id="hudMode">24시간 상시 뷰</span>
-          <span class="chip chip-quiet" id="hudClock">지금 15:42</span>
-        </div>
-      </div>
-      <div class="np-right">
-        <a class="btn-ghost" id="ytLink" href="https://www.youtube.com/watch?v=ZI65qc2i0VI" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>
-        <p class="hint">썸네일은 방금 전 화면 · 재생하면 실시간</p>
+<main class="stage">
+  <section class="window" aria-label="창밖 풍경">
+    <div class="frame">
+      <div class="glass">
+        <img class="poster" id="poster" src="thumbs/ZI65qc2i0VI.jpg" alt="" />
+        <iframe id="live" title="창밖 실시간 풍경" allow="autoplay; encrypted-media; picture-in-picture; compute-pressure" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <canvas id="curtains" aria-hidden="true"></canvas>
+        <div class="rod" aria-hidden="true"></div>
+        <div class="shine" aria-hidden="true"></div>
       </div>
     </div>
 
-    <!-- ================= 힐링 사운드 바 ================= -->
-    <div class="soundbar" id="soundbar">
-      <div class="disc" id="disc" aria-hidden="true"><span></span></div>
-      <div class="track">
-        <p class="track-top">
-          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <b>카페 힐링 BGM</b>
-          <em>AI 생성 · 인스트루멘탈</em>
-        </p>
-        <p class="track-name">「새벽 바다 로파이」<span id="trackTime">0:00 / 2:27</span></p>
-        <button class="seek" id="seek" type="button" aria-label="음악 재생 위치 이동"><span class="seek-fill" id="seekFill"></span></button>
-      </div>
-      <div class="controls">
-        <div class="mode-switch" id="modeSwitch" role="group" aria-label="들을 소리 고르기">
-          <button type="button" class="on" data-mode="bgm">카페 BGM</button>
-          <button type="button" data-mode="live">현장 소리</button>
-        </div>
-        <div class="vol">
-          <button id="muteBtn" type="button" aria-label="음소거">🔊</button>
-          <input id="vol" type="range" min="0" max="100" value="55" aria-label="볼륨" />
-        </div>
-        <button class="play-audio" id="audioBtn" type="button" aria-label="카페 힐링 음악 재생">
-          <svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-          <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+    <div class="ledge">
+      <span class="extra monitor" aria-hidden="true"><i class="m-scr"></i><i class="m-stand"></i></span>
+      <span class="extra lamp" aria-hidden="true"><i class="l-arm"></i><i class="l-shade"></i><i class="l-base"></i></span>
+      <span class="extra lantern" aria-hidden="true"><i class="g-flame"></i><i class="g-body"></i></span>
+      <span class="extra vase" aria-hidden="true"><i class="v-leaf a"></i><i class="v-leaf b"></i><i class="v-leaf c"></i><i class="v-pot"></i></span>
+
+      <div class="props">
+        <a class="obj arcade" href="https://allnightarcade.com/" target="_blank" rel="noopener" aria-label="심야오락실 열기">
+          <span class="cab" aria-hidden="true">
+            <span class="marquee"></span>
+            <span class="scr"></span>
+            <span class="deck"><span class="joy"></span><span class="btn"></span></span>
+          </span>
+          <span class="tip">심야오락실</span>
+        </a>
+
+        <button class="obj fortune" id="objFortune" type="button" aria-label="포춘쿠키를 갈라 새해 운세 보기">
+          <span class="plate" aria-hidden="true">
+            <span class="cookie c1"></span><span class="cookie c2"><span class="slip"></span></span><span class="cookie c3"></span>
+          </span>
+          <span class="tip">포춘쿠키</span>
+        </button>
+
+        <button class="obj music" id="objMusic" type="button" aria-pressed="false" aria-label="카페 힐링 음악 켜기">
+          <span class="tt" aria-hidden="true">
+            <span class="disc"></span>
+            <span class="arm"></span>
+          </span>
+          <span class="tip">카페 힐링 BGM</span>
         </button>
       </div>
     </div>
-    <p class="hero-note">
-      지금은 <b>평상시 힐링 뷰</b>입니다. 1월 1일 새벽 6시 58분(시민박명)부터 하늘이 밝아지고, <b>독도 07:26</b>을 시작으로 육지 <b>간절곶 07:31</b> · <b>호미곶 07:32</b> 순서로 해가 뜹니다.
-    </p>
   </section>
 
-  <!-- ================= 명소 그리드 ================= -->
-  <section class="spots wrap" id="spots">
-    <div class="sec-head">
-      <div class="sec-title">
-        <p class="eyebrow">전국 13곳 · 24시간 라이브</p>
-        <h2>지금 켜져 있는 새벽 바다</h2>
-      </div>
-      <div class="filters" id="filters" role="group" aria-label="권역 필터">
-        <button type="button" class="on" data-filter="all">전체</button>
-        <button type="button" data-filter="east">동해·독도</button>
-        <button type="button" data-filter="south">제주·부산</button>
-        <button type="button" data-filter="city">서울·산</button>
-        <button type="button" data-filter="special" class="f-special">1·1 특집</button>
-      </div>
-    </div>
-    <div class="grid" id="grid"></div>
-    <p class="grid-note">
-      ※ 화면이 안 뜨면 <button type="button" id="backupBtn">예비 카메라</button>로 바꿔 볼 수 있습니다.
-      광안리·광안대교는 일출 방향이 아닌 <b>부산 바다 뷰</b>입니다.
-    </p>
-  </section>
-
-  <!-- ================= 새해 소원 · 오늘의 한 줄 ================= -->
-  <section class="wishes wrap">
-    <article class="card wish">
-      <p class="eyebrow">새해 소원</p>
-      <h3>2027년, 이루고 싶은 한 가지</h3>
-      <textarea id="wishText" maxlength="120" rows="2" placeholder="예) 새벽 바다 보러 제주 성산에 가기"></textarea>
-      <div class="wish-foot">
-        <span id="wishState">이 브라우저에만 저장돼요</span>
-        <button id="wishSave" type="button">간직하기</button>
-      </div>
-    </article>
-    <article class="card fortune">
-      <p class="eyebrow">오늘의 한 줄</p>
-      <blockquote id="fortuneText">“오늘은 서두르지 않아도 되는 날. 파도처럼 천천히 오는 것이 오래 남습니다.”</blockquote>
-      <div class="fortune-foot">
-        <span id="fortuneDate">12월 7일 월요일</span>
-        <button id="fortuneBtn" type="button">다시 뽑기</button>
-      </div>
-    </article>
-  </section>
-
-  <!-- ================= 오락실 연결 ================= -->
-  <section class="arcade wrap">
-    <div class="arcade-inner">
-      <div class="arcade-copy">
-        <p class="eyebrow">해 뜨기 전, 한 판</p>
-        <h3>해를 기다리는 동안<br />심야오락실에서 45가지 게임</h3>
-        <a class="btn-amber" href="https://allnightarcade.com/"><span aria-hidden="true">⌂</span> 심야오락실 바로가기</a>
-      </div>
-      <div class="games">
-        <a class="game" href="https://allnightarcade.com/game/hwayong/">
-          <img src="assets/games/hwayong.jpg" alt="화룡의 둥지 커버" loading="lazy" />
-          <span>화룡의 둥지<em>액션</em></span>
-        </a>
-        <a class="game" href="https://allnightarcade.com/game/simya-fight/">
-          <img src="assets/games/simya-fight.jpg" alt="투혼격투 커버" loading="lazy" />
-          <span>투혼격투<em>격투</em></span>
-        </a>
-        <a class="game" href="https://allnightarcade.com/game/neonbeat/">
-          <img src="assets/games/neonbeat.jpg" alt="네온 비트 러시 커버" loading="lazy" />
-          <span>네온 비트 러시<em>리듬</em></span>
-        </a>
-      </div>
-    </div>
-  </section>
+  <nav class="places" id="places" aria-label="지역 고르기"></nav>
 </main>
-
-<footer class="ft wrap">
-  <div class="ft-top">
-    <span class="ft-logo">심야 풍경 라운지</span>
-    <span class="ft-tag">2027 해돋이 라이브 · 전국 24시간 풍경</span>
-  </div>
-  <p>
-    영상은 각 방송 채널의 유튜브 라이브를 그대로 불러옵니다. 방송이 끊기면 화면이 멈출 수 있어요.
-    일출 시각은 한국천문연구원 일출일몰 계산 기준으로 산출한 값이며, 2027년 공식 발표 전이라 1분 안팎 다를 수 있습니다.
-    고도 보정(북한산·성산일출봉)과 인접 지점 기준 추정값은 카드에 표시했습니다.
-  </p>
-  <p class="ft-links">
-    <a href="https://allnightarcade.com/">심야오락실</a>
-    <a href="https://allnightarcade.com/privacy/">개인정보 처리방침</a>
-    <span>© 2026 심야오락실</span>
-  </p>
-</footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="modal" id="modal" hidden>
+  <div class="modal-back" data-close></div>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+    <button class="x" id="fClose" type="button" aria-label="닫기">×</button>
+    <div class="cookie-break" aria-hidden="true">
+      <span class="half l"></span><span class="half r"></span>
+      <span class="crumb k1"></span><span class="crumb k2"></span><span class="crumb k3"></span>
+    </div>
+    <h2 class="f-title" id="fTitle">2027년의 한 마디</h2>
+    <p class="f-msg" id="fMsg"></p>
+    <p class="f-note">이 쿠키는 재미로만 즐겨 주세요</p>
+    <a class="f-btn" href="https://allnightarcade.com/" target="_blank" rel="noopener">심야오락실 바로가기</a>
+  </div>
+</div>
+
 <audio id="bgm" src="cafe-lofi.mp3" loop preload="metadata"></audio>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/window.js"></script>
 </body>
 </html>
