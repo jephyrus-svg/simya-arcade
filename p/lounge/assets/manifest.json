@@ -3,6 +3,9 @@
  "assets": [
   "mat_cabin_wall.webp",
   "mat_office_wall.webp",
-  "mat_room_wall.webp"
+  "mat_room_wall.webp",
+  "obj_arcade_cabinet.webp",
+  "obj_cookie_plate.webp",
+  "obj_turntable.webp"
  ]
 }

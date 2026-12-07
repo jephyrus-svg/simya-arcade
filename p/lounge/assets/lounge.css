@@ -521,7 +521,7 @@ body.hinted .hint { opacity: .9; }
   background: transparent;
 }
 .place b {
-  display: block; padding: .5em 1.05em; border-radius: 3px;
+  display: block; padding: .5em 1.05em; text-align: center; border-radius: 3px;
   font-family: 'Noto Serif KR', serif; font-weight: 500; font-size: calc(var(--fp) * .84);
   letter-spacing: .1em; white-space: nowrap;
   color: #2c1c0c;

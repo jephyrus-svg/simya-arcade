@@ -230,9 +230,9 @@
       setCtlAxis('row');
 
     } else if (m === 'portrait') {
-      var band2 = vh - belowTop - 250;
-      var ph3 = Math.max(52, Math.min(98, band2));
-      var base2 = belowTop + 12 + ph3;
+      var band2 = vh - belowTop - 268;
+      var ph3 = Math.max(52, Math.min(116, band2));
+      var base2 = belowTop + 30 + ph3;
       placeProps(base2, ph3, m);
       put(el.plaque, R.cx - Math.min(132, (vw - 48) / 2), belowTop + 4, Math.min(264, vw - 48), 22);
       put(el.still, R.l, belowTop - 18, Math.min(260, R.w), 15);
@@ -312,7 +312,8 @@
       }
       return;
     }
-    var pw = Math.max(64, Math.min(132, G.R.w * 0.17));
+    var pwBase = (m === 'portrait') ? Math.min(152, G.vw * 0.29) : Math.min(132, G.R.w * 0.17);
+    var pw = Math.max(64, pwBase);
     sizes = [
       { n: el.arcade, w: pw * 0.72, h: ph, x: 0.78 },
       { n: el.cookie, w: pw * 1.02, h: ph * 0.62, x: 0.185 },
@@ -347,14 +348,18 @@
     el.places.style.top = Math.round(y) + 'px';
     el.places.style.width = Math.round(w) + 'px';
     el.places.style.height = Math.round(Math.max(38, h)) + 'px';
+    el.places.style.display = dir === 'column' ? 'grid' : 'flex';
+    el.places.style.gridTemplateColumns = dir === 'column' ? 'repeat(2, minmax(0, 1fr))' : '';
+    el.places.style.gap = dir === 'column' ? '7px 8px' : '8px';
+    el.places.style.alignContent = 'start';
     el.places.style.flexDirection = dir === 'column' ? 'column' : 'row';
     el.places.style.overflowY = dir === 'column' ? 'auto' : 'hidden';
     el.places.style.overflowX = dir === 'column' ? 'hidden' : 'auto';
     el.places.style.justifyContent = dir === 'column' ? 'flex-start' : (G.m === 'desktop' ? 'center' : 'flex-start');
     el.places.style.alignItems = dir === 'column' ? 'flex-start' : 'stretch';
     if (dir === 'row') setTimeout(revealActive, 0);
-    el.places.style.paddingLeft = dir === 'column' ? '16px' : '0';
-    el.places.style.paddingRight = dir === 'column' ? '16px' : '0';
+    el.places.style.paddingLeft = dir === 'column' ? '14px' : '0';
+    el.places.style.paddingRight = dir === 'column' ? '14px' : '0';
   }
 
   /* ───────────────────────── 이름패 ───────────────────────── */
