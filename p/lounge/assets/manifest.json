@@ -1,0 +1,8 @@
+{
+ "generated": "pack.py",
+ "assets": [
+  "mat_cabin_wall.webp",
+  "mat_office_wall.webp",
+  "mat_room_wall.webp"
+ ]
+}
