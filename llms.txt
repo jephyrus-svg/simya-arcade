@@ -4,7 +4,8 @@
 
 - 홈: https://allnightarcade.com/
 - 게임 목록(JSON): https://allnightarcade.com/api/games.json — 45종의 id·이름·장르·인원·설명·조작·플레이 링크
-- 플레이 화면: https://allnightarcade.com/play.html?id={게임 id} — 게임 아래에 소개·조작법·공략 팁
+- 게임별 페이지: https://allnightarcade.com/play/{게임 id}/ — 게임이 바로 뜨고 아래에 소개·조작법·공략 팁 (45종, 각각 고유 주소)
+- 옛 주소: https://allnightarcade.com/play.html?id={게임 id} — 같은 게임으로 연결됩니다
 - 사이트 소개: https://allnightarcade.com/about/
 - 플레이 가이드: https://allnightarcade.com/guide/
 - 데이터 기준: games.json 45종 (digest 12a9b318)

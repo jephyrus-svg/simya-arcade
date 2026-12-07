@@ -181,15 +181,17 @@
       var d = pick(n[i].getAttribute("data-i18n-doc"));
       if (d != null) document.title = interpolate(d);
     }
+    /* 게임별 정적 페이지(/play/{id}/)는 제목·설명이 게임마다 다르므로 사이트 공통 문구로 덮지 않는다. */
+    var docLock = !!(document.body && document.body.hasAttribute("data-doc-lock"));
     /* 제목이 <title data-i18n-doc> 로만 처리되므로, 없으면 doc.title 로 한 번 더 */
-    if (!root.querySelector("[data-i18n-doc]")) {
+    if (!docLock && !root.querySelector("[data-i18n-doc]")) {
       var dt = pick("doc.title");
       if (dt) document.title = interpolate(dt);
     }
     /* 화면에 직접 쓰는 제목/설명(공유 카드) — 정적 meta 도 언어에 맞춘다 */
     var md = pick("doc.desc");
     var mdesc = document.querySelector('meta[name="description"]');
-    if (md && mdesc && !mdesc.hasAttribute("data-i18n-attr")) mdesc.setAttribute("content", interpolate(md));
+    if (!docLock && md && mdesc && !mdesc.hasAttribute("data-i18n-attr")) mdesc.setAttribute("content", interpolate(md));
     setMeta();
   }
 

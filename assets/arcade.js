@@ -14,14 +14,16 @@ function safePath(p, allow) {
 }
 
 async function loadCatalog() {
-  const res = await fetch("games.json", { cache: "no-store" });
+  const res = await fetch("/games.json", { cache: "no-store" });
   if (!res.ok) throw new Error("catalog");
   return res.json();
 }
 
+/* 게임 한 판의 주소. 게임마다 고유한 정적 페이지(/play/{id}/)로 보낸다.
+   (예전 play.html?id= 링크도 그대로 열리지만, 검색·공유는 이 주소가 기준이다) */
 function playUrl(id) {
   const l = (window.I18N && I18N.lang) || "ko";
-  return "play.html?id=" + encodeURIComponent(id) + (l !== "ko" ? "&lang=" + l : "");
+  return "play/" + encodeURIComponent(id) + "/" + (l !== "ko" ? "?lang=" + l : "");
 }
 
 /* 다국어 문자열 (사전이 없거나 I18N 이 없으면 한국어 원문) */
@@ -107,8 +109,13 @@ function bootLobby() {
     });
 }
 
-function bootPlay() {
-  const id = new URLSearchParams(location.search).get("id");
+function bootPlay(explicitId) {
+  /* 정적 페이지(/play/{id}/)는 주소에 id 가 없으므로 인자나 body 의 data-game-id 로 받는다. */
+  const id =
+    explicitId ||
+    new URLSearchParams(location.search).get("id") ||
+    (document.body && document.body.dataset.gameId) ||
+    "";
   const iframe = document.getElementById("stage");
   const title = document.getElementById("title");
   const hint = document.getElementById("hint");
@@ -128,12 +135,19 @@ function bootPlay() {
   function gameFrame(entry) {
     const l = (window.I18N && I18N.lang) || "ko";
     const sep = entry.includes("?") ? "&" : "?";
-    return encodeURI(entry + sep + "lang=" + l);
+    /* 게임 파일은 사이트 뿌리 기준 경로(game/...)다. /play/{id}/ 같은 하위 주소에서도
+       같은 파일을 가리키도록 뿌리에서부터 찾는다. */
+    const rooted = entry.startsWith("/") ? entry : "/" + entry;
+    return encodeURI(rooted + sep + "lang=" + l);
   }
 
   function paintGame() {
     const name = gText(game, "title") || game.title;
-    document.title = L("play.doc.title.game", "{game} · 심야오락실 (All Night Arcade)", { game: name });
+    /* 정적 페이지(/play/{id}/)는 HTML 원문의 제목(검색엔진이 읽는 제목)을 그대로 둔다. */
+    const docLocked = !!(document.body && document.body.hasAttribute("data-doc-lock"));
+    if (!docLocked) {
+      document.title = L("play.doc.title.game", "{game} · 심야오락실 (All Night Arcade)", { game: name });
+    }
     title.textContent = name;
     const l = (window.I18N && I18N.lang) || "ko";
     hint.textContent = l === "ko"

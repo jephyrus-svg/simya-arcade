@@ -35,7 +35,7 @@
   }
   function playUrl(id) {
     var l = lang();
-    return "play.html?id=" + encodeURIComponent(id) + (l && l !== "ko" ? "&lang=" + l : "");
+    return "play/" + encodeURIComponent(id) + "/" + (l && l !== "ko" ? "?lang=" + l : "");
   }
   function lastPlayed() {
     try { return localStorage.getItem(LAST_KEY); } catch (e) { return null; }

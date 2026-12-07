@@ -251,3 +251,45 @@
   /* 아주 좁은 화면에서는 '게임 소개' 링크를 숨긴다(게임 페이지는 ⓘ, 플레이 화면은 바로 아래 글로 대신) */
   .playbar-about { display: none; }
 }
+
+/* ---------- 4) 플레이 페이지(/play/{id}/)의 '이런 게임도 있어요' 링크 ---------- */
+.aa-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 10px;
+  margin: 14px 0 30px;
+  padding: 0;
+  list-style: none;
+}
+.aa-games li { margin: 0; padding: 0; }
+.aa-games a {
+  display: block;
+  border: 1px solid var(--aa-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--aa-panel);
+  text-decoration: none !important;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.aa-games a:hover { border-color: var(--aa-cyan); transform: translateY(-2px); }
+.aa-games img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #0c0a12;
+}
+.aa-games b {
+  display: block;
+  padding: 9px 11px 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--aa-text);
+  line-height: 1.35;
+}
+.aa-games small {
+  display: block;
+  padding: 2px 11px 11px;
+  font-size: 11.5px;
+  color: var(--aa-muted);
+}

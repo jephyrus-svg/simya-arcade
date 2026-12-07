@@ -89,7 +89,7 @@
     gamesP = (pre || Promise.resolve(null))
       .then(function (data) {
         if (data && data.games) return data;
-        return fetch("games.json", { cache: "default" }).then(function (r) {
+        return fetch("/games.json", { cache: "default" }).then(function (r) {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
         });
@@ -234,7 +234,7 @@
   }
   function playUrl(id) {
     var l = lang();
-    return "play.html?id=" + encodeURIComponent(id) + (l && l !== "ko" ? "&lang=" + l : "");
+    return "play/" + encodeURIComponent(id) + "/" + (l && l !== "ko" ? "?lang=" + l : "");
   }
   function shortDate(dateStr) {
     var p = parts(dateStr);
@@ -409,6 +409,7 @@
   function boot() {
     var id = null;
     try { id = new URLSearchParams(global.location.search).get("id"); } catch (e) {}
+    if (!id && document.body && document.body.dataset) id = document.body.dataset.gameId || null;
     var isPlay = /(^|\/)play\.html$/.test(global.location.pathname) || !!document.getElementById("stage");
     if (isPlay) {
       if (id) recordPlay(id);

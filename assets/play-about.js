@@ -78,25 +78,34 @@
     box.appendChild(links);
   }
 
-  fetch('games.json', { cache: 'no-store' })
+  fetch('/games.json', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       var box = document.getElementById('arcade-about');
       if (!box || !data || !data.games) return;
-      var id = new URLSearchParams(location.search).get('id');
+      /* 정적 페이지(/play/{id}/)는 body 의 data-game-id, 예전 play.html?id= 는 주소의 id 를 쓴다. */
+      var staticId = (document.body && document.body.dataset && document.body.dataset.gameId) || '';
+      var id = staticId || new URLSearchParams(location.search).get('id');
       var game = data.games.filter(function (g) { return g.id === id; })[0];
       if (!game) return;
 
-      render(box, game);
-
-      var url = BASE + 'play.html?id=' + encodeURIComponent(game.id);
+      /* 표준 주소는 게임마다 따로 있는 정적 페이지. 공유 카드도 그 주소/그 게임 이미지로 맞춘다. */
+      var url = BASE + 'play/' + encodeURIComponent(game.id) + '/';
       var desc = String(game.about || game.blurb || '').replace(/\s+/g, ' ').slice(0, 150);
-      document.title = game.title + ' — 무료 ' + game.genre + ' 게임 · 심야오락실';
+      var ogImage = BASE + 'assets/og/' + encodeURIComponent(game.id) + '.jpg';
       meta('link[rel="canonical"]', 'href', url);
+      meta('meta[property="og:url"]', 'content', url);
+      meta('meta[property="og:image"]', 'content', ogImage);
+      meta('meta[name="twitter:image"]', 'content', ogImage);
+
+      /* 정적 페이지는 제목·설명·소개 글이 HTML 원문에 이미 있다. 덮어쓰지 않는다. */
+      if (staticId) return;
+
+      render(box, game);
+      document.title = game.title + ' — 무료 ' + game.genre + ' 게임 · 심야오락실';
       meta('meta[name="description"]', 'content', desc);
       meta('meta[property="og:title"]', 'content', game.title + ' · 심야오락실');
       meta('meta[property="og:description"]', 'content', desc);
-      meta('meta[property="og:url"]', 'content', url);
       meta('meta[name="twitter:title"]', 'content', game.title + ' · 심야오락실');
       meta('meta[name="twitter:description"]', 'content', desc);
     })

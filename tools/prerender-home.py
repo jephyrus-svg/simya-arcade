@@ -50,7 +50,7 @@ def safe_path(p: str) -> str:
 
 
 def play_url(game_id: str) -> str:
-    return "play.html?id=" + game_id
+    return "play/" + game_id + "/"
 
 
 def badge_for(g: dict, picks: list[dict]) -> str:
