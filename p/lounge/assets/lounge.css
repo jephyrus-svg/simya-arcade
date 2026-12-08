@@ -12,7 +12,7 @@ body {
   overflow: hidden;
   background: #0b0806;
   color: var(--ink);
-  font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  font-family: var(--font);
   font-size: var(--fp, 15px);
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
@@ -28,6 +28,9 @@ body {
   --rev-l: 48px; --rev-r: 48px; --rev-t: 36px;
   --fp: clamp(14px, 1.05vw, 18px);
   --cont: -12px;          /* 커튼 안쪽 경계 보정(안전 여백 안쪽) */
+  /* v1.2 — 해담님: "그냥 고딕이 좋을 듯, 지금 핸드폰에 나오는 글씨체 이 정도" */
+  --font: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic",
+          Roboto, system-ui, -apple-system, sans-serif;
 }
 @media (max-width: 900px) and (orientation: landscape) {
   :root { --safe: 12px; --win-x: 6vw; --win-w: 56vw; --win-top: 20px;
@@ -240,8 +243,8 @@ body[data-theme="cabin"] .plate { --plateFilter: sepia(.26) saturate(1.12) brigh
 .knob:hover .k-rose, .knob:focus-visible .k-rose { box-shadow: 0 0 0 2px var(--brassHi), 0 1px 2px rgba(0,0,0,.6); }
 
 .title {
-  margin: 0; font-family: 'Noto Serif KR', serif; font-weight: 600;
-  letter-spacing: .26em; font-size: calc(var(--fp) * .92); color: var(--inkDim);
+  margin: 0; font-family: var(--font); font-weight: 500;
+  letter-spacing: .14em; font-size: calc(var(--fp) * .92); color: var(--inkDim);
   text-shadow: 0 1px 0 rgba(255,255,255,.14), 0 -1px 0 rgba(0,0,0,.3);
   display: flex; align-items: center; gap: .6em; opacity: .95;
 }
@@ -253,6 +256,8 @@ body[data-theme="cabin"] .plate { --plateFilter: sepia(.26) saturate(1.12) brigh
   background: linear-gradient(150deg, var(--frameA), var(--frameB) 55%, var(--frameC));
   padding: 9px; box-shadow: 0 8px 16px -6px rgba(0,0,0,.6), inset 0 1px 0 var(--edgeHi);
   text-decoration: none;
+  /* v1.2 — 액자는 언제나 원래 비율(330:440)로 온전히. 늘이거나 잘라 내지 않는다. */
+  aspect-ratio: 3 / 4;
 }
 .ad-frame img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 1px; }
 .ad-frame img:not([src]), .ad-frame img[src=""] { display: none; }
@@ -441,8 +446,8 @@ body[data-theme="cabin"] .ctl-art i { border-radius: 3px 3px 40% 40%; background
   text-decoration: none; border-radius: 3px;
   background: linear-gradient(168deg, #b79a63, #8b7139 46%, #5f4a1f);
   box-shadow: inset 0 1px 0 rgba(255,240,200,.55), inset 0 -2px 4px rgba(0,0,0,.5), 0 4px 8px -3px rgba(0,0,0,.55);
-  font-family: 'Noto Serif KR', serif; font-size: calc(var(--fp) * .78);
-  letter-spacing: .12em; color: #2a1d07;
+  font-family: var(--font); font-weight: 500; font-size: calc(var(--fp) * .78);
+  letter-spacing: .06em; color: #2a1d07;
   text-shadow: 0 1px 0 rgba(255,236,190,.35);
   white-space: nowrap; overflow: hidden;
 }
@@ -453,8 +458,8 @@ body[data-theme="cabin"] .ctl-art i { border-radius: 3px 3px 40% 40%; background
 
 .hint {
   position: fixed; z-index: 50; margin: 0; pointer-events: none;
-  font-family: 'Noto Serif KR', serif; font-size: calc(var(--fp) * .8);
-  color: var(--inkDim); letter-spacing: .14em; opacity: 0;
+  font-family: var(--font); font-size: calc(var(--fp) * .8);
+  color: var(--inkDim); letter-spacing: .08em; opacity: 0;
   transition: opacity .8s ease;
   text-shadow: 0 1px 0 rgba(255,255,255,.12);
 }
@@ -477,8 +482,8 @@ body.hinted .hint { opacity: .9; }
 }
 .place b {
   display: block; padding: .5em 1.05em; text-align: center; border-radius: 3px;
-  font-family: 'Noto Serif KR', serif; font-weight: 500; font-size: calc(var(--fp) * .84);
-  letter-spacing: .1em; white-space: nowrap;
+  font-family: var(--font); font-weight: 500; font-size: calc(var(--fp) * .84);
+  letter-spacing: .04em; white-space: nowrap;
   color: #2c1c0c;
   background: linear-gradient(172deg, #cfa671, #a97a45 52%, #7d5527);
   box-shadow: inset 0 1px 0 rgba(255,232,196,.6), inset 0 -2px 3px rgba(0,0,0,.35), 0 3px 6px -3px rgba(0,0,0,.5);
@@ -500,8 +505,8 @@ body[data-theme="cabin"] .place[aria-current="true"] b { background: linear-grad
 
 .version {
   position: fixed; z-index: 50; margin: 0;
-  font-family: 'Noto Serif KR', serif; font-size: calc(var(--fp) * .72);
-  letter-spacing: .2em; color: var(--inkDim); opacity: .85;
+  font-family: var(--font); font-size: calc(var(--fp) * .72);
+  letter-spacing: .1em; color: var(--inkDim); opacity: .85;
   text-shadow: 0 1px 0 rgba(255,255,255,.08);
 }
 
@@ -530,11 +535,11 @@ body[data-theme="cabin"] .place[aria-current="true"] b { background: linear-grad
 }
 @keyframes slipIn { from { opacity: 0; transform: rotate(-.5deg) translateY(10px) scale(.98); } }
 .slip-kicker {
-  margin: 0 0 14px; font-family: 'Noto Serif KR', serif; font-size: calc(var(--fp) * .8);
-  letter-spacing: .3em; color: #8a6b3a; text-align: center;
+  margin: 0 0 14px; font-family: var(--font); font-weight: 500; font-size: calc(var(--fp) * .8);
+  letter-spacing: .14em; color: #8a6b3a; text-align: center;
 }
 .slip-msg {
-  margin: 0 0 18px; font-family: 'Noto Serif KR', serif; font-size: calc(var(--fp) * 1.02);
+  margin: 0 0 18px; font-family: var(--font); font-size: calc(var(--fp) * 1.02);
   line-height: 1.85; color: #2e2213; text-align: center; letter-spacing: .02em;
 }
 .slip-note { margin: 0 0 14px; font-size: calc(var(--fp) * .7); color: #8b7756; text-align: center; }
