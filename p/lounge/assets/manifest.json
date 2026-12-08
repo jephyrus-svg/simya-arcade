@@ -11,6 +11,10 @@
   "obj_keyring.webp",
   "obj_lantern.webp",
   "obj_toggle.webp",
-  "obj_turntable.webp"
+  "obj_turntable.webp",
+  "win_b_plate.webp",
+  "win_b_curt_l.webp",
+  "win_b_curt_r.webp",
+  "win_b_wall.webp"
  ]
 }

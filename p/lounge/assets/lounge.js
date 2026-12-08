@@ -1,5 +1,5 @@
 /* ============================================================
-   심야 풍경 라운지 v1.0 (lounge.js)
+   심야 풍경 라운지 v1.1 (lounge.js) — 스파크 B안 실사 창·커튼
    · 유리(iframe) rect 를 재서 창틀·창대·커튼·소품을 그 바깥에만 배치한다.
    · 지역 15곳 = 설계도 5.1 표 그대로. 영상 ID 를 새로 만들지 않는다.
    · 8개국어 = 설계도 5.2 표 그대로 (이미지에 글자를 굽지 않고 여기서 렌더).
@@ -35,7 +35,7 @@
     'theme.cabin': ['판타지 오두막', 'Fantasy Cabin', '幻想の山小屋', '奇幻木屋', '奇幻木屋', 'Cabaña de Fantasía', 'Cabane Fantastique', 'Fantasiehütte'],
     'bgm.toggle': ['턴테이블 바람 소리', 'Turntable Wind BGM', 'レコードの風音', '留声机风声音乐', '留聲機風聲音樂', 'Tocadiscos Sonido del Viento', 'Tourne-disque Bruit du Vent', 'Plattenspieler Windgeräusch'],
     'hint.first': ['창틀 소품을 눌러보세요', 'Click the windowsill objects', '窓辺の小物を押してみて', '轻点窗台上的小物件', '輕點窗台上的小物件', 'Toca los objetos del alféizar', 'Cliquez sur les objets du rebord', 'Klicke auf die Fensterbank-Objekte'],
-    'version': ['라운지 v1.0', 'Lounge v1.0', 'ラウンジ v1.0', '贵宾室 v1.0', '貴賓室 v1.0', 'Salón v1.0', 'Salon v1.0', 'Lounge v1.0'],
+    'version': ['라운지 v1.1', 'Lounge v1.1', 'ラウンジ v1.1', '贵宾室 v1.1', '貴賓室 v1.1', 'Salón v1.1', 'Salon v1.1', 'Lounge v1.1'],
     'aria.arcade': ['오락실 복귀 게임기', 'Arcade Machine to Main', 'ゲーム機（ロビーへ）', '街机（返回主页）', '街機（返回首頁）', 'Máquina Arcade a Inicio', 'Borne Arcade vers Accueil', 'Arcade-Automat zur Startseite'],
     'aria.cookie': ['오늘의 운세 포춘쿠키', 'Fortune Cookie', '今日の運勢 フォーチュンクッキー', '幸运饼干', '幸運餅乾', 'Galleta de la Fortuna', 'Biscuit de Fortune', 'Glückskeks'],
     'aria.turntable': ['자연 음향 턴테이블', 'Soundscape Turntable', '自然環境音プレーヤー', '自然风声留声机', '自然風聲留聲機', 'Tocadiscos Ambiental', 'Platine d’Ambiance', 'Plattenspieler Naturklang'],
@@ -105,17 +105,21 @@
     hint: $('#hint'), version: $('.version'), title: $('.title'), knob: $('#exitKnob'),
     ad: $('#adFrame'), adImg: $('#adImg'),
     patch: $('#lightPatch'), desk: $('#desk'), bgm: $('#bgm'),
-    trim: { l: $('.rv.l'), r: $('.rv.r'), t: $('.rv.t'), ma: $('.mull.a'), mb: $('.mull.b'),
-      ct: $('.case.t'), cl: $('.case.l'), cr: $('.case.r'), cb: $('.case.b'),
-      st: $('.sill-top'), sf: $('.sill-face'), ns: $('.nosing'), ss: $('.sill-shadow'), lb: $('.light-band') }
+    plate: $('#plate')
   };
 
-  /* ───────────────────────── 테마 기하 ───────────────────────── */
-  var GEO = {
-    room:   { revL: 48, revR: 48, revT: 36, cw: 16, sill: 28, face: 14, open: 0.16, gust: 0.18 },
-    office: { revL: 36, revR: 36, revT: 28, cw: 13, sill: 20, face: 11, open: 0.14, gust: 0.16 },
-    cabin:  { revL: 64, revR: 64, revT: 48, cw: 20, sill: 34, face: 16, open: 0.18, gust: 0.20 }
+  /* ───────────────────────── 창문 플레이트 기하 ─────────────────────────
+     스파크 B안(실사 사진)을 16:9 유리면 기준으로 다시 짠 한 장.
+       플레이트 2972×1510 · 유리면(592,259)-(2448,1303) = 1856×1044 (정확히 16:9)
+       왼쪽 커튼 레이어 (26,76) 572×1450 · 오른쪽 (2442,76) 406×1450
+     창틀·창대·벽은 이 사진이 전부 들고 있고, 커튼만 캔버스 레이어로 뽑아 돌풍을 건다. */
+  var PL = {
+    w: 2972, h: 1510,
+    hx0: 592, hy0: 259, hx1: 2448, hy1: 1303,
+    cl: { x: 18, y: 76, w: 572, h: 1450 },      // 천의 자유단이 유리면에서 8px 바깥
+    cr: { x: 2450, y: 76, w: 406, h: 1450 }
   };
+  var GLW = PL.hx1 - PL.hx0, GLH = PL.hy1 - PL.hy0, GLR = GLW / GLH;
   var theme = 'room';
   var G = {};              // 현재 배치값
   var reduce = false;
@@ -128,10 +132,11 @@
     if (vh > vw * 1.15) return 'portrait';
     return 'desktop';
   }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   /* ───────────────────────── 배치 ───────────────────────── */
-  function rectOf(node) { return node.getBoundingClientRect(); }
   function put(node, x, y, w, h) {
+    if (!node) return;
     var s = node.style;
     s.left = (+x).toFixed(2) + 'px';
     s.top = (+y).toFixed(2) + 'px';
@@ -142,131 +147,109 @@
 
   function layout() {
     var vw = innerWidth, vh = innerHeight, m = modeOf();
-    var g = GEO[theme];
     var safe = vw <= 900 ? 12 : 24;
-    if (modeOf() === 'landscape') {
-      g = { revL: g.revL, revR: g.revR, revT: g.revT, cw: 11, sill: 16, face: 9, open: g.open, gust: g.gust };
-    }
+    var OVER = Math.round(clamp(vh * 0.03, 12, 28));      // 플레이트 밑단이 책상에 물리는 두께
 
-    // 창문 폭 상한 — 아래에 소품·이름패가 들어갈 자리를 남긴다
-    el.win.style.width = '';
-    el.win.style.left = '';
-    var r = el.win.getBoundingClientRect();
-    var reserve = m === 'landscape' ? 88 : (m === 'portrait' ? 300 : 236);
-    var maxBottom = vh - reserve;
-    if (r.bottom > maxBottom) {
-      var nh = Math.max(110, r.height - (r.bottom - maxBottom));
-      var nw = nh * 16 / 9;
-      if (nw < r.width - 1) {
-        el.win.style.width = nw.toFixed(2) + 'px';
-        el.win.style.left = ((vw - nw) / 2).toFixed(2) + 'px';
-        r = el.win.getBoundingClientRect();
-      }
-    }
-    var R = { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height,
-              cx: r.left + r.width / 2, safe: safe };
-    G = { m: m, vw: vw, vh: vh, R: R, g: g };
+    // 아래 띠(소품·명판·이름패) — 소품이 창대 앞 책상에 선다
+    var deskH = m === 'desktop' ? clamp(vh * 0.20, 132, 196)
+               : m === 'portrait' ? clamp(vh * 0.26, 196, 300)
+               : 56;
+    var maxGlassW = m === 'desktop' ? vw * 0.92 : m === 'portrait' ? vw * 0.88 : vw * 0.54;
+
+    var s = Math.min(maxGlassW / GLW, (vh - deskH + OVER) / PL.h);
+    var glassW = GLW * s, glassH = GLH * s;
+    var plateW = PL.w * s, plateH = PL.h * s;
+    var glassCx = m === 'landscape' ? vw * 0.40 : vw / 2;
+    var plateTop = m === 'landscape' ? (vh - plateH) / 2 : 0;
+    if (m === 'portrait') plateTop = 0;
+
+    var glassL = glassCx - glassW / 2;
+    var glassT = plateTop + PL.hy0 * s;
+    var plateL = glassL - PL.hx0 * s;
+    var plateB = plateTop + plateH;
+
+    // 유리는 0.6% 크게 깔아 프레임이 가장자리를 덮게 한다(틈 0)
+    var grow = 0.006;
+    put(el.win, glassL - glassW * grow / 2, glassT - glassH * grow / 2, glassW * (1 + grow), glassH * (1 + grow));
+    put(el.plate, plateL, plateTop, plateW, plateH);
+
+    var R = { l: glassL, t: glassT, r: glassL + glassW, b: glassT + glassH,
+              w: glassW, h: glassH, cx: glassCx, safe: safe, s: s,
+              plateL: plateL, plateT: plateTop, plateW: plateW, plateH: plateH };
+    G = { m: m, vw: vw, vh: vh, R: R, s: s, deskTop: plateB - OVER };
+    body.setAttribute('data-mode', m);
+
     var rt = document.documentElement.style;
     rt.setProperty('--gx', R.cx.toFixed(1) + 'px');
-    rt.setProperty('--gy', (R.t + R.h * 0.42).toFixed(1) + 'px');
-    rt.setProperty('--gw', (R.w * 1.0).toFixed(1) + 'px');
-    rt.setProperty('--gh', (R.h * 1.7).toFixed(1) + 'px');
+    rt.setProperty('--gy', (R.t + R.h * 0.45).toFixed(1) + 'px');
+    rt.setProperty('--gw', (R.w * 1.05).toFixed(1) + 'px');
+    rt.setProperty('--gh', (R.h * 1.9).toFixed(1) + 'px');
 
-    /* ── 벽 단면(리빌) ── 유리에 닿지 않도록 EPS 만큼 띄운다 ── */
-    var EPS = 0.5;
-    put(el.trim.l, R.l - EPS - g.revL, R.t - g.revT, g.revL, R.h + g.revT + EPS);
-    put(el.trim.r, R.r + EPS, R.t - g.revT, g.revR, R.h + g.revT + EPS);
-    put(el.trim.t, R.l - g.revL, R.t - EPS - g.revT, R.w + g.revL + g.revR, g.revT);
-
-    /* ── 창틀 문선 (네 변, 전부 유리 바깥) ── */
-    put(el.trim.ct, R.l - g.cw, R.t - EPS - g.cw, R.w + g.cw * 2, g.cw);
-    put(el.trim.cb, R.l - g.cw, R.b + EPS, R.w + g.cw * 2, g.cw);
-    put(el.trim.cl, R.l - EPS - g.cw, R.t, g.cw, R.h);
-    put(el.trim.cr, R.r + EPS, R.t, g.cw, R.h);
-
-    /* ── 창살: 안전 여백 바깥, 유리 바깥 ── */
-    var mw = vw <= 640 ? 2 : 3;
-    put(el.trim.ma, R.l - g.cw + 3, R.t + 2, mw, R.h - 4);
-    put(el.trim.mb, R.r + g.cw - 3 - mw, R.t + 2, mw, R.h - 4);
-
-    /* ── 창대 ── */
-    var sOver = Math.min(30, vw * 0.03);
-    var sx = R.l - g.revL + sOver * 0.2, sw = R.w + g.revL + g.revR - sOver * 0.4;
-    var sillTop = R.b + g.cw + 0.5;
-    put(el.trim.st, sx, sillTop, sw, g.sill);
-    put(el.trim.sf, sx + 3, sillTop + g.sill, sw - 6, g.face);
-    put(el.trim.ns, sx + 4, sillTop + g.sill - 3, sw - 8, 4);
-    put(el.trim.ss, sx + 6, sillTop + g.sill + g.face, sw - 12, 16);
-    put(el.trim.lb, R.l + 8, sillTop + 3, R.w - 16, 15);
-    el.trim.lb.style.transform = 'skewX(-1.4deg)';
-
-    var belowTop = sillTop + g.sill + g.face;      // 창대 앞면 아래 = 상판 시작
-    put(el.desk, 0, belowTop, vw, vh - belowTop);
-
-    /* ── 바닥 빛 패치 (창문 형태가 바닥으로 비스듬히 떨어지는 사각 패치) ── */
-    var floorTop = belowTop + 6;
-    var pw = R.w * (m === 'portrait' ? 1.12 : 0.94), ph = Math.max(40, vh - floorTop - 2);
-    put(el.patch, R.cx - pw / 2, floorTop, pw, ph);
-    el.patch.style.transform = 'skewX(-7deg)';
-    el.patch.style.opacity = m === 'portrait' ? '.5' : '.85';
+    /* ── 책상(창대 앞 상판) ── */
+    var deskTop = plateB - OVER;
+    put(el.desk, 0, deskTop, vw, vh - deskTop);
+    put(el.patch, R.cx - R.w * 0.5, deskTop + 2, R.w, Math.max(20, vh - deskTop - 2));
 
     /* ── 모드별 배치 ── */
     if (m === 'desktop') {
-      var band = vh - belowTop - 62;
-      var ph2 = Math.max(60, Math.min(116, band - 30));
-      var base = belowTop + 12 + ph2;
-      placeProps(base, ph2, m);
-      put(el.plaque, R.cx - 132, belowTop + 4, 264, 24);
-      put(el.still, R.l + 8, belowTop - 20, Math.min(300, R.w), 16);
+      var namesY = vh - 46, namesH = 38;
+      var base = namesY - 6;
+      var ph = clamp(base - deskTop - 8, 56, 108);
+      placeProps(base, ph, m);
+      put(el.plaque, R.cx - 132, deskTop + 5, 264, 24);
+      put(el.still, R.l + 8, deskTop + 7, Math.min(300, R.w), 16);
       el.hint.style.display = '';
-      put(el.hint, 26, belowTop + 6, Math.min(280, R.w * 0.4), 17);
-      placeNames(0, base + 12, vw, 40, 'row');
-      put(el.version, vw - 126, vh - 28, 112, 16);
-      put(el.title, 78, 24, Math.min(320, vw - 200), 26);
-      put(el.knob, 16, 16, 52, 52);
-      var adW = Math.max(90, Math.min(156, R.l - safe - 40));
-      put(el.ad, 24, 96, adW, adW * 1.34);
-      if (theme === 'cabin') put(el.ctl, R.r + safe + 18, R.t + 18, 86, 112);
-      else put(el.ctl, R.r + safe + 18, R.t + 22, 104, 82);
+      put(el.hint, 26, deskTop + 8, Math.min(280, R.w * 0.4), 17);
+      placeNames(0, namesY, vw, namesH, 'row');
+      put(el.version, vw - 126, vh - 26, 112, 16);
+      put(el.title, 78, 22, Math.min(320, vw - 200), 26);
+      put(el.knob, 16, 14, 52, 52);
+      var adW = Math.max(88, Math.min(150, plateL + R.l - safe * 2 - 24));
+      adW = Math.max(84, Math.min(150, (R.l - safe) * 0.62));
+      put(el.ad, 24, 92, adW, adW * 1.34);
+      if (theme === 'cabin') put(el.ctl, R.r + safe + 14, R.t + 16, 86, 112);
+      else put(el.ctl, R.r + safe + 12, R.t + 18, 104, 82);
       setCtlAxis(theme === 'cabin' ? 'col' : 'row');
 
     } else if (m === 'portrait') {
-      var band2 = vh - belowTop - 268;
-      var ph3 = Math.max(52, Math.min(116, band2));
-      var base2 = belowTop + 30 + ph3;
-      placeProps(base2, ph3, m);
-      put(el.plaque, R.cx - Math.min(132, (vw - 48) / 2), belowTop + 4, Math.min(264, vw - 48), 22);
-      put(el.still, R.l, belowTop - 18, Math.min(260, R.w), 15);
+      var ph2 = clamp(vh * 0.09, 46, 84);
+      var base2 = deskTop + ph2 + 20;
+      var ny = base2 + 10;
+      placeProps(base2, ph2, m);
+      put(el.plaque, R.cx - Math.min(132, (vw - 48) / 2), deskTop + 4, Math.min(264, vw - 48), 22);
+      put(el.still, R.l, deskTop + 6, Math.min(240, R.w), 15);
       el.hint.style.display = '';
-      put(el.hint, 22, belowTop + 6, Math.min(240, R.w * 0.5), 16);
-      var ny = base2 + 16;
-      placeNames(0, ny, vw, Math.max(90, vh - 92 - ny), 'column');
-      put(el.version, vw - 104, vh - 24, 92, 16);
-      put(el.title, 68, 22, Math.max(90, vw - 152), 24);
-      put(el.knob, 12, 12, 48, 48);
-      put(el.ad, 20, vh - 76, vw - 40, 52);
-      if (theme === 'cabin') put(el.ctl, vw - 62, 10, 50, 64); else put(el.ctl, vw - 74, 12, 64, 50);
+      put(el.hint, 20, deskTop + 6, Math.min(220, R.w * 0.5), 16);
+      placeNames(0, ny, vw, Math.max(120, vh - 72 - ny), 'column');
+      put(el.version, 14, vh - 22, 100, 16);
+      var tb = Math.max(24, glassT - 5);           // 유리 위 여백(문손잡이·테마장치가 여기 들어간다)
+      var ksz = Math.min(42, tb);
+      put(el.title, 58, Math.max(4, (tb - 20) / 2), Math.max(90, vw - 140), 20);
+      put(el.knob, 10, Math.max(1, (tb - ksz) / 2), ksz, ksz);
+      put(el.ad, 18, vh - 66, vw - 36, 40);
+      var ch = Math.max(22, Math.min(38, tb - 2)), cww = Math.round(ch * (theme === 'cabin' ? 1.05 : 1.45));
+      put(el.ctl, vw - cww - 8, Math.max(1, (tb - ch) / 2), cww, ch);
       setCtlAxis(theme === 'cabin' ? 'col' : 'row');
 
     } else {
-      var colX = R.r + safe + 12, colW = Math.max(90, vw - colX - 10);
-      var ph4 = Math.max(46, Math.min(64, (vh - 210) / 3 - 6));
-      placeProps(0, ph4, m, colX, colW);
-      put(el.knob, vw - 54, 6, 46, 46);
-      put(el.title, colX, 10, Math.max(90, colW - 60), 18);
-      put(el.plaque, R.l + 8, belowTop + 1, Math.min(220, R.w * 0.46), 20);
-      put(el.still, R.l + 8, belowTop + 24, Math.min(220, R.w * 0.46), 15);
+      var colX = R.r + safe + 12, colW = Math.max(88, vw - colX - 10);
+      var ph3 = clamp((vh - 150) / 3 - 6, 42, 64);
+      placeProps(0, ph3, m, colX, colW);
+      put(el.knob, vw - 52, 6, 44, 44);
+      put(el.title, colX, 8, Math.max(90, colW - 58), 18);
+      put(el.plaque, 8, vh - 62, Math.min(196, R.w * 0.44), 20);
+      put(el.still, 208, vh - 60, Math.min(160, R.w * 0.36), 14);
       el.hint.style.display = 'none';
-      placeNames(8, belowTop + 24, vw - 16, 40, 'row');
-      put(el.version, colX, 342, 92, 14);
-      put(el.ad, colX, 206, Math.min(colW - 58, 96), 62);
-      put(el.ctl, colX + colW - 62, 198, 56, 62);
+      placeNames(8, vh - 36, vw - colW - 22, 32, 'row');
+      put(el.version, colX, vh - 24, 92, 14);
+      put(el.ad, colX, 176, Math.min(colW - 52, 92), 58);
+      put(el.ctl, colX + colW - 58, 168, 54, 60);
       setCtlAxis(theme === 'cabin' ? 'col' : 'row');
     }
 
-    buildPanelTexture();
     paintHintWords();
     if (m !== 'portrait') revealActive();
+    drawCurtain(now());
   }
 
   function setCtlAxis(axis) {
@@ -351,8 +334,8 @@
     el.places.style.height = Math.round(Math.max(38, h)) + 'px';
     el.places.style.display = dir === 'column' ? 'grid' : 'flex';
     el.places.style.gridTemplateColumns = dir === 'column' ? 'repeat(2, minmax(0, 1fr))' : '';
-    el.places.style.gap = dir === 'column' ? '7px 8px' : '8px';
-    el.places.style.alignContent = 'start';
+    el.places.style.gap = dir === 'column' ? '6px 10px' : '8px';
+    el.places.style.alignContent = dir === 'column' ? 'space-between' : 'start';
     el.places.style.flexDirection = dir === 'column' ? 'column' : 'row';
     el.places.style.overflowY = dir === 'column' ? 'auto' : 'hidden';
     el.places.style.overflowX = dir === 'column' ? 'hidden' : 'auto';
@@ -421,7 +404,7 @@
     }
     if (!animate || reduce) { startFrame(); return; }
     switching = true;
-    gustFrom = now();
+    startGust(now(), 0.85);   // 지역을 바꾸면 그때 한 번 바람이 지나간다
     el.win.classList.add('dip');
     setTimeout(startFrame, 430);
     setTimeout(function () {
@@ -487,80 +470,30 @@
   window.addEventListener('offline', function () { showStill('offline'); });
   window.addEventListener('online', function () { startFrame(); });
 
-  /* ───────────────────────── 커튼 ───────────────────────── */
+  /* ───────────────────── 커튼 — 스파크 B안 실사 천 · 간헐 돌풍 ─────────────────────
+     해담님 지시(2026-12-08):
+       "1인인데 창문꽉채우게 해야되 커튼은 좀 옆으로 빼는 한이 있어도"
+     → 창틀·창대·벽은 스파크 B안 사진 한 장(유리면만 16:9로 뚫음)이 들고 있고,
+       커튼은 좌·우를 사진에서 그대로 뽑아 레이어로 두고 돌풍을 건다.
+       · 평소엔 거의 정지(미세한 숨결만) · 불규칙 간격의 돌풍에서만 펄럭인다.
+       · 유리면 위로는 절대 칠하지 않는다(플레이어 가림 0px). */
   var cv = el.curtain, cx = cv.getContext('2d');
-  var panel = null, panelMeta = { w: 0, h: 0 };
-  var gustFrom = -9999, dpr = 1;
+  var CURT = { l: null, r: null };
+  var panelMeta = { w: 0, h: 0, rodY: 0, floorY: 0 };
+  var dpr = 1;
+  var gustCur = null, gustNext = 0, gustSeq = 0;
+  var windLog = [];                      // 검수·시험용 돌풍 기록
+  var lastPaint = -1e9;
+
   function now() { return performance.now(); }
 
-  function buildPanelTexture() {
-    var g = GEO[theme];
-    var R = G.R, m = G.m;
-    var vw = G.vw, vh = G.vh;
-    var rodY = Math.max(2, R.t - g.revT - g.cw - 4);
-    var floorY = Math.min(vh - 8, R.b + g.cw + g.sill + g.face + (theme === 'cabin' ? 18 : 2));
-    var wP = Math.round(Math.max(30, Math.min(R.w * (g.open + 0.07), vw * 0.36)));
-    var hP = Math.round(Math.max(60, floorY - rodY));
-    panelMeta = { w: wP, h: hP, rodY: rodY, floorY: floorY, wSide: wP };
-    var c = document.createElement('canvas');
-    c.width = wP; c.height = hP;
-    var x = c.getContext('2d');
-    var rgb = getComputedStyle(body).getPropertyValue('--cur').trim() || '250,243,227';
-    var alpha = (parseFloat(getComputedStyle(body).getPropertyValue('--curA')) || .7) * .82;
-    var warm = theme === 'cabin';
-
-    // 바탕 — 창가 쪽(안쪽)이 조금 더 밝다
-    var base = x.createLinearGradient(0, 0, wP, 0);
-    base.addColorStop(0, 'rgba(' + rgb + ',' + (alpha * 0.55) + ')');
-    base.addColorStop(0.45, 'rgba(' + rgb + ',' + (alpha * 0.82) + ')');
-    base.addColorStop(1, 'rgba(' + rgb + ',' + (alpha * 1.0) + ')');
-    x.fillStyle = base; x.fillRect(0, 0, wP, hP);
-
-    // 주름 — 폭과 간격을 불규칙하게, 흐리게
-    var n = warm ? 5 : 6;
-    var seed = 7;
-    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-    var acc = 0, ws = [], sum = 0;
-    for (var i = 0; i < n; i++) { var w = 0.55 + rnd() * 0.95; ws.push(w); sum += w; }
-    x.save();
-    x.filter = 'blur(' + (warm ? 2.6 : 1.9) + 'px)';
-    for (var j = 0; j < n; j++) {
-      var fw = (ws[j] / sum) * wP * 2.1;
-      var cxx = acc + (ws[j] / sum) * wP * 0.5;
-      var depth = 0.35 + rnd() * 0.9;
-      var gd = x.createLinearGradient(cxx - fw / 2, 0, cxx + fw / 2, 0);
-      gd.addColorStop(0, 'rgba(0,0,0,0)');
-      gd.addColorStop(0.34, 'rgba(255,255,255,' + (warm ? .09 : .13) * depth + ')');
-      gd.addColorStop(0.5, 'rgba(255,255,255,' + (warm ? .16 : .21) * depth + ')');
-      gd.addColorStop(0.72, 'rgba(0,0,0,' + (warm ? .20 : .15) * depth + ')');
-      gd.addColorStop(1, 'rgba(0,0,0,0)');
-      x.fillStyle = gd;
-      x.fillRect(cxx - fw / 2, 0, fw, hP);
-      acc += (ws[j] / sum) * wP;
-    }
-    x.restore();
-
-    // 상단 레일 주머니
-    var tg = x.createLinearGradient(0, 0, 0, Math.max(8, hP * 0.035));
-    tg.addColorStop(0, 'rgba(0,0,0,.32)');
-    tg.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = tg; x.fillRect(0, 0, wP, Math.max(8, hP * 0.035));
-
-    // 아래로 갈수록 짙게 + 끝단 접힘 그림자
-    var vg = x.createLinearGradient(0, 0, 0, hP);
-    vg.addColorStop(0, 'rgba(0,0,0,.06)');
-    vg.addColorStop(0.72, 'rgba(0,0,0,.03)');
-    vg.addColorStop(0.94, 'rgba(0,0,0,.16)');
-    vg.addColorStop(1, 'rgba(0,0,0,.34)');
-    x.fillStyle = vg; x.fillRect(0, 0, wP, hP);
-
-    // 창가 쪽 밝은 테두리 (빛이 천을 통과하는 가장자리)
-    var rim = x.createLinearGradient(wP * 0.86, 0, wP, 0);
-    rim.addColorStop(0, 'rgba(255,240,215,0)');
-    rim.addColorStop(1, 'rgba(255,242,220,' + (warm ? .16 : .22) + ')');
-    x.fillStyle = rim; x.fillRect(wP * 0.86, 0, wP * 0.14, hP);
-
-    panel = c;
+  function loadCurtains() {
+    [['l', 'assets/img/win_b_curt_l.webp'], ['r', 'assets/img/win_b_curt_r.webp']].forEach(function (j) {
+      var im = new Image();
+      im.decoding = 'async';
+      im.onload = function () { CURT[j[0]] = im; drawCurtain(now()); };
+      im.src = j[1];
+    });
   }
 
   function sizeCanvas() {
@@ -571,83 +504,116 @@
     cv.style.height = innerHeight + 'px';
   }
 
-  function gustAmount(ts) {
-    var dt = ts - gustFrom;
-    if (reduce || dt < 0 || dt > 1800) return 0;
-    if (dt < 380) return (dt / 380) * 0.35;               // 안쪽으로 모임
-    if (dt < 700) return 0.35 + ((dt - 380) / 320) * 0.65; // 바깥 돌풍
-    return Math.max(0, 1 - (dt - 700) / 1100);             // 잦아듦
+  /* 돌풍 예약 — 대부분 잠잠하고, 가끔 짧게 연달아 온다 */
+  function scheduleNext(t0, afterGust) {
+    var r = Math.random(), gap;
+    if (afterGust && r < 0.28) gap = 520 + Math.random() * 1150;
+    else if (r < 0.52) gap = 5200 + Math.random() * 8600;
+    else gap = 13000 + Math.random() * 27000;
+    gustNext = t0 + gap;
+  }
+
+  /* 돌풍 하나 — 세기·지속·밀려오는 시간·먼저 때리는 쪽이 매번 다르다 */
+  function startGust(t0, power) {
+    if (reduce) return null;
+    var pick = Math.random();
+    var strength = (power != null) ? power
+      : (pick < 0.22 ? 0.84 + Math.random() * 0.16
+        : pick < 0.62 ? 0.44 + Math.random() * 0.34
+          : 0.15 + Math.random() * 0.22);
+    gustCur = {
+      t0: t0,
+      dur: 2.2 + Math.random() * 3.2 + strength * 1.5,
+      strength: strength,
+      attack: 0.18 + Math.random() * 0.34,
+      lead: Math.random() < 0.5 ? -1 : 1,
+      wob: 1.5 + Math.random() * 3.0,
+      seq: ++gustSeq
+    };
+    windLog.push({ t: Math.round(t0), s: +strength.toFixed(2), dur: +gustCur.dur.toFixed(1),
+                   lead: gustCur.lead, attack: +gustCur.attack.toFixed(2) });
+    if (windLog.length > 60) windLog.shift();
+    scheduleNext(t0 + gustCur.dur * 1000, true);
+    return gustCur;
+  }
+
+  /* 돌풍 세기 곡선 — 빠르게 밀려왔다가 지수로 잦아든다 */
+  function gustEnv(t0, delaySec) {
+    if (!gustCur) return 0;
+    var tt = (t0 - gustCur.t0) / 1000 - delaySec;
+    if (tt < 0 || tt > gustCur.dur) return 0;
+    var a = gustCur.attack, e;
+    if (tt < a) e = Math.pow(tt / a, 1.3);
+    else {
+      var d = (tt - a) / Math.max(0.45, gustCur.dur - a);
+      e = Math.exp(-2.9 * d) * (0.84 + 0.16 * Math.cos(d * gustCur.wob * 3.1));
+    }
+    return Math.max(0, e) * gustCur.strength;
+  }
+
+  function themeFilter() {
+    if (theme === 'office') return 'brightness(.86) saturate(.62) hue-rotate(-6deg)';
+    if (theme === 'cabin') return 'sepia(.26) saturate(1.12) brightness(.88)';
+    return 'brightness(.90) contrast(1.04)';
+  }
+
+  /* 한쪽 커튼을 얇은 세로 조각으로 나눠 그리고, 조각마다 조금씩 늦게·다르게 민다.
+     자유단(유리 쪽)이 크게 흔들리고, 아래로 갈수록 기울기가 붙는다. */
+  function drawLayer(img, box, dir, ts) {
+    var R = G.R, s = G.s;
+    if (!R || !s) return;
+    var x0 = R.plateL + box.x * s, y0 = R.plateT + box.y * s;
+    var w = box.w * s, h = box.h * s;
+    if (w < 6 || h < 6) return;
+    var N = Math.max(8, Math.min(48, Math.round(w / 9)));
+    var sw = box.w / N, dw = w / N;
+    var tsec = ts / 1000;
+    var lead = gustCur && gustCur.lead === dir;
+    for (var i = 0; i < N; i++) {
+      var f = i / (N - 1);
+      var free = dir < 0 ? f : 1 - f;                 // 1 = 유리 쪽 자유단
+      var lag = (1 - free) * 0.16 + (i % 4) * 0.025;
+      var e = gustEnv(ts, lag) * (lead ? 1 : 0.55);
+      var ph = i * 0.63 + (dir < 0 ? 0 : 1.9);
+      var wave = reduce ? 0 : (Math.sin(tsec * 2.7 + ph) * 0.62 + Math.sin(tsec * 1.13 + ph * 1.7) * 0.38);
+      var idle = reduce ? 0 : 0.10;
+      var amp = (e * (0.5 + 0.5 * free) + idle * (0.4 + 0.6 * free)) * s * 14;
+      var dx = wave * amp;
+      var lean = -dir * wave * amp * 0.0042 * (0.4 + 0.6 * free);
+      var lift = e * (0.4 + 0.6 * free) * s * 7;
+      cx.save();
+      cx.transform(1, 0, lean, 1, 0, 0);
+      cx.drawImage(img, i * sw, 0, sw + 1.6, box.h,
+        x0 + i * dw + dx, y0 - lift, dw + 1.8, h + lift);
+      cx.restore();
+    }
   }
 
   function drawCurtain(ts) {
-    if (!panel) return;
-    var R = G.R, safe = R.safe, vw = G.vw, vh = G.vh;
+    var R = G.R;
+    if (!R) return;
+
+    if (!reduce) {
+      if (!gustNext) scheduleNext(ts, false);
+      if (!gustCur && ts >= gustNext) startGust(ts);
+      if (gustCur && (ts - gustCur.t0) / 1000 > gustCur.dur + 1.2) gustCur = null;
+    }
+    var live = !!(gustCur && (ts - gustCur.t0) / 1000 < gustCur.dur + 0.6);
+    if (!live && ts - lastPaint < 110) return;
+    lastPaint = ts;
+
+    var vw = G.vw, vh = G.vh;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, vw, vh);
+    cx.filter = themeFilter();
+    if (CURT.l) drawLayer(CURT.l, PL.cl, -1, ts);
+    if (CURT.r) drawLayer(CURT.r, PL.cr, 1, ts);
+    cx.filter = 'none';
 
-    // 유리 + 안전 여백 안쪽은 절대 칠하지 않는다.
-    cx.save();
-    cx.beginPath();
-    cx.rect(0, 0, vw, Math.max(0, R.t - safe));
-    cx.rect(0, R.b + safe, vw, Math.max(0, vh - R.b - safe));
-    cx.rect(0, Math.max(0, R.t - safe), Math.max(0, R.l - safe), R.h + safe * 2);
-    cx.rect(R.r + safe, Math.max(0, R.t - safe), Math.max(0, vw - R.r - safe), R.h + safe * 2);
-    cx.clip();
-
-    var gu = gustAmount(ts);
-    var tsec = ts / 1000;
-    var sway = reduce ? 0 : Math.sin(tsec * (2 * Math.PI / 4.2)) * 5 + Math.sin(tsec * 1.7) * 2;
-    var rodY = panelMeta.rodY, floorY = panelMeta.floorY;
-    var wP = panelMeta.w;
-    var sides = [{ s: -1, inner: R.l - safe - 1 }, { s: 1, inner: R.r + safe + 1 }];
-
-    for (var k = 0; k < 2; k++) {
-      var side = sides[k], dir = side.s;
-      var pull = gu * (panelMeta.w * 0.55);
-      var wCur = Math.max(18, wP * (1 - gu * 0.28));
-      var slices = 10, sw = panel ? panel.width / slices : 20;
-      for (var i = 0; i < slices; i++) {
-        var f = i / (slices - 1);
-        var wave = Math.sin(tsec * (2 * Math.PI / 4.2) + f * 2.6) * (2 + gu * 16) * (0.3 + f);
-        var dx = dir < 0
-          ? side.inner - wCur + (i * (wCur / slices)) - pull * f + wave * f
-          : side.inner + (i * (wCur / slices)) + pull * f + wave * f;
-        var dh = panelMeta.h;
-        var dy = rodY + (gu > 0.3 ? Math.sin(tsec * 3 + i) * 2 * gu : 0);
-        cx.globalAlpha = 1;
-        cx.translate(dx, dy);
-        cx.drawImage(panel, i * sw, 0, sw + 0.6, panel.height, 0, 0, (wCur / slices) + 0.8, dh);
-        cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      // 천 그림자(벽에 드리우는 반투명 그림자) — 같은 주기
-      var shx = dir < 0 ? side.inner - wCur * 0.92 : side.inner + wCur * 0.92;
-      var breathe = 1 + (reduce ? 0 : Math.sin(tsec * (2 * Math.PI / 4.2) + (dir < 0 ? 0 : 1.1)) * 0.06 + gu * 0.18);
-      var scy = (rodY + floorY) / 2 + 30, srx = wCur * 0.6 * breathe, sry = (floorY - rodY) * 0.5 * breathe;
-      var sg = cx.createRadialGradient(shx, scy, 1, shx, scy, Math.max(srx, sry));
-      sg.addColorStop(0, 'rgba(0,0,0,.20)');
-      sg.addColorStop(0.7, 'rgba(0,0,0,.10)');
-      sg.addColorStop(1, 'rgba(0,0,0,0)');
-      cx.save();
-      cx.translate(shx, scy);
-      cx.scale(1, sry / Math.max(srx, sry));
-      cx.translate(-shx, -scy);
-      cx.fillStyle = sg;
-      cx.beginPath();
-      cx.arc(shx, scy, Math.max(srx, sry), 0, Math.PI * 2);
-      cx.fill();
-      cx.restore();
-    }
-
-    // 커튼 봉
-    cx.fillStyle = theme === 'office' ? 'rgba(120,132,145,.85)' : 'rgba(96,66,34,.92)';
-    var rodL = R.l - safe - panelMeta.w - 6, rodR = R.r + safe + panelMeta.w + 6;
-    var ry = rodY - 5;
-    cx.fillRect(Math.max(0, rodL), ry, Math.min(vw, rodR) - Math.max(0, rodL), 5);
-    if (theme !== 'office') {
-      cx.fillStyle = 'rgba(255,225,180,.35)';
-      cx.fillRect(Math.max(0, rodL), ry, Math.min(vw, rodR) - Math.max(0, rodL), 1);
-    }
-    cx.restore();
+    // 유리면은 통째로 지운다 — 커튼이 플레이어를 1px도 가리지 않게
+    cx.globalCompositeOperation = 'destination-out';
+    cx.fillRect(R.l - 2, R.t - 2, R.w + 4, R.h + 4);
+    cx.globalCompositeOperation = 'source-over';
   }
 
   var raf = 0, lastDraw = 0, frames = 0, fpsT = 0, fpsNow = 0;
@@ -793,7 +759,7 @@
   /* ───────────────────────── 에셋 (써니 원화) ─────────────────────────
      파일이 있으면 적용, 없으면 코드 폴백 그래픽 유지. */
   var MAT = {
-    room: 'assets/img/mat_room_wall.webp',
+    room: 'assets/img/win_b_wall.webp',
     office: 'assets/img/mat_office_wall.webp',
     cabin: 'assets/img/mat_cabin_wall.webp'
   };
@@ -875,6 +841,12 @@
   }
 
   /* ───────────────────────── QA 계측 ───────────────────────── */
+  function boxOnScreen(box) {
+    if (!G.R) return null;
+    var s = G.s;
+    return { x: Math.round(G.R.plateL + box.x * s), y: Math.round(G.R.plateT + box.y * s),
+             w: Math.round(box.w * s), h: Math.round(box.h * s) };
+  }
   function area(a, b) {
     var w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
     var h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -886,12 +858,22 @@
     return Math.round(Math.max(dx, dy));
   }
   window.__lounge = {
-    version: '1.0.0',
+    version: '1.1.0',
     state: function () {
       return { theme: theme, mode: G.m, region: cur.vid, regionName: rn(cur), lang: LANG,
                playing: playing, still: stillKind, switching: switching, reduce: reduce, fps: fpsNow,
                music: el.music.getAttribute('aria-pressed'), modal: !el.modal.hidden,
                places: spots.length };
+    },
+    gust: function (power) { return startGust(now(), power == null ? 0.9 : power); },
+    wind: function () {
+      return {
+        now: Math.round(now()),
+        active: !!gustCur,
+        running: gustCur ? { seq: gustCur.seq, strength: +gustCur.strength.toFixed(2), dur: +gustCur.dur.toFixed(2), lead: gustCur.lead } : null,
+        untilNext: gustCur ? null : Math.round(gustNext - now()),
+        log: windLog.slice(-14)
+      };
     },
     simError: function (n) {
       n = n || 1;
@@ -901,9 +883,8 @@
     qa: function () {
       var r0 = el.win.getBoundingClientRect();
       var r = { left: r0.left, top: r0.top, right: r0.right, bottom: r0.bottom, width: r0.width, height: r0.height };
-      var sel = ['.rv.l', '.rv.r', '.rv.t', '.mull.a', '.mull.b', '.case.t', '.case.l', '.case.r', '.case.b',
-        '.sill-top', '.sill-face', '.nosing', '.sill-shadow', '.light-band', '.prop', '.plaque', '.place',
-        '.ctl', '.ad-frame', '.knob', '.version', '.hint', '.title', '.still-note', '.curtain-shade', '.places'];
+      var sel = ['.prop', '.plaque', '.place', '.ctl', '.ad-frame', '.knob', '.version', '.hint',
+        '.title', '.still-note', '.places'];
       var items = [], worst = 1e9;
       sel.forEach(function (s) {
         var ns = document.querySelectorAll(s);
@@ -918,7 +899,7 @@
           items.push({ sel: s, i: i, x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), overlap: a, gap: gp });
         }
       });
-      var curInner = { left: panelMeta ? (r.left - G.R.safe) : 0, right: r.right + G.R.safe };
+      var curInner = { left: r.left - G.R.safe, right: r.right + G.R.safe };
       var dom = document.querySelectorAll('*').length;
       return {
         win: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) },
@@ -926,7 +907,14 @@
         overlays: items,
         overlapCount: items.filter(function (o) { return o.overlap > 0; }).length,
         minGap: worst === 1e9 ? null : worst,
-        curtain: { panelW: panelMeta.w, innerLeft: Math.round(curInner.left), innerRight: Math.round(curInner.right), rodY: Math.round(panelMeta.rodY), floorY: Math.round(panelMeta.floorY) },
+        curtain: {
+          layerL: PL.cl, layerR: PL.cr, scale: +G.s.toFixed(4),
+          boxL: boxOnScreen(PL.cl), boxR: boxOnScreen(PL.cr),
+          innerLeft: Math.round(curInner.left), innerRight: Math.round(curInner.right)
+        },
+        plate: { x: Math.round(G.R.plateL), y: Math.round(G.R.plateT), w: Math.round(G.R.plateW), h: Math.round(G.R.plateH),
+                 hole: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) },
+                 ratio: +(r.width / r.height).toFixed(4) },
         domNodes: dom,
         iframeFilters: (function () {
           var cs = getComputedStyle(el.live);
@@ -980,7 +968,8 @@
       setTimeout(function () { sizeCanvas(); layout(); }, 260);
     });
 
-    // 커튼 루프
+    // 커튼 레이어 로드 + 루프
+    loadCurtains();
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
 
