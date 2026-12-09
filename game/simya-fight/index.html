@@ -515,7 +515,7 @@ canvas{display:block;}
         <span class="sm">怒 · TOUKON LEGEND · 闘魂</span>
       </div>
       <div class="title-tag">8인의 오리지널 파이터 · 1대1 대전격투</div>
-      <div class="ver"><b id="buildVer">v1.4</b><span>발밑 바닥 고정·조이스틱 수정</span></div>
+      <div class="ver"><b id="buildVer">v1.5</b><span>드리프트 완전 수정·입력 워치독·접지 고정</span></div>
       <div class="menu">
         <button class="mbtn sel" data-act="solo"><span>1P vs CPU<small>AI와 3단계 난이도 대전</small></span></button>
         <button class="mbtn" data-act="versus"><span>2P 로컬 대전<small>한 판에 둘이서</small></span></button>
@@ -604,7 +604,7 @@ canvas{display:block;}
           <div class="krow"><span>일시정지</span><kbd>P 또는 Esc</kbd></div>
         </div>
       </div>
-      <div class="note">가드는 뒤로 홀드해도 됩니다. 잡기는 상대와 붙은 상태에서 → + 강P.<br>슈퍼 게이지가 가득 차면 SUPER 버튼으로 초필살기.<br><span style="color:#8fe9e2">투혼격투 <b id="buildVerPause">v1.4</b> · 발밑 바닥 고정·조이스틱 수정 빌드</span></div>
+      <div class="note">가드는 뒤로 홀드해도 됩니다. 잡기는 상대와 붙은 상태에서 → + 강P.<br>슈퍼 게이지가 가득 차면 SUPER 버튼으로 초필살기.<br><span style="color:#8fe9e2">투혼격투 <b id="buildVerPause">v1.5</b> · 드리프트 완전 수정·입력 워치독·접지 고정 빌드</span></div>
     </div>
   </section>
 
@@ -2457,7 +2457,7 @@ function newFighter(cid, side, x, meter){
     hitstun:0, blockstun:0, stunT:0, invulnT:0, armor:0, parryT:0,
     guardHeld:false, guarding:false,
     hist:[5,5,5,5], prevB:0, downT:0, wakeT:0, throwAnim:0,
-    dashT:0, dashDir:1, tapDir:0, tapT:99,
+    dashT:0, dashDir:1, tapDir:0, tapT:99, faceCd:0,
     lastHitFrame:-99, hitstopFlash:0, flash:0, tumble:0, landT:0,
     animT:0, lastMove:null, comboDealt:0,
     ai:{ q:[], tick:0, plan:null, think:0, lastDist:0, guardUntil:0, aggro:0 },
@@ -2507,6 +2507,13 @@ function stHash(st){
 function charOf(f){ return f.c; }
 function isActionable(f){ return f.st==='idle'||f.st==='walk'||f.st==='crouch'||f.st==='guard'||f.st==='dash'||f.st==='land'; }
 function isStunned(f){ return f.st==='hitstun'||f.st==='blockstun'||f.st==='stun'||f.st==='down'||f.st==='wakeup'||f.st==='thrown'||f.st==='ko'||f.st==='win'; }
+/* 상태 전이 단일 진입점(v1.5) — 정지·복귀 계열 상태로 전이할 때 잔류 vx를 반드시 0으로 끊는다 */
+const ZERO_VX_STATES = { idle:1, crouch:1, land:1, wakeup:1, stun:1, win:1 };
+function setState(f, next){
+  f.st = next;
+  f.stT = 0;
+  if (ZERO_VX_STATES[next]) f.vx = 0;
+}
 function bodyH(f){ return (f.crouch ? 66 : 98) * (ART[f.cid].body.h/1.0); }
 function hurtbox(f){
   const h = ART[f.cid].body.h;
@@ -2736,35 +2743,35 @@ function control(st, i, b){
   f.prevB = b;
   f.tapT++;
 
-  // 방향 입력
+  // 자동 페이싱(v1.5) — 방향 비트 해석보다 먼저 갱신해 1프레임 역이동 방지.
+  // 히스테리시스 20px + 반전 쿨다운 6프레임으로 경계 진동을 원천 차단한다.
+  if (f.faceCd > 0) f.faceCd--;
+  if (!f.air && f.faceCd <= 0 && (isActionable(f) || f.st==='blockstun')){
+    const nf = f.facing > 0 ? (op.x < f.x - 20 ? -1 : 1) : (op.x > f.x + 20 ? 1 : -1);
+    if (nf !== f.facing){ f.facing = nf; f.faceCd = 6; f.tapDir = 0; f.tapT = 99; }
+  }
+
+  // 방향 입력 (최신 facing 기준)
   const fwdBit = f.facing>0 ? BTN.R : BTN.L;
   const backBit = f.facing>0 ? BTN.L : BTN.R;
   const holdF = !!(b & fwdBit), holdB = !!(b & backBit);
   const holdU = !!(b & BTN.U), holdD = !!(b & BTN.D);
-
-  // 자동 페이싱 — 상대가 몸통을 8px 넘어서야 돌아본다.
-  // 예전엔 매 프레임 op.x>=f.x 로 뒤집혀서, 상대가 경계에 걸치면 좌우로 떨었다.
-  // 그때마다 '뒤'로 민 방향이 '앞'으로 뒤집혀 제자리 움찔·헛대시가 생겼다(v1.4).
-  if (!f.air && (isActionable(f) || f.st==='blockstun')){
-    const nf = f.facing > 0 ? (op.x < f.x - 8 ? -1 : 1) : (op.x > f.x + 8 ? 1 : -1);
-    if (nf !== f.facing){ f.facing = nf; f.tapDir = 0; f.tapT = 99; }   // 방향이 뒤집히면 더블탭 기억도 지운다(헛대시 방지)
-  }
 
   // 가드 상태 갱신
   f.guardHeld = !f.air && (holdB || !!(b & BTN.GUARD)) && !isStunned(f) && f.st!=='attack';
 
   if (f.st==='down'){
     f.downT--; f.vx *= 0.86;
-    if (f.downT<=0){ f.st='wakeup'; f.wakeT=13; f.invulnT=13; f.tumble=0; }
+    if (f.downT<=0){ setState(f, 'wakeup'); f.wakeT=13; f.invulnT=13; f.tumble=0; }
     return;
   }
   if (f.st==='wakeup'){
-    f.wakeT--; if (f.wakeT<=0){ f.st='idle'; f.invulnT=6; f.crouch=false; }
+    f.wakeT--; if (f.wakeT<=0){ setState(f, 'idle'); f.invulnT=6; f.crouch=false; }
     return;
   }
   if (f.st==='hitstun'){
     f.hitstun--;
-    if (f.hitstun<=0 && !f.air){ f.st='idle'; f.stT=0; f.vx=0; f.tumble=0; }
+    if (f.hitstun<=0 && !f.air){ setState(f, 'idle'); f.tumble=0; }
     return;
   }
   if (f.st==='blockstun'){
@@ -2773,10 +2780,10 @@ function control(st, i, b){
     if (c.id==='roen' && (pressed & (BTN.LK|BTN.HK)) && matchCmd(f.hist,'214',20) && f.meter>=0){
       startMove(st, f, c.moves.s2); f.st='attack'; return;
     }
-    if (f.blockstun<=0){ f.st='idle'; f.stT=0; f.vx=0; }
+    if (f.blockstun<=0){ setState(f, 'idle'); }
     return;
   }
-  if (f.st==='stun'){ f.stunT--; if (f.stunT<=0){ f.st='idle'; f.stT=0; } return; }
+  if (f.st==='stun'){ f.stunT--; if (f.stunT<=0){ setState(f, 'idle'); } return; }
   if (f.st==='thrown'){ return; }
   if (f.st==='ko'){ return; }
   if (f.st==='win'){ f.stT++; return; }
@@ -2803,14 +2810,14 @@ function control(st, i, b){
       if (nm) { startMove(st, f, nm); return; }
     }
     if (f.mf >= m.total){
-      f.st = f.air ? 'jump' : 'idle'; f.stT=0; f.move=null; f.armor=0;
+      setState(f, f.air ? 'jump' : 'idle'); f.move=null; f.armor=0;
       if (m.kind==='super') f.glow=0;
     }
     return;
   }
 
   // 여기부터는 행동 가능
-  if (f.st==='land'){ f.landT--; if (f.landT<=0){ f.st='idle'; } return; }
+  if (f.st==='land'){ f.landT--; if (f.landT<=0){ setState(f, 'idle'); } return; }
 
   // 점프/이단점프/공중대시
   if (f.air){
@@ -2884,21 +2891,23 @@ function control(st, i, b){
   }
   if (f.st==='dash'){
     f.dashT--;
-    if (f.dashT<=0){ f.st='idle'; f.vx=0; }
+    if (f.dashT<=0){ setState(f, 'idle'); }
     return;
   }
   // 앉기
-  if (holdD && !f.guardHeld){ f.crouch = true; f.st='crouch'; f.vx=0; return; }
-  // 가드/뒤로
-  if (f.guardHeld){ f.crouch = holdD; f.st='guard';
-    // 뒤로 걸으며 가드 — 예전엔 0.55로 기어가 거리가 안 벌어졌다
-    f.x -= f.facing * (f.crouch ? 0.5 : c.walkB*0.95);
-    f.x = clamp(f.x, WALL_L, WALL_R); return; }
-  // 이동
+  if (holdD && !f.guardHeld){ f.crouch = true; setState(f, 'crouch'); return; }
+  // 가드/뒤로 (v1.5: 가드 버튼만 눌렀을 때는 제자리 가드, 뒤 방향키가 있을 때만 뒤로 걷기)
+  if (f.guardHeld){ f.crouch = holdD; f.st='guard'; f.vx=0;
+    if (holdB){
+      f.x -= f.facing * (f.crouch ? 0.5 : c.walkB*0.95);
+      f.x = clamp(f.x, WALL_L, WALL_R);
+    }
+    return; }
+  // 이동 (이전 상태 잔류 vx 차단)
   f.crouch = false;
-  if (holdF){ f.st='walk'; f.x += f.facing*c.walkF; }
-  else if (holdB){ f.st='walk'; f.x -= f.facing*c.walkB; }
-  else { f.st='idle'; }
+  if (holdF){ f.st='walk'; f.vx=0; f.x += f.facing*c.walkF; }
+  else if (holdB){ f.st='walk'; f.vx=0; f.x -= f.facing*c.walkB; }
+  else { setState(f, 'idle'); }
   f.x = clamp(f.x, WALL_L, WALL_R);
 }
 
@@ -3018,8 +3027,8 @@ function endRoundNow(st){
 function nextRound(st){
   /* 새 라운드로 넘어갈 때 이전 라운드의 입력 잔류(눌린 방향·버튼)를 반드시 놓는다 */
   if (typeof App!=='undefined' && App){
-    if (App._resetTouch) App._resetTouch();
-    App.keys = {}; App._keyT = {}; App.padDir = 0; App.touchBits = 0;   // 라운드 사이 입력 잔류 제거
+    if (App.resetAllInput) App.resetAllInput();
+    else { if (App._resetTouch) App._resetTouch(); App.keys = {}; App._keyT = {}; App.padDir = 0; App.touchBits = 0; }
   }
   const meters = [st.f[0].meter, st.f[1].meter];
   st.round++;
@@ -3045,9 +3054,9 @@ function step(st, b0, b1){
   if (st.zoomHit>0) st.zoomHit = st.zoomHit*0.80 < 0.002 ? 0 : st.zoomHit*0.80;
   if (st.darkT>0) st.darkT--;
   updateFx(st);
-  updateCamera(st);
   if (st.hitstop>0){ st.hitstop--; return; }
   if (st.cine>0){ st.cine--; return; }
+  updateCamera(st);
 
   if (st.phase==='intro'){
     st.phaseT++;
@@ -3131,21 +3140,39 @@ function physics(st){
         f.x += f.vx; f.vx *= (f.st==='hitstun'?0.88:(f.st==='dash'?0.90:0.72));
         if (Math.abs(f.vx)<0.12) f.vx=0;
       }
-      if (f.st==='hitstun' && f.hitstun<=0){ f.st='idle'; f.tumble=0; }
+      if (f.st==='hitstun' && f.hitstun<=0){ setState(f, 'idle'); f.tumble=0; }
     }
     f.x = clamp(f.x, WALL_L, WALL_R);
   }
 }
 
+function isStationary(f){
+  return !f.air && f.vx===0 && (f.st==='idle'||f.st==='crouch'||f.st==='land');
+}
 function pushApart(st){
   const a = st.f[0], b = st.f[1];
   if (a.air || b.air) return;
   if (a.st==='down'||b.st==='down'||a.st==='ko'||b.st==='ko') return;
   const dx = b.x - a.x, minD = 30;
   if (Math.abs(dx) < minD){
-    const push = (minD - Math.abs(dx))/2, dir = dx>=0?1:-1;
-    a.x = clamp(a.x - dir*push, WALL_L, WALL_R);
-    b.x = clamp(b.x + dir*push, WALL_L, WALL_R);
+    const dir = dx>=0 ? 1 : -1;
+    const aStill = isStationary(a), bStill = isStationary(b);
+    if (aStill && !bStill){
+      // 정지한 a는 밀지 않고 접근한 b만 밀어낸다(벽에 막힌 잔여분만 예외)
+      const nb = clamp(a.x + dir*minD, WALL_L, WALL_R);
+      b.x = nb;
+      const rem = minD - Math.abs(b.x - a.x);
+      if (rem > 0.01) a.x = clamp(a.x - dir*rem, WALL_L, WALL_R);
+    } else if (bStill && !aStill){
+      const na = clamp(b.x - dir*minD, WALL_L, WALL_R);
+      a.x = na;
+      const rem = minD - Math.abs(b.x - a.x);
+      if (rem > 0.01) b.x = clamp(b.x + dir*rem, WALL_L, WALL_R);
+    } else {
+      const push = (minD - Math.abs(dx))/2;
+      a.x = clamp(a.x - dir*push, WALL_L, WALL_R);
+      b.x = clamp(b.x + dir*push, WALL_L, WALL_R);
+    }
   }
 }
 
@@ -3158,12 +3185,15 @@ function updateCamera(st){
   let zTarget = clamp(W/(dist + 240), 0.78, 1);
   if (st.phase==='ko' && st.winner>=0){ mid = st.f[st.winner].x + st.f[st.winner].facing*20; zTarget = 1.16; }
   else if (st.phase==='roundend' && st.winner>=0){ zTarget = 1.10; }
-  st.cam.zoom = lerp(st.cam.zoom || zTarget, zTarget, 0.05);
+  const curZ = st.cam.zoom || zTarget;
+  const nextZ = lerp(curZ, zTarget, 0.05);
+  st.cam.zoom = Math.abs(zTarget - nextZ) < 0.001 ? zTarget : nextZ;
   const halfW = W/(2*st.cam.zoom);
   const midC = clamp(mid, halfW, STAGE_W - halfW);
   const target = midC - W/2;
-  st.cam.x = lerp(st.cam.x, target, 0.12);
-  st.cam.shake = st.shake;
+  const nextX = lerp(st.cam.x, target, 0.12);
+  st.cam.x = Math.abs(target - nextX) < 0.05 ? target : nextX;
+  st.cam.shake = st.shake < 0.05 ? 0 : st.shake;
 }
 
 function updateFx(st){
@@ -3479,16 +3509,17 @@ function drawScene(ctx, st, t){
   const cam = st.cam;
   const z = (cam.zoom||1) * (1 + (st.zoomHit||0));
   ctx.save();
-  // 줌은 화면 하단 중앙 기준
-  ctx.translate(W/2, H+40); ctx.scale(z, z); ctx.translate(-W/2, -(H+40));
-  const bgOk = drawStage(ctx, st, cam.x, t);
-  // 월드
+  // 줌은 바닥선(FLOOR) 중앙 기준(v1.5) — 줌 변화 시 발밑 접지점 수직 드리프트 제거
+  ctx.translate(W/2, FLOOR); ctx.scale(z, z); ctx.translate(-W/2, -FLOOR);
+  const camXr = Math.round(cam.x);
+  const bgOk = drawStage(ctx, st, camXr, t);
+  // 월드 (바닥 타일과 스프라이트 반올림 축을 일치시켜 서브픽셀 지터 제거)
   const shakeX = cam.shake ? Math.sin(st.frame*2.7)*cam.shake*0.9 : 0;
   const shakeY = cam.shake ? Math.cos(st.frame*3.3)*cam.shake*0.55 : 0;
-  ctx.translate(-cam.x + shakeX, shakeY);
-  /* v1.4 — 바닥은 카메라와 1:1(월드 좌표). 배경 이미지의 시차 바닥 위에 그리지 않고,
+  ctx.translate(-camXr + shakeX, shakeY);
+  /* v1.4/1.5 — 바닥은 카메라와 1:1(월드 좌표). 배경 이미지의 시차 바닥 위에 그리지 않고,
      배경은 바닥선 위까지만 남기고 이 함수가 발밑 땅을 새로 깐다(0px 미끄러짐). */
-  if (bgOk) drawFloorWorld(ctx, st, cam.x, t);
+  if (bgOk) drawFloorWorld(ctx, st, camXr, t);
   drawProjectiles(ctx, st);
   drawFighters(ctx, st, t);
   drawFx(ctx, st, t);
@@ -3624,8 +3655,8 @@ function stageHarbor(ctx, camX, t, st){
   fl.addColorStop(0,'#5b3a22'); fl.addColorStop(.4,'#4a2e1a'); fl.addColorStop(1,'#2c1a0e');
   ctx.fillStyle=fl; ctx.fillRect(0,236,W,34);
   ctx.fillStyle='#3a2412'; ctx.fillRect(0,236,W,2);
-  for (let i=0;i<20;i++){
-    const bx = ((i*26 - camX)%(W+30))-15;
+  const _offH = ((camX % 26) + 26) % 26;
+  for (let bx = -_offH; bx < W + 26; bx += 26){
     ctx.fillStyle='rgba(20,10,4,.55)'; ctx.fillRect(bx,236,1.5,34);
     ctx.fillStyle='rgba(255,200,140,.05)'; ctx.fillRect(bx+1.5,238,1,26);
   }
@@ -3640,7 +3671,7 @@ function stageHarbor(ctx, camX, t, st){
   ctx.strokeStyle='rgba(60,40,24,.85)'; ctx.lineWidth=2;
   ctx.beginPath();
   for (let i=0;i<=16;i++){
-    const bx = i*32 - (camX*0.9)%32, by = 244 + Math.sin(i*0.8)*2;
+    const bx = i*32 - (((camX % 32) + 32) % 32), by = 244 + Math.sin(i*0.8)*2;
     if (i===0) ctx.moveTo(bx,by); else ctx.lineTo(bx,by);
   }
   ctx.stroke();
@@ -3725,8 +3756,8 @@ function stageTemple(ctx, camX, t, st){
   fl.addColorStop(0,'#2c3244'); fl.addColorStop(1,'#161b26');
   ctx.fillStyle=fl; ctx.fillRect(0,236,W,34);
   ctx.fillStyle='#3a4256'; ctx.fillRect(0,236,W,2);
-  for (let i=0;i<24;i++){
-    const bx = ((i*34 - camX)%(W+34))-17;
+  const _offT = ((camX % 34) + 34) % 34;
+  for (let bx = -_offT; bx < W + 34; bx += 34){
     ctx.fillStyle='rgba(10,14,22,.6)'; ctx.fillRect(bx,236,1.5,34);
     ctx.fillStyle='rgba(120,140,170,.05)'; ctx.fillRect(bx+2,238,1,28);
   }
@@ -3823,8 +3854,8 @@ function stageIron(ctx, camX, t, st){
   fl.addColorStop(0,'#2b1c22'); fl.addColorStop(1,'#120a0e');
   ctx.fillStyle=fl; ctx.fillRect(0,236,W,34);
   ctx.fillStyle='#3d2a30'; ctx.fillRect(0,236,W,2);
-  for (let i=0;i<26;i++){
-    const bx = ((i*30 - camX)%(W+30))-15;
+  const _offI = ((camX % 30) + 30) % 30;
+  for (let bx = -_offI; bx < W + 30; bx += 30){
     ctx.fillStyle='rgba(10,6,10,.85)'; ctx.fillRect(bx,236,2,34);
     ctx.fillStyle='rgba(255,150,80,.06)'; ctx.fillRect(bx+2,238,1,28);
   }
@@ -5058,10 +5089,10 @@ const App = {
   screen:'title', mode:'ai', diff:1, picks:[0,3], cursor:0, pickStep:0,
   st:null, attract:null, paused:false, touch:false, keys:{}, touchBits:0, padDir:0,
   menuIndex:0, lastT:0, acc:0, t0:0, resultShown:false, resultT:0, vsT:0, muted:false,
-  started:false, frame:0,
+  started:false, frame:0, _zeroDirF:0, _debugHud:false,
 
   boot(){
-    window.__BUILD = '1.4';                     // 빌드 표기(타이틀·일시정지 화면의 v1.4)
+    window.__BUILD = '1.5';                     // 빌드 표기(타이틀·일시정지 화면의 v1.5)
     this.cv = $('scene'); this.ctx = this.cv.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
     portLoadAll(); bgLoadAll();
@@ -5072,6 +5103,7 @@ const App = {
     this.detectTouch();
     this.syncViewport();
     this.syncFsBtn();
+    try { if (new URLSearchParams(location.search).get('debug') === '1') this._debugHud = true; } catch(e){}
     this.toTitle();
     requestAnimationFrame(t=>this.loop(t));
   },
@@ -5150,9 +5182,19 @@ const App = {
     this._fshT = setTimeout(()=>t.classList.remove('on'), 2800);
   },
 
+  /* ---------- 공통 입력/루프 리셋 (v1.5) ---------- */
+  resetAllInput(){
+    if (this._clearKeys) this._clearKeys(); else { this.keys = {}; this._keyT = {}; }
+    if (this._resetTouch) this._resetTouch(); else { this.padDir = 0; this.touchBits = 0; }
+    this._zeroDirF = 0;
+    this.acc = 0; this.lastT = 0;
+    if (this.st && this.st.f){
+      for (const f of this.st.f){ f.prevB = 0; f.tapDir = 0; f.tapT = 99; }
+    }
+  },
   /* ---------- 화면 ---------- */
   showScreen(id){
-    if (this._resetTouch) this._resetTouch();   // 화면이 바뀌면 눌린 채 남은 터치 입력을 놓는다
+    this.resetAllInput();   // 화면 전환·일시정지·결과 화면 진입 시 키·터치·누산기 일괄 초기화
     for (const s of document.querySelectorAll('.screen')) s.classList.add('hide');
     if (id) $('scr-'+id).classList.remove('hide');
     this.syncTopBtns();
@@ -5306,6 +5348,7 @@ const App = {
   togglePause(force){
     if (this.screen!=='fight') { if (this.paused) { this.paused=false; this.showScreen(null); } return; }
     this.paused = force!=null?force:!this.paused;
+    this.resetAllInput();
     if (this.paused){ this.showScreen('pause'); AU.sfx('select'); }
     else this.showScreen(null);
   },
@@ -5345,24 +5388,21 @@ const App = {
       this.keys[e.code]=false;
       if (this._keyT) delete this._keyT[e.code];
     });
-    window.addEventListener('blur', ()=>{ clearKeys(); if (this._resetTouch) this._resetTouch(); if (this.screen==='fight') this.togglePause(true); });
-    /* 포커스가 안 바뀌는 탭 전환·Spaces 이동·우클릭 메뉴·페이지 이탈에서도 키 상태를 비운다 */
-    document.addEventListener('visibilitychange', ()=>{ if (document.hidden) clearKeys(); });
-    window.addEventListener('pagehide', clearKeys);
-    window.addEventListener('contextmenu', ()=>{ clearKeys(); if (this._resetTouch) this._resetTouch(); });
-    /* 창으로 돌아왔을 때·다른 요소/iframe 으로 포커스가 옮겨갔을 때·화면을 눌렀을 때도 키 상태를 버린다.
-       keyup 을 못 받은 방향키가 남아 캐릭터가 계속 걸어가는 경우를 여기서 끊는다. */
-    window.addEventListener('focus', clearKeys);
-    document.addEventListener('focusin', clearKeys);
+    window.addEventListener('blur', ()=>{ this.resetAllInput(); if (this.screen==='fight') this.togglePause(true); });
+    /* 포커스가 안 바뀌는 탭 전환·Spaces 이동·우클릭 메뉴·페이지 이탈·복귀 모두에서 입력·누산기를 비운다 */
+    document.addEventListener('visibilitychange', ()=>{ this.resetAllInput(); });
+    window.addEventListener('pagehide', ()=>this.resetAllInput());
+    window.addEventListener('contextmenu', ()=>this.resetAllInput());
+    window.addEventListener('focus', ()=>this.resetAllInput());
+    document.addEventListener('focusin', ()=>this.resetAllInput());
     window.addEventListener('pointerdown', ()=>{ clearKeys(); }, true);
   },
-  /* 키 반복(keydown)이 끊긴 채 8초 넘게 '눌린 채'로 남은 키는 떼어진 것으로 본다.
-     OS 단축키·창 전환·IME 등으로 keyup 을 잃어도 캐릭터가 영원히 걸어가지 않게 하는 안전망. */
+  /* 키 반복(keydown)이 끊긴 채 1.8초 넘게 '눌린 채'로 남은 키는 고착 키로 보고 즉시 해제(v1.5). */
   pruneKeys(){
     const t = this._keyT; if (!t) return;
     const now = performance.now();
     for (const code in t){
-      if (this.keys[code] && now - t[code] > 8000){ this.keys[code] = false; delete t[code]; }
+      if (this.keys[code] && now - t[code] > 1800){ this.keys[code] = false; delete t[code]; }
     }
   },
   titleKey(code){
@@ -5446,9 +5486,9 @@ const App = {
     const onFs = ()=>{ this.syncViewport(); this.syncFsBtn(); this.checkRotate(); };
     document.addEventListener('fullscreenchange', onFs);
     document.addEventListener('webkitfullscreenchange', onFs);
-    window.addEventListener('resize', ()=>{ this.syncViewport(); this.checkRotate(); });
+    window.addEventListener('resize', ()=>{ this.resetAllInput(); this.syncViewport(); this.checkRotate(); });
     if (window.visualViewport){
-      window.visualViewport.addEventListener('resize', ()=>{ this.syncViewport(); });
+      window.visualViewport.addEventListener('resize', ()=>{ this.resetAllInput(); this.syncViewport(); });
       window.visualViewport.addEventListener('scroll', ()=>{ this.syncViewport(); });
     }
     this.initTouch();
@@ -5458,7 +5498,7 @@ const App = {
     this.touch = (window.matchMedia && window.matchMedia('(hover: none)').matches) || ('ontouchstart' in window) || navigator.maxTouchPoints>0;
     if (this.touch) document.body.classList.add('touch');
     this.checkRotate();
-    window.addEventListener('orientationchange', ()=>setTimeout(()=>{ this.syncViewport(); this.checkRotate(); },120));
+    window.addEventListener('orientationchange', ()=>{ this.resetAllInput(); setTimeout(()=>{ this.syncViewport(); this.checkRotate(); },120); });
   },
   checkRotate(){
     const r = $('rotate');
@@ -5485,6 +5525,7 @@ const App = {
     /* 조이스틱 손가락만 떼는 경우 — 다른 손가락이 누르고 있는 기술 버튼은 그대로 둔다 */
     const stickUp = ()=>{ pid = null; engaged = false; lockBits = 0; this.padDir = 0; knobHome(); };
     this._resetTouch = resetTouch;
+    this._clearStickLatch = ()=>{ engaged = false; lockBits = 0; this.padDir = 0; if (pid===null) knobHome(); };
     /* ── 방향 입력 (v1.4 재작성) ──────────────────────────────────────────────
        방향은 '손가락이 처음 닿은 자리(ax·ay)'에서 얼마나 밀었는지로 정한다.
        원 중심에서 재면 엄지를 살짝 얹고만 있어도 전진이 잡혀 저절로 걸어가므로,
@@ -5533,7 +5574,7 @@ const App = {
       cxp = r.left + r.width/2; cyp = r.top + r.height/2; R = Math.max(1, r.width/2);
     };
     zone.addEventListener('pointerdown', e=>{
-      if (this.screen!=='fight') return;
+      if (this.screen!=='fight' || this.paused) return;
       e.preventDefault();
       if (pid !== null) return;                 // 이미 이 조이스틱에 붙은 손가락이 있으면 무시(멀티터치 꼬임 방지)
       geom();
@@ -5608,25 +5649,42 @@ const App = {
   /* ---------- 루프 ---------- */
   loop(now){
     requestAnimationFrame(t=>this.loop(t));
-    if (!this.lastT) this.lastT = now;
+    if (!this.lastT){ this.lastT = now; this.render(now); return; }
     let dt = now - this.lastT; this.lastT = now;
-    if (dt > 100) dt = 100;
-    this.acc += dt;
     const STEP = 1000/60;
+    /* 탭 복귀·브라우저 스로틀(>100ms) 시 다중 스텝 몰아치기 방지(v1.5) */
+    if (dt > 100 || dt < 0){ dt = STEP; this.acc = 0; }
+    this.acc += dt;
     let guard = 0;
     while (this.acc >= STEP && guard < 5){
       this.acc -= STEP; guard++;
       this.tick();
     }
+    if (guard >= 5) this.acc = 0;
     this.render(now);
   },
   tick(){
-    if (document.hidden && this._clearKeys) this._clearKeys();
+    if (document.hidden){ this.resetAllInput(); return; }
     this.pruneKeys();
     if (this.screen==='fight' && this.st){
-      if (this.paused){ HUD.update(this.st); return; }
+      if (this.paused){ this.acc = 0; HUD.update(this.st); return; }
+      let b0 = this.readP1();
+      /* 입력 워치독(v1.5): 방향 비트 0이 18프레임(0.3초) 연속되면 래치·잔류 방향 키 강제 해제 */
+      const dirMask = BTN.L | BTN.R | BTN.U | BTN.D;
+      if ((b0 & dirMask) === 0){
+        this._zeroDirF = (this._zeroDirF || 0) + 1;
+        if (this._zeroDirF === 18){
+          if (this._clearStickLatch) this._clearStickLatch();
+          const m = KEYMAP[0];
+          for (const kc of [m.left, m.right, m.up, m.down]){
+            if (this.keys[kc]) { this.keys[kc] = false; if (this._keyT) delete this._keyT[kc]; }
+          }
+        }
+      } else {
+        this._zeroDirF = 0;
+      }
       const b1 = this.mode==='p2' ? this.readP2() : aiInput(this.st,1,this.diff);
-      step(this.st, this.readP1(), b1);
+      step(this.st, b0, b1);
       if (this.st.phase==='matchend' && !this.resultShown){
         this.toResult();
       }
@@ -5654,6 +5712,21 @@ const App = {
     const st = (this.screen==='fight'||this.screen==='result'||this.screen==='pause') ? this.st : this.attract;
     if (st){
       drawScene(ctx, st, now);
+      if (this._debugHud && st.f && st.f[0]){
+        const f0 = st.f[0];
+        const activeKeys = Object.keys(this.keys||{}).filter(k=>this.keys[k]).join(',') || '-';
+        ctx.save();
+        ctx.setTransform(1,0,0,1,0,0);
+        ctx.fillStyle = 'rgba(0,0,0,0.72)';
+        ctx.fillRect(4, 4, 248, 40);
+        ctx.fillStyle = '#7ef9e5';
+        ctx.font = 'bold 8px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`f0.x=${f0.x.toFixed(2)} vx=${f0.vx.toFixed(3)} st=${f0.st} face=${f0.facing}`, 8, 16);
+        ctx.fillText(`pad=${this.padDir} tb=${this.touchBits} cam=${st.cam.x.toFixed(2)} z=${(st.cam.zoom||1).toFixed(3)}`, 8, 28);
+        ctx.fillText(`keys=[${activeKeys}]`, 8, 40);
+        ctx.restore();
+      }
     } else {
       // 정적 배경
       ctx.fillStyle='#0a0714'; ctx.fillRect(0,0,W,H);
@@ -5841,6 +5914,61 @@ window.__F = {
     const r1 = this.simulate(a, frames, 2, 2);
     const r2 = this.simulate(b, frames, 2, 2);
     return { same: r1.hash===r2.hash, h1:r1.hash, h2:r2.hash, r1, r2 };
+  }
+};
+
+/* ---------- QA 드리프트 계측 훅 (v1.5) ---------- */
+window.__fightQA = {
+  x(){ return App.st && App.st.f[0] ? App.st.f[0].x : null; },
+  vx(){ return App.st && App.st.f[0] ? App.st.f[0].vx : null; },
+  state(){ return App.st && App.st.f[0] ? App.st.f[0].st : null; },
+  input(){
+    const activeKeys = Object.keys(App.keys||{}).filter(k=>App.keys[k]);
+    return { padDir:App.padDir, touchBits:App.touchBits, keys:activeKeys, b0:App.readP1(), zeroDirF:App._zeroDirF||0 };
+  },
+  cam(){
+    if (!App.st || !App.st.cam) return null;
+    return { x:App.st.cam.x, zoom:App.st.cam.zoom, shake:App.st.cam.shake };
+  },
+  setDebug(on){ App._debugHud = !!on; return App._debugHud; },
+  driftTest(ms){
+    ms = (ms == null) ? 5000 : ms;
+    return new Promise(resolve=>{
+      const tStart = performance.now();
+      let min = Infinity, max = -Infinity, prevX = null, prevSign = 0, dirFlips = 0, frames = 0;
+      let camMin = Infinity, camMax = -Infinity;
+      const sample = ()=>{
+        if (App.st && App.st.f[0]){
+          const cx = App.st.f[0].x;
+          const camx = App.st.cam ? App.st.cam.x : 0;
+          if (cx < min) min = cx;
+          if (cx > max) max = cx;
+          if (camx < camMin) camMin = camx;
+          if (camx > camMax) camMax = camx;
+          if (prevX !== null){
+            const dx = cx - prevX;
+            const s = Math.abs(dx) > 1e-6 ? (dx > 0 ? 1 : -1) : 0;
+            if (s !== 0 && prevSign !== 0 && s !== prevSign) dirFlips++;
+            if (s !== 0) prevSign = s;
+          }
+          prevX = cx;
+          frames++;
+        }
+        if (performance.now() - tStart >= ms){
+          resolve({
+            min: isFinite(min) ? Number(min.toFixed(4)) : 0,
+            max: isFinite(max) ? Number(max.toFixed(4)) : 0,
+            range: isFinite(min) ? Number((max - min).toFixed(4)) : 0,
+            dirFlips,
+            frames,
+            camRange: isFinite(camMin) ? Number((camMax - camMin).toFixed(4)) : 0
+          });
+        } else {
+          requestAnimationFrame(sample);
+        }
+      };
+      requestAnimationFrame(sample);
+    });
   }
 };
 
