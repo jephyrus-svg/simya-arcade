@@ -4,11 +4,10 @@
 
 - 홈: https://allnightarcade.com/
 - 게임 목록(JSON): https://allnightarcade.com/api/games.json — 45종의 id·이름·장르·인원·설명·조작·플레이 링크
-- 게임별 페이지: https://allnightarcade.com/play/{게임 id}/ — 게임이 바로 뜨고 아래에 소개·조작법·공략 팁 (45종, 각각 고유 주소)
-- 옛 주소: https://allnightarcade.com/play.html?id={게임 id} — 같은 게임으로 연결됩니다
+- 플레이 화면: https://allnightarcade.com/play.html?id={게임 id} — 게임 아래에 소개·조작법·공략 팁
 - 사이트 소개: https://allnightarcade.com/about/
 - 플레이 가이드: https://allnightarcade.com/guide/
-- 데이터 기준: games.json 45종 (digest 12a9b318)
+- 데이터 기준: games.json 45종 (digest 7f08ab30)
 
 ## 언어별 진입점
 
@@ -19,9 +18,6 @@
 - 日本語 [ja]: https://allnightarcade.com/?lang=ja
 - 简体中文 [zh-Hans]: https://allnightarcade.com/?lang=zh-Hans
 - हिन्दी [hi]: https://allnightarcade.com/?lang=hi
-- Español [es]: https://allnightarcade.com/?lang=es
-- Português [pt]: https://allnightarcade.com/?lang=pt
-- Bahasa Indonesia [id]: https://allnightarcade.com/?lang=id
 
 ## 기본 사실
 
@@ -35,10 +31,6 @@
 ## 게임 (45종)
 
 장르별로 묶었습니다. 마침표 앞이 인원, 뒤가 한 줄 설명입니다.
-
-### 스포츠 (1)
-
-- [심야 홈런왕](https://allnightarcade.com/play.html?id=homerun): 1인. 네온 야구장에서 탭 한 번의 타이밍으로 담장을 넘기는 원터치 야구. 5개 구장에서 에이스 투수 5명의 구종을 읽어 홈런 더비를 통과하고, 구장마다 보스전에서 기세를 꺾으면 다음 구장이 열린다
 
 ### 액션 (21)
 
@@ -64,6 +56,10 @@
 - [디그더그](https://allnightarcade.com/play.html?id=digdug): 1인. 땅굴을 파고 몬스터를 부풀려 터뜨리는 지하 액션
 - [BOGLE BOGLE](https://allnightarcade.com/play.html?id=bogle): 1인. 거품으로 적을 가두고 터뜨리는 스테이지 액션
 
+### 격투 (1)
+
+- [투혼격투](https://allnightarcade.com/play.html?id=simya-fight): 1~2인. 8명의 오리지널 파이터가 맞붙는 90년대 오락실풍 1대1 대전격투. 권법가·창술가·술법가·괴력·암살자·중장갑 기사·취권사·부채 무희가 각자의 필살기 3종과 초필살기로 싸운다. 히트스톱·가드 브레이크·콤보 보정·잡기·2선취 라운드, 3개 스테이지
+
 ### 슈팅 (5)
 
 - [앗소](https://allnightarcade.com/play.html?id=atso): 1인. 1985년 오락실 세로 슈팅의 손맛을 새로 그린 종스크롤 슈팅. 하늘의 편대는 전방 레이저로, 지면의 포대·탱크는 유도 폭탄으로 부순다. 파츠를 모아 레이저를 5단계까지 키우고 실드·부스터·폭탄을 붙이며, 4개 스테이지 끝에는 2페이즈로 변하는 보스가 기다린다
@@ -86,10 +82,6 @@
 ### 리듬 (1)
 
 - [네온 비트 러시](https://allnightarcade.com/play.html?id=neonbeat): 1인. 4레인 낙하 노트 리듬 아케이드. 6곡을 Web Audio로 실시간 합성하고, 판정 S/A/B/MISS·콤보 배수·피버 ×2로 점수를 쌓는다. 난이도 3단계와 캘리브레이션(-300~+300ms)으로 폰 지연까지 맞춘다
-
-### 격투 (1)
-
-- [투혼격투](https://allnightarcade.com/play.html?id=simya-fight): 1~2인. 8명의 오리지널 파이터가 맞붙는 90년대 오락실풍 1대1 대전격투. 권법가·창술가·술법가·괴력·암살자·중장갑 기사·취권사·부채 무희가 각자의 필살기 3종과 초필살기로 싸운다. 히트스톱·가드 브레이크·콤보 보정·잡기·2선취 라운드, 3개 스테이지
 
 ### 전략 (1)
 
@@ -117,13 +109,17 @@
 
 - [폐광의 심장](https://allnightarcade.com/play.html?id=heartmine): 1인. 랜턴 불빛으로 폐광을 내려가는 탐험 액션. 5구역 17방, 보스 3종, 대시·이단점프·벽타기 능력 습득, 난이도 3단계(체력·적 강함·피해). 방 이동 시 자동 저장. PC·모바일 지원
 
+### 스포츠 (1)
+
+- [심야 홈런왕](https://allnightarcade.com/play.html?id=homerun): 1인. 네온 야구장에서 탭 한 번의 타이밍으로 담장을 넘기는 원터치 야구. 5개 구장에서 에이스 투수 5명의 구종을 읽어 홈런 더비를 통과하고, 구장마다 보스전에서 기세를 꺾으면 다음 구장이 열린다
+
 ## 둘이서 (같은 화면 2인)
 
 인원 표기가 1~2인인 게임입니다. 한 화면에서 번갈아 두거나 함께 플레이합니다.
 
+- [투혼격투](https://allnightarcade.com/play.html?id=simya-fight): 격투 · 1~2인
 - [오목](https://allnightarcade.com/play.html?id=omok): 보드 · 1~2인
 - [오델로](https://allnightarcade.com/play.html?id=othello): 보드 · 1~2인
-- [투혼격투](https://allnightarcade.com/play.html?id=simya-fight): 격투 · 1~2인
 - [네온 탱크 배틀](https://allnightarcade.com/play.html?id=neontank): 액션 · 1~2인
 - [네온 에어하키](https://allnightarcade.com/play.html?id=neonhockey): 액션 · 1~2인
 - [장기](https://allnightarcade.com/play.html?id=janggi): 보드 · 1~2인
@@ -131,4 +127,4 @@
 
 ## 이 문서에 대해
 
-이 파일은 games.json 에서 자동 생성됩니다(.github/scripts/gen_aeo.py). 게임이 늘거나 바뀌면 같은 경로에서 갱신되고, digest 로 최신 여부를 확인할 수 있습니다. 현재 digest 12a9b318.
+이 파일은 games.json 에서 자동 생성됩니다(.github/scripts/gen_aeo.py). 게임이 늘거나 바뀌면 같은 경로에서 갱신되고, digest 로 최신 여부를 확인할 수 있습니다. 현재 digest 7f08ab30.

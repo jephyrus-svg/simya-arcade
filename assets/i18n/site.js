@@ -10,10 +10,10 @@
 window.SIMYA_I18N_SITE = {
   ko: {
     "doc.title": "심야오락실 All Night Arcade — 설치 없이 바로 하는 무료 HTML 게임 오락실",
-    "doc.desc": "심야오락실(All Night Arcade) — 설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 화룡의 둥지·투혼격투·오름 서바이버·심야 홈런왕부터 추억의 클래식까지 45종을 클릭하면 바로 시작됩니다.",
+    "doc.desc": "심야오락실(All Night Arcade) — 설치 없이 폰·PC 브라우저에서 바로 하는 무료 HTML 게임 오락실. 오름 서바이버·화룡의 둥지·투혼격투부터 추억의 클래식까지 45종을 클릭하면 바로 시작됩니다.",
     "og.site": "심야오락실 (All Night Arcade)",
     "og.title": "심야오락실 All Night Arcade — 설치 없이 바로 하는 무료 HTML 게임 오락실",
-    "og.desc": "심야오락실(All Night Arcade) — 폰·PC 브라우저에서 클릭하면 바로 시작. 화룡의 둥지·투혼격투·심야 홈런왕·타워 디펜스·슈팅·핀볼·퍼즐까지 45종의 무료 HTML 게임.",
+    "og.desc": "심야오락실(All Night Arcade) — 폰·PC 브라우저에서 클릭하면 바로 시작. 오름 서바이버·화룡의 둥지·투혼격투·타워 디펜스·슈팅·핀볼·퍼즐까지 45종의 무료 HTML 게임.",
     "og.alt": "심야오락실 — 네온 게임 화면들이 겹쳐진 미리보기 이미지",
 
     "brand.home": "심야오락실 홈",
@@ -227,10 +227,10 @@ window.SIMYA_I18N_SITE = {
 
   en: {
     "doc.title": "All Night Arcade — Free HTML games you play right in the browser",
-    "doc.desc": "All Night Arcade (심야오락실) — a free HTML game arcade you play right in your phone or PC browser. 45 games, from Nest of the Firedrake and Simya Fight to Oreum Survivor, Night Home Run King, the neon series and remembered classics. One click to start.",
+    "doc.desc": "All Night Arcade (심야오락실) — a free HTML game arcade you play right in your phone or PC browser. 45 games, from Oreum Survivor, Nest of the Firedrake and Simya Fight to the neon series and remembered classics. One click to start.",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — Free HTML games you play right in the browser",
-    "og.desc": "All Night Arcade — one click to play on phone or PC. 45 free HTML games: belt-scroll action, timing baseball, fighting, tower defense, shooting, pinball, puzzles.",
+    "og.desc": "All Night Arcade — one click to play on phone or PC. 45 free HTML games: survival action, belt-scroll action, fighting, tower defense, shooting, pinball, puzzles.",
     "og.alt": "All Night Arcade — neon game screens stacked into one preview image",
 
     "brand.home": "All Night Arcade home",
@@ -444,10 +444,10 @@ window.SIMYA_I18N_SITE = {
 
   ja: {
     "doc.title": "深夜ゲームセンター All Night Arcade — インストール不要、ブラウザで遊べる無料HTMLゲーム",
-    "doc.desc": "深夜ゲームセンター（All Night Arcade）— スマホでもPCでもブラウザですぐ遊べる無料のHTMLゲームセンター。火竜の巣・闘魂格闘・オルムサバイバー・深夜ホームラン王から懐かしのクラシックまで45本、クリックですぐ始まります。",
+    "doc.desc": "深夜ゲームセンター（All Night Arcade）— スマホでもPCでもブラウザですぐ遊べる無料のHTMLゲームセンター。オルムサバイバー・火竜の巣・闘魂格闘から懐かしのクラシックまで45本、クリックですぐ始まります。",
     "og.site": "深夜ゲームセンター (All Night Arcade)",
     "og.title": "深夜ゲームセンター All Night Arcade — インストール不要、ブラウザで遊べる無料HTMLゲーム",
-    "og.desc": "深夜ゲームセンター（All Night Arcade）— スマホ・PCでクリックするだけ。火竜の巣・闘魂格闘・深夜ホームラン王・タワーディフェンス・シューティング・ピンボール・パズルまで45本の無料HTMLゲーム。",
+    "og.desc": "深夜ゲームセンター（All Night Arcade）— スマホ・PCでクリックするだけ。オルムサバイバー・火竜の巣・闘魂格闘・タワーディフェンス・シューティング・ピンボール・パズルまで45本の無料HTMLゲーム。",
     "og.alt": "深夜ゲームセンター — ネオンのゲーム画面が重なったプレビュー画像",
 
     "brand.home": "深夜ゲームセンター ホーム",
@@ -661,10 +661,10 @@ window.SIMYA_I18N_SITE = {
 
   "zh-Hans": {
     "doc.title": "深夜游戏厅 All Night Arcade — 无需安装，打开浏览器就玩的免费 HTML 游戏",
-    "doc.desc": "深夜游戏厅（All Night Arcade）— 在手机或电脑浏览器里打开就能玩的免费 HTML 游戏厅。火龙之巢、斗魂格斗、奥尔姆幸存者、深夜本垒打王到怀旧经典共 45 款，点一下立刻开始。",
+    "doc.desc": "深夜游戏厅（All Night Arcade）— 在手机或电脑浏览器里打开就能玩的免费 HTML 游戏厅。奥尔姆幸存者、火龙之巢、斗魂格斗到怀旧经典共 45 款，点一下立刻开始。",
     "og.site": "深夜游戏厅 (All Night Arcade)",
     "og.title": "深夜游戏厅 All Night Arcade — 无需安装，打开浏览器就玩的免费 HTML 游戏",
-    "og.desc": "深夜游戏厅（All Night Arcade）— 手机、电脑点一下就开始。火龙之巢、斗魂格斗、深夜本垒打王、塔防、射击、弹球、解谜共 45 款免费 HTML 游戏。",
+    "og.desc": "深夜游戏厅（All Night Arcade）— 手机、电脑点一下就开始。奥尔姆幸存者、火龙之巢、斗魂格斗、塔防、射击、弹球、解谜共 45 款免费 HTML 游戏。",
     "og.alt": "深夜游戏厅 — 多款霓虹游戏画面叠在一起的预览图",
 
     "brand.home": "深夜游戏厅 首页",
@@ -878,10 +878,10 @@ window.SIMYA_I18N_SITE = {
 
   hi: {
     "doc.title": "All Night Arcade — ब्राउज़र में सीधे खेलने वाले मुफ़्त HTML गेम",
-    "doc.desc": "All Night Arcade (심야오락실) — फ़ोन या पीसी के ब्राउज़र में सीधे खेलने वाला मुफ़्त HTML गेम आर्केड। Nest of the Firedrake, Simya Fight, Oreum Survivor, Night Home Run King, नियॉन सीरीज़ से लेकर पुराने क्लासिक तक 45 गेम — एक क्लिक में शुरू।",
+    "doc.desc": "All Night Arcade (심야오락실) — फ़ोन या पीसी के ब्राउज़र में सीधे खेलने वाला मुफ़्त HTML गेम आर्केड। Oreum Survivor, Nest of the Firedrake, Simya Fight, नियॉन सीरीज़ से लेकर पुराने क्लासिक तक 45 गेम — एक क्लिक में शुरू।",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — ब्राउज़र में सीधे खेलने वाले मुफ़्त HTML गेम",
-    "og.desc": "All Night Arcade — फ़ोन या पीसी पर एक क्लिक। एक्शन, टाइमिंग बेसबॉल, फ़ाइटिंग, टावर डिफ़ेंस, शूटिंग, पिनबॉल, पहेली — कुल 45 मुफ़्त HTML गेम।",
+    "og.desc": "All Night Arcade — फ़ोन या पीसी पर एक क्लिक। सर्वाइवल एक्शन, बेल्ट-स्क्रॉल एक्शन, फ़ाइटिंग, टावर डिफ़ेंस, शूटिंग, पिनबॉल, पहेली — कुल 45 मुफ़्त HTML गेम।",
     "og.alt": "All Night Arcade — नियॉन गेम स्क्रीन की एक साथ झलक",
 
     "brand.home": "All Night Arcade होम",
@@ -1095,7 +1095,7 @@ window.SIMYA_I18N_SITE = {
 
   es: {
     "doc.title": "All Night Arcade — Videojuegos HTML gratis para jugar en el navegador",
-    "doc.desc": "All Night Arcade (심야오락실) — un salón de videojuegos HTML gratis que se juega al instante en el navegador del móvil o del PC. 45 juegos: Nest of the Firedrake, Simya Fight, Oreum Survivor, Midnight Home Run King y los clásicos de siempre. Un clic y empiezas.",
+    "doc.desc": "All Night Arcade (심야오락실) — un salón de videojuegos HTML gratis que se juega al instante en el navegador del móvil o del PC. 45 juegos: Oreum Survivor, Nest of the Firedrake, Simya Fight y los clásicos de siempre. Un clic y empiezas.",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — Videojuegos HTML gratis para jugar en el navegador",
     "og.desc": "All Night Arcade (심야오락실) — un clic en el navegador del móvil o del PC y el juego arranca. 45 juegos HTML gratis: acción, disparos, torres, pinball, puzles y clásicos.",
@@ -1299,7 +1299,7 @@ window.SIMYA_I18N_SITE = {
 
   pt: {
     "doc.title": "All Night Arcade — Jogos HTML grátis para jogar direto no navegador",
-    "doc.desc": "All Night Arcade (심야오락실) — um fliperama de jogos HTML grátis que roda na hora no navegador do celular ou do PC. 45 jogos: Nest of the Firedrake, Simya Fight, Oreum Survivor, Midnight Home Run King e os clássicos de sempre. Um clique e o jogo começa.",
+    "doc.desc": "All Night Arcade (심야오락실) — um fliperama de jogos HTML grátis que roda na hora no navegador do celular ou do PC. 45 jogos: Oreum Survivor, Nest of the Firedrake, Simya Fight e os clássicos de sempre. Um clique e o jogo começa.",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — Jogos HTML grátis para jogar direto no navegador",
     "og.desc": "All Night Arcade (심야오락실) — um clique no navegador do celular ou do PC e o jogo começa. 45 jogos HTML grátis: ação, tiro, torres, pinball, quebra-cabeça e clássicos.",
@@ -1503,7 +1503,7 @@ window.SIMYA_I18N_SITE = {
 
   id: {
     "doc.title": "All Night Arcade — Game HTML gratis yang langsung dimainkan di browser",
-    "doc.desc": "All Night Arcade (심야오락실) — arena game HTML gratis yang langsung jalan di browser ponsel atau PC. 45 game: Nest of the Firedrake, Simya Fight, Oreum Survivor, Midnight Home Run King, sampai klasik lawas. Satu klik, langsung main.",
+    "doc.desc": "All Night Arcade (심야오락실) — arena game HTML gratis yang langsung jalan di browser ponsel atau PC. 45 game: Oreum Survivor, Nest of the Firedrake, Simya Fight, sampai klasik lawas. Satu klik, langsung main.",
     "og.site": "All Night Arcade",
     "og.title": "All Night Arcade — Game HTML gratis yang langsung dimainkan di browser",
     "og.desc": "All Night Arcade (심야오락실) — satu klik di browser ponsel atau PC dan game langsung jalan. 45 game HTML gratis: aksi, tembak-tembakan, tower defense, pinball, puzzle, dan klasik.",
