@@ -515,7 +515,7 @@ canvas{display:block;}
         <span class="sm">怒 · TOUKON LEGEND · 闘魂</span>
       </div>
       <div class="title-tag">8인의 오리지널 파이터 · 1대1 대전격투</div>
-      <div class="ver"><b id="buildVer">v1.5</b><span>드리프트 완전 수정·입력 워치독·접지 고정</span></div>
+      <div class="ver"><b id="buildVer">v1.6</b><span>가드 유지·자동 백가드(스트리트 파이터 방식)</span></div>
       <div class="menu">
         <button class="mbtn sel" data-act="solo"><span>1P vs CPU<small>AI와 3단계 난이도 대전</small></span></button>
         <button class="mbtn" data-act="versus"><span>2P 로컬 대전<small>한 판에 둘이서</small></span></button>
@@ -604,7 +604,7 @@ canvas{display:block;}
           <div class="krow"><span>일시정지</span><kbd>P 또는 Esc</kbd></div>
         </div>
       </div>
-      <div class="note">가드는 뒤로 홀드해도 됩니다. 잡기는 상대와 붙은 상태에서 → + 강P.<br>슈퍼 게이지가 가득 차면 SUPER 버튼으로 초필살기.<br><span style="color:#8fe9e2">투혼격투 <b id="buildVerPause">v1.5</b> · 드리프트 완전 수정·입력 워치독·접지 고정 빌드</span></div>
+      <div class="note">가드 버튼을 누르고 있는 동안에는 계속 막습니다. 뒤로 이동 중 상대 공격이 들어오면 뒤 이동이 자동으로 가드로 바뀝니다(스트리트 파이터 방식 · 앉아 공격은 ↓+뒤).<br>잡기는 상대와 붙은 상태에서 → + 강P.<br>슈퍼 게이지가 가득 차면 SUPER 버튼으로 초필살기.<br><span style="color:#8fe9e2">투혼격투 <b id="buildVerPause">v1.6</b> · 가드 유지·자동 백가드(스트리트 파이터 방식) 빌드</span></div>
     </div>
   </section>
 
@@ -747,6 +747,8 @@ const KEYMAP = {
   1: { left:'KeyA', right:'KeyD', up:'KeyW', down:'KeyS', LP:'KeyJ', HP:'KeyK', LK:'KeyL', HK:'Semicolon', GUARD:'KeyU', SUPER:'KeyI' }
 };
 const KEYMAP_ALT = { 0:{ GUARD:'ShiftRight' }, 1:{} };
+/* 가드 키(Shift) — 브라우저가 키 반복을 보내지 않아 '1.8초 고착 키' 규칙에서 제외한다(v1.6) */
+const KEY_STICKY_CODES = ['ShiftLeft','ShiftRight'];
 
 /* ==== 05-art.js ==== */
 /* =========================================================
@@ -2455,7 +2457,7 @@ function newFighter(cid, side, x, meter){
     st:'idle', stT:0, move:null, mf:0, mhits:0, hitConfirmed:false,
     crouch:false, air:false, jumpsUsed:0, airDashes:0, airAtkUsed:false,
     hitstun:0, blockstun:0, stunT:0, invulnT:0, armor:0, parryT:0,
-    guardHeld:false, guarding:false,
+    guardHeld:false, guardBtnHeld:false, autoGuardT:0, guarding:false,
     hist:[5,5,5,5], prevB:0, downT:0, wakeT:0, throwAnim:0,
     dashT:0, dashDir:1, tapDir:0, tapT:99, faceCd:0,
     lastHitFrame:-99, hitstopFlash:0, flash:0, tumble:0, landT:0,
@@ -2508,7 +2510,7 @@ function charOf(f){ return f.c; }
 function isActionable(f){ return f.st==='idle'||f.st==='walk'||f.st==='crouch'||f.st==='guard'||f.st==='dash'||f.st==='land'; }
 function isStunned(f){ return f.st==='hitstun'||f.st==='blockstun'||f.st==='stun'||f.st==='down'||f.st==='wakeup'||f.st==='thrown'||f.st==='ko'||f.st==='win'; }
 /* 상태 전이 단일 진입점(v1.5) — 정지·복귀 계열 상태로 전이할 때 잔류 vx를 반드시 0으로 끊는다 */
-const ZERO_VX_STATES = { idle:1, crouch:1, land:1, wakeup:1, stun:1, win:1 };
+const ZERO_VX_STATES = { idle:1, crouch:1, land:1, wakeup:1, stun:1, win:1, guard:1 };
 function setState(f, next){
   f.st = next;
   f.stT = 0;
@@ -2564,6 +2566,34 @@ function canBlockHit(f, hit){
   if (hit.lvl==='low' && !f.crouch) return false;
   if (hit.lvl==='over' && f.crouch) return false;
   return true;
+}
+
+/* v1.6 — 상대 기술의 최대 도달 거리(월드 px): 히트박스 앞끝 */
+function moveReach(m){
+  if (!m) return 0;
+  let r = 0;
+  for (const h of (m.hits || [])) if (h.box) r = Math.max(r, h.box.x + h.box.w);
+  if (m.proj) r = Math.max(r, 120);
+  return r;
+}
+/* v1.6 — 지금 나에게 닿을 수 있는 공격이 들어오고 있는가.
+   뒤 방향 입력을 '뒤로 걷기'에서 '가드'로 자동 전환할지 판단하는 데만 쓴다(스트리트 파이터 방식). */
+function incomingThreat(st, f, op){
+  const dist = Math.abs(op.x - f.x);
+  if (op.st==='attack' && op.move){
+    const m = op.move;
+    if (op.mf <= (m.startup||0) + (m.active||0) + 3){
+      const reach = moveReach(m) + 34;          // 히트박스 끝 + 몸 반폭 여유
+      if (dist <= reach || dist <= 96) return true;
+    }
+  }
+  for (const p of st.proj){
+    if (p.dead || p.owner === f.side) continue;
+    const d = f.x - p.x;
+    if (p.vx === 0){ if (Math.abs(d) < 120) return true; }        // 제자리 판정(장판기)은 붙어 있을 때만
+    else if (Math.abs(d) < 300 && d * p.vx > 0) return true;      // 나를 향해 오는 투사체
+  }
+  return false;
 }
 
 function scaledDmg(st, ai, base, f){
@@ -2756,9 +2786,20 @@ function control(st, i, b){
   const backBit = f.facing>0 ? BTN.L : BTN.R;
   const holdF = !!(b & fwdBit), holdB = !!(b & backBit);
   const holdU = !!(b & BTN.U), holdD = !!(b & BTN.D);
+  const guardBtn = !!(b & BTN.GUARD);
 
-  // 가드 상태 갱신
-  f.guardHeld = !f.air && (holdB || !!(b & BTN.GUARD)) && !isStunned(f) && f.st!=='attack';
+  /* 가드 상태 갱신 (v1.6)
+     ① 가드 버튼을 누르고 있는 동안에는 가드가 풀리지 않는다 — 블록 경직 중에도 유지해
+        경직이 끝나는 순간 곧바로 가드 자세로 돌아간다(막고-풀고 깜빡임 제거).
+     ② 뒤 방향은 평소 '뒤로 걷기'다. 상대 공격이 나에게 닿을 상황에서만 뒤 이동을 취소하고
+        가드로 자동 전환한다(스트리트 파이터 방식). 위협이 지나가면 곧바로 다시 뒤로 걷는다. */
+  const guardOk = !f.air && f.st!=='attack' && f.st!=='hitstun' && f.st!=='stun' &&
+                  f.st!=='down' && f.st!=='wakeup' && f.st!=='thrown' && f.st!=='ko' &&
+                  f.st!=='win' && f.st!=='parry';
+  if (guardOk && holdB && incomingThreat(st, f, op)) f.autoGuardT = 9;
+  else if (f.autoGuardT > 0) f.autoGuardT--;
+  f.guardBtnHeld = guardOk && guardBtn;
+  f.guardHeld = guardOk && (guardBtn || (holdB && f.autoGuardT > 0));
 
   if (f.st==='down'){
     f.downT--; f.vx *= 0.86;
@@ -2780,7 +2821,15 @@ function control(st, i, b){
     if (c.id==='roen' && (pressed & (BTN.LK|BTN.HK)) && matchCmd(f.hist,'214',20) && f.meter>=0){
       startMove(st, f, c.moves.s2); f.st='attack'; return;
     }
-    if (f.blockstun<=0){ setState(f, 'idle'); }
+    /* 경직이 끝나는 순간 바로 다음 자세로 — 가드 유지 중이면 가드, 아니면 걷기/서기로 끊김 없이 */
+    if (f.blockstun<=0){
+      if (f.guardHeld) setState(f, 'guard');
+      else {
+        setState(f, 'idle');
+        const bk = f.facing>0 ? BTN.L : BTN.R, fw = f.facing>0 ? BTN.R : BTN.L;
+        if (b & (bk|fw)) f.st = 'walk';
+      }
+    }
     return;
   }
   if (f.st==='stun'){ f.stunT--; if (f.stunT<=0){ setState(f, 'idle'); } return; }
@@ -2881,10 +2930,10 @@ function control(st, i, b){
   }
   // 대시 (앞으로 두 번)
   if (!f.air){
-    if (holdF && f.tapDir!==1){ if (f.tapT<12){ f.st='dash'; f.dashT=14; f.dashDir=1; f.vx=f.facing*5.6; f.invulnT=0;
+    if (holdF && f.tapDir!==1 && !f.guardBtnHeld){ if (f.tapT<12){ f.st='dash'; f.dashT=14; f.dashDir=1; f.vx=f.facing*5.6; f.invulnT=0;
         fxAdd(st,'dust',f.x,FLOOR,{life:10,dir:-f.facing}); playEvent(st,'dash',c.pitch); }
       f.tapDir=1; f.tapT=0; }
-    else if (holdB && f.tapDir!==-1){ if (f.tapT<15){ f.st='dash'; f.dashT=13; f.dashDir=-1; f.vx=-f.facing*5.9; f.invulnT=6;
+    else if (holdB && f.tapDir!==-1 && !f.guardBtnHeld){ if (f.tapT<15){ f.st='dash'; f.dashT=13; f.dashDir=-1; f.vx=-f.facing*5.9; f.invulnT=6;
         fxAdd(st,'dust',f.x,FLOOR,{life:10,dir:f.facing}); playEvent(st,'dash',c.pitch); }
       f.tapDir=-1; f.tapT=0; }
     if (!holdF && !holdB){ f.tapDir=0; }
@@ -2896,13 +2945,9 @@ function control(st, i, b){
   }
   // 앉기
   if (holdD && !f.guardHeld){ f.crouch = true; setState(f, 'crouch'); return; }
-  // 가드/뒤로 (v1.5: 가드 버튼만 눌렀을 때는 제자리 가드, 뒤 방향키가 있을 때만 뒤로 걷기)
-  if (f.guardHeld){ f.crouch = holdD; f.st='guard'; f.vx=0;
-    if (holdB){
-      f.x -= f.facing * (f.crouch ? 0.5 : c.walkB*0.95);
-      f.x = clamp(f.x, WALL_L, WALL_R);
-    }
-    return; }
+  /* 가드 (v1.6) — 버튼을 누르고 있는 동안은 가만히 서서 계속 막는다.
+     뒤 입력이 위협을 받아 자동 전환된 경우에도 서서 막는다(뒤로 밀리지 않는다). */
+  if (f.guardHeld){ f.crouch = holdD; f.st='guard'; f.vx=0; return; }
   // 이동 (이전 상태 잔류 vx 차단)
   f.crouch = false;
   if (holdF){ f.st='walk'; f.vx=0; f.x += f.facing*c.walkF; }
@@ -5092,7 +5137,7 @@ const App = {
   started:false, frame:0, _zeroDirF:0, _debugHud:false,
 
   boot(){
-    window.__BUILD = '1.5';                     // 빌드 표기(타이틀·일시정지 화면의 v1.5)
+    window.__BUILD = '1.6';                     // 빌드 표기(타이틀·일시정지 화면의 v1.6)
     this.cv = $('scene'); this.ctx = this.cv.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
     portLoadAll(); bgLoadAll();
@@ -5363,6 +5408,7 @@ const App = {
     window.addEventListener('keydown', e=>{
       if (e.metaKey || e.ctrlKey || e.altKey){ clearKeys(); return; }     // 브라우저·OS 단축키는 건드리지 않는다
       if (!e.code) return;                                               // 자동완성 등 code 없는 가짜 keydown 무시
+      this.syncModifierKeys(e);                                          // Shift(가드) 실제 눌림 확인(v1.6)
       if (block.includes(e.code)) e.preventDefault();
       this.keys[e.code] = true;
       this._keyT[e.code] = performance.now();                            // 키 반복마다 갱신 — '멈춘 키' 감시용
@@ -5389,21 +5435,33 @@ const App = {
       if (this._keyT) delete this._keyT[e.code];
     });
     window.addEventListener('blur', ()=>{ this.resetAllInput(); if (this.screen==='fight') this.togglePause(true); });
-    /* 포커스가 안 바뀌는 탭 전환·Spaces 이동·우클릭 메뉴·페이지 이탈·복귀 모두에서 입력·누산기를 비운다 */
-    document.addEventListener('visibilitychange', ()=>{ this.resetAllInput(); });
+    /* v1.6 — 창 포커스·뷰포트 변화·우클릭으로 '눌러 들고 있는 버튼'을 지우지 않는다. 모바일에서 주소창이 접히거나 롱프레스 메뉴가 뜨면 이 이벤트가 나는데,
+       여기서 입력을 비우면 손가락을 대고 있는 가드 버튼이 조용히 죽어 다시 대기 전까지 막기가 안 된다. */
+    document.addEventListener('visibilitychange', ()=>{ if (document.hidden) this.resetAllInput(); });
     window.addEventListener('pagehide', ()=>this.resetAllInput());
-    window.addEventListener('contextmenu', ()=>this.resetAllInput());
-    window.addEventListener('focus', ()=>this.resetAllInput());
-    document.addEventListener('focusin', ()=>this.resetAllInput());
-    window.addEventListener('pointerdown', ()=>{ clearKeys(); }, true);
+    window.addEventListener('contextmenu', e=>{ if (this.screen==='fight') e.preventDefault(); });
+    window.addEventListener('pointerdown', e=>{ this.syncModifierKeys(e); }, true);
   },
-  /* 키 반복(keydown)이 끊긴 채 1.8초 넘게 '눌린 채'로 남은 키는 고착 키로 보고 즉시 해제(v1.5). */
+  /* 키 반복(keydown)이 끊긴 채 1.8초를 넘긴 키는 고착 키로 보고 해제한다(v1.5).
+     단 Shift(가드)는 브라우저가 키 반복을 보내지 않으므로 이 규칙에서 뺀다(v1.6) —
+     마우스·키 입력의 shiftKey 로 실제 눌림을 확인하고(syncModifierKeys), blur·화면 전환에서 버린다. */
   pruneKeys(){
     const t = this._keyT; if (!t) return;
     const now = performance.now();
     for (const code in t){
+      if (KEY_STICKY_CODES.indexOf(code) >= 0) continue;
       if (this.keys[code] && now - t[code] > 1800){ this.keys[code] = false; delete t[code]; }
     }
+  },
+  /* Shift 를 누른 채 보낸 이벤트에만 shiftKey 가 true 다. keyup 이 삼켜져 가드가 눌린 채로
+     남아도 다음 keydown·pointerdown 에서 바로 드러나므로 그때만 버린다(v1.6). */
+  syncModifierKeys(e){
+    if (!this.keys || !e || e.shiftKey) return;
+    const g = KEYMAP[0].GUARD, g2 = KEYMAP_ALT[0].GUARD;
+    let hit = false;
+    if (this.keys[g]){ this.keys[g] = false; hit = true; }
+    if (g2 && this.keys[g2]){ this.keys[g2] = false; hit = true; }
+    if (hit && this._keyT){ delete this._keyT[g]; delete this._keyT[g2]; }
   },
   titleKey(code){
     const btns = [...document.querySelectorAll('#scr-title .mbtn')];
@@ -5486,9 +5544,12 @@ const App = {
     const onFs = ()=>{ this.syncViewport(); this.syncFsBtn(); this.checkRotate(); };
     document.addEventListener('fullscreenchange', onFs);
     document.addEventListener('webkitfullscreenchange', onFs);
-    window.addEventListener('resize', ()=>{ this.resetAllInput(); this.syncViewport(); this.checkRotate(); });
+    /* v1.6 — 주소창 접힘·회전으로 뷰포트가 바뀌어도 '눌러 들고 있는 버튼'은 건드리지 않는다.
+       조이스틱 중심·반지름만 다시 재고(resetAllInput 금지), 손가락을 뗄 때 각 리스너가 정리한다. */
+    const onViewport = ()=>{ this.syncViewport(); this.checkRotate(); if (this._stickRegauge) this._stickRegauge(); };
+    window.addEventListener('resize', onViewport);
     if (window.visualViewport){
-      window.visualViewport.addEventListener('resize', ()=>{ this.resetAllInput(); this.syncViewport(); });
+      window.visualViewport.addEventListener('resize', onViewport);
       window.visualViewport.addEventListener('scroll', ()=>{ this.syncViewport(); });
     }
     this.initTouch();
@@ -5521,6 +5582,7 @@ const App = {
       pid = null; engaged = false; lockBits = 0; this.padDir = 0; this.touchBits = 0;
       knobHome();
       document.querySelectorAll('.tbtn').forEach(el=>{ el._bpid = null; el.classList.remove('press'); });
+      if (this._resetBtns) this._resetBtns();
     };
     /* 조이스틱 손가락만 떼는 경우 — 다른 손가락이 누르고 있는 기술 버튼은 그대로 둔다 */
     const stickUp = ()=>{ pid = null; engaged = false; lockBits = 0; this.padDir = 0; knobHome(); };
@@ -5573,6 +5635,8 @@ const App = {
       const r = base.getBoundingClientRect();
       cxp = r.left + r.width/2; cyp = r.top + r.height/2; R = Math.max(1, r.width/2);
     };
+    /* v1.6 — 뷰포트가 바뀌면 중심·반지름만 다시 잰다(입력은 유지). 기준점(ax·ay)은 손을 뗄 때까지 그대로. */
+    this._stickRegauge = ()=>{ try { geom(); } catch(e){} };
     zone.addEventListener('pointerdown', e=>{
       if (this.screen!=='fight' || this.paused) return;
       e.preventDefault();
@@ -5604,18 +5668,39 @@ const App = {
     window.addEventListener('blur', ()=>resetTouch());
     document.addEventListener('visibilitychange', ()=>{ if (document.hidden) resetTouch(); });
 
+    /* v1.6 — 버튼별 '지금 누르고 있는 손가락' 등록부. touchBits 는 이 등록부에서 매번 다시 계산해
+       이벤트 하나가 삼켜져도 다른 손가락·다른 버튼의 입력을 건드리지 않게 한다.
+       (v1.5까지는 |= / &=~ 로 누산해서 한 번 비워지면 손을 다시 대기 전까지 되살아나지 않았다) */
     const map = { LP:BTN.LP, HP:BTN.HP, LK:BTN.LK, HK:BTN.HK, GUARD:BTN.GUARD, SUPER:BTN.SUPER };
+    const btnPtr = this._btnPtr = this._btnPtr || {};   // bit -> pointerId
+    const btnEl = this._btnEl = this._btnEl || {};      // bit -> element
+    const applyBits = ()=>{
+      let b = 0;
+      for (const k in btnPtr){ if (btnPtr[k] != null) b |= (+k); }
+      this.touchBits = b;
+    };
+    this._applyTouchBits = applyBits;
+    this._releasePointer = (pid)=>{
+      let hit = false;
+      for (const k in btnPtr){
+        if (btnPtr[k] === pid){ btnPtr[k] = null; hit = true; const el = btnEl[k]; if (el){ el._bpid = null; el.classList.remove('press'); } }
+      }
+      if (hit) applyBits();
+      return hit;
+    };
     document.querySelectorAll('.tbtn').forEach(el=>{
       const bit = map[el.dataset.btn];
       el._bpid = null;                          // 버튼마다 자기 손가락만 추적
+      btnEl[bit] = el;
       const down = e=>{
         if (el._bpid !== null && el._bpid !== e.pointerId) return;
-        e.preventDefault(); el._bpid = e.pointerId;
-        this.touchBits |= bit; el.classList.add('press'); AU.resume();
+        e.preventDefault(); el._bpid = e.pointerId; btnPtr[bit] = e.pointerId;
+        applyBits(); el.classList.add('press'); AU.resume();
         try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch(err){}
       };
       const off = e=>{ if (el._bpid !== null && el._bpid !== e.pointerId) return; el._bpid = null;
-        this.touchBits &= ~bit; el.classList.remove('press'); };
+        if (btnPtr[bit] === e.pointerId) btnPtr[bit] = null;
+        applyBits(); el.classList.remove('press'); };
       /* 캡처가 걸린 동안의 leave는 무시(손가락이 살짝 미끄러져도 기술이 끊기지 않게) */
       const leave = e=>{ if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) return; off(e); };
       el.addEventListener('pointerdown', down);
@@ -5624,6 +5709,15 @@ const App = {
       el.addEventListener('lostpointercapture', off);
       el.addEventListener('pointerleave', leave);
     });
+    /* 안전망 — 그 손가락의 up/cancel 이 버튼 밖(다른 요소·창)에서 끝나도 등록부에서 반드시 놓는다 */
+    const globalUp = e=>{ if (this._releasePointer) this._releasePointer(e.pointerId); };
+    window.addEventListener('pointerup', globalUp, true);
+    window.addEventListener('pointercancel', globalUp, true);
+    this._resetBtns = ()=>{
+      for (const k in btnPtr) btnPtr[k] = null;
+      for (const k in btnEl){ const el = btnEl[k]; if (el){ el._bpid = null; el.classList.remove('press'); } }
+      applyBits();
+    };
   },
 
   readP1(){
@@ -5669,17 +5763,13 @@ const App = {
     if (this.screen==='fight' && this.st){
       if (this.paused){ this.acc = 0; HUD.update(this.st); return; }
       let b0 = this.readP1();
-      /* 입력 워치독(v1.5): 방향 비트 0이 18프레임(0.3초) 연속되면 래치·잔류 방향 키 강제 해제 */
+      /* 입력 워치독(v1.5): 방향 비트 0이 18프레임(0.3초) 연속되면 조이스틱 래치만 놓는다.
+         v1.6 — 여기서 키보드·가드 입력을 건드리지 않는다(가드는 버튼을 누르고 있는 한 유지되어야 한다).
+         방향 키가 고착된 경우에는 방향 비트가 살아 있어 이 워치독이 아예 돌지 않는다. */
       const dirMask = BTN.L | BTN.R | BTN.U | BTN.D;
       if ((b0 & dirMask) === 0){
         this._zeroDirF = (this._zeroDirF || 0) + 1;
-        if (this._zeroDirF === 18){
-          if (this._clearStickLatch) this._clearStickLatch();
-          const m = KEYMAP[0];
-          for (const kc of [m.left, m.right, m.up, m.down]){
-            if (this.keys[kc]) { this.keys[kc] = false; if (this._keyT) delete this._keyT[kc]; }
-          }
-        }
+        if (this._zeroDirF === 18 && this._clearStickLatch) this._clearStickLatch();
       } else {
         this._zeroDirF = 0;
       }
