@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>해외 채널 1페이지 진단 — 무료 진단기 (시제품)</title>
+<style>
+  :root{
+    --ink:#111827; --ink-2:#374151; --muted:#6b7280; --faint:#9ca3af;
+    --line:#e5e7eb; --line-2:#d1d5db; --bg:#f6f7f9; --card:#ffffff;
+    --accent:#1d4ed8; --accent-soft:#eef2ff; --accent-line:#c7d2fe;
+    --ok:#047857; --ok-soft:#ecfdf5; --ok-line:#a7f3d0;
+    --warn:#b45309; --warn-soft:#fffbeb; --warn-line:#fde68a;
+    --bad:#b91c1c; --bad-soft:#fef2f2; --bad-line:#fecaca;
+    --radius:12px; --shadow:0 1px 2px rgba(17,24,39,.05), 0 8px 24px -16px rgba(17,24,39,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+    word-break:keep-all; overflow-wrap:anywhere;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px}
+
+  /* ---------- header ---------- */
+  .topbar{background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10}
+  .topbar .wrap{display:flex; align-items:center; justify-content:space-between; height:58px; gap:16px}
+  .brand{display:flex; align-items:center; gap:9px; font-weight:700; letter-spacing:-.01em}
+  .brand .mark{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+  .chip-proto{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:2px 8px}
+  .topbar .meta{font-size:12.5px;color:var(--muted)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:38px 0 26px; max-width:720px}
+  .hero .eyebrow{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.02em;margin-bottom:10px}
+  .hero h1{font-size:30px; line-height:1.28; letter-spacing:-.025em; margin:0 0 12px; font-weight:800}
+  .hero p{margin:0; color:var(--muted); font-size:15px}
+  .hero .src{margin-top:12px; font-size:12.5px; color:var(--faint)}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid; grid-template-columns:352px minmax(0,1fr); gap:24px; align-items:start; padding-bottom:60px}
+  @media (max-width:960px){ .layout{grid-template-columns:1fr} .hero{padding:26px 0 18px} .hero h1{font-size:24px} }
+
+  /* ---------- form ---------- */
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+  form.panel{padding:20px}
+  @media (min-width:961px){ form.panel{position:sticky; top:78px} }
+  .form-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px}
+  .form-head h2{font-size:16px; margin:0; letter-spacing:-.01em}
+  .form-head span{font-size:12px; color:var(--faint)}
+  .field{margin-bottom:16px}
+  .field > label.lbl, .field > .lbl{display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin-bottom:7px}
+  .field .hint{font-size:11.5px; color:var(--faint); font-weight:500; margin-left:4px}
+  input[type=text]{
+    width:100%; padding:10px 12px; border:1px solid var(--line-2); border-radius:9px; font:inherit; font-size:14px;
+    background:#fff; color:var(--ink);
+  }
+  input[type=text]::placeholder{color:var(--faint)}
+  input[type=text]:focus, .pill input:focus-visible + .pill-body, .switch input:focus-visible + .switch-body{
+    outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(29,78,216,.12)
+  }
+  .pills{display:flex; flex-wrap:wrap; gap:6px}
+  .pill{position:relative; display:block}
+  .pill input{position:absolute; opacity:0; width:1px; height:1px; margin:0}
+  .pill-body{
+    display:block; padding:7px 11px; border:1px solid var(--line-2); border-radius:8px; background:#fff;
+    font-size:13px; color:var(--ink-2); cursor:pointer; white-space:nowrap; transition:background .12s, border-color .12s, color .12s;
+  }
+  .pill-body:hover{border-color:var(--faint)}
+  .pill input:checked + .pill-body{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:700}
+  .switch{display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line-2); border-radius:9px; cursor:pointer; background:#fff}
+  .switch input{position:absolute; opacity:0; width:1px; height:1px}
+  .switch-body{position:relative; width:34px; height:20px; border-radius:999px; background:var(--line-2); flex:0 0 auto; transition:background .15s}
+  .switch-body::after{content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .15s; box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .switch input:checked + .switch-body{background:var(--accent)}
+  .switch input:checked + .switch-body::after{transform:translateX(14px)}
+  .switch .switch-text{font-size:13px; color:var(--ink-2); line-height:1.35}
+  .switch .switch-text small{display:block; color:var(--faint); font-size:11.5px}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%;
+    padding:12px 16px; border-radius:10px; border:1px solid transparent; font:inherit; font-size:15px; font-weight:700;
+    background:var(--accent); color:#fff; cursor:pointer; transition:filter .12s;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.secondary{background:#fff; color:var(--ink-2); border-color:var(--line-2); font-size:13.5px; padding:9px 12px; width:auto}
+  .btn.secondary:hover{border-color:var(--faint); background:#fafafa; filter:none}
+  .form-note{margin:12px 0 0; font-size:11.5px; color:var(--faint); line-height:1.5}
+  .presets{margin-top:16px; padding-top:14px; border-top:1px dashed var(--line)}
+  .presets p{margin:0 0 8px; font-size:11.5px; font-weight:700; color:var(--muted)}
+  .presets .row{display:flex; flex-wrap:wrap; gap:6px}
+  .preset{font:inherit; font-size:12px; color:var(--ink-2); background:#f9fafb; border:1px solid var(--line); border-radius:999px; padding:5px 10px; cursor:pointer}
+  .preset:hover{border-color:var(--line-2); background:#f3f4f6}
+
+  /* ---------- empty state ---------- */
+  .empty{border:1px dashed var(--line-2); border-radius:var(--radius); background:rgba(255,255,255,.55); padding:56px 28px; text-align:center; color:var(--muted)}
+  .empty h3{margin:0 0 8px; font-size:16px; color:var(--ink-2)}
+  .empty p{margin:0 auto; max-width:420px; font-size:13.5px}
+  .empty .mini{margin-top:22px; display:flex; flex-wrap:wrap; gap:18px; justify-content:center; font-size:12px; color:var(--faint)}
+  .empty .mini b{display:block; color:var(--ink-2); font-size:15px}
+  .empty-list{list-style:none; margin:22px auto 0; padding:0; max-width:430px; text-align:left; display:grid; gap:9px}
+  .empty-list li{display:flex; gap:10px; font-size:12.5px; color:var(--muted); line-height:1.5; background:#fff; border:1px solid var(--line); border-radius:9px; padding:10px 12px}
+  .empty-list .num{flex:0 0 auto; width:18px; height:18px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-size:10.5px; font-weight:800; display:grid; place-items:center; margin-top:1px}
+  .empty-list b{color:var(--ink-2); font-weight:700}
+
+  /* ---------- report ---------- */
+  .report{display:flex; flex-direction:column; gap:16px; scroll-margin-top:76px}
+  @media (max-width:960px){ .report{scroll-margin-top:70px} }
+  .result{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; scroll-margin-top:76px}
+  .result-head{padding:22px 22px 16px; border-bottom:1px solid var(--line); display:flex; gap:20px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap}
+  .result-head .kicker{font-size:11.5px; font-weight:800; color:var(--accent); letter-spacing:.04em; text-transform:uppercase; margin-bottom:6px}
+  .result-head h2{margin:0 0 6px; font-size:21px; letter-spacing:-.02em}
+  .result-head .sub{margin:0; color:var(--muted); font-size:13px}
+  .score{display:flex; align-items:baseline; gap:6px; padding:10px 16px; background:var(--accent-soft); border:1px solid var(--accent-line); border-radius:10px}
+  .score .num{font-size:30px; font-weight:800; letter-spacing:-.03em; color:var(--accent); line-height:1}
+  .score .lab{font-size:12px; font-weight:700; color:var(--accent)}
+  .result-body{padding:18px 22px 22px; display:flex; flex-direction:column; gap:16px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid}
+  .chip b{font-weight:800}
+  .chip-proxy{background:var(--ok-soft); border-color:var(--ok-line); color:var(--ok)}
+  .chip-cond{background:var(--warn-soft); border-color:var(--warn-line); color:var(--warn)}
+  .chip-self{background:#f3f4f6; border-color:var(--line-2); color:var(--ink-2)}
+  .chip.is-zero{background:#f3f4f6; border-color:var(--line-2); color:var(--muted)}
+  .stat-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+  @media (max-width:600px){ .stat-grid{grid-template-columns:1fr} }
+  .stat{border:1px solid var(--line); border-radius:10px; padding:11px 13px; background:#fcfcfd}
+  .stat dt{font-size:11.5px; color:var(--muted); margin-bottom:3px}
+  .stat dd{margin:0; font-size:14px; font-weight:700; letter-spacing:-.01em}
+  .stat dd small{display:block; margin-top:2px; font-weight:500; color:var(--muted); font-size:11.5px}
+  .pack{border:1px solid var(--accent-line); background:linear-gradient(180deg,#f7f9ff,#fff); border-radius:10px; padding:14px 16px}
+  .pack .t{font-size:11.5px; font-weight:800; color:var(--accent); letter-spacing:.03em; margin-bottom:5px}
+  .pack .n{font-size:15px; font-weight:800; margin-bottom:4px}
+  .pack p{margin:0; font-size:13px; color:var(--ink-2)}
+  .pack .note{margin-top:7px; font-size:11.5px; color:var(--faint)}
+  .excluded{font-size:12px; color:var(--muted); background:#f9fafb; border:1px solid var(--line); border-radius:9px; padding:9px 12px}
+  .excluded b{color:var(--ink-2); font-weight:700}
+
+  .group{margin-top:4px}
+  .group-head{display:flex; align-items:center; gap:9px; margin:0 0 10px}
+  .group-head h3{margin:0; font-size:14.5px; letter-spacing:-.01em}
+  .group-head .n{font-size:12px; font-weight:800; color:var(--muted)}
+  .group-head .bar{flex:1; height:1px; background:var(--line)}
+  .group-note{margin:-4px 0 12px; font-size:12px; color:var(--muted)}
+  .cards{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:1180px){ .cards{grid-template-columns:1fr} }
+  .card{border:1px solid var(--line); border-radius:11px; background:#fff; padding:14px 15px; display:flex; flex-direction:column; gap:8px; break-inside:avoid}
+  .card.proxy{border-left:3px solid var(--ok)}
+  .card.cond{border-left:3px solid var(--warn-line)}
+  .card.self{border-left:3px solid var(--line-2)}
+  .card-top{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+  .card-top h4{margin:0; font-size:14.5px; letter-spacing:-.01em; line-height:1.35}
+  .card-top .region{display:block; font-size:11.5px; color:var(--faint); font-weight:500; margin-top:2px}
+  .badges{display:flex; flex-wrap:wrap; gap:4px; justify-content:flex-end}
+  @media (max-width:600px){ .card-top{flex-wrap:wrap} .card-top .badges{width:100%; justify-content:flex-start; margin-top:2px} }
+  .b{font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:5px; border:1px solid; white-space:nowrap}
+  .b-ok{background:var(--ok-soft); border-color:var(--ok-line); color:var(--ok)}
+  .b-info{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent)}
+  .b-warn{background:var(--warn-soft); border-color:var(--warn-line); color:var(--warn)}
+  .b-bad{background:var(--bad-soft); border-color:var(--bad-line); color:var(--bad)}
+  .b-mute{background:#f3f4f6; border-color:var(--line-2); color:var(--muted)}
+  .card .cost{margin:0; font-size:12.5px; color:var(--ink-2); font-weight:600}
+  .card .rules{margin:0; font-size:12.5px; color:var(--ink-2); line-height:1.5}
+  .card .rules b{color:var(--bad); font-weight:800; margin-right:4px}
+  .card .traffic{margin:0; font-size:11.5px; color:var(--muted); line-height:1.45}
+  .card .pnote{margin:0; font-size:11px; color:var(--faint); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .card-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:8px; border-top:1px solid #f1f2f4}
+  .card-foot .proxy{font-size:11px; color:var(--muted); line-height:1.4}
+  .card-foot a{font-size:12px; font-weight:700; white-space:nowrap}
+
+  .actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:4px}
+  .actions .spacer{flex:1}
+  .actions .stamp{font-size:11.5px; color:var(--faint)}
+  .copied{color:var(--ok) !important; border-color:var(--ok-line) !important; background:var(--ok-soft) !important}
+
+  footer.site{padding:26px 0 40px; color:var(--faint); font-size:12px}
+  footer.site .wrap{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+
+  /* ---------- print ---------- */
+  @media print{
+    @page{ size:A4; margin:10mm 10mm 8mm }
+    body{background:#fff; font-size:9.5pt; line-height:1.35}
+    .topbar, .hero, form.panel, .empty, footer.site, .actions, .group-note, .excluded, .card .traffic, .card .pnote, .card-foot .proxy, .card-foot a{display:none !important}
+    .wrap{max-width:none; padding:0}
+    .layout{display:block; padding:0}
+    .report{gap:8px}
+    .result{border:1px solid #c9ccd2; box-shadow:none; border-radius:6px}
+    .result-head{padding:8px 10px 6px; gap:10px}
+    .result-head h2{font-size:13pt}
+    .result-head .kicker{font-size:7.5pt; margin-bottom:2px}
+    .result-head .sub{font-size:8pt}
+    .score{padding:4px 9px; border-radius:5px}
+    .score .num{font-size:18pt}
+    .score .lab{font-size:7.5pt}
+    .result-body{padding:8px 10px 10px; gap:7px}
+    .chips{gap:4px}
+    .chip{font-size:8pt; padding:2px 7px; border-radius:4px}
+    .stat-grid{gap:5px}
+    .stat{padding:5px 7px; border-radius:5px}
+    .stat dt{font-size:7pt; margin-bottom:0}
+    .stat dd{font-size:8.5pt}
+    .stat dd small{display:none}
+    .pack{padding:6px 8px; border-radius:5px}
+    .pack .t{font-size:7pt} .pack .n{font-size:9pt} .pack p{font-size:8pt} .pack .note{display:none}
+    .group-head{margin:0 0 5px}
+    .group-head h3{font-size:9.5pt}
+    .cards{grid-template-columns:1fr 1fr; gap:4px}
+    .card{padding:5px 7px; gap:2px; border-radius:5px; border-left-width:2px}
+    .card-top h4{font-size:8.8pt}
+    .card-top .region{font-size:7pt; margin-top:0}
+    .b{font-size:6.8pt; padding:1px 4px; border-radius:3px}
+    .card .cost{font-size:7.8pt}
+    .card .rules{font-size:7.6pt; line-height:1.32}
+    .card-foot{padding-top:2px; border-top:none}
+    .report::after{content:"채널 DB 2026-12-09 조사 기준 · 가격·규정은 결제·게시 당일 재확인이 필요합니다."; display:block; font-size:6.8pt; color:#6b7280; margin-top:5px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="mark">진단</span> 채널 진단 <span class="chip-proto">시제품</span></div>
+    <div class="meta">채널 DB <b id="db-total">88</b>곳 · 2026-12-09 조사</div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">무료 1페이지 채널 진단</div>
+      <h1>내 서비스가 지금 올릴 수 있는<br>해외 채널을 한 장으로</h1>
+      <p>분야·권역·예산·AI 활용 여부로 걸러서, <b>대리 등록이 가능한 곳</b>과 <b>직접 올려야 하는 곳</b>을 나눠 보여줍니다. 채널마다 규정·비용·AI 정책을 함께 적었습니다.</p>
+      <div class="src">가입·게시·결제는 하지 않았고, 사이트에 표시된 값만 정리했습니다. 가격·규정은 결제 당일 다시 확인해야 합니다.</div>
+    </section>
+
+    <div class="layout">
+      <form class="panel" id="diag-form" novalidate>
+        <div class="form-head"><h2>진단 조건</h2><span>6개 항목</span></div>
+
+        <div class="field">
+          <label class="lbl" for="svc-name">서비스명</label>
+          <input type="text" id="svc-name" name="name" placeholder="예: 심야오락실" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="svc-desc">한 줄 설명 또는 URL <span class="hint">선택</span></label>
+          <input type="text" id="svc-desc" name="description" placeholder="예: 45종 웹게임 아케이드 · allnightarcade.com" autocomplete="off">
+        </div>
+
+        <fieldset class="field" style="border:0;padding:0;margin:0 0 16px">
+          <legend class="lbl" style="padding:0">분야</legend>
+          <div class="pills" id="pills-category"></div>
+        </fieldset>
+
+        <fieldset class="field" style="border:0;padding:0;margin:0 0 16px">
+          <legend class="lbl" style="padding:0">타깃 권역</legend>
+          <div class="pills" id="pills-region"></div>
+        </fieldset>
+
+        <fieldset class="field" style="border:0;padding:0;margin:0 0 16px">
+          <legend class="lbl" style="padding:0">예산</legend>
+          <div class="pills" id="pills-budget"></div>
+        </fieldset>
+
+        <fieldset class="field" style="border:0;padding:0;margin:0 0 16px">
+          <legend class="lbl" style="padding:0">제작 방식</legend>
+          <div class="pills" id="pills-ai"></div>
+        </fieldset>
+
+        <div class="field">
+          <label class="switch" for="proxy-desired">
+            <input type="checkbox" id="proxy-desired" checked>
+            <span class="switch-body"></span>
+            <span class="switch-text">대리 등록을 맡기고 싶어요
+              <small>가능한 곳을 먼저 보여줍니다</small>
+            </span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn" id="run">진단하기</button>
+        <p class="form-note">결과는 이 브라우저 안에서만 계산됩니다. 입력값은 어디로도 전송·저장되지 않습니다.</p>
+
+        <div class="presets">
+          <p>예시로 채워보기</p>
+          <div class="row">
+            <button type="button" class="preset" data-preset="arcade">심야오락실(웹게임)</button>
+            <button type="button" class="preset" data-preset="saas">1인 SaaS</button>
+            <button type="button" class="preset" data-preset="app">모바일 앱</button>
+            <button type="button" class="preset" data-preset="content">일본 콘텐츠</button>
+          </div>
+        </div>
+      </form>
+
+      <section class="report" id="report" aria-live="polite">
+        <div class="empty" id="empty">
+          <h3>아직 진단 전입니다</h3>
+          <p>왼쪽에서 조건을 고르고 <b>진단하기</b>를 누르면, 추천 채널과 주의사항이 여기에 정리됩니다.</p>
+          <ul class="empty-list">
+            <li><span class="num">1</span><span><b>채널 3분류</b> — 대리 등록 가능 / 고객 계정 조건부 / 제작자 직접</span></li>
+            <li><span class="num">2</span><span><b>채널별 조건</b> — 비용·AI 정책·규정·심사 기간을 원문 그대로</span></li>
+            <li><span class="num">3</span><span><b>한 장으로</b> — 텍스트 복사, 인쇄·PDF 저장</span></li>
+          </ul>
+          <div class="mini">
+            <div><b id="mini-total">88</b>채널 DB</div>
+            <div><b>6</b>개 분야</div>
+            <div><b>5</b>단계 AI 정책</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>채널 진단 시제품 · 로컬 검토용 (공개 배포하지 않음)</div>
+    <div>출처: 2026-12-09 분야별 글로벌 홍보 채널 DB</div>
+  </div>
+</footer>
+
+<script id="channel-data" type="application/json">{"meta":{"title":"분야별 글로벌 홍보 채널 DB (진단기용)","source":"work/promo-agency/channels_by_category.md — 2026-12-09 조사(가입·게시·결제 없이 열람만)","compiled_at":"2026-12-09","channel_count":88,"notice":"조사 시점에 사이트가 표시한 값입니다. 런칭 디렉토리는 가격 변동이 잦아 결제 당일 재확인이 필요합니다. '미확인'은 찾지 못한 것이지 '없다'는 뜻이 아닙니다.","fx_note":"1달러 = 1,319.9원 (2026-12-09 서울외환시장 기준가) — 달러 가격의 원화 환산에 사용","field_guide":{"category":"게임 / SaaS / AI툴 / 모바일앱 / 콘텐츠 / 기타(커머스·실물·B2B)","ai_policy":"허용 / 고지필수 / 조건부 / 금지 / 미확인 — AI로 만든 제품·콘텐츠를 이 채널에 올릴 수 있는지","proxy_post":"대리등록가능 / 조건부 / 본인직접만 — 대행사가 대신 등록할 수 있는지","difficulty":"상 / 중 / 하 — 계정·인증·심사·언어 장벽","status":"open / closed — 신규 등록 가능 여부"},"priority_note":"priority = channels_by_category.md 「무료로 바로 올릴 수 있는 알짜 TOP 20」 순위(없으면 null). 점수 가산에만 사용."},"channels":[{"id":"producthunt","priority":1,"name":"Product Hunt","url":"https://www.producthunt.com","category":["SaaS","AI툴","모바일앱","게임"],"section":"① AI/SaaS","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (개인 계정)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 별도 조항 미확인 — 제품 설명에 AI 활용을 밝히는 편이 안전","proxy_post":"본인직접만","proxy_note":"개인 계정만 허용 · 같은 제품 2개월 간격 · 업보트 요청 금지","difficulty":"중","review_days":[0,0],"status":"open","traffic_note":"런칭 당일 트래픽·백링크·투자자/미디어 노출 (방문 수치는 DB 미확인)","rules_summary":"공식 런칭 1회성 · 12:01 AM PT 오픈 · 게시 후 30일 예약 가능","recommended_for":"웹게임·SaaS·앱·AI 툴의 첫 런칭","source":"①-1","verified":"2026-12-09"},{"id":"show-hn","priority":2,"name":"Hacker News — Show HN","url":"https://news.ycombinator.com/showhn.html","category":["SaaS","게임","모바일앱"],"section":"① AI/SaaS","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (HN 계정)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"본인직접만","proxy_note":"제작자가 직접 만든 것만 · 지인 업보트 금지","difficulty":"중","review_days":[0,0],"status":"open","traffic_note":"1면 진입 시 하루 수만 방문(원문 표현) — 반응은 냉정","rules_summary":"제목을 \"Show HN\"으로 시작 · 지금 써볼 수 있어야 · 랜딩페이지·뉴스레터 불가 · 링크 필수","recommended_for":"개발자·창업자 밀도 최상, 즉시 게시","source":"①-1","verified":"2026-12-09"},{"id":"saashub","priority":6,"name":"SaaSHub","url":"https://www.saashub.com/services/submit","category":["SaaS","AI툴"],"section":"① AI/SaaS","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (유료 Priority+ $75)","cost":{"free_path":true,"paid_min_krw":98993,"paid_note":"Priority+ $75 (24시간 심사)"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항은 미확인 — 단 AI 에이전트 대리 제출은 금지","proxy_post":"본인직접만","proxy_note":"\"AI 에이전트 대리 제출 금지\" 명시 — 사람이 제출해야 함","difficulty":"중","review_days":[0,32],"status":"open","traffic_note":"SaaS 비교·대안 검색 수요(AlternativeTo 계열)","rules_summary":"심사 후 공개 · 미출시·대기자 명단·무료 서브도메인·영어 아님·에이전시 거부 · 경쟁 제품 미기재 시 큐 하단","recommended_for":"SaaS·AI 툴의 비교 검색 노출","source":"①-1","verified":"2026-12-09"},{"id":"alternativeto","priority":7,"name":"AlternativeTo","url":"https://alternativeto.net","category":["SaaS","AI툴","모바일앱"],"section":"① AI/SaaS","region":["글로벌","북미","유럽"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정 로그인 후 /manage-item/ 등록 — 대리 등록 규정 미확인","difficulty":"하","review_days":null,"status":"open","traffic_note":"\"OO 대신\" 검색 수요를 잡는 SEO · 경쟁사 페이지에 내 제품이 대안으로 노출","rules_summary":"대안 소프트웨어로 등록 · 신규 항목 노출까지 운영 검토(공식 규정 문서 미확인)","recommended_for":"이미 경쟁 제품이 있는 SaaS·앱","source":"①-1","verified":"2026-12-09"},{"id":"indiehackers","priority":null,"name":"Indie Hackers","url":"https://www.indiehackers.com","category":["SaaS","AI툴"],"section":"① AI/SaaS","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (기본 티어)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"본인직접만","proxy_note":"개인 계정만 · 포럼 글쓰기는 신규 계정 차단, 댓글로 신뢰 선행","difficulty":"중","review_days":null,"status":"open","traffic_note":"제품 페이지 자체는 효과 미미 — 스토리 글이 핵심","rules_summary":"제품 페이지 즉시 공개 · 수익 공개가 관행","recommended_for":"1인 창업자·인디메이커 스토리","source":"①-1","verified":"2026-12-09"},{"id":"disquiet","priority":4,"name":"디스콰이엇 (Disquiet)","url":"https://disquiet.io","category":["SaaS","게임","모바일앱","AI툴","콘텐츠"],"section":"① AI/SaaS·② 웹서비스·③ 앱","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료 (제품 등록·포스트)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"본인 제품만 · 등록·수정 모두 운영진 검토(대리 등록 규정 미확인)","difficulty":"하","review_days":null,"status":"open","traffic_note":"국내 1인 개발자 표준 코스 · 업보트","rules_summary":"본인 제품만 · 등록·수정 모두 검토 후 공개","recommended_for":"국내 1인 개발자·인디 메이커","source":"①-1·②-1·③-2","verified":"2026-12-09"},{"id":"peerlist","priority":13,"name":"Peerlist Launchpad","url":"https://peerlist.io/launchpad","category":["SaaS","AI툴"],"section":"① AI/SaaS","region":["글로벌","인도"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"본인직접만","proxy_note":"매주 월요일 런칭 · 개인 프로필만 · \"대행사 대신 런칭 금지\" 명시","difficulty":"중","review_days":null,"status":"open","traffic_note":"주간 1위는 뉴스레터·SNS 노출 · 백링크는 주간 TOP5만","rules_summary":"Verified 프로필 필요 · 프로젝트 100% 완성 · 업보트 요청 금지","recommended_for":"인도·글로벌 개발자 커뮤니티","source":"①-1","verified":"2026-12-09"},{"id":"uneed","priority":null,"name":"Uneed","url":"https://www.uneed.best","category":["SaaS","AI툴"],"section":"① AI/SaaS","region":["유럽","글로벌"],"languages":["영어"],"cost_type":"부분유료","cost_detail":"무료 대기열 2027-01-01 재개(현재 일시중지·Pro 회원만) · Skip the line $39.99 · Fast-track $19.99","cost":{"free_path":false,"paid_min_krw":26385,"paid_note":"Fast-track $19.99 / Skip the line $39.99"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정·결제 — 대리 결제·제출 규정 미확인","difficulty":"중","review_days":null,"status":"open","traffic_note":"DR77 dofollow 백링크 · 월 20만 방문(사이트 표기)","rules_summary":"런칭 전용 · 사이트 크롤이 가능해야 함","recommended_for":"백링크가 필요한 SaaS","source":"①-1","verified":"2026-12-09"},{"id":"fazier","priority":14,"name":"Fazier","url":"https://fazier.com/submit","category":["SaaS","AI툴"],"section":"① AI/SaaS","region":["글로벌"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 Basic (유료 $29 / $49)","cost":{"free_path":true,"paid_min_krw":38277,"paid_note":"$29 / $49 (홈 상단 15일 고정)"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정·폼 — 대리 등록 규정 미확인","difficulty":"하","review_days":[0,30],"status":"open","traffic_note":"무료 티어가 드묾 · 유료는 홈 상단 15일 고정","rules_summary":"런칭 전용 · 무료는 30일 내 심사·게재","recommended_for":"돈 0원으로 런칭 디렉토리 하나 더","source":"①-1","verified":"2026-12-09"},{"id":"launchingnext","priority":14,"name":"Launching Next","url":"https://www.launchingnext.com/submit/","category":["SaaS","AI툴"],"section":"① AI/SaaS","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (유료 $99는 1영업일 심사)","cost":{"free_path":true,"paid_min_krw":130670,"paid_note":"$99 (1영업일 심사)"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정·폼 — 대리 등록 규정 미확인","difficulty":"하","review_days":[0,1],"status":"open","traffic_note":"오래된 디렉토리 — SEO 백링크 목적","rules_summary":"매일 심사 · 게재 시 메일 통보","recommended_for":"백링크를 하나 더 쌓을 때","source":"①-1","verified":"2026-12-09"},{"id":"startupstash","priority":null,"name":"Startup Stash","url":"https://startupstash.com/get-listed/","category":["SaaS","AI툴"],"section":"① AI/SaaS","region":["글로벌"],"languages":["영어"],"cost_type":"부분유료","cost_detail":"무료 신청 가능(몇 주 소요) · 유료 $299 / $599","cost":{"free_path":true,"paid_min_krw":394650,"paid_note":"$299 / $599 (빠른 심사)"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정·사이트 URL — 대리 등록 규정 미확인","difficulty":"하","review_days":null,"status":"open","traffic_note":"AI 검색(ChatGPT·Perplexity·Gemini) 인용을 노리는 페이지 구조 · 월 8만 검색 유입 주장(사이트 표기)","rules_summary":"에디터 심사 · 무료는 \"몇 주\" 소요","recommended_for":"AEO(LLM 인용) 노출을 노리는 SaaS","source":"①-1","verified":"2026-12-09"},{"id":"mangomarket","priority":12,"name":"검은망고","url":"https://www.mangomarket.ai.kr","category":["SaaS","게임","모바일앱","AI툴","기타"],"section":"① AI/SaaS·② 웹서비스·③ 앱","region":["한국"],"languages":["한국어","영어","일본어","중국어"],"cost_type":"무료","cost_detail":"등록 무료(1기 100팀까지) — 노출은 유료(경매 3,900원~, 구독 월 12,000/29,000원)","cost":{"free_path":true,"paid_min_krw":3900,"paid_note":"노출 상품(경매 3,900원~)"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"대리등록가능","proxy_note":"운영팀이 메일 내용으로 카드를 대신 만들어 준 실사례(심야오락실 카드, 2026-12-09 공개)","difficulty":"하","review_days":[1,2],"status":"open","traffic_note":"등록 2,572개 · 게임 카테고리 379개 중 우리 카드 238위 — 개별 카드 자연 노출 낮음 · 월 방문자 미공개","rules_summary":"접수 후 20~48시간 심사 · 소개 기사+구글 색인 요청 대행 · 자동화 역유입은 7일 정지","recommended_for":"국내 노출을 0원으로 시작할 때","source":"①-1·②-1·③-2","verified":"2026-12-09"},{"id":"taaft","priority":null,"name":"There's An AI For That","url":"https://theresanaiforthat.com/launch/","category":["AI툴","SaaS"],"section":"① AI/SaaS","region":["글로벌","북미"],"languages":["영어"],"cost_type":"유료","cost_detail":"$49 기본(영구) / $437 최대 노출(뉴스레터 180만+)","cost":{"free_path":false,"paid_min_krw":64675,"paid_note":"$49 기본"},"ai_policy":"미확인","ai_policy_note":"AI 툴 전용 디렉토리 — 별도 제한 조항 미확인","proxy_post":"조건부","proxy_note":"계정+Stripe 결제 — 계정 소유·첫 런칭 조건은 제작자 확인","difficulty":"중","review_days":[1,2],"status":"open","traffic_note":"뉴스레터 180만+(사이트 표기) · 영구 등재 · dofollow","rules_summary":"런칭 전용 · 미게재 시 전액 자동 환불 · 첫 런칭이어야 PPC 보너스","recommended_for":"AI 툴 — 유료라도 백링크·영구 등재가 필요할 때","source":"①-2","verified":"2026-12-09"},{"id":"toolify","priority":null,"name":"Toolify.ai","url":"https://www.toolify.ai/submit","category":["AI툴"],"section":"① AI/SaaS","region":["글로벌"],"languages":["영어"],"cost_type":"유료","cost_detail":"$99 1회 (GPT 카테고리 $29)","cost":{"free_path":false,"paid_min_krw":130670,"paid_note":"$99 1회"},"ai_policy":"미확인","ai_policy_note":"AI 미사용·성인물은 반려·환불","proxy_post":"조건부","proxy_note":"계정·결제 — 대리 제출 규정 미확인","difficulty":"중","review_days":[0,2],"status":"open","traffic_note":"dofollow 백링크 6개 이상","rules_summary":"48시간 내 게재 · AI 미사용·성인물 반려","recommended_for":"AI 툴의 dofollow 백링크","source":"①-2","verified":"2026-12-09"},{"id":"topai","priority":null,"name":"TopAI.tools","url":"https://topai.tools/submit","category":["AI툴"],"section":"① AI/SaaS","region":["글로벌"],"languages":["영어"],"cost_type":"유료","cost_detail":"$47 Fast Track / $229 Featured 7일","cost":{"free_path":false,"paid_min_krw":62035,"paid_note":"$47 Fast Track"},"ai_policy":"미확인","ai_policy_note":"AI 기능 필수","proxy_post":"조건부","proxy_note":"계정·결제 — 대리 제출 규정 미확인","difficulty":"중","review_days":[1,2],"status":"open","traffic_note":"24~48시간 · 영구 등재","rules_summary":"AI 기능 필수 · 미승인 자동 환불","recommended_for":"AI 툴 — 저가 영구 등재","source":"①-2","verified":"2026-12-09"},{"id":"betalist","priority":null,"name":"BetaList","url":"https://betalist.com","category":["SaaS","AI툴","모바일앱"],"section":"① AI/SaaS","region":["글로벌","북미"],"languages":["영어"],"cost_type":"유료","cost_detail":"무료 경로 없음 · 약 $39 (로그인 후 표시)","cost":{"free_path":false,"paid_min_krw":51476,"paid_note":"약 $39"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정(Google/X)+카드 — 대리 제출 규정 미확인","difficulty":"중","review_days":null,"status":"open","traffic_note":"dofollow · 에디터 심사","rules_summary":"런칭 전용 · 미선택 시 전액 자동 환불","recommended_for":"초기 채택자 확보","source":"①-2","verified":"2026-12-09"},{"id":"microlaunch","priority":null,"name":"Microlaunch","url":"https://microlaunch.net","category":["SaaS","AI툴"],"section":"① AI/SaaS","region":["글로벌"],"languages":["영어"],"cost_type":"유료","cost_detail":"$39~$49 Launch Pro / $149 50개 디렉토리 일괄","cost":{"free_path":false,"paid_min_krw":51476,"paid_note":"$39~$49"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정·결제 — 대리 제출 규정 미확인","difficulty":"중","review_days":null,"status":"open","traffic_note":"30일 노출·리런칭 가능 · DR65+ dofollow","rules_summary":"런칭 전용","recommended_for":"여러 디렉토리를 한 번에 낼 때","source":"①-2","verified":"2026-12-09"},{"id":"futurepedia","priority":null,"name":"Futurepedia","url":"https://www.futurepedia.io","category":["AI툴"],"section":"① AI/SaaS","region":["글로벌"],"languages":["영어"],"cost_type":"유료","cost_detail":"신규 등록 불가 (2026-04 HubSpot 인수 후 /submit-tool 404)","cost":{"free_path":false,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"","proxy_post":"본인직접만","proxy_note":"신규 제출 경로 자체가 없음","difficulty":"상","review_days":null,"status":"closed","traffic_note":"기존 등재분만 /update-a-tool 가능","rules_summary":"신규 경로 없음 — 옛 자료의 \"Futurepedia 무료 등록\"은 틀린 정보","recommended_for":"해당 없음(신규 등록 종료)","source":"①-2","verified":"2026-12-09"},{"id":"g2","priority":null,"name":"G2","url":"https://www.g2.com/products/new","category":["SaaS"],"section":"① AI/SaaS","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 프로필 (광고·리드 유료)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"업무 이메일/LinkedIn 인증 후 claim — 벤더 계정 소유자 확인 필요","difficulty":"중","review_days":[3,5],"status":"open","traffic_note":"연 1억 B2B 구매자(사이트 표기) · 리뷰 10개면 Grid 후보","rules_summary":"B2B만 · 알파/베타 거부 · 리서치팀 검증 후 claim","recommended_for":"B2B SaaS","source":"①-3","verified":"2026-12-09"},{"id":"capterra","priority":null,"name":"Capterra / GetApp / Software Advice","url":"https://www.capterra.com/vendors/","category":["SaaS"],"section":"① AI/SaaS","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 프로필 (스폰서 유료)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"G2 Digital Markets 계정 — 벤더 소유 확인","difficulty":"중","review_days":null,"status":"open","traffic_note":"3개 사이트가 한 DB 공유 — 한 번 등재로 3곳 노출","rules_summary":"패키지 소프트웨어 · 공개 체험·데모·문의 경로 필수 · 대기자 명단·맞춤 개발·마켓플레이스 불가","recommended_for":"패키지 B2B SaaS","source":"①-3","verified":"2026-12-09"},{"id":"geeknews","priority":5,"name":"GeekNews","url":"https://news.hada.io","category":["SaaS","게임","AI툴"],"section":"② 웹서비스","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"본인직접만","proxy_note":"직접 만든 작업물 전용 · \"특정 서비스의 홍보 채널이 되지 않도록\" 운영","difficulty":"중","review_days":null,"status":"open","traffic_note":"국내 개발자·스타트업 최상위 트래픽 · 1면 시 하루 수천~수만 유입","rules_summary":"Show 섹션 = 직접 만든 작업물 · 투표로 노출 결정 · 링크 원문 우선","recommended_for":"국내 개발자 대상 첫 공개","source":"②-1","verified":"2026-12-09"},{"id":"velog","priority":null,"name":"벨로그 (velog)","url":"https://velog.io","category":["콘텐츠"],"section":"② 웹서비스","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"GitHub/이메일 계정 — 글 작성 대행 규정 미확인","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"키워드 자동검열로 글이 잠길 수 있어 우선순위 낮음","rules_summary":"특정 단어 포함 시 자동 비공개 · 광고 수익 없음 · 구글 계정 미지원","recommended_for":"개발자 블로그(자작 서비스 글은 검열 위험)","source":"②-1","verified":"2026-12-09"},{"id":"reddit-sideproject","priority":3,"name":"Reddit r/SideProject","url":"https://www.reddit.com/r/SideProject","category":["SaaS","게임","모바일앱","AI툴","기타"],"section":"② 웹서비스·③ 앱·④ 게임","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 제한 조항 없음(DB 기준)","proxy_post":"조건부","proxy_note":"레딧 계정 — 제작자가 직접 올리는 것이 관행, 신규 계정은 레이트리밋","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"회원 82만(DB 표기) — 만든 사람이 올리는 곳 중 문턱 최저","rules_summary":"공개 규칙 사실상 없음 · 제목 \"[프로젝트명] - [한 줄]\" 관행","recommended_for":"모든 분야의 첫 커뮤니티 게시","source":"②-2·④-2","verified":"2026-12-09"},{"id":"reddit-internetisbeautiful","priority":null,"name":"Reddit r/InternetIsBeautiful","url":"https://www.reddit.com/r/InternetIsBeautiful","category":["기타"],"section":"② 웹서비스","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"금지","ai_policy_note":"AI가 핵심 기능·본문이면 금지","proxy_post":"조건부","proxy_note":"레딧 계정+정상 활동 이력 필요","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"회원 1,670만 — 조건이 맞으면 폭발적 유입","rules_summary":"90/10 규칙 · 웹게임·스토어·유료·회원가입/대기자·다운로드·B2B 금지","recommended_for":"웹게임·AI 제작물은 규칙상 불가","source":"②-2","verified":"2026-12-09"},{"id":"reddit-webdev","priority":null,"name":"Reddit r/webdev","url":"https://www.reddit.com/r/webdev","category":["SaaS","게임"],"section":"② 웹서비스","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"레딧 계정 · 플레어 필수","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"회원 330만 — \"제품\"이 아니라 \"프로젝트\"로 기술 디테일 중심이면 통함","rules_summary":"프로젝트·피드백 공유는 Showoff Saturday(토)만 · 상업적 홍보 전면 금지 · 9:1","recommended_for":"기술 디테일로 승부하는 웹 프로젝트","source":"②-2","verified":"2026-12-09"},{"id":"devto","priority":null,"name":"DEV Community","url":"https://dev.to","category":["콘텐츠","SaaS"],"section":"② 웹서비스","region":["글로벌"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"조건부","ai_policy_note":"AI 생성 글의 자사 제품 홍보 금지 — 제품은 사람이 쓴 기술 글 안에서만","proxy_post":"조건부","proxy_note":"계정(GitHub 등) — 글 작성 대행 규정 미확인","difficulty":"중","review_days":[0,0],"status":"open","traffic_note":"개발자 블로그 중 검색 유입 큼 · 태그·시리즈물 가능","rules_summary":"홍보·백링크 목적 글 금지 · 링크만 있는 글 불가 · 제휴링크 고지 의무","recommended_for":"기술 해설로 검색 유입을 만들 때","source":"②-2","verified":"2026-12-09"},{"id":"hashnode","priority":19,"name":"Hashnode","url":"https://hashnode.com","category":["콘텐츠","SaaS"],"section":"② 웹서비스·⑥ 콘텐츠","region":["글로벌"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (커스텀 도메인 Pro $5/월)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정 — 글 작성 대행 규정 미확인","difficulty":"중","review_days":[0,0],"status":"open","traffic_note":"자기 도메인 블로그 + 개발자 피드 · AEO(LLM 인용) 기능","rules_summary":"커뮤니티 기여 없이 주로 자기홍보 목적 사용 금지","recommended_for":"자기 도메인 블로그 + 개발자 피드","source":"②-2·⑥-2","verified":"2026-12-09"},{"id":"qiita","priority":15,"name":"Qiita","url":"https://qiita.com","category":["콘텐츠","SaaS","게임"],"section":"② 웹서비스","region":["일본"],"languages":["일본어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"고객 계정으로 게시 — \"자작 기술 해설\" 형식이어야 함","difficulty":"중","review_days":[0,0],"status":"open","traffic_note":"일본 개발자 최대 커뮤니티","rules_summary":"선전·판매 목적 기사 금지 — 단 자작 기술 해설은 선전에 해당하지 않음(명문화)","recommended_for":"일본 개발자에게 기술글로 알릴 때","source":"②-3","verified":"2026-12-09"},{"id":"zenn","priority":15,"name":"Zenn","url":"https://zenn.dev","category":["콘텐츠","SaaS","게임"],"section":"② 웹서비스","region":["일본"],"languages":["일본어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"조건부","ai_policy_note":"AI 활용은 허용하되 미검증 대량 생성 금지","proxy_post":"조건부","proxy_note":"GitHub 연동 계정 — 글 작성 대행 규정 미확인","difficulty":"중","review_days":[0,0],"status":"open","traffic_note":"일본 기술 지식 공유 커뮤니티","rules_summary":"광고·채용을 주목적으로 한 콘텐츠 금지(2025-06-05 개정) · 선전은 기사 말미 고정 메시지 정도","recommended_for":"일본어 기술 해설","source":"②-3","verified":"2026-12-09"},{"id":"note","priority":null,"name":"note","url":"https://note.com","category":["콘텐츠","SaaS","게임"],"section":"② 웹서비스·⑥ 콘텐츠","region":["일본"],"languages":["일본어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"Google 로그인 계정 — 글 작성 대행 규정 미확인","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"일본 일반 독자까지 닿는 블로그 — 개발기+링크 형태가 자연스러움","rules_summary":"금지목록에 자작 서비스 홍보 없음(권리침해·혐오·사기·스팸만)","recommended_for":"일본 일반 독자에게 개발기로 접근","source":"②-3·⑥-2","verified":"2026-12-09"},{"id":"tabnews","priority":16,"name":"TabNews","url":"https://www.tabnews.com.br","category":["SaaS"],"section":"② 웹서비스","region":["남미","브라질"],"languages":["포르투갈어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정·TabCoin 평판 — 대리 게시 규정 미확인","difficulty":"중","review_days":[0,0],"status":"open","traffic_note":"포르투갈어권 최대급 개발자 커뮤니티 — 게임 홍보 때 댓글 대응까지 한 채널","rules_summary":"제목에 Pitch를 붙이고 기술적 내용·경험·의사결정을 담아야 함 · 순수 상업 목적 글 금지","recommended_for":"브라질·포르투갈어권 개발자","source":"②-4","verified":"2026-12-09"},{"id":"juejin","priority":null,"name":"掘金 (Juejin)","url":"https://juejin.cn","category":["콘텐츠","SaaS"],"section":"② 웹서비스","region":["중화권","중국"],"languages":["중국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"중국 휴대폰 인증 필요 가능성(미확인) — 계정 확보가 먼저","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"중국 개발자 최대 커뮤니티 — 제품 소개는 기술 해설 안에서만","rules_summary":"추천되지 않는 글에 推广类 포함 — 발견 즉시 삭제·제재 · 기술 해설 글은 정상 게시","recommended_for":"중국어권 기술 해설","source":"②-4","verified":"2026-12-09"},{"id":"appbrain","priority":10,"name":"AppBrain — Featured Apps","url":"https://www.appbrain.com/product/featured","category":["모바일앱"],"section":"③ 모바일 앱","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"완전 무료($0 always free)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"구글플레이 개발자 이메일로 소유 확인(claim) 필요","difficulty":"중","review_days":[0,1],"status":"open","traffic_note":"월 300만 방문(사이트 표기) 안드로이드 사용자 · 홈 카드 노출 + 배지","rules_summary":"구글플레이 실제 출시 앱 · 하루 5개 · 평점·정책 준수 · 대개 1일 내 승인","recommended_for":"안드로이드 앱 — 무료 채널 중 가성비 최상","source":"③-1","verified":"2026-12-09"},{"id":"uptodown","priority":11,"name":"Uptodown Developers Console","url":"https://en.uptodown.com/developers-console","category":["모바일앱"],"section":"③ 모바일 앱","region":["글로벌","유럽","남미"],"languages":["한국어","스페인어","영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정(Google 소셜 로그인 가능) — 본인 앱만","difficulty":"중","review_days":null,"status":"open","traffic_note":"구글플레이 대안 스토어 최대급 · 스페인어권·중남미·유럽 노출","rules_summary":"본인 앱만 · 심사 후 게시 · 광고·인앱결제 제한 없음 · 자체 수익화 강요 없음","recommended_for":"안드로이드 앱 — 스페인어권 배포","source":"③-1","verified":"2026-12-09"},{"id":"apkpure","priority":11,"name":"APKPure Developer Console","url":"https://apkpure.net","category":["모바일앱"],"section":"③ 모바일 앱","region":["글로벌","아시아"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (카드 불필요)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"계정·APK 업로드 — 본인 앱만","difficulty":"중","review_days":null,"status":"open","traffic_note":"안드로이드 APK 배포처 — 구글플레이 없이도 설치 경로 확보","rules_summary":"APK 업로드 후 검수 · 아이콘 512·배너 4096×2304","recommended_for":"안드로이드 APK 직접 배포","source":"③-1","verified":"2026-12-09"},{"id":"softpedia","priority":null,"name":"Softpedia","url":"https://www.softpedia.com/user/submit.shtml","category":["모바일앱","기타"],"section":"③ 모바일 앱","region":["글로벌","유럽"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (로그인 불필요)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"대리등록가능","proxy_note":"로그인 없이 폼 제출 — 최대 30일 큐","difficulty":"하","review_days":[0,30],"status":"open","traffic_note":"월 25만 검색 방문 · 링크는 nofollow(백링크보다 설치 유입·신뢰용)","rules_summary":"PAD 파일 또는 수동 폼 · 로그인 불필요","recommended_for":"로그인 없이 바로 제출할 수 있는 몇 안 되는 채널","source":"③-1","verified":"2026-12-09"},{"id":"appadvice","priority":null,"name":"AppAdvice","url":"https://appadvice.com/appnn/contact-info-developers/","category":["모바일앱"],"section":"③ 모바일 앱","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (제보)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"개발자 제보 폼 — 리뷰·라운드업 후보 등록","difficulty":"하","review_days":null,"status":"open","traffic_note":"\"Apps Gone Free\"·테마 리스트 노출 시 다운로드 급증","rules_summary":"앱 정보·스크린샷·영상을 보내면 리뷰/라운드업 후보","recommended_for":"iOS 앱 — 리뷰·기획전 노출","source":"③-1","verified":"2026-12-09"},{"id":"reddit-iosprogramming","priority":null,"name":"Reddit r/iOSProgramming (App Saturday)","url":"https://www.reddit.com/r/iOSProgramming","category":["모바일앱"],"section":"③ 모바일 앱","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"AI 사용 고지(직접/AI 보조/대부분 AI) 필수","proxy_post":"조건부","proxy_note":"레딧 계정+사전 활동","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"iOS 개발자 커뮤니티 최대 — \"어떻게 만들었나\" 기술글로 써야 반응","rules_summary":"App Saturday = 토요일만 · 앱 1개·연 1회 · 유료 앱은 설명+개발 난점+기술 개요 필수","recommended_for":"iOS 앱 — 연 1회 아껴 쓰는 카드","source":"③-2","verified":"2026-12-09"},{"id":"reddit-iosapps","priority":null,"name":"Reddit r/iOSApps","url":"https://www.reddit.com/r/iOSApps","category":["모바일앱"],"section":"③ 모바일 앱","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"금지","ai_policy_note":"생성AI·AI 래퍼 앱 불가","proxy_post":"조건부","proxy_note":"레딧 계정 + 서브레딧 카르마 10","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"순수 iOS 사용자 대상 — 규칙만 지키면 앱 홍보 전용에 가까움","rules_summary":"개발자당 30일 1회 · 카르마 10 · 앱스토어/TestFlight 링크만 · 가격 플레어","recommended_for":"AI로 만든 앱은 규칙상 불가","source":"③-2","verified":"2026-12-09"},{"id":"reddit-apphookup","priority":null,"name":"Reddit r/AppHookup","url":"https://www.reddit.com/r/AppHookup","category":["모바일앱"],"section":"③ 모바일 앱","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"레딧 계정(신규는 모더 승인)","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"\"무료/할인\" 수요가 모인 곳 — 유료 앱 할인 이벤트 특화","rules_summary":"가격 인하·무료 전환만(출시 기념·베타·원래 무료 앱 불가) · 제목 형식 · 프로모 코드는 평생권 500개 이상만","recommended_for":"유료 앱을 할인할 때만","source":"③-2","verified":"2026-12-09"},{"id":"reddit-droidappshowcase","priority":null,"name":"Reddit r/droidappshowcase","url":"https://www.reddit.com/r/droidappshowcase","category":["모바일앱"],"section":"③ 모바일 앱","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"레딧 계정","difficulty":"중","review_days":[0,0],"status":"open","traffic_note":"안드로이드 앱 쇼케이스 전용","rules_summary":"r/androidapps는 자기홍보·테스터 모집 전면 금지하고 이 서브로 안내 · 규칙 원문 미확인","recommended_for":"안드로이드 앱 쇼케이스","source":"③-2","verified":"2026-12-09"},{"id":"ruliweb-app","priority":null,"name":"루리웹 앱 추천/홍보","url":"https://bbs.ruliweb.com/mobile/board/300034","category":["모바일앱","게임"],"section":"③ 모바일 앱·④ 게임","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작 웹게임 글이 실제 게시됨","proxy_post":"조건부","proxy_note":"루리웹 계정 — 대리 게시 규정 미확인","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"국내 모바일 앱·웹게임 홍보 게시판 중 실제로 도는 곳","rules_summary":"게시판 자체가 앱·웹게임 홍보용 · 1인개발·무료 앱 글 상시","recommended_for":"국내 앱·웹게임 즉시 게시","source":"③-2·④-2","verified":"2026-12-09"},{"id":"kongregate","priority":null,"name":"Kongregate","url":"https://www.kongregate.com","category":["게임"],"section":"④ 웹게임","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 등록 · 수익배분 최대 70%","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"AI 사용 방식을(\"어떻게 썼는지\") 설명해야 함","proxy_post":"조건부","proxy_note":"개발자 승인 계정 필요 — 대리 제출 규정 미확인, 제작자 계정 권장","difficulty":"상","review_days":null,"status":"open","traffic_note":"포털 내 유입 중심 · 게임 내 외부 링크 금지","rules_summary":"HTML5/WebGL·Unity·iframe · 영어 설명+영어 옵션 필수 · 스크린샷·조작법·연령표시 · 외부 링크·외부 광고·자체 계정·타사 결제 금지","recommended_for":"AI로 만든 웹게임 — 고지하면 받아줌","source":"④-1","verified":"2026-12-09"},{"id":"gamepix","priority":9,"name":"GamePix","url":"https://partners.gamepix.com","category":["게임"],"section":"④ 웹게임","region":["글로벌"],"languages":["영어","다국어 자동"],"cost_type":"무료","cost_detail":"무료 · 수익 50% · 비독점","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"허용","ai_policy_note":"\"AI 툴로 만든 게임(vibe-coded) 환영\" 명시","proxy_post":"조건부","proxy_note":"SDK 연동 계정 — 제작자 계정으로 진행 권장","difficulty":"상","review_days":[0,14],"status":"open","traffic_note":"수백 개 파트너 사이트로 배포(Allow Distribution) · 외부 링크 금지","rules_summary":"SDK 연동 필수 · 외부 링크·외부 분석·외부 광고·제3자 SDK 금지 · 640×480 iframe · 로딩 화면","recommended_for":"AI 웹게임 — 배포·수익화","source":"④-1","verified":"2026-12-09"},{"id":"gamedistribution","priority":null,"name":"GameDistribution","url":"https://gamedistribution.com/developers/partnership","category":["게임"],"section":"④ 웹게임","region":["글로벌"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 · 수익 33% · 비독점","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"딥페이크성 AI 콘텐츠 라벨링 의무 · 일반 AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"SDK 구현 계정 — 대리 제출 규정 미확인","difficulty":"상","review_days":[0,21],"status":"open","traffic_note":"퍼블리셔 네트워크로 대량 배포 · 외부 링크 금지","rules_summary":"SDK 구현 필수(미구현 시 거부) · 다른 플랫폼과 동일 버전 유지 · 중복 게임 불가","recommended_for":"웹게임 대량 배포(수익배분 낮음)","source":"④-1","verified":"2026-12-09"},{"id":"armorgames","priority":null,"name":"Armor Games","url":"https://developers.armorgames.com","category":["게임"],"section":"④ 웹게임","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 제출 · 브랜딩비·수익배분·기간 독점 협상","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"생성AI 사용 여부·도구·용도 고지 필수","proxy_post":"조건부","proxy_note":"이메일 제출 — 고지·계약은 제작자 확인","difficulty":"상","review_days":null,"status":"open","traffic_note":"큐레이션 포털 · 브랜딩 계약 시 고정 수익","rules_summary":"HTML5만 · 이메일로 게임+플레이 링크 제출 · 멀티플레이/MMO는 자체 호스팅 가능","recommended_for":"완성도 높은 HTML5 게임","source":"④-1","verified":"2026-12-09"},{"id":"itch","priority":8,"name":"itch.io","url":"https://itch.io","category":["게임"],"section":"④ 웹게임","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"ai-assisted 태그 필수","proxy_post":"조건부","proxy_note":"제작자 계정 업로드 — 대리 업로드 규정 미확인","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"업로드형 — 무료 · 자사 페이지로 유입 가능","rules_summary":"ZIP/단일 HTML 업로드 · AI 고지 태그 필수","recommended_for":"AI 웹게임 — 가장 문턱 낮은 업로드","source":"④-2","verified":"2026-12-09"},{"id":"gamejolt","priority":null,"name":"Game Jolt","url":"https://gamejolt.com","category":["게임"],"section":"④ 웹게임","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"전역 금지 조항 없음(커뮤니티별 규칙 상이)","proxy_post":"조건부","proxy_note":"계정 — 대리 업로드 규정 미확인","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"업로드형 — 브라우저 빌드 ZIP","rules_summary":"브라우저 빌드 ZIP 업로드 · 계정","recommended_for":"웹게임 업로드처 하나 더","source":"④-2","verified":"2026-12-09"},{"id":"newgrounds","priority":null,"name":"Newgrounds","url":"https://www.newgrounds.com","category":["게임"],"section":"④ 웹게임","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"금지","ai_policy_note":"AI 프롬프트 생성물 불가 · AI 고지 필수 · AI 썸네일 금지 · 판정 투표 미달 시 삭제","proxy_post":"조건부","proxy_note":"계정 — 대리 업로드 규정 미확인","difficulty":"상","review_days":null,"status":"open","traffic_note":"업로드형 포털 — 판정 투표를 통과해야 남음","rules_summary":"AI 프롬프트 생성물 불가 · 판정 투표 미달 시 삭제","recommended_for":"AI 제작물은 사장(불가) — 순수 수작업만","source":"④-2","verified":"2026-12-09"},{"id":"playinit","priority":null,"name":"PLAYINIT","url":"https://playinit.co.kr","category":["게임"],"section":"④ 웹게임","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"허용","ai_policy_note":"AI 제작 제한 없음(확인)","proxy_post":"조건부","proxy_note":"계정·업로드 — 대리 등록 규정 미확인","difficulty":"하","review_days":null,"status":"open","traffic_note":"국내 HTML5 게임 업로드","rules_summary":"ZIP(≤500MB) 또는 소개 페이지만","recommended_for":"국내 웹게임 배포","source":"④-2","verified":"2026-12-09"},{"id":"freem-dream","priority":null,"name":"フリーゲーム夢現","url":"https://freegame-mugen.jp","category":["게임"],"section":"④ 웹게임","region":["일본"],"languages":["일본어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"AI 일러스트 사용 명기 의무","proxy_post":"조건부","proxy_note":"제작 사이트 URL 등록 — 대리 등록 규정 미확인","difficulty":"하","review_days":[0,1],"status":"open","traffic_note":"일본 프리게임 링크 등록 — 제작 사이트 URL로 자사 유입","rules_summary":"제작 사이트 URL만으로 등록 · 주 1게임 · 수동 심사(평균 12시간)","recommended_for":"일본 — 자사 링크 유입형","source":"④-2","verified":"2026-12-09"},{"id":"plicy","priority":null,"name":"PLiCy","url":"https://plicy.net","category":["게임"],"section":"④ 웹게임","region":["일본"],"languages":["일본어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"허용","ai_policy_note":"\"AI 게임 환영\" 명시","proxy_post":"조건부","proxy_note":"계정·업로드 — 대리 등록 규정 미확인","difficulty":"하","review_days":null,"status":"open","traffic_note":"일본 HTML5 게임 플랫폼 — 링크 유입","rules_summary":"단일 HTML 업로드","recommended_for":"AI 웹게임 — 일본 진입","source":"④-2","verified":"2026-12-09"},{"id":"crazygames","priority":null,"name":"CrazyGames","url":"https://www.crazygames.com","category":["게임"],"section":"④ 웹게임","region":["글로벌","유럽"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료(자사 광고)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"규정 명시 없음(심사 재량)","proxy_post":"조건부","proxy_note":"제출 계정 — 대리 제출 규정 미확인","difficulty":"상","review_days":null,"status":"open","traffic_note":"큐레이션 포털 — 외부 링크·브랜딩 금지로 자사 유입 불가","rules_summary":"QA 심사·큐레이션 · 영어 필수 · 외부 링크·브랜딩 금지","recommended_for":"게임 자체를 퍼뜨릴 때만(자사 유입 아님)","source":"④-2","verified":"2026-12-09"},{"id":"poki","priority":null,"name":"Poki","url":"https://poki.com","category":["게임"],"section":"④ 웹게임","region":["글로벌","유럽"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료(자사 광고)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"규정 명시 없음(심사 재량)","proxy_post":"조건부","proxy_note":"제출 계정 — 대리 제출 규정 미확인","difficulty":"상","review_days":null,"status":"open","traffic_note":"큐레이션 포털 — 외부 링크·브랜딩 금지로 자사 유입 불가","rules_summary":"QA 심사·큐레이션 · 영어 필수 · 외부 링크·브랜딩 금지","recommended_for":"게임 자체를 퍼뜨릴 때만(자사 유입 아님)","source":"④-2","verified":"2026-12-09"},{"id":"dcinside-indie","priority":null,"name":"디시 인디게임 마이너","url":"https://gall.dcinside.com","category":["게임"],"section":"④ 웹게임","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"AI 썼으면 밝히기","proxy_post":"조건부","proxy_note":"디시 계정 — 대리 게시 규정 미확인","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"국내 커뮤니티 — 웹게임 홍보 글 실제 게시","rules_summary":"장르·조작·차별점 · 스샷 3~6장 · 3~8초 움짤 · AI 고지","recommended_for":"국내 인디게임 커뮤니티","source":"④-2","verified":"2026-12-09"},{"id":"inven-indie","priority":null,"name":"인벤 인디게임개발 팟벤","url":"https://www.inven.co.kr","category":["게임"],"section":"④ 웹게임","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"인벤 계정 — 대리 게시 규정 미확인","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"국내 커뮤니티 — 정보·일지 말머리로 웹게임 홍보 통함","rules_summary":"정보·일지 말머리 사용","recommended_for":"국내 인디 개발자 커뮤니티","source":"④-2","verified":"2026-12-09"},{"id":"naver-cafe-indie","priority":null,"name":"네이버 카페 인디터·인디플·신작게임평가단","url":null,"category":["게임"],"section":"④ 웹게임","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"AI 그림 고지 글이 실제 게시됨","proxy_post":"조건부","proxy_note":"네이버 계정+등업 — 대리 게시 불가로 보는 것이 안전","difficulty":"중","review_days":null,"status":"open","traffic_note":"전용 홍보 게시판 · 등업 필요 · 카페 URL·등업 조건 미확인","rules_summary":"전용 홍보 게시판 · 등업 필요","recommended_for":"국내 인디게임 카페 홍보","source":"④-2","verified":"2026-12-09"},{"id":"reddit-playmygame","priority":null,"name":"Reddit r/playmygame","url":"https://www.reddit.com/r/playmygame","category":["게임"],"section":"④ 웹게임","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"정직하게 고지하면 허용","proxy_post":"조건부","proxy_note":"레딧 계정 — 제작자 직접 게시가 관행","difficulty":"중","review_days":[0,0],"status":"open","traffic_note":"레딧 게임 피드백 채널","rules_summary":"무료 플레이 가능 · 직링크 · 컬렉션 사이트 불허 · 월 1회","recommended_for":"AI 웹게임 — 고지하면 게시 가능","source":"④-2","verified":"2026-12-09"},{"id":"reddit-webgames","priority":null,"name":"Reddit r/WebGames","url":"https://www.reddit.com/r/WebGames","category":["게임"],"section":"④ 웹게임","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"금지","ai_policy_note":"AI 생성 코드·아트·음악·텍스트 전면 금지(2026-11-20)","proxy_post":"조건부","proxy_note":"레딧 계정","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"레딧 웹게임 — AI 제작물은 불가","rules_summary":"AI 생성물 전면 금지","recommended_for":"AI 제작물은 사장(불가)","source":"④-2","verified":"2026-12-09"},{"id":"bahamut","priority":null,"name":"巴哈姆特 (Bahamut)","url":"https://www.gamer.com.tw","category":["게임"],"section":"④ 웹게임","region":["중화권","대만"],"languages":["중국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"AI 창작 표기","proxy_post":"조건부","proxy_note":"휴대폰 인증·가입 3개월 — 계정 확보가 먼저","difficulty":"상","review_days":null,"status":"open","traffic_note":"대만 게임 커뮤니티","rules_summary":"휴대폰 인증+가입 3개월 · 상업광고 금지 · AI 창작 표기","recommended_for":"중화권(대만) 게임","source":"④-2","verified":"2026-12-09"},{"id":"wadiz","priority":null,"name":"와디즈","url":"https://www.wadiz.kr","category":["기타"],"tags":["커머스","크라우드펀딩"],"section":"⑤ 커머스","region":["한국"],"languages":["한국어"],"cost_type":"성과형","cost_detail":"12% 서비스 이용료 + 결제정산 3% + 99,000원(한국) — 실패 시 수수료 없음","cost":{"free_path":true,"paid_min_krw":99000,"paid_note":"펀딩 성공 시에만 수수료(게재 무료)"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"메이커 자격(사업자/개인) — 대행 규정 미확인, 정산·배송 책임 경계 필요","difficulty":"상","review_days":null,"status":"open","traffic_note":"국내 1위 크라우드펀딩 (판매 채널이지 홍보 채널이 아님)","rules_summary":"프로젝트 심의 · 사업자 소재 국가 제한 · 글로벌 동시 오픈 해외 결제 0% 프로모션(2026-12-31까지)","recommended_for":"실물 제품 첫 판매","source":"⑤-1","verified":"2026-12-09"},{"id":"tumblbug","priority":null,"name":"텀블벅","url":"https://www.tumblbug.com","category":["기타"],"tags":["커머스","크라우드펀딩"],"section":"⑤ 커머스","region":["한국"],"languages":["한국어"],"cost_type":"성과형","cost_detail":"Start 5% / Run 9% / Boost 15%(VAT 별도) + 결제대행 3% — 실패 시 면제","cost":{"free_path":true,"paid_min_krw":null,"paid_note":"성공 시에만 수수료"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"창작자 심사 — 대행 규정 미확인","difficulty":"중","review_days":null,"status":"open","traffic_note":"국내 2위 크라우드펀딩 — 마진 얇은 제품은 Start(5%)가 유리","rules_summary":"창작자 심사 · 요금제는 승인 후 상향만 가능","recommended_for":"실물 제품 — 저수수료 펀딩","source":"⑤-1","verified":"2026-12-09"},{"id":"kickstarter","priority":null,"name":"Kickstarter","url":"https://www.kickstarter.com","category":["기타"],"tags":["커머스","크라우드펀딩"],"section":"⑤ 커머스","region":["글로벌","북미"],"languages":["영어"],"cost_type":"성과형","cost_detail":"5% + 결제처리 3~5%($0.30/pledge) — 실패 시 없음","cost":{"free_path":true,"paid_min_krw":null,"paid_note":"성공 시에만 수수료"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"프로젝트 소유자 계정·국가별 요건 — 대행 규정 미확인","difficulty":"상","review_days":null,"status":"open","traffic_note":"글로벌 최대 크라우드펀딩","rules_summary":"프로젝트 형식(창작·제조) · 국가별 계정 요건 · 영어 스토리 필수","recommended_for":"실물 제품 — 글로벌 펀딩","source":"⑤-1","verified":"2026-12-09"},{"id":"indiegogo","priority":null,"name":"Indiegogo","url":"https://www.indiegogo.com","category":["기타"],"tags":["커머스","크라우드펀딩"],"section":"⑤ 커머스","region":["글로벌","북미"],"languages":["영어"],"cost_type":"성과형","cost_detail":"5% + 결제 3% + $0.20 (2025-10 개편)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":"성공 시에만 수수료"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"캠페인 소유자 계정 — 대행 규정 미확인","difficulty":"상","review_days":null,"status":"open","traffic_note":"영어권 2위 · Late Pledge로 종료 후 판매 연장","rules_summary":"캠페인 심사","recommended_for":"실물 제품 — 영어권 펀딩","source":"⑤-1","verified":"2026-12-09"},{"id":"makuake","priority":null,"name":"Makuake","url":"https://www.makuake.com","category":["기타"],"tags":["커머스","크라우드펀딩"],"section":"⑤ 커머스","region":["일본"],"languages":["일본어"],"cost_type":"성과형","cost_detail":"20%(세별, 결제수수료 포함) · 게재 무료 · All or Nothing 실패 시 없음","cost":{"free_path":true,"paid_min_krw":null,"paid_note":"성공 시에만 수수료"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"메이커 심사·신원·허가 서류 — 대행 규정 미확인","difficulty":"상","review_days":null,"status":"open","traffic_note":"일본 구매형 크라우드펀딩 1위 — 일본 진출 실물 브랜드의 사실상 표준","rules_summary":"큐레이터 배정 · 심사 3회 · 필요 서류(신원·허가)","recommended_for":"일본 진출 실물 브랜드","source":"⑤-1","verified":"2026-12-09"},{"id":"faire","priority":null,"name":"Faire","url":"https://www.faire.com","category":["기타"],"tags":["커머스","도매"],"section":"⑤ 커머스","region":["미국","유럽","글로벌"],"languages":["영어"],"cost_type":"성과형","cost_detail":"가입 무료 · 마켓 주문 15% + 신규고객 $10 · 결제처리 1.9~3.5%","cost":{"free_path":true,"paid_min_krw":null,"paid_note":"판매 시에만 수수료"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"브랜드 심사 — 브랜드 소유자 명의 신청","difficulty":"상","review_days":null,"status":"open","traffic_note":"미국·유럽 도매(B2B) 납품 — 소매점 바이어가 직접 주문","rules_summary":"카테고리 수급·SKU 수·기존 도매 여부·SNS 심사 · 북미 외 브랜드 첫 주문 25%","recommended_for":"실물 브랜드 — 해외 도매","source":"⑤-2","verified":"2026-12-09"},{"id":"ohou","priority":null,"name":"오늘의집","url":"https://partnerbucketplace.com","category":["기타"],"tags":["커머스","입점"],"section":"⑤ 커머스","region":["한국"],"languages":["한국어"],"cost_type":"성과형","cost_detail":"카테고리별 표준수수료(계약서 기준)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":"판매 시에만 수수료"},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"사업자 명의 입점 — 대행 규정 미확인","difficulty":"상","review_days":null,"status":"open","traffic_note":"집·리빙 카테고리 국내 1위 · 콘텐츠(집들이)와 결합된 노출","rules_summary":"사업자등록증+통신판매업신고증 필수 · 카테고리 검수 · 입점 심사 1개월 이내","recommended_for":"리빙·생활 실물 브랜드","source":"⑤-2","verified":"2026-12-09"},{"id":"daangn-biz","priority":17,"name":"당근 비즈프로필","url":"https://business.daangn.com","category":["기타"],"tags":["커머스","로컬"],"section":"⑤ 커머스","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"완전 무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"사업자 증빙 필요 — 사업자 명의 개설","difficulty":"하","review_days":null,"status":"open","traffic_note":"동네 이웃에게 무료 노출 — 오프라인 매장형 소상공인 최고 가성비","rules_summary":"사업자등록증 또는 활동 증빙 · 프로필 최대 3개(운영자 초대 시 10개) · 소식·쿠폰·단골·채팅·예약","recommended_for":"동네 기반 소상공인","source":"⑤-2","verified":"2026-12-09"},{"id":"reddit-sutmy","priority":null,"name":"Reddit r/shutupandtakemymoney","url":"https://www.reddit.com/r/shutupandtakemymoney","category":["기타"],"tags":["커머스"],"section":"⑤ 커머스","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"모더 사전 허가 필요 — 제작자 고지","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"독특한 소비재용 — 일반 카탈로그 상품은 반응 없음","rules_summary":"모더 사전 허가 또는 지정 스레드만 · 제작자 고지 · 크라우드펀딩·어필리에이트 링크 금지 · 10:1","recommended_for":"독특한 실물 소비재","source":"⑤-3","verified":"2026-12-09"},{"id":"reddit-ecommerce","priority":null,"name":"Reddit r/ecommerce","url":"https://www.reddit.com/r/ecommerce","category":["기타"],"tags":["커머스"],"section":"⑤ 커머스","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"레딧 계정+활동","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"판매가 아니라 \"조언 구하기\"로만 접근 가능","rules_summary":"자기홍보·외부 링크 금지(좁은 사이트 리뷰 예외)","recommended_for":"이커머스 운영자 — 직접 홍보 불가","source":"⑤-3","verified":"2026-12-09"},{"id":"reddit-smallbusiness","priority":null,"name":"Reddit r/smallbusiness","url":"https://www.reddit.com/r/smallbusiness","category":["기타"],"tags":["커머스"],"section":"⑤ 커머스","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"레딧 계정+활동","difficulty":"상","review_days":[0,0],"status":"open","traffic_note":"판매가 아니라 \"조언 구하기\"로만 접근 가능","rules_summary":"자기홍보·외부 링크 금지(좁은 사이트 리뷰 예외)","recommended_for":"소상공인 — 직접 홍보 불가","source":"⑤-3","verified":"2026-12-09"},{"id":"sellerocean","priority":null,"name":"네이버 카페 셀러오션","url":"https://cafe.naver.com/soho","category":["기타"],"tags":["커머스","셀러"],"section":"⑤ 커머스","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"네이버 계정+가입 — 대리 게시 불가로 보는 것이 안전","difficulty":"중","review_days":null,"status":"open","traffic_note":"국내 온라인 셀러 최대급 카페","rules_summary":"판매자 커뮤니티 — 상품 직홍보보다 운영 노하우 공유가 목적 · 등업 여부 미확인","recommended_for":"국내 온라인 셀러","source":"⑤-3","verified":"2026-12-09"},{"id":"daangn-cafe","priority":null,"name":"당근 카페 셀러 모임","url":"https://cafe.daangn.com","category":["기타"],"tags":["커머스","셀러"],"section":"⑤ 커머스","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"당근 계정 — 대리 게시 불가로 보는 것이 안전","difficulty":"하","review_days":null,"status":"open","traffic_note":"지역 기반 셀러 모임 — 규정이 공개돼 판단하기 쉬움","rules_summary":"과도한 상품 홍보·구매 유도 제한 · 제휴·공동구매·서비스 소개는 운영진 사전 승인 · 위반 3회 강퇴","recommended_for":"지역 기반 셀러","source":"⑤-3","verified":"2026-12-09"},{"id":"youtube","priority":20,"name":"YouTube","url":"https://www.youtube.com","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["글로벌"],"languages":["다국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"고지필수","ai_policy_note":"AI 생성 영상은 알터드 콘텐츠 라벨 의무(사실적 합성물)","proxy_post":"조건부","proxy_note":"채널 소유자 명의 계정 위임 운영","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"영상 검색·쇼츠 알고리즘 — 8개국어 쇼츠 배포 경로(해담님 검증)","rules_summary":"내 채널 자유 · 상업적 콘텐츠 표시","recommended_for":"영상·쇼츠 배포","source":"⑥-1","verified":"2026-12-09"},{"id":"tiktok","priority":20,"name":"TikTok","url":"https://www.tiktok.com","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["글로벌"],"languages":["다국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"계정 위임 운영","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"짧은 영상 도달 — 웹 업로드가 멈추는 사례가 있어 모바일 업로드 병행(해담님 실사례)","rules_summary":"내 계정 자유 · 상업적 콘텐츠 표시 의무 · 지역별 앱","recommended_for":"짧은 영상 도달","source":"⑥-1","verified":"2026-12-09"},{"id":"instagram","priority":null,"name":"Instagram / Reels","url":"https://www.instagram.com","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["글로벌"],"languages":["다국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"계정 위임 운영","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"릴스·스토리 — 링크는 프로필/스토리만","rules_summary":"광고·협찬 표시","recommended_for":"릴스·이미지 콘텐츠","source":"⑥-1","verified":"2026-12-09"},{"id":"threads","priority":null,"name":"Threads","url":"https://www.threads.net","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["글로벌"],"languages":["다국어"],"cost_type":"무료","cost_detail":"무료 (Instagram 계정)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"계정 위임 운영","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"텍스트+링크 · 초기 도달 좋음","rules_summary":"내 계정 자유","recommended_for":"텍스트+링크 공유","source":"⑥-1","verified":"2026-12-09"},{"id":"x","priority":20,"name":"X","url":"https://x.com","category":["콘텐츠","SaaS"],"section":"⑥ 콘텐츠","region":["글로벌"],"languages":["다국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"계정 위임 운영 — 대량 자동화는 금지","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"개발자·테크 커뮤니티 · GIF 15MB·영상 140초","rules_summary":"내 계정 자유 · 스팸·대량 자동화 금지","recommended_for":"개발자 대상 즉시 공유","source":"⑥-1","verified":"2026-12-09"},{"id":"linkedin","priority":20,"name":"LinkedIn","url":"https://www.linkedin.com","category":["콘텐츠","SaaS"],"section":"⑥ 콘텐츠","region":["글로벌","북미","유럽"],"languages":["다국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"개인/회사 페이지 계정 위임","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"B2B 의사결정자 도달 유일한 대형 채널","rules_summary":"개인/회사 페이지 자유 · 스팸 DM 주의","recommended_for":"B2B 고객 확보","source":"⑥-1·⑥-3","verified":"2026-12-09"},{"id":"naver-blog","priority":null,"name":"네이버 블로그","url":"https://blog.naver.com","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"계정 위임 운영","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"네이버 검색 노출이 핵심 — 국내 소상공인·브랜드 기본","rules_summary":"내 블로그 자유","recommended_for":"국내 검색 노출","source":"⑥-1","verified":"2026-12-09"},{"id":"tistory","priority":null,"name":"티스토리","url":"https://www.tistory.com","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"계정 위임 운영","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"국내 검색 노출 보조 채널","rules_summary":"내 블로그 자유","recommended_for":"국내 검색 노출 보조","source":"⑥-1","verified":"2026-12-09"},{"id":"brunch","priority":null,"name":"브런치","url":"https://brunch.co.kr","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["한국"],"languages":["한국어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"승인 작가 본인 계정만 — 대리 발행 불가로 보는 것이 안전","difficulty":"상","review_days":[0,5],"status":"open","traffic_note":"카카오 다음·브런치 노출 — 글이 좋아야 통과, \"홍보 글\"은 통과 불가","rules_summary":"작가 심사(카카오 계정·자기소개·활동계획·첨부글) · 승인된 작가만 발행","recommended_for":"전문성 글 1편으로 신뢰를 만들 때","source":"⑥-1","verified":"2026-12-09"},{"id":"substack","priority":19,"name":"Substack","url":"https://substack.com","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료 (유료 구독 시 10%)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"작성자 계정 위임 운영","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"뉴스레터+팟캐스트+영상 · 구독자 수 무제한 무료","rules_summary":"스팸·허위 금지","recommended_for":"뉴스레터 운영","source":"⑥-2","verified":"2026-12-09"},{"id":"medium","priority":null,"name":"Medium","url":"https://medium.com","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"작성자 계정 위임 운영","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"검색 유입·도메인 권위 · 자체 도메인 없음","rules_summary":"스팸·중복 금지 · 유료 회원 전용 글은 노출 제한","recommended_for":"영어 기술·스토리 글","source":"⑥-2","verified":"2026-12-09"},{"id":"beehiiv-ghost","priority":null,"name":"beehiiv · Ghost","url":"https://www.beehiiv.com","category":["콘텐츠"],"section":"⑥ 콘텐츠","region":["글로벌"],"languages":["영어"],"cost_type":"부분유료","cost_detail":"무료 티어 있음(유료 확장)","cost":{"free_path":true,"paid_min_krw":null,"paid_note":"유료 티어 가격 변동 잦음"},"ai_policy":"미확인","ai_policy_note":"AI 생성물 표시 규정 원문 미확인","proxy_post":"조건부","proxy_note":"계정 위임 운영","difficulty":"중","review_days":null,"status":"open","traffic_note":"뉴스레터 운영 도구 — 유료 뉴스레터 사업용 · 유입 채널 아님","rules_summary":"가격 변동이 잦아 도입 시점에 재확인 필요","recommended_for":"유료 뉴스레터 사업","source":"⑥-2","verified":"2026-12-09"},{"id":"crunchbase","priority":18,"name":"Crunchbase","url":"https://www.crunchbase.com","category":["SaaS"],"tags":["B2B"],"section":"⑥ 콘텐츠","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"Google/LinkedIn 소셜 인증 + 회사 도메인 이메일 claim","difficulty":"중","review_days":null,"status":"open","traffic_note":"투자자·B2B 바이어가 계약 전 조사하는 DB · 링크는 nofollow(신뢰·검색 노출용)","rules_summary":"판매 도구로 쓰는 것 금지 · 지역 소상공인은 플래그 대상","recommended_for":"B2B 신뢰 자산","source":"⑥-3","verified":"2026-12-09"},{"id":"stackshare","priority":18,"name":"StackShare","url":"https://stackshare.io/tools/new","category":["SaaS"],"tags":["B2B"],"section":"⑥ 콘텐츠","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"조건부","proxy_note":"GitHub 로그인 — 계정 위임 시 소유 확인","difficulty":"하","review_days":[0,0],"status":"open","traffic_note":"개발자 도구 특화 · Visit Website가 dofollow · 당일 게시","rules_summary":"툴 등록","recommended_for":"개발자 도구 — dofollow 백링크","source":"⑥-3","verified":"2026-12-09"},{"id":"slant","priority":null,"name":"Slant","url":"https://www.slant.co","category":["SaaS"],"tags":["B2B"],"section":"⑥ 콘텐츠","region":["글로벌","북미"],"languages":["영어"],"cost_type":"무료","cost_detail":"무료","cost":{"free_path":true,"paid_min_krw":null,"paid_note":""},"ai_policy":"미확인","ai_policy_note":"AI 제작물 조항 미확인","proxy_post":"본인직접만","proxy_note":"자가 등록 금지 — 커뮤니티가 추가해야 함","difficulty":"상","review_days":null,"status":"open","traffic_note":"커뮤니티 추천형 — 대행으로 만들 수 없는 채널","rules_summary":"이해상충 정책상 제작자가 자기 제품을 추가할 수 없음","recommended_for":"대행 불가 — 고객 요청 시 정책 설명 필요","source":"⑥-3","verified":"2026-12-09"}]}</script>
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------- 데이터
+  let PAYLOAD;
+  try { PAYLOAD = JSON.parse(document.getElementById("channel-data").textContent); }
+  catch (e) { PAYLOAD = { meta: {}, channels: [] }; }
+  const ALL = (PAYLOAD.channels || []);
+  const CHANNELS = ALL.filter(c => (c.status || "open") === "open");
+
+  const CATEGORY_OPTIONS = [
+    { value: "게임", label: "웹게임·인디게임" },
+    { value: "SaaS", label: "웹서비스·SaaS" },
+    { value: "AI툴", label: "AI 툴" },
+    { value: "모바일앱", label: "모바일 앱" },
+    { value: "콘텐츠", label: "콘텐츠·크리에이터" },
+    { value: "기타", label: "커머스·실물" }
+  ];
+  const REGION_OPTIONS = ["북미", "일본", "유럽", "글로벌", "국내"];
+  const BUDGET_OPTIONS = [
+    { value: "무료만", label: "무료만" },
+    { value: "10만원이내", label: "10만 원 이내" },
+    { value: "유료포함", label: "유료 포함" }
+  ];
+  const AI_OPTIONS = [
+    { value: "true", label: "AI 제작·활용" },
+    { value: "false", label: "순수 수작업" }
+  ];
+  const REGION_TAGS = { "북미": "북미", "일본": "일본", "유럽": "유럽", "국내": "한국" };
+  const BUDGET_CAP = { "무료만": 0, "10만원이내": 100000, "유료포함": null };
+  const MIN_PAID_SHOWN = { "무료만": 0, "10만원이내": 2, "유료포함": 3 };
+  const POLICY_BADGE = { "허용": "AI 허용", "고지필수": "AI 고지 필수", "조건부": "AI 조건부", "금지": "AI 금지", "미확인": "AI 미확인" };
+  const POLICY_CLASS = { "허용": "b-ok", "고지필수": "b-info", "조건부": "b-warn", "금지": "b-bad", "미확인": "b-mute" };
+  const GROUP_META = {
+    proxy_available: { cls: "proxy", title: "지금 바로 대리 등록 가능", note: "로그인 없이 폼으로 제출하거나, 운영팀이 접수 내용으로 카드를 만들어 주는 채널입니다." },
+    conditional: { cls: "cond", title: "고객 계정으로 함께 진행", note: "계정 소유·본인 인증은 대표님이 하고, 문안·규격·타이밍은 저희가 준비하는 방식이 안전합니다." },
+    self_post: { cls: "self", title: "제작자 본인이 직접 올려야 함", note: "약관상 개인·제작자 계정만 허용되는 곳입니다. 채널별 복사 카드를 제공하는 대상입니다." }
+  };
+
+  document.getElementById("db-total").textContent = ALL.length;
+  document.getElementById("mini-total").textContent = ALL.length;
+
+  // ---------------------------------------------------------------- 점수 (channel_filter.py와 동일 규칙)
+  function regionScore(c, target) {
+    const tags = c.region || [];
+    if (target === "글로벌") return tags.indexOf("글로벌") >= 0 ? 2 : 0;
+    const want = REGION_TAGS[target];
+    if (tags.indexOf(want) >= 0) return 5;
+    if (tags.indexOf("글로벌") >= 0) return 2;
+    return -6;
+  }
+  function budgetScore(c, budget) {
+    const cost = c.cost || {};
+    const freePath = !!cost.free_path;
+    const paidMin = cost.paid_min_krw;
+    const cap = BUDGET_CAP[budget];
+    if (cap === null) return 0;
+    if (cap === 0) {
+      if (!freePath) return null;
+      return c.cost_type === "무료" ? 3 : 0;
+    }
+    if (freePath) return 1;
+    if (typeof paidMin === "number" && paidMin <= cap) return 0;
+    return null;
+  }
+  function aiScore(c, aiUsed) {
+    const p = c.ai_policy || "미확인";
+    if (!aiUsed) return p === "금지" ? 1 : 0;
+    if (p === "금지") return null;
+    return { "허용": 3, "고지필수": 2, "조건부": 0, "미확인": 1 }[p] ?? 1;
+  }
+  function proxyScore(c, desired) {
+    if (!desired) return 0;
+    return { "대리등록가능": 4, "조건부": 1, "본인직접만": -2 }[c.proxy_post] ?? 0;
+  }
+  function diffScore(c) { return { "하": 2, "중": 1, "상": 0 }[c.difficulty] ?? 0; }
+  function priorityScore(c) {
+    const p = c.priority;
+    if (!p) return 0;
+    return Math.max(0, 21 - p) >> 1;
+  }
+  function isPaid(c) {
+    const cost = c.cost || {};
+    return !!cost.paid_min_krw && !cost.free_path;
+  }
+  function reasons(c, p) {
+    const out = [];
+    const pol = c.ai_policy;
+    if (p.ai_used && pol === "허용") out.push("AI 제작 환영");
+    else if (p.ai_used && pol === "고지필수") out.push("AI 고지하면 게시 가능");
+    else if (p.ai_used && pol === "조건부") out.push("AI 사용 시 조건 확인");
+    if (c.cost_type === "무료") out.push("무료");
+    else if ((c.cost || {}).free_path) out.push("무료 경로 있음");
+    if (c.proxy_post === "대리등록가능") out.push("대리 등록 가능");
+    if (p.region !== "글로벌" && (c.region || []).indexOf(REGION_TAGS[p.region]) >= 0) out.push(p.region + " 타깃");
+    if (p.difficulty === "하") out.push("진입 장벽 낮음");
+    return out;
+  }
+
+  function diagnose(p, top) {
+    top = top || 12;
+    const inCat = CHANNELS.filter(c => (c.category || []).indexOf(p.category) >= 0);
+    const dropped = { ai_blocked: 0, over_budget: 0 };
+    const scored = [];
+    inCat.forEach(c => {
+      const b = budgetScore(c, p.budget);
+      const a = aiScore(c, p.ai_used);
+      if (b === null) dropped.over_budget++;
+      if (a === null) dropped.ai_blocked++;
+      if (b === null || a === null) return;
+      const score = 2 * regionScore(c, p.region) + 2 * b + 2 * a + 2 * proxyScore(c, p.proxy_desired) + diffScore(c) + priorityScore(c);
+      scored.push({ c: c, score: score });
+    });
+    scored.sort((x, y) => (y.score - x.score) || x.c.name.localeCompare(y.c.name, "ko"));
+
+    let picked = scored.slice(0, Math.min(Math.max(top, 1), 15));
+    const needPaid = MIN_PAID_SHOWN[p.budget];
+    if (needPaid) {
+      const paidSel = picked.filter(x => isPaid(x.c)).length;
+      let need = needPaid - paidSel;
+      if (need > 0) {
+        const ids = picked.map(x => x.c.id);
+        const pool = scored.filter(x => isPaid(x.c) && ids.indexOf(x.c.id) < 0).slice(0, need);
+        const removable = picked.filter(x => !isPaid(x.c)).slice(-pool.length).map(x => x.c.id);
+        picked = picked.filter(x => removable.indexOf(x.c.id) < 0).concat(pool);
+        picked.sort((x, y) => (y.score - x.score) || x.c.name.localeCompare(y.c.name, "ko"));
+      }
+    }
+
+    const groups = { proxy_available: [], conditional: [], self_post: [] };
+    const key = { "대리등록가능": "proxy_available", "조건부": "conditional", "본인직접만": "self_post" };
+    picked.forEach(x => {
+      const item = Object.assign({}, x.c, { score: x.score, reasons: reasons(x.c, p) });
+      groups[key[x.c.proxy_post] || "conditional"].push(item);
+    });
+
+    const reviewKnown = picked.map(x => x.c.review_days).filter(Boolean);
+    return {
+      profile: p,
+      db: { total: ALL.length, open: CHANNELS.length, in_category: inCat.length, picked: picked.length },
+      summary: {
+        recommended: picked.length,
+        proxy_available: groups.proxy_available.length,
+        conditional: groups.conditional.length,
+        self_post: groups.self_post.length,
+        dropped: dropped,
+        out_of_category: CHANNELS.length - inCat.length,
+        self_minutes: [groups.self_post.length * 10, groups.self_post.length * 40],
+        review_days: reviewKnown.length ? Math.max.apply(null, reviewKnown.map(r => r[1])) : null,
+        review_unknown: picked.filter(x => !x.c.review_days).length
+      },
+      groups: groups,
+      channels: picked.map(x => x.c)
+    };
+  }
+
+  function packageFor(p) {
+    if (p.budget === "무료만") return {
+      name: "무료 채널 실행 지원",
+      detail: "무료로 열려 있는 채널만 골라 실제 등록까지 진행하고, 제작자 계정이어야 하는 곳은 채널별 복사 카드로 넘깁니다.",
+      note: "상품명·범위는 기획 단계이며 가격은 확정 전입니다."
+    };
+    if (p.budget === "10만원이내") return {
+      name: "라이트 패키지 (10만 원 이내 구간)",
+      detail: "무료·저비용 채널 실제 등록 실행 + 채널별 3분 복사 카드 + 게시 URL 확인까지. 영상 제작 없이 커뮤니티·디렉토리 등록 중심으로 진행합니다.",
+      note: "상품명·범위는 기획 단계이며 가격은 확정 전입니다."
+    };
+    return {
+      name: "글로벌 커뮤니티 실행 (8~12곳)",
+      detail: "규정 심사 후 실제 게시·핸드오프를 진행하고, 유료 디렉토리(TAAFT·Toolify 등)는 비용 별도 정산 옵션으로 분리합니다.",
+      note: "상품명·범위는 기획 단계이며 가격은 확정 전입니다."
+    };
+  }
+
+  // ---------------------------------------------------------------- 유틸
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const won = n => n.toLocaleString("ko-KR") + "원";
+  const regionText = c => (c.region || []).join(" · ");
+  const langText = c => (c.languages || []).join(" · ");
+
+  // ---------------------------------------------------------------- 폼
+  const form = document.getElementById("diag-form");
+  const report = document.getElementById("report");
+  let lastResult = null;
+
+  function pillGroup(containerId, name, options, checkedValue, type) {
+    const box = document.getElementById(containerId);
+    box.innerHTML = options.map(o => {
+      const value = typeof o === "string" ? o : o.value;
+      const label = typeof o === "string" ? o : o.label;
+      const id = name + "-" + String(value).replace(/[^a-zA-Z0-9가-힣]/g, "");
+      const checked = String(value) === String(checkedValue) ? " checked" : "";
+      return '<label class="pill" for="' + id + '"><input type="radio" id="' + id + '" name="' + name + '" value="' + esc(value) + '"' + checked + '><span class="pill-body">' + esc(label) + "</span></label>";
+    }).join("");
+  }
+
+  pillGroup("pills-category", "category", CATEGORY_OPTIONS, "게임");
+  pillGroup("pills-region", "region", REGION_OPTIONS, "글로벌");
+  pillGroup("pills-budget", "budget", BUDGET_OPTIONS, "무료만");
+  pillGroup("pills-ai", "ai_used", AI_OPTIONS, "true");
+
+  function readForm() {
+    const g = n => { const el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ""; };
+    return {
+      name: document.getElementById("svc-name").value.trim(),
+      description: document.getElementById("svc-desc").value.trim(),
+      category: g("category"),
+      region: g("region"),
+      budget: g("budget"),
+      ai_used: g("ai_used") === "true",
+      proxy_desired: document.getElementById("proxy-desired").checked
+    };
+  }
+
+  function applyProfile(p) {
+    document.getElementById("svc-name").value = p.name || "";
+    document.getElementById("svc-desc").value = p.description || "";
+    const set = (n, v) => {
+      const el = form.querySelector('input[name="' + n + '"][value="' + v + '"]');
+      if (el) el.checked = true;
+    };
+    set("category", p.category);
+    set("region", p.region);
+    set("budget", p.budget);
+    set("ai_used", String(!!p.ai_used));
+    document.getElementById("proxy-desired").checked = !!p.proxy_desired;
+  }
+
+  const PRESETS = {
+    arcade: { name: "심야오락실", description: "45종 웹게임 아케이드 · allnightarcade.com", category: "게임", region: "글로벌", budget: "무료만", ai_used: true, proxy_desired: true },
+    saas: { name: "툴박스", description: "1인 SaaS · AI 요약 툴", category: "SaaS", region: "북미", budget: "10만원이내", ai_used: true, proxy_desired: false },
+    app: { name: "데일리로그", description: "안드로이드 습관 기록 앱", category: "모바일앱", region: "국내", budget: "무료만", ai_used: true, proxy_desired: true },
+    content: { name: "90초 과학", description: "유튜브 과학 채널", category: "콘텐츠", region: "일본", budget: "유료포함", ai_used: false, proxy_desired: false }
+  };
+
+  document.querySelectorAll(".preset").forEach(btn => {
+    btn.addEventListener("click", () => {
+      applyProfile(PRESETS[btn.dataset.preset]);
+      run();
+    });
+  });
+
+  // ---------------------------------------------------------------- 렌더
+  function renderChannel(c, cls) {
+    const badges = [];
+    badges.push('<span class="b ' + (POLICY_CLASS[c.ai_policy] || "b-mute") + '">' + esc(POLICY_BADGE[c.ai_policy] || c.ai_policy) + "</span>");
+    if (c.cost_type === "무료") badges.push('<span class="b b-ok">무료</span>');
+    else if (c.cost_type === "성과형") badges.push('<span class="b b-mute">성과형 수수료</span>');
+    else if (c.cost_type === "부분유료") badges.push('<span class="b b-warn">' + (c.cost && c.cost.free_path ? "무료 경로 있음" : "부분 유료") + "</span>");
+    else badges.push('<span class="b b-warn">유료</span>');
+
+    const proxyLine = c.proxy_post === "대리등록가능" ? "운영 측 접수로 대신 올릴 수 있음"
+      : c.proxy_post === "본인직접만" ? "제작자 본인 계정만 허용" : "고객 계정으로 진행";
+
+    return '<li class="card ' + cls + '">'
+      + '<div class="card-top"><div><h4>' + esc(c.name) + '<span class="region">' + esc(regionText(c)) + (langText(c) ? " · " + esc(langText(c)) : "") + '</span></h4></div>'
+      + '<div class="badges">' + badges.join("") + '</div></div>'
+      + '<p class="cost">' + esc(c.cost_detail) + '</p>'
+      + '<p class="rules"><b>주의</b>' + esc(c.rules_summary) + '</p>'
+      + '<p class="traffic">' + esc(c.traffic_note) + '</p>'
+      + (c.proxy_note ? '<p class="pnote">' + esc(c.proxy_note) + '</p>' : '')
+      + '<div class="card-foot"><span class="proxy">' + esc(proxyLine) + '</span>'
+      + (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">사이트 열기 ↗</a>' : '<span class="proxy">URL 미확인</span>')
+      + '</div></li>';
+  }
+
+  function render(r) {
+    const p = r.profile, s = r.summary;
+    const catLabel = (CATEGORY_OPTIONS.find(o => o.value === p.category) || {}).label || p.category;
+    const budgetLabel = (BUDGET_OPTIONS.find(o => o.value === p.budget) || {}).label || p.budget;
+    const pack = packageFor(p);
+
+    const selfTxt = s.self_post
+      ? "직접 " + s.self_post + "곳 · 약 " + s.self_minutes[0] + "~" + s.self_minutes[1] + "분"
+      : "직접 제출 없음";
+    const reviewTxt = s.review_days != null ? "최대 " + s.review_days + "일" : "채널별 상이";
+
+    let html = '<div class="result">'
+      + '<div class="result-head"><div>'
+      + '<div class="kicker">진단 결과</div>'
+      + '<h2>' + esc(p.name || "이름 없는 서비스") + '</h2>'
+      + '<p class="sub">' + esc(p.description || "") + (p.description ? " · " : "") + esc(catLabel) + " · " + esc(p.region) + " · " + esc(budgetLabel) + " · " + (p.ai_used ? "AI 제작·활용" : "순수 수작업") + (p.proxy_desired ? " · 대리 등록 희망" : "") + '</p>'
+      + '</div><div class="score"><span class="lab">추천 채널</span><span class="num">' + s.recommended + '</span><span class="lab">곳</span></div></div>'
+      + '<div class="result-body">'
+      + '<div class="chips">'
+      + '<span class="chip chip-proxy' + (s.proxy_available ? '' : ' is-zero') + '">대리 등록 가능 <b>' + s.proxy_available + '</b></span>'
+      + '<span class="chip chip-cond' + (s.conditional ? '' : ' is-zero') + '">고객 계정 조건부 <b>' + s.conditional + '</b></span>'
+      + '<span class="chip chip-self' + (s.self_post ? '' : ' is-zero') + '">제작자 직접 <b>' + s.self_post + '</b></span>'
+      + '</div>'
+      + '<dl class="stat-grid">'
+      + '<div class="stat"><dt>예상 소요</dt><dd>' + esc(selfTxt) + ' <small>1곳 10~40분 기준</small></dd></div>'
+      + '<div class="stat"><dt>채널 심사 대기</dt><dd>' + esc(reviewTxt) + (s.review_unknown ? ' <small>미확인 ' + s.review_unknown + '곳</small>' : '') + '</dd></div>'
+      + '<div class="stat"><dt>검토한 채널</dt><dd>' + r.db.in_category + '곳 중 ' + s.recommended + '곳 <small>DB ' + r.db.total + '곳</small></dd></div>'
+      + '</dl>'
+      + '<div class="pack"><div class="t">추천 상품</div><div class="n">' + esc(pack.name) + '</div><p>' + esc(pack.detail) + '</p><div class="note">' + esc(pack.note) + '</div></div>'
+      + '<div class="excluded">제외: 분야 외 <b>' + s.out_of_category + '곳</b> · AI 제작물 금지 <b>' + s.dropped.ai_blocked + '곳</b> · 예산 초과 <b>' + s.dropped.over_budget + '곳</b></div>';
+
+    ["proxy_available", "conditional", "self_post"].forEach(k => {
+      const items = r.groups[k];
+      if (!items.length) return;
+      const meta = GROUP_META[k];
+      html += '<div class="group"><div class="group-head"><h3>' + esc(meta.title) + '</h3><span class="n">' + items.length + '</span><span class="bar"></span></div>'
+        + '<p class="group-note">' + esc(meta.note) + '</p>'
+        + '<ul class="cards">' + items.map(c => renderChannel(c, meta.cls)).join("") + '</ul></div>';
+    });
+
+    html += '</div></div>'
+      + '<div class="actions">'
+      + '<button type="button" class="btn secondary" id="copy-btn">진단 결과 텍스트 복사</button>'
+      + '<button type="button" class="btn secondary" id="print-btn">인쇄 / PDF 저장</button>'
+      + '<span class="spacer"></span><span class="stamp">채널 DB 2026-12-09 기준</span>'
+      + '</div>';
+
+    report.innerHTML = html;
+
+    document.getElementById("copy-btn").addEventListener("click", ev => copyResult(ev.currentTarget));
+    document.getElementById("print-btn").addEventListener("click", () => window.print());
+  }
+
+  // ---------------------------------------------------------------- 복사용 텍스트
+  function textReport(r) {
+    const p = r.profile, s = r.summary;
+    const catLabel = (CATEGORY_OPTIONS.find(o => o.value === p.category) || {}).label || p.category;
+    const budgetLabel = (BUDGET_OPTIONS.find(o => o.value === p.budget) || {}).label || p.budget;
+    const L = [];
+    L.push("해외 채널 1페이지 진단");
+    L.push("- 서비스: " + (p.name || "(이름 없음)") + (p.description ? " — " + p.description : ""));
+    L.push("- 조건: " + catLabel + " · " + p.region + " · " + budgetLabel + " · " + (p.ai_used ? "AI 제작·활용" : "순수 수작업") + (p.proxy_desired ? " · 대리 등록 희망" : ""));
+    L.push("");
+    L.push("추천 채널 " + s.recommended + "곳 — 대리 등록 가능 " + s.proxy_available + "곳 · 고객 계정 조건부 " + s.conditional + "곳 · 제작자 직접 " + s.self_post + "곳");
+    if (s.self_post) L.push("제작자 직접 제출 " + s.self_post + "곳 기준 약 " + s.self_minutes[0] + "~" + s.self_minutes[1] + "분" + (s.review_days != null ? " · 채널 심사 최대 " + s.review_days + "일" : ""));
+    L.push("");
+    ["proxy_available", "conditional", "self_post"].forEach((k, i) => {
+      const items = r.groups[k];
+      if (!items.length) return;
+      L.push((i + 1) + ") " + GROUP_META[k].title);
+      items.forEach((c, n) => {
+        L.push((n + 1) + ". " + c.name + " — " + c.cost_detail + " · " + (POLICY_BADGE[c.ai_policy] || c.ai_policy));
+        L.push("   주의: " + c.rules_summary);
+        if (c.url) L.push("   " + c.url);
+      });
+      L.push("");
+    });
+    if (s.dropped.ai_blocked || s.dropped.over_budget) {
+      L.push("* 제외: AI 제작물 금지 " + s.dropped.ai_blocked + "곳 · 예산 초과 " + s.dropped.over_budget + "곳");
+    }
+    L.push("* 2026-12-09 조사 기준 채널 DB. 가격·규정은 결제·게시 당일 재확인이 필요합니다.");
+    return L.join("\n");
+  }
+
+  function copyResult(btn) {
+    if (!lastResult) return;
+    const text = textReport(lastResult);
+    const done = () => {
+      const old = btn.textContent;
+      btn.textContent = "복사됨";
+      btn.classList.add("copied");
+      setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else { fallback(); }
+    function fallback() {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { window.prompt("아래 내용을 복사하세요", text); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  // ---------------------------------------------------------------- 실행
+  function run() {
+    const p = readForm();
+    lastResult = diagnose(p, 12);
+    render(lastResult);
+    if (window.matchMedia("(max-width: 960px)").matches) {
+      report.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  form.addEventListener("submit", ev => { ev.preventDefault(); run(); });
+
+  // 첫 진입 화면은 심야오락실 예시로 채워 둔다(버튼을 누르면 바로 시연).
+  applyProfile(PRESETS.arcade);
+})();
+</script>
+</body>
+</html>
