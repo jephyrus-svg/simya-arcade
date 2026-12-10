@@ -13,7 +13,7 @@
   const T = (k, v, d) => I18N.t(k, v, d);
   /* 시작 화면 버전 표기 — 게임을 고칠 때마다 이 숫자를 올린다
      (v1.4: 보스전 5개 버튼을 한 손 아치로 정돈 · 양손 키보드 세트(J/K/L/U/I, Z/X/C/V/F)와 버튼 단축키 라벨) */
-  OS.VER = '1.4';
+  OS.VER = '1.5';
   const ov = document.getElementById('ov');
   const pad = document.getElementById('padzone');
   const sc = document.getElementById('sc');
@@ -647,6 +647,11 @@
     const M = OS.meta, s = M.settings;
     const G = OS.G;
     const tog = (id, label, val) => `<button class="b alt" data-t="${id}">${label}: ${val ? T('set.on', null, '켬') : T('set.off', null, '끔')}</button>`;
+    /* v1.5 — 음악·효과음 볼륨 분리 (js/oreum_sound.js 의 musicBus / sfxBus) */
+    const volBtn = (k, label) => {
+      const cur = typeof s[k] === 'number' ? s[k] : (k === 'musicVol' ? .75 : .90);
+      return `<button class="b alt" data-vol="${k}">${label}: ${Math.round(cur * 100)}%</button>`;
+    };
     let build = '';
     if (G) {
       const heroW = HEROES[G.hero].w;
@@ -665,6 +670,7 @@
       ${tog('muted', T('set.sound', null, '소리'), !s.muted)}${tog('vib', T('set.vib', null, '진동'), s.vib)}${tog('shake', T('set.shake', null, '화면 흔들림'), s.shake)}
       ${tog('dmgTxt', T('set.dmg', null, '피해 숫자'), s.dmgTxt)}${tog('lefty', T('set.lefty', null, '왼손잡이'), s.lefty)}${tog('joyFixed', T('set.joy', null, '조이스틱 고정'), s.joyFixed)}
       <button class="b alt" data-a="quality">${T('set.quality', { q: s.quality ? T('set.low', null, '낮음') : T('set.auto', null, '자동') }, '품질: {q}')}</button>
+      ${volBtn('musicVol', T('set.music', null, '음악'))}${volBtn('sfxVol', T('set.sfx', null, '효과음'))}
       </div>
       <div class="tiny" style="margin:8px 0 2px;text-align:left">${T('pause.build', null, '현재 빌드')}<br>${build || '-'}</div>
       <button class="b alt" data-a="restart">${T('pause.restart', null, '이번 판 다시 시작')}</button>
@@ -685,6 +691,16 @@
       OS.saveMeta(); renderPause();
     }));
     on('[data-a=quality]', () => { s.quality = s.quality ? 0 : 1; OS.lowQ = s.quality ? 1 : 0; OS.saveMeta(); renderPause(); });
+    ov.querySelectorAll('[data-vol]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.vol;
+      const cur = typeof s[k] === 'number' ? s[k] : (k === 'musicVol' ? .75 : .90);
+      const steps = [0, .25, .5, .75, 1];
+      let next = steps.filter(v => v > cur + .01)[0];
+      if (next === undefined) next = 0;
+      s[k] = next;
+      if (OS.sound && OS.sound.setVol) OS.sound.setVol(k === 'musicVol' ? 'music' : 'sfx', next);
+      OS.saveMeta(); renderPause();
+    }));
   }
 
   /* ---------- 루프 ---------- */

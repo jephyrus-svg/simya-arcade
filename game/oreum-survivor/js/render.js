@@ -213,7 +213,7 @@
   /* ===================== 피격 판정 시각화 =====================
      판정 자체는 engine.js / boss.js 의 '눈사람 2원'(머리 원 + 몸통 원)이 맡는다.
        필드   : (p.x, p.y-21, r8) 머리 · (p.x, p.y-6, r7.5) 몸통
-       보스전 : (p.x, p.y+90, r18) 머리 · (p.x, p.y+42, r21) 몸통
+       보스전 : (p.x, p.y+90, r28) 머리 · (p.x, p.y+36, r36) 몸통   ← v1.5 2원 보정
      그 코어 링/중심점은 **평소 화면에 그리지 않는다** — 캐릭터 그림이 그대로 보이도록.
      화면에 남기는 것은 ① 피격 순간 연출 ② 무적 보호막 ③ 위험 예고(공격 범위)뿐이다.
      개발 검증용으로만 `?dbg=1`(또는 OS.dbgHit=1) 일 때 두 원을 그려 그림과 맞는지 본다. */
@@ -290,6 +290,8 @@
   /* 참격 호 — 장군 속성 색으로 크게. 바깥 광휘 → 색 코어 → 흰 칼날 순으로 겹쳐
      '어디까지 닿는지'가 한눈에 보이게 한다. k: 0(발동)→1(끝) */
   function drawSlashArc(c, x, foot, face, k, col, big, reach) {
+    /* v1.5 — 참격 호를 판정과 같은 단일 사거리 상수(OS.BOSS_CFG)로 그린다 (render_v15.js) */
+    if (OS.drawSlashArcV15) return OS.drawSlashArcV15(c, x, foot, face, k, col, big, reach);
     const R = (reach || 96) * (big ? .9 : .78);
     const a0 = face > 0 ? -1.35 : Math.PI + 1.35;
     /* 타격 판정이 들어오는 순간(atkT≈.22, k≈.27)에 이미 150° 이상 그어져 있어야
@@ -335,6 +337,8 @@
   }
   /* 피격 지점 — 흰 섬광 → 장군 색 충격 링 → 방사 스파크 */
   function drawImpact(c, im) {
+    /* v1.5 — 즉시 폭발·스파크 수·0.18~0.20초 수명 (render_v15.js) */
+    if (OS.drawImpactV15) return OS.drawImpactV15(c, im);
     const k = 1 - im.t / im.dur;             /* 0 → 1 */
     if (k < 0 || k > 1) return;
     const fade = 1 - k, R = im.r * (.5 + k * (im.big ? 2.5 : 2.1));
@@ -1477,18 +1481,26 @@
 
   /* ================= 보스전 =================
      화면에는 **공격 예고만** 그린다. 본체 히트박스 사각형·발밑 접촉 타원은 평소 숨긴다.
-       돌진/물기 : 접촉과 동일 (b.w/2+12, p.y < b.h*.6)
-       충격파    : |w.x-p.x| < 20,  p.y < 30
-       큰 파도   : |w.x-p.x| < 22,  p.y < 34
-       물기둥    : |p.x-z.x| < 34,  p.y < 80
-       화산탄    : |p.x-z.x| < 30,  p.y < 45
-       집게       : |p.x-f.x| < 80,  p.y < 60
-       물 채찍    : 앞쪽 |p.x-b.x| < 210,  p.y < 55
+     v1.5 — 예고는 판정과 같은 함수(OS.bossAttackRect · OS.bossContactHalf)에서 나온다.
+       돌진/물기 : 접촉 밀치기 반폭 (OS.bossContactHalf, 중간 84 / 최종 103)
+       충격파    : ±24,  p.y < 30
+       큰 파도   : ±26,  p.y < 34
+       물기둥    : ±34,  p.y < 80
+       화산탄    : ±30,  p.y < 45
+       집게       : ±72,  p.y < 60
+       물 채찍    : 앞쪽 204,  p.y < 55
        안개·용암  : |p.x-z.x| < z.r,  p.y < 60 */
   function sideDanger(c, S) {
     const b = S.b, G = OS.G; if (!G) return;
     const rgb = S.final ? '255,96,120' : '255,138,88';
-    const half = b.w / 2, cr = half + 12, ch = b.h * .6;
+    /* v1.5 — 예고 도형은 전부 OS.bossAttackRect / OS.bossContactHalf 한 곳에서 나온다.
+       (예고 반경과 실제 판정 폭의 차이 0px — 집게 ±72 · 채찍 204 · 물기둥 ±34 · 화산탄 ±30) */
+    const rect = (k, x, dir, extra) => OS.bossAttackRect
+      ? OS.bossAttackRect(k, x, dir, extra)
+      : { x0: x - 30, x1: x + 30, h: 50, r: 30 };
+    const hb = OS.bossHurtBox ? OS.bossHurtBox(b) : { y0: b.y, y1: b.y + b.h };
+    const half = OS.bossContactHalf ? OS.bossContactHalf(b) : b.w / 2 + 12;
+    const cr = half, ch = Math.max(24, (hb.y1 - hb.y0) * .6);
 
     /* 본체 접촉 경계 사각형·발밑 타원은 그리지 않는다 (아트를 가리지 않도록).
        디버그(?dbg=1)에서만 drawSideBoss 가 점선 사각형을 그린다. */
@@ -1524,31 +1536,43 @@
       c.restore();
     }
 
-    /* ── 파동류 — 실제 피해야 하는 낮은 높이(|dx|<20/22, p.y<30/34) ── */
+    /* ── 파동류 — 실제 피해야 하는 낮은 높이 (판정과 같은 사각형) ── */
     for (const w of S.waves) {
       if (w.k === 'shock') {
+        const r2 = rect('shock', w.x, w.dir);
         const a = clamp(.52 - (w.age || 0) * .10, .26, .52);
-        groundBand(c, w.x - 20, w.x + 20, 30, '255,214,140', a, { w: 1.8 });
+        groundBand(c, r2.x0, r2.x1, r2.h, '255,214,140', a, { w: 1.8 });
       } else if (w.k === 'lowwave') {
-        groundBand(c, w.x - 22, w.x + 22, 34, '130,214,255', .42, { w: 1.8 });
+        const r2 = rect('lowwave', w.x, w.dir);
+        groundBand(c, r2.x0, r2.x1, r2.h, '130,214,255', .42, { w: 1.8 });
       }
     }
 
     /* ── 예고 지대 — 물기둥·화산탄·안개·용암 ── */
     for (const z of S.zones) {
-      if (z.k === 'warnpillar') groundRing(c, z.x, 34, '255,140,80', .40, { h: 80, ry: 7, w: 1.8 });
-      else if (z.k === 'warndrop') groundRing(c, z.x, 30, '255,160,90', .38, { h: 45, ry: 6, w: 1.8 });
-      else if (z.k === 'mist' || z.k === 'lava') {
+      if (z.k === 'warnpillar') {
+        const r2 = rect('pillar', z.x);
+        groundRing(c, z.x, r2.r, '255,140,80', .40, { h: r2.h, ry: 7, w: 1.8 });
+      } else if (z.k === 'warndrop') {
+        const r2 = rect('drop', z.x);
+        groundRing(c, z.x, r2.r, '255,160,90', .38, { h: r2.h, ry: 6, w: 1.8 });
+      } else if (z.k === 'mist' || z.k === 'lava') {
+        const r2 = rect(z.k, z.x, 1, z.r);
         groundRing(c, z.x, z.r, z.k === 'mist' ? '150,240,210' : '255,130,60', .20,
-          { h: 60, fill: false, ry: Math.max(5, z.r * .2), w: 1.4 });
+          { h: r2.h, fill: false, ry: Math.max(5, z.r * .2), w: 1.4 });
       }
     }
 
     /* ── 기술 판정 띠 — 집게·물 채찍 ── */
     for (const f of S.fx) {
       if (f.t <= 0) continue;
-      if (f.k === 'claw') groundBand(c, f.x - 80, f.x + 80, 60, '255,190,150', .34);
-      else if (f.k === 'whip') groundBand(c, f.x, f.x + (f.dir || 1) * 210, 55, '150,230,255', .30);
+      if (f.k === 'claw') {
+        const r2 = rect('claw', f.x, f.dir || 1);
+        groundBand(c, r2.x0, r2.x1, r2.h, '255,190,150', .34);
+      } else if (f.k === 'whip') {
+        const r2 = rect('whip', f.x, f.dir || 1);
+        groundBand(c, r2.x0, r2.x1, r2.h, '150,230,255', .30);
+      }
     }
   }
 
@@ -2082,6 +2106,8 @@
       if (t.big) { c.fillStyle = 'rgba(255,255,240,' + Math.min(1, t.life * 2) + ')'; c.font = '900 ' + Math.round(size * .55) + 'px sans-serif'; c.fillText('!', t.x + size * .55, yy - size * .32); }
     }
     c.globalAlpha = 1;
+    /* ?dbg=1 — 판정 상자 3색 오버레이+범례 (v1.5) */
+    if (OS.drawBossDebugOverlay) OS.drawBossDebugOverlay(c, S);
     c.restore();
     /* 스킬 컷인 — 화면 좌표(암전·배너) */
     if (S.cut) drawCutin(c, S.cut);
@@ -2159,7 +2185,7 @@
         /* 무기 궤적 — 장군 속성 색의 큰 참격 호 (평타 3연타) */
         if (p.st === 'atk') {
           const k = 1 - p.atkT / .3, big = p.combo === 3;
-          drawSlashArc(c, x, foot, p.face, k, hero.col, big, 96 * (1 + .1 * (OS.G.pas.area || 0)));
+          drawSlashArc(c, x, foot, p.face, k, hero.col, big);
         }
         sideHitVisual(c, p, x, foot);
       }
@@ -2177,7 +2203,7 @@
     if (!sil) { c.fillStyle = '#1b1b25'; c.beginPath(); c.arc(x + lean + p.face * 5, foot - 67 - bob, 2.6, 0, TAU); c.fill(); }
     if (p.st === 'atk' && !sil) {
       const k = 1 - p.atkT / .3, big = p.combo === 3;
-      drawSlashArc(c, x, foot, p.face, k, hero.col, big, 96 * (1 + .1 * (OS.G.pas.area || 0)));
+      drawSlashArc(c, x, foot, p.face, k, hero.col, big);
     }
     c.globalAlpha = 1; c.lineCap = 'butt';
     if (!sil) sideHitVisual(c, p, x, foot);
@@ -2186,7 +2212,7 @@
   /* 보스전 — 평소에는 판정선을 그리지 않는다. 피격 순간 연출·무적 보호막만 유지. */
   function sideHitVisual(c, p, x, foot) {
     const G = OS.G;
-    const H = OS.SIDE_HIT || [{ dy: 90, r: 18 }, { dy: 42, r: 21 }];
+    const H = OS.SIDE_HIT || [{ dy: 90, r: 28 }, { dy: 36, r: 36 }];
     if (G.p.hurtFx > 0) {
       const k = 1 - G.p.hurtFx / (G.p.hurtMax || .5);
       hitBurst(c, x, foot - (p.y + H[1].dy), H[1].r, k, HURT_RGB);
@@ -2270,7 +2296,8 @@
     if (img) {
       let filter = intro ? 'brightness(.55) saturate(.9)' : '';
       if (S.final && b.hp < b.maxhp * .5 && !intro) filter = 'saturate(1.25) brightness(1.1)';
-      if (b.hitT > 0) filter = 'brightness(3.0) saturate(.2)';
+      const whiteFlash = !intro && b.flashFr > 0 && !!OS.drawFlashedCellV15;
+      if (b.hitT > 0 && !whiteFlash) filter = 'brightness(3.0) saturate(.2)';
       const alpha = intro ? Math.min(1, (.9 - b.t) / .4) : 1;
       const br = Math.sin(t * 2.2) * .012;
       if (S.final && !intro) {
@@ -2282,7 +2309,17 @@
       c.translate(x, foot);
       if (dir > 0) c.scale(-1, 1);
       c.scale(1 + br, (1 - br) * squash);
-      SPR.drawCellFiltered(c, img, SPR.SPRITE_SPEC.boss, bIdx, 0, 0, vis, false, filter.trim() || null, alpha);
+      if (whiteFlash) {
+        /* v1.5 — 오프스크린 캐시로 순백 틴트 (매 프레임 ctx.filter 제거) */
+        if (alpha !== 1) c.globalAlpha = alpha;
+        OS.drawFlashedCellV15(c, img, SPR.SPRITE_SPEC.boss, bIdx, 0, 0, vis, false);
+        c.globalAlpha = 1;
+      } else {
+        /* v1.5 — 색조 필터(분노·등장)도 미리 축소한 캔버스 캐시로 그린다 (모바일 프레임 보호) */
+        if (alpha !== 1) c.globalAlpha = alpha;
+        SPR.drawSprite(c, bPre + bFrame, SPR.SPRITE_SPEC.boss, bIdx, 0, 0, vis, false, filter.trim() || null);
+        c.globalAlpha = 1;
+      }
       c.restore();
     } else {
       /* 폴백: 도형 실루엣 */
@@ -2336,7 +2373,7 @@
     txt(c, Math.ceil(G.p.hp) + '/' + G.p.maxhp, L, t0 + 62, 10.5, '#ffd0d0');
     const bw = OS.W - OS.SA.l - OS.SA.r - 90;
     /* 체력바 흔들림 — 맞은 직후 좌우로 짧게 떨린다 */
-    const shk = S.hpShake > 0 ? Math.sin(performance.now() / 24) * 4 * (S.hpShake / .4) : 0;
+    const shk = S.hpShake > 0 ? Math.sin(performance.now() / 24) * 16 * S.hpShake : 0;   /* v1.5 — 최대 8px */
     const bx = L + shk;
     txt(c, S.final ? S.bossName : T('hud.midBoss', { boss: S.bossName }, '{boss} · 중간 보스'), L, t0 + 80, 12.5, st.bossCol);
     c.fillStyle = 'rgba(0,0,0,.62)'; c.fillRect(bx - 1, t0 + 87, bw + 2, 14);
@@ -2345,7 +2382,8 @@
     const gv = clamp((S.hpGhost === undefined ? b.hp : S.hpGhost) / b.maxhp, 0, 1);
     if (gv > b.hp / b.maxhp + .001) { c.fillStyle = 'rgba(255,226,180,.9)'; c.fillRect(bx, t0 + 88, bw * gv, 12); }
     c.fillStyle = st.bossCol; c.fillRect(bx, t0 + 88, bw * clamp(b.hp / b.maxhp, 0, 1), 12);
-    if (S.hpFlash > 0) { c.globalAlpha = S.hpFlash / .2; c.fillStyle = '#fff'; c.fillRect(bx, t0 + 88, bw, 12); c.globalAlpha = 1; }
+    if (S.hpWhiteFr > 0) { c.fillStyle = '#fff'; c.fillRect(bx, t0 + 88, bw, 12); }   /* 강타 1f 백색 */
+    else if (S.hpFlash > 0) { c.globalAlpha = S.hpFlash / .2; c.fillStyle = '#fff'; c.fillRect(bx, t0 + 88, bw, 12); c.globalAlpha = 1; }
     txt(c, Math.ceil(b.hp) + '', L, t0 + 114, 11, '#e6d6bd');
     if (b.st === 'intro') { const k = b.t / .9; c.globalAlpha = Math.min(1, k * 2); txt(c, 'VS', OS.W / 2, OS.H * .3, 62, '#ffe08a', 'center'); c.globalAlpha = 1; }
     if (b.st === 'dead') txt(c, T('hud.defeated', null, '격파!'), OS.W / 2, OS.H * .3, 46, '#ffe08a', 'center');
