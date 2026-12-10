@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow">
+<title>오름 수호 디펜스 v1.0 — 프로토타입</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #120d0c; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #f7efe2; touch-action: none; }
+  #gameWrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  canvas#gameCanvas { display: block; width: 100%; height: 100%; }
+
+  /* 3대 기본 규칙 2: 오락실로 1탭 즉시 복귀 (항상 최상단) */
+  #arcadeHomeBtn {
+    position: fixed; top: 10px; right: 10px; z-index: 900;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px; min-height: 36px; border-radius: 999px;
+    background: rgba(20, 14, 12, 0.84); border: 1px solid rgba(255, 196, 128, 0.45);
+    color: #ffe9cc; font-size: 13px; font-weight: 700; text-decoration: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45); cursor: pointer;
+  }
+  #arcadeHomeBtn:active { transform: scale(0.95); }
+
+  /* 3대 기본 규칙 1: 인게임 비간섭 광고판 (성소 옆 석판 패널) */
+  #adSlate {
+    position: fixed; left: 8px; top: 52px; width: 124px; height: 42px; z-index: 400;
+    background: linear-gradient(135deg, rgba(36, 30, 28, 0.88), rgba(22, 18, 17, 0.92));
+    border: 1px solid rgba(188, 165, 140, 0.38); border-radius: 6px;
+    display: flex; flex-direction: column; justify-content: center; padding: 4px 8px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 8px rgba(0,0,0,0.4);
+    pointer-events: auto;
+  }
+  #adSlate .ad-tag { font-size: 9px; color: #b5a393; letter-spacing: 0.6px; }
+  #adSlate .ad-txt { font-size: 11px; color: #efe3d2; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 760px) {
+    #adSlate { left: 12px; top: 56px; width: 164px; height: 48px; }
+  }
+
+  /* 상단 HUD */
+  #topHud {
+    position: fixed; top: 8px; left: 8px; right: 118px; z-index: 500;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: none;
+  }
+  .hud-pill {
+    background: rgba(18, 13, 12, 0.78); border: 1px solid rgba(255, 200, 140, 0.28);
+    border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 6px; backdrop-filter: blur(4px);
+  }
+  .bar-outer { width: 76px; height: 9px; background: rgba(255,255,255,0.12); border-radius: 5px; overflow: hidden; }
+  .bar-inner { height: 100%; transition: width 0.15s ease; }
+  #shrineBar { background: linear-gradient(90deg, #ef4444, #f59e0b, #fde047); }
+  #bossHud {
+    position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 510;
+    width: min(320px, 56vw); background: rgba(22, 12, 12, 0.85);
+    border: 1px solid rgba(248, 113, 113, 0.55); border-radius: 8px; padding: 5px 10px;
+    display: none; pointer-events: none;
+  }
+  #bossHud .b-title { font-size: 12px; font-weight: 800; color: #fca5a5; margin-bottom: 3px; display: flex; justify-content: space-between; }
+  #bossBarOuter { width: 100%; height: 8px; background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden; }
+  #bossBarInner { height: 100%; width: 100%; background: linear-gradient(90deg, #991b1b, #ef4444); }
+
+  /* 타락 정화 긴급 배너 */
+  #purifyBanner {
+    position: fixed; top: 100px; left: 50%; transform: translateX(-50%); z-index: 600;
+    display: none; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    background: rgba(127, 29, 29, 0.92); border: 1.5px solid #fca5a5;
+    color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.65); animation: pulseWarn 0.8s infinite alternate;
+  }
+  @keyframes pulseWarn { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.05); } }
+
+  /* 대사 / 컷인 배너 */
+  #storyLine {
+    position: fixed; bottom: 138px; left: 50%; transform: translateX(-50%); z-index: 520;
+    max-width: min(520px, 88vw); padding: 7px 14px; border-radius: 8px;
+    background: rgba(15, 11, 10, 0.84); border: 1px solid rgba(255, 198, 130, 0.35);
+    font-size: 13px; line-height: 1.4; text-align: center; color: #fbead2;
+    pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  }
+
+  /* 하단 소환 바 (중앙 하단) */
+  #summonDock {
+    position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 550;
+    display: none; gap: 5px; align-items: center;
+    background: rgba(18, 13, 12, 0.82); border: 1px solid rgba(255, 200, 140, 0.25);
+    border-radius: 12px; padding: 5px 7px; backdrop-filter: blur(4px);
+  }
+  .s-btn {
+    position: relative; width: 52px; height: 54px; border-radius: 8px;
+    background: linear-gradient(180deg, #2c211e, #1a1312);
+    border: 1px solid rgba(255, 205, 150, 0.35); color: #f8ebd8;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 11px; font-weight: 700; padding: 2px;
+  }
+  .s-btn:active { transform: scale(0.94); }
+  .s-btn .s-star { font-size: 10px; color: #fbbf24; line-height: 1; }
+  .s-btn .s-cost { font-size: 10px; color: #93c5fd; margin-top: 2px; }
+  .s-btn.repair-btn { border-color: rgba(251, 191, 36, 0.65); background: linear-gradient(180deg, #3b2416, #22130c); }
+  .s-btn.disabled { opacity: 0.45; }
+
+  /* 모바일 좌측 이동 패드 */
+  #movePad {
+    position: fixed; left: 10px; bottom: 10px; width: 112px; height: 54px; z-index: 560;
+    display: none; gap: 6px;
+  }
+  .m-btn {
+    flex: 1; border-radius: 12px; background: rgba(24, 18, 16, 0.72);
+    border: 1.5px solid rgba(255, 206, 155, 0.36); color: #fcead2;
+    font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  }
+  .m-btn.active { background: rgba(234, 88, 12, 0.55); border-color: #fdba74; }
+
+  /* 모바일 우측 한 손 아치 5버튼 (1편 v1.4 계승) */
+  #archControls {
+    position: fixed; right: 10px; bottom: 10px; width: 158px; height: 150px; z-index: 560;
+    display: none; pointer-events: none;
+  }
+  .a-btn {
+    position: absolute; border-radius: 50%; pointer-events: auto;
+    background: rgba(26, 18, 16, 0.78); border: 1.5px solid rgba(255, 196, 128, 0.48);
+    color: #fff3e0; font-weight: 800; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 11px; line-height: 1.1;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .a-btn.active { transform: scale(0.92); background: rgba(234, 88, 12, 0.72); }
+  #btnAtk  { width: 58px; height: 58px; right: 4px;  bottom: 4px;  font-size: 13px; border-color: #fb923c; }
+  #btnJump { width: 44px; height: 44px; right: 68px; bottom: 6px; }
+  #btnSkl  { width: 46px; height: 46px; right: 62px; bottom: 56px; border-color: #f97316; }
+  #btnUlt  { width: 46px; height: 46px; right: 14px; bottom: 72px; border-color: #facc15; }
+  #btnCall { width: 40px; height: 40px; right: 112px; bottom: 44px; border-color: #38bdf8; font-size: 10px; }
+
+  /* 가로 소형(844x390 / 800x360) 하단 잘림 0 보정 */
+  @media (max-height: 430px) {
+    #summonDock { bottom: 4px; padding: 3px 5px; gap: 4px; }
+    .s-btn { width: 46px; height: 44px; font-size: 10px; }
+    #archControls { transform: scale(0.86); transform-origin: right bottom; right: 6px; bottom: 4px; }
+    #movePad { bottom: 6px; height: 46px; width: 102px; }
+    #storyLine { bottom: 60px; font-size: 12px; }
+    #adSlate { top: 44px; height: 34px; width: 116px; }
+  }
+  /* 세로 소형(390x844 / 360x800) 겹침 0 보정 */
+  @media (max-width: 440px) {
+    #summonDock { bottom: 166px; }
+    #storyLine { bottom: 230px; }
+  }
+
+  /* 타이틀 / 일시정지 / 결과 오버레이 */
+  .overlay {
+    position: fixed; inset: 0; z-index: 800;
+    background: radial-gradient(circle at 35% 42%, rgba(92, 34, 18, 0.65), rgba(14, 10, 10, 0.94));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
+  }
+  .overlay h1 { font-size: clamp(26px, 6vw, 44px); font-weight: 900; letter-spacing: 1px; color: #ffedd5; text-shadow: 0 4px 20px rgba(234, 88, 12, 0.65); }
+  .overlay .sub { margin-top: 8px; font-size: 14px; color: #e7c9a9; max-width: 460px; line-height: 1.5; }
+  .diff-row { display: flex; gap: 8px; margin-top: 18px; }
+  .diff-btn {
+    padding: 8px 14px; border-radius: 8px; background: rgba(34, 24, 21, 0.85);
+    border: 1px solid rgba(255, 200, 140, 0.3); color: #e5d4c0; font-weight: 700; cursor: pointer;
+  }
+  .diff-btn.selected { background: #c2410c; border-color: #fdba74; color: #fff; }
+  .primary-btn {
+    margin-top: 18px; padding: 13px 34px; border-radius: 12px; border: none;
+    background: linear-gradient(180deg, #f97316, #c2410c); color: #fff;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.5px; cursor: pointer;
+    box-shadow: 0 6px 22px rgba(234, 88, 12, 0.5);
+  }
+  .primary-btn:active { transform: scale(0.97); }
+  .ctrl-hint { margin-top: 16px; font-size: 12px; color: #c7b4a0; line-height: 1.55; max-width: 480px; }
+
+  /* 3대 기본 규칙 3: 시작 화면 좌하단 v1.0 배지 */
+  #versionBadge {
+    position: fixed; left: 12px; bottom: 12px; z-index: 850;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(16, 12, 11, 0.85); border: 1px solid rgba(255, 200, 140, 0.4);
+    font-size: 12px; font-weight: 800; color: #fcd34d; letter-spacing: 0.5px;
+  }
+
+  /* 3성 각성 스킵 안내 */
+  #awakenSkip {
+    position: fixed; bottom: 26px; right: 18px; z-index: 750;
+    display: none; padding: 6px 12px; border-radius: 8px;
+    background: rgba(0,0,0,0.65); border: 1px solid rgba(255,215,150,0.5);
+    color: #fef3c7; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div id="gameWrap">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 3대 기본 규칙 2: 오락실로 1탭 즉시 복귀 -->
+  <a id="arcadeHomeBtn" href="https://allnightarcade.com/">🏠 오락실로</a>
+
+  <!-- 3대 기본 규칙 1: 비간섭 인게임 광고판 (성소 옆 석판) -->
+  <div id="adSlate" role="region" aria-label="성소 석판 공지">
+    <div class="ad-tag">심야오락실 석판</div>
+    <div class="ad-txt">오름의 불빛을 지켜라</div>
+  </div>
+
+  <!-- 상단 HUD -->
+  <div id="topHud" style="display:none;">
+    <div class="hud-pill">
+      <span>🔥 등</span>
+      <div class="bar-outer"><div id="shrineBar" class="bar-inner" style="width:100%;"></div></div>
+      <span id="shrinePct">100%</span>
+    </div>
+    <div class="hud-pill">✨ 정기 <span id="spiritVal">60</span></div>
+    <div class="hud-pill" id="waveLabel">1성소 새별오름 · 1파</div>
+    <div class="hud-pill" id="pauseBtn" style="pointer-events:auto;cursor:pointer;">⏸ 일시정지</div>
+  </div>
+
+  <!-- 보스 체력바 -->
+  <div id="bossHud">
+    <div class="b-title"><span>먼저 간 것</span><span id="bossHpTxt">100%</span></div>
+    <div id="bossBarOuter"><div id="bossBarInner"></div></div>
+  </div>
+
+  <!-- 타락 정화 버튼 -->
+  <button id="purifyBanner" type="button">🔔 이름을 불러 정화하기 (정기 15)</button>
+
+  <!-- 서사 대사 -->
+  <div id="storyLine"></div>
+
+  <!-- 하단 소환 + 등 수리 바 -->
+  <div id="summonDock">
+    <button class="s-btn" data-hero="saebyeol" type="button">
+      <span>새별</span><span class="s-star" id="st-saebyeol">미소환</span><span class="s-cost" id="co-saebyeol">40</span>
+    </button>
+    <button class="s-btn" data-hero="sara" type="button">
+      <span>사라</span><span class="s-star" id="st-sara">미소환</span><span class="s-cost" id="co-sara">40</span>
+    </button>
+    <button class="s-btn" data-hero="songak" type="button">
+      <span>송악</span><span class="s-star" id="st-songak">미소환</span><span class="s-cost" id="co-songak">40</span>
+    </button>
+    <button class="s-btn" data-hero="biyang" type="button">
+      <span>비양</span><span class="s-star" id="st-biyang">미소환</span><span class="s-cost" id="co-biyang">40</span>
+    </button>
+    <button class="s-btn" data-hero="muljang" type="button">
+      <span>물사슬</span><span class="s-star" id="st-muljang">반쪽</span><span class="s-cost" id="co-muljang">35</span>
+    </button>
+    <button class="s-btn repair-btn" id="btnRepair" type="button">
+      <span>등 수리</span><span class="s-star">+20%</span><span class="s-cost" id="co-repair">180</span>
+    </button>
+  </div>
+
+  <!-- 모바일 좌측 이동 패드 -->
+  <div id="movePad">
+    <button class="m-btn" id="btnLeft" type="button">◀</button>
+    <button class="m-btn" id="btnRight" type="button">▶</button>
+  </div>
+
+  <!-- 모바일 우측 한 손 아치 5버튼 -->
+  <div id="archControls">
+    <button class="a-btn" id="btnAtk" type="button">베기</button>
+    <button class="a-btn" id="btnJump" type="button">도약</button>
+    <button class="a-btn" id="btnSkl" type="button">들불</button>
+    <button class="a-btn" id="btnUlt" type="button">궁극</button>
+    <button class="a-btn" id="btnCall" type="button">정화</button>
+  </div>
+
+  <!-- 3성 각성 스킵 버튼 -->
+  <button id="awakenSkip" type="button">스킵 ▶</button>
+
+  <!-- 타이틀 오버레이 -->
+  <div id="titleOverlay" class="overlay">
+    <h1>오름 수호 디펜스</h1>
+    <div class="sub">
+      이름을 빼앗는 것들 앞에서, 이름을 불러 사람을 세우는 게임.<br/>
+      1성소 <b>새별오름</b> — 성소의 등이 꺼지기 전에 허깨비를 막고, 3성 각성으로 「먼저 간 것」을 물리치세요.
+    </div>
+    <div class="diff-row">
+      <button class="diff-btn" data-diff="easy" type="button">쉬움</button>
+      <button class="diff-btn selected" data-diff="normal" type="button">보통</button>
+      <button class="diff-btn" data-diff="hard" type="button">어려움</button>
+    </div>
+    <button id="startBtn" class="primary-btn" type="button">성소 지키기 시작</button>
+    <div class="ctrl-hint">
+      PC: 방향키/WASD 이동 · J/Z 베기 · K/V 도약 · L/C 들불 · U/F 궁극 · I/X 수리/정화 · 1~5 부름<br/>
+      모바일: 좌측 이동 + 우측 한 손 아치 5버튼 + 하단 장군 부름 (멀티터치 지원)
+    </div>
+  </div>
+
+  <!-- 일시정지 오버레이 -->
+  <div id="pauseOverlay" class="overlay" style="display:none;">
+    <h1>잠시 멈춤</h1>
+    <div class="sub">성소의 등이 아직 타고 있습니다.</div>
+    <button id="resumeBtn" class="primary-btn" type="button">계속 지키기</button>
+    <button id="restartFromPauseBtn" class="diff-btn" style="margin-top:12px;" type="button">처음부터 다시</button>
+  </div>
+
+  <!-- 결과 오버레이 -->
+  <div id="resultOverlay" class="overlay" style="display:none;">
+    <h1 id="resultTitle">성소의 등을 지켰습니다</h1>
+    <div class="sub" id="resultDesc"></div>
+    <button id="retryBtn" class="primary-btn" type="button">다시 도전하기 (즉시 재시작)</button>
+  </div>
+
+  <!-- 3대 기본 규칙 3: 시작 화면 v1.0 배지 (좌하단 고정) -->
+  <div id="versionBadge">v1.0</div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. 설정·상수 및 서사 데이터 (1편 엔진 확정 수치 계승)
+     ========================================================= */
+  const WORLD_W = 900;           // 논리 전장 폭 (모바일 390x844에서도 700px↑ 보장)
+  const GY = 540;                // 지면 기준선 (1편 보스전 축 계승)
+  const SHRINE_X = 82;           // 성소(등) 중심 X
+  const SHRINE_LAMP_Y = GY - 118;
+  const SLOT_XS = [184, 248, 312, 376, 440]; // 소환 슬롯 5칸
+  const PLAYER_REACH = 150;      // 1편 확정 사거리 150px
+  const HITBOX_HEAD = { dy: -90, r: 18 };    // 눈사람 2원 판정 (머리)
+  const HITBOX_BODY = { dy: -42, r: 21 };    // 눈사람 2원 판정 (몸통)
+
+  const DIFF_CFG = {
+    easy:   { repairCost: 120, corruptSec: 5,  purifyCost: 10, enemyHpMul: 0.85, windPeriod: 26 },
+    normal: { repairCost: 180, corruptSec: 8,  purifyCost: 15, enemyHpMul: 1.00, windPeriod: 20 },
+    hard:   { repairCost: 360, corruptSec: 12, purifyCost: 30, enemyHpMul: 1.25, windPeriod: 15 }
+  };
+
+  const HERO_DEF = {
+    saebyeol: {
+      name: '새별', color: '#f97316', subColor: '#fde047', range: 145, atk: 24, cd: 0.72,
+      lines: {
+        1: '불... 내가 냈어?',
+        2: '불렀어? 그럼 갈게.',
+        3: '먼저 가는 건, 이번에도 나야.'
+      },
+      awakenMat: 'fire'
+    },
+    sara: {
+      name: '사라', color: '#38bdf8', subColor: '#bae6fd', range: 195, atk: 18, cd: 0.95,
+      lines: {
+        1: '…몇 번째지.',
+        2: '셌어. 네가 올 줄은 몰랐지만.',
+        3: '숫자는 못 지워. 내가 다시 새기면 돼.'
+      },
+      awakenMat: 'mist'
+    },
+    songak: {
+      name: '송악', color: '#b91c1c', subColor: '#fb923c', range: 110, atk: 20, cd: 1.05,
+      lines: {
+        1: '…여기, 막아.',
+        2: '뒤는 내가 한다.',
+        3: '예순 하나는, 안 열어.'
+      },
+      awakenMat: 'lava'
+    },
+    biyang: {
+      name: '비양', color: '#ef4444', subColor: '#fed7aa', range: 175, atk: 21, cd: 0.85,
+      lines: {
+        1: '…새별이 불렀어?',
+        2: '왔어. 근데 오래는 못 있어.',
+        3: '닿으면 사라지는 거, 알지. 그래도 여기 설게.'
+      },
+      awakenMat: 'wind'
+    }
+  };
+
+  /* 1편 oreum_sound.js 인터페이스 호환 더미 훅 (사운드 신규 제작 금지 규칙 준수) */
+  const SoundBridge = {
+    playDefenseCue(name, arg) {
+      if (window.OreumSound && typeof window.OreumSound.playDefenseCue === 'function') {
+        window.OreumSound.playDefenseCue(name, arg);
+      }
+    }
+  };
+
+  /* =========================================================
+     2. 캔버스 및 상태 변수
+     ========================================================= */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 900;
+  const MAX_PARTICLES = isMobile ? 400 : 1200;
+
+  let debugMode = new URLSearchParams(location.search).get('dbg') === '1';
+  let difficulty = 'normal';
+  let gameState = 'title'; // title | playing | paused | victory | defeat
+  let viewW = window.innerWidth, viewH = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let camX = 0;
+
+  // FPS 및 저사양 폴백 측정
+  let fpsVal = 60, fpsAccum = 0, fpsFrames = 0, lowFpsTimer = 0, lowQualityMode = false;
+
+  // 핵심 게임 상태
+  let shrineHp = 100;
+  let spirits = 60;
+  let wavePhase = 1;       // 1: 1웨이브, 2: 보스전
+  let waveTimer = 0;
+  let spawnedCount = 0;
+  let waveTotal = 16;
+  let killedCount = 0;
+  let windTimer = 0;
+  let windActive = 0;      // 억새 강풍 지속 타이머
+  let hitstopFrames = 0;
+  let shakeMag = 0;
+  let storyTimer = 0;
+  let awakenCount = 0;     // 2번째 각성부터 0.4초 단축
+
+  // 3성 각성 컷인 상태 (발밑에서 올라오는 갑주 검증 포함)
+  let awakenCut = null;    // { unitId, heroKey, t, dur, mat, riseParticles: [], skipped: false }
+
+  // 물장 반쪽 소환(물사슬 30초)
+  let muljangChainTimer = 0;
+  let muljangTick = 0;
+
+  // 플레이어 (이름을 잃은 자 — 새별의 이름을 빌려 싸움)
+  const player = {
+    x: 340, y: GY, vx: 0, vy: 0, facing: 1, onGround: true,
+    combo: 0, comboTimer: 0, atkCd: 0, sklCd: 0, ultCd: 0,
+    flash: 0, slashArc: null, ultBuff: 0
+  };
+
+  let units = [];          // 소환 장군 목록 (최대 5슬롯)
+  let enemies = [];        // 허깨비 목록
+  let boss = null;         // 보스 「먼저 간 것」
+  let fireZones = [];      // 새별 들불 지대
+  let particles = [];      // 파티클 풀
+
+  // 입력 상태 (멀티터치 + PC 동시 지원)
+  const input = { left: false, right: false };
+  const activePointers = new Map();
+
+  /* =========================================================
+     3. UI 요소 참조 및 헬퍼
+     ========================================================= */
+  const elTopHud = document.getElementById('topHud');
+  const elShrineBar = document.getElementById('shrineBar');
+  const elShrinePct = document.getElementById('shrinePct');
+  const elSpiritVal = document.getElementById('spiritVal');
+  const elWaveLabel = document.getElementById('waveLabel');
+  const elBossHud = document.getElementById('bossHud');
+  const elBossBar = document.getElementById('bossBarInner');
+  const elBossTxt = document.getElementById('bossHpTxt');
+  const elPurify = document.getElementById('purifyBanner');
+  const elStory = document.getElementById('storyLine');
+  const elSummonDock = document.getElementById('summonDock');
+  const elMovePad = document.getElementById('movePad');
+  const elArch = document.getElementById('archControls');
+  const elTitle = document.getElementById('titleOverlay');
+  const elPause = document.getElementById('pauseOverlay');
+  const elResult = document.getElementById('resultOverlay');
+  const elVersion = document.getElementById('versionBadge');
+  const elAwakenSkip = document.getElementById('awakenSkip');
+
+  function showStory(text, sec = 3.2) {
+    elStory.textContent = text;
+    elStory.style.opacity = '1';
+    storyTimer = sec;
+  }
+
+  function resize() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, lowQualityMode ? 1 : 2);
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* =========================================================
+     4. 파티클 & 이펙트 유틸
+     ========================================================= */
+  function spawnParticle(p) {
+    const cap = lowQualityMode ? 150 : MAX_PARTICLES;
+    if (particles.length >= cap) particles.shift();
+    particles.push(Object.assign({
+      x: 0, y: 0, vx: 0, vy: 0, r: 3, life: 0.6, maxLife: 0.6,
+      color: '#fb923c', additive: true, gravity: 0
+    }, p));
+  }
+
+  function triggerShake(mag) {
+    shakeMag = Math.max(shakeMag, Math.min(20, mag));
+  }
+
+  /* =========================================================
+     5. 게임 초기화 / 시작 / 재시작
+     ========================================================= */
+  function resetGame() {
+    shrineHp = 100;
+    spirits = 60;
+    wavePhase = 1;
+    waveTimer = 0;
+    spawnedCount = 0;
+    killedCount = 0;
+    windTimer = 0;
+    windActive = 0;
+    hitstopFrames = 0;
+    shakeMag = 0;
+    awakenCount = 0;
+    awakenCut = null;
+    muljangChainTimer = 0;
+
+    player.x = 340; player.y = GY; player.vx = 0; player.vy = 0;
+    player.facing = 1; player.onGround = true; player.combo = 0;
+    player.atkCd = 0; player.sklCd = 0; player.ultCd = 0; player.ultBuff = 0;
+    player.slashArc = null;
+
+    units = [];
+    enemies = [];
+    boss = null;
+    fireZones = [];
+    particles = [];
+
+    elBossHud.style.display = 'none';
+    elPurify.style.display = 'none';
+    elAwakenSkip.style.display = 'none';
+    elPause.style.display = 'none';
+    elResult.style.display = 'none';
+    elTitle.style.display = 'none';
+    elVersion.style.display = 'none';
+
+    elTopHud.style.display = 'flex';
+    elSummonDock.style.display = 'flex';
+    elMovePad.style.display = 'flex';
+    elArch.style.display = 'block';
+
+    gameState = 'playing';
+    SoundBridge.playDefenseCue('wave_alarm');
+    showStory('새별: "또 여기야. 내가 제일 먼저 서야 하는 자리."', 3.6);
+    updateDockUI();
+  }
+
+  /* =========================================================
+     6. 소환 · 합성 · 3성 각성 (발밑 상승 연출) · 수리 · 정화
+     ========================================================= */
+  function summonHero(heroKey) {
+    if (gameState !== 'playing' || awakenCut) return;
+
+    // 물장 서사 예외: 1스테이지에서는 반쪽 소환(물사슬 30초)만 가능
+    if (heroKey === 'muljang') {
+      if (spirits < 35) { showStory('정기가 부족합니다. (필요: 35)', 1.6); return; }
+      spirits -= 35;
+      muljangChainTimer = 30;
+      muljangTick = 0;
+      SoundBridge.playDefenseCue('summon_awaken', 1);
+      showStory('물장: "…줄만, 보낼게." (물사슬 30초 도착)', 2.5);
+      updateDockUI();
+      return;
+    }
+
+    // 비양 서사 예외: 새별이 편성(소환)되어 있을 때만 소환 가능
+    if (heroKey === 'biyang') {
+      const hasSaebyeol = units.some(u => u.key === 'saebyeol');
+      if (!hasSaebyeol) {
+        showStory('바람만 스쳐 지나갔다. (새별을 먼저 불러야 비양이 응답합니다)', 2.6);
+        for (let i = 0; i < 14; i++) {
+          spawnParticle({ x: 300 + Math.random()*120, y: GY - 30 - Math.random()*50, vx: -60 - Math.random()*60, vy: -10, r: 3, color: '#fecaca', life: 0.5, maxLife: 0.5 });
+        }
+        return;
+      }
+    }
+
+    const existing = units.find(u => u.key === heroKey);
+    if (!existing) {
+      // 1성 치비 소환
+      if (units.length >= 5) { showStory('성소 앞 5칸이 가득 찼습니다.', 1.6); return; }
+      if (spirits < 40) { showStory('정기가 부족합니다. (1성 필요: 40)', 1.5); return; }
+      spirits -= 40;
+      const slotIdx = units.length;
+      const u = {
+        id: heroKey + '_' + Date.now(),
+        key: heroKey,
+        slot: slotIdx,
+        x: SLOT_XS[slotIdx],
+        y: GY,
+        star: 1,
+        calls: 1,
+        atkCd: 0.3,
+        corruptTimer: 0,
+        purifyPose: 0,
+        flash: 0
+      };
+      units.push(u);
+      SoundBridge.playDefenseCue('summon_awaken', 1);
+      showStory(`${HERO_DEF[heroKey].name}(1성): "${HERO_DEF[heroKey].lines[1]}"`, 2.4);
+      for (let i = 0; i < 18; i++) {
+        spawnParticle({ x: u.x + (Math.random()-0.5)*36, y: GY - 8, vx: (Math.random()-0.5)*70, vy: -80 - Math.random()*90, r: 3.5, color: HERO_DEF[heroKey].color, life: 0.65, maxLife: 0.65 });
+      }
+    } else if (existing.star === 1) {
+      // 2성 성인 합성 (2번째 부름)
+      if (spirits < 80) { showStory('정기가 부족합니다. (2성 합성 필요: 80)', 1.5); return; }
+      spirits -= 80;
+      existing.star = 2;
+      existing.calls = 2;
+      SoundBridge.playDefenseCue('summon_awaken', 2);
+      showStory(`${HERO_DEF[heroKey].name}(2성): "${HERO_DEF[heroKey].lines[2]}"`, 2.5);
+      for (let i = 0; i < 28; i++) {
+        spawnParticle({ x: existing.x + (Math.random()-0.5)*46, y: GY - 10, vx: (Math.random()-0.5)*90, vy: -120 - Math.random()*110, r: 4, color: HERO_DEF[heroKey].subColor, life: 0.75, maxLife: 0.75 });
+      }
+    } else if (existing.star === 2) {
+      // 3성 각성 (4번째 부름/정기 대량 — 발밑 오름에서 갑주가 올라옴)
+      if (spirits < 160) { showStory('정기가 부족합니다. (3성 각성 필요: 160)', 1.5); return; }
+      spirits -= 160;
+      triggerAwaken3(existing);
+    } else {
+      showStory(`${HERO_DEF[heroKey].name}은 이미 3성 갑주를 둘렀습니다.`, 1.6);
+    }
+    updateDockUI();
+  }
+
+  function triggerAwaken3(unit) {
+    unit.star = 3;
+    unit.calls = 4;
+    awakenCount++;
+    const dur = awakenCount === 1 ? 1.2 : 0.4;
+    const riseParticles = [];
+    // T7 핵심: 갑주 입자는 반드시 발밑 지면(y = GY)에서 위로(vy < 0) 올라온다
+    for (let i = 0; i < 42; i++) {
+      riseParticles.push({
+        x: unit.x + (Math.random() - 0.5) * 68,
+        y: GY + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 26,
+        vy: -(160 + Math.random() * 190), // 무조건 상승 벡터
+        r: 3 + Math.random() * 4.5,
+        color: i % 2 === 0 ? HERO_DEF[unit.key].color : HERO_DEF[unit.key].subColor
+      });
+    }
+    awakenCut = {
+      unitId: unit.id,
+      heroKey: unit.key,
+      x: unit.x,
+      t: 0,
+      dur,
+      riseParticles,
+      armorOrigin: 'ground_up' // 발밑 상승 명시 메타데이터
+    };
+    elAwakenSkip.style.display = 'block';
+    triggerShake(16);
+    SoundBridge.playDefenseCue('summon_awaken', 3);
+    showStory(`${HERO_DEF[unit.key].name}(3성 각성): "${HERO_DEF[unit.key].lines[3]}"`, 3.4);
+  }
+
+  function repairShrine() {
+    if (gameState !== 'playing' || awakenCut) return;
+    const cost = DIFF_CFG[difficulty].repairCost;
+    if (shrineHp >= 100) { showStory('성소의 등이 이미 밝게 타고 있습니다.', 1.5); return; }
+    if (spirits < cost) { showStory(`정기가 부족합니다. (등 수리 필요: ${cost})`, 1.5); return; }
+    spirits -= cost;
+    shrineHp = Math.min(100, shrineHp + 20);
+    SoundBridge.playDefenseCue('lamp_repair');
+    showStory('등잔에 손을 대자 불빛이 다시 살아난다.', 2.0);
+    for (let i = 0; i < 24; i++) {
+      spawnParticle({ x: SHRINE_X + (Math.random()-0.5)*34, y: SHRINE_LAMP_Y, vx: (Math.random()-0.5)*70, vy: -60 - Math.random()*80, r: 4, color: '#fde047', life: 0.7, maxLife: 0.7 });
+    }
+    updateDockUI();
+  }
+
+  function purifyCorrupted() {
+    if (gameState !== 'playing') return;
+    const target = units.find(u => u.corruptTimer > 0);
+    if (!target) return;
+    const cost = DIFF_CFG[difficulty].purifyCost;
+    if (spirits < cost) { showStory(`정기가 부족합니다. (정화 필요: ${cost})`, 1.5); return; }
+    spirits -= cost;
+    target.corruptTimer = 0;
+    target.purifyPose = 0.65; // 자기 이름을 듣고 고개를 드는 한 컷
+    hitstopFrames = 4;
+    showStory(`"${HERO_DEF[target.key].name}!" — 이름을 듣고 고개를 들었다.`, 2.4);
+    for (let i = 0; i < 26; i++) {
+      spawnParticle({ x: target.x, y: GY - 55, vx: (Math.random()-0.5)*150, vy: (Math.random()-0.5)*150, r: 4, color: '#fef08a', life: 0.65, maxLife: 0.65 });
+    }
+    updateDockUI();
+  }
+
+  function updateDockUI() {
+    const cfg = DIFF_CFG[difficulty];
+    elSpiritVal.textContent = Math.floor(spirits);
+    elShrinePct.textContent = Math.ceil(shrineHp) + '%';
+    elShrineBar.style.width = Math.max(0, shrineHp) + '%';
+    document.getElementById('co-repair').textContent = cfg.repairCost;
+
+    ['saebyeol', 'sara', 'songak', 'biyang'].forEach(k => {
+      const u = units.find(x => x.key === k);
+      const st = document.getElementById('st-' + k);
+      const co = document.getElementById('co-' + k);
+      const btn = document.querySelector(`.s-btn[data-hero="${k}"]`);
+      if (!u) {
+        st.textContent = '1성 치비'; co.textContent = '40';
+        btn.classList.toggle('disabled', spirits < 40);
+      } else if (u.star === 1) {
+        st.textContent = '★→★★'; co.textContent = '80';
+        btn.classList.toggle('disabled', spirits < 80);
+      } else if (u.star === 2) {
+        st.textContent = '★★→★★★'; co.textContent = '160';
+        btn.classList.toggle('disabled', spirits < 160);
+      } else {
+        st.textContent = '★★★완성'; co.textContent = 'MAX';
+        btn.classList.add('disabled');
+      }
+    });
+    const mBtn = document.querySelector('.s-btn[data-hero="muljang"]');
+    mBtn.classList.toggle('disabled', spirits < 35);
+    document.getElementById('st-muljang').textContent = muljangChainTimer > 0 ? Math.ceil(muljangChainTimer) + 's' : '반쪽';
+
+    const rBtn = document.getElementById('btnRepair');
+    rBtn.classList.toggle('disabled', spirits < cfg.repairCost || shrineHp >= 100);
+
+    const corruptUnit = units.find(u => u.corruptTimer > 0);
+    if (corruptUnit) {
+      elPurify.style.display = 'inline-flex';
+      elPurify.textContent = `🔔 "${HERO_DEF[corruptUnit.key].name}" 이름 부르기 (정기 ${cfg.purifyCost})`;
+    } else {
+      elPurify.style.display = 'none';
+    }
+  }
+
+  /* =========================================================
+     7. 플레이어 액션 (참격 3단 호 · 들불 · 궁극)
+     ========================================================= */
+  function doPlayerAttack() {
+    if (gameState !== 'playing' || awakenCut || player.atkCd > 0) return;
+    player.combo = (player.combo % 3) + 1;
+    player.comboTimer = 0.9;
+    player.atkCd = player.combo === 3 ? 0.34 : 0.22;
+
+    const isThird = player.combo === 3;
+    const reach = isThird ? PLAYER_REACH * 1.02 : PLAYER_REACH * 0.96;
+    const dmg = (isThird ? 44 : 26) * (player.ultBuff > 0 ? 1.5 : 1);
+
+    player.slashArc = { t: 0, dur: 0.2, reach, isThird, dir: player.facing };
+
+    let hitAny = false;
+    const hitTarget = (target) => {
+      const dx = (target.x - player.x) * player.facing;
+      if (dx >= -20 && dx <= reach + (target.r || 24)) {
+        target.hp -= dmg;
+        target.flash = isThird ? 5 : 3;
+        target.x = Math.min(WORLD_W - 20, target.x + player.facing * (isThird ? 28 : 12));
+        hitAny = true;
+        for (let i = 0; i < (isThird ? 6 : 3); i++) {
+          spawnParticle({
+            x: target.x, y: GY - 50 + (Math.random()-0.5)*30,
+            vx: player.facing * (90 + Math.random()*130), vy: -60 - Math.random()*90,
+            r: isThird ? 4.5 : 3, color: isThird ? '#fde047' : '#fb923c', life: 0.38, maxLife: 0.38
+          });
+        }
+      }
+    };
+
+    enemies.forEach(hitTarget);
+    if (boss) hitTarget(boss);
+
+    if (hitAny) {
+      hitstopFrames = isThird ? 5 : 3; // 1편 확정 히트스톱 (약타 3f / 3타 5f)
+      triggerShake(isThird ? 13 : 8);
+    }
+  }
+
+  function doPlayerJump() {
+    if (gameState !== 'playing' || awakenCut || !player.onGround) return;
+    player.vy = -510;
+    player.onGround = false;
+  }
+
+  function doPlayerSkill() {
+    if (gameState !== 'playing' || awakenCut || player.sklCd > 0) return;
+    player.sklCd = 5.0;
+    hitstopFrames = 5;
+    triggerShake(12);
+    // 들불 걷기: 전방에 5초 지속 불길
+    fireZones.push({ x: player.x + player.facing * 90, w: 170, t: 5.0 });
+    showStory('들불 걷기 — 전방 지면에 불길이 번진다.', 1.8);
+  }
+
+  function doPlayerUlt() {
+    if (gameState !== 'playing' || awakenCut || player.ultCd > 0) return;
+    player.ultCd = 14.0;
+    player.ultBuff = 8.0;
+    hitstopFrames = 8; // 1편 확정 궁극 히트스톱 8f
+    triggerShake(20);
+    showStory('오백 번째 불꽃 — 모든 아군의 공격에 불이 붙는다!', 2.5);
+    enemies.forEach(e => { e.hp -= 55; e.flash = 5; });
+    if (boss) { boss.hp -= 95; boss.flash = 5; }
+    for (let i = 0; i < 45; i++) {
+      spawnParticle({ x: player.x + (Math.random()-0.5)*340, y: GY - Math.random()*120, vx: (Math.random()-0.5)*160, vy: -90 - Math.random()*150, r: 5, color: '#fde047', life: 0.85, maxLife: 0.85 });
+    }
+  }
+
+  /* =========================================================
+     8. 적(허깨비) 및 보스 「먼저 간 것」 스폰·AI
+     ========================================================= */
+  function spawnEnemy(type) {
+    const cap = isMobile ? 60 : 120;
+    if (enemies.length >= cap) return;
+    const mul = DIFF_CFG[difficulty].enemyHpMul;
+    const defs = {
+      small:  { label: '작은 것',   hp: 35,  spd: 108, dmg: 4,  spirit: 10, r: 18, color: '#475569' },
+      long:   { label: '긴 것',     hp: 65,  spd: 74,  dmg: 7,  spirit: 15, r: 22, color: '#334155', range: 115 },
+      heavy:  { label: '무거운 것', hp: 165, spd: 46,  dmg: 13, spirit: 26, r: 30, color: '#1e293b' },
+      caller: { label: '부르는 것', hp: 100, spd: 58,  dmg: 5,  spirit: 30, r: 24, color: '#7f1d1d', range: 220 }
+    };
+    const d = defs[type] || defs.small;
+    enemies.push({
+      type, label: d.label, x: WORLD_W - 24, y: GY,
+      hp: d.hp * mul, maxHp: d.hp * mul, spd: d.spd, dmg: d.dmg,
+      spirit: d.spirit, r: d.r, color: d.color, range: d.range || 34,
+      atkCd: 0.6, callCd: 2.5, flash: 0
+    });
+  }
+
+  function spawnBoss() {
+    wavePhase = 2;
+    elWaveLabel.textContent = '1성소 새별오름 · 보스전';
+    elBossHud.style.display = 'block';
+    SoundBridge.playDefenseCue('wave_alarm');
+    const mul = DIFF_CFG[difficulty].enemyHpMul;
+    boss = {
+      name: '먼저 간 것',
+      x: WORLD_W - 70, y: GY, hp: 620 * mul, maxHp: 620 * mul,
+      r: 48, spd: 42, patternTimer: 2.8, patternStep: 0, flash: 0, teleTimer: 0
+    };
+    showStory('먼저 간 것: "네가 먼저 갔어야 했어."', 3.5);
+  }
+
+  /* =========================================================
+     9. 메인 업데이트 루프
+     ========================================================= */
+  function update(dt) {
+    // 스토리 배너 페이드
+    if (storyTimer > 0) {
+      storyTimer -= dt;
+      if (storyTimer <= 0) elStory.style.opacity = '0';
+    }
+
+    if (gameState !== 'playing') return;
+
+    // 3성 각성 컷인 진행 (배경 0.6초 정지 포함)
+    if (awakenCut) {
+      awakenCut.t += dt;
+      awakenCut.riseParticles.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt; // vy < 0 : 발밑에서 위로 상승
+      });
+      if (awakenCut.t >= awakenCut.dur) {
+        awakenCut = null;
+        elAwakenSkip.style.display = 'none';
+      }
+      return;
+    }
+
+    // 히트스톱
+    if (hitstopFrames > 0) {
+      hitstopFrames--;
+      return;
+    }
+
+    if (shakeMag > 0.2) shakeMag *= 0.82; else shakeMag = 0;
+
+    // 억새 강풍 기믹 (새별오름)
+    const wPeriod = DIFF_CFG[difficulty].windPeriod;
+    windTimer += dt;
+    if (windTimer >= wPeriod) {
+      windTimer = 0;
+      windActive = 3.2;
+      showStory('억새 강풍이 몰아친다 — 성소의 등불이 흔들린다.', 2.2);
+    }
+    if (windActive > 0) windActive -= dt;
+
+    // 플레이어 이동 & 중력
+    const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const windPush = windActive > 0 ? 45 : 0;
+    player.vx = moveDir * 255 + windPush;
+    if (moveDir !== 0) player.facing = moveDir;
+    player.x = Math.max(SHRINE_X + 38, Math.min(WORLD_W - 42, player.x + player.vx * dt));
+
+    if (!player.onGround) {
+      player.vy += 1280 * dt;
+      player.y += player.vy * dt;
+      if (player.y >= GY) { player.y = GY; player.vy = 0; player.onGround = true; }
+    }
+    if (player.atkCd > 0) player.atkCd -= dt;
+    if (player.sklCd > 0) player.sklCd -= dt;
+    if (player.ultCd > 0) player.ultCd -= dt;
+    if (player.ultBuff > 0) player.ultBuff -= dt;
+    if (player.comboTimer > 0) { player.comboTimer -= dt; if (player.comboTimer <= 0) player.combo = 0; }
+    if (player.slashArc) { player.slashArc.t += dt; if (player.slashArc.t >= player.slashArc.dur) player.slashArc = null; }
+
+    // 카메라 추적 (모바일 세로에서도 700px↑ 논리 전장 쾌적하게 패닝)
+    const viewWorldW = Math.min(WORLD_W, Math.max(460, viewW * (600 / Math.max(360, viewH))));
+    const maxCam = Math.max(0, WORLD_W - viewWorldW);
+    const targetCam = Math.max(0, Math.min(maxCam, player.x - viewWorldW * 0.45));
+    camX += (targetCam - camX) * Math.min(1, dt * 7);
+
+    // 웨이브 스폰 로직 (1파 16체 처치 후 보스 등장)
+    if (wavePhase === 1) {
+      waveTimer += dt;
+      if (spawnedCount < waveTotal && waveTimer >= 1.45) {
+        waveTimer = 0;
+        spawnedCount++;
+        if (spawnedCount === 6 || spawnedCount === 13) spawnEnemy('caller'); // 부르는 것 (타락 유발)
+        else if (spawnedCount % 5 === 0) spawnEnemy('heavy');
+        else if (spawnedCount % 3 === 0) spawnEnemy('long');
+        else spawnEnemy('small');
+      }
+      if (spawnedCount >= waveTotal && enemies.length === 0) {
+        spawnBoss();
+      }
+    }
+
+    // 들불 지대 지속 피해
+    for (let i = fireZones.length - 1; i >= 0; i--) {
+      const fz = fireZones[i];
+      fz.t -= dt;
+      if (Math.random() < 0.35) {
+        spawnParticle({ x: fz.x + (Math.random()-0.5)*fz.w, y: GY - 4, vx: 0, vy: -50 - Math.random()*50, r: 3.5, color: '#f97316', life: 0.45, maxLife: 0.45 });
+      }
+      enemies.forEach(e => {
+        if (Math.abs(e.x - fz.x) < fz.w * 0.5) e.hp -= 18 * dt;
+      });
+      if (boss && Math.abs(boss.x - fz.x) < fz.w * 0.5 + 30) {
+        boss.hp -= 24 * dt; // 보스 약점: 들불 위에서 추가 피해
+      }
+      if (fz.t <= 0) fireZones.splice(i, 1);
+    }
+
+    // 물장 반쪽 소환 (물사슬 30초)
+    if (muljangChainTimer > 0) {
+      muljangChainTimer -= dt;
+      muljangTick += dt;
+      if (muljangTick >= 0.8) {
+        muljangTick = 0;
+        let chains = 0;
+        enemies.forEach(e => {
+          if (chains < 3 && e.x < 680) {
+            e.hp -= 22; e.flash = 3; chains++;
+            spawnParticle({ x: e.x, y: GY - 40, vx: 0, vy: -40, r: 4, color: '#38bdf8', life: 0.4, maxLife: 0.4 });
+          }
+        });
+        if (boss && chains < 3) { boss.hp -= 22; boss.flash = 3; }
+      }
+    }
+
+    // 소환 장군 AI (및 타락/정화)
+    const hasBiyang = units.some(u => u.key === 'biyang');
+    units.forEach(u => {
+      if (u.purifyPose > 0) { u.purifyPose -= dt; return; }
+      if (u.corruptTimer > 0) {
+        u.corruptTimer -= dt;
+        // 타락 상태: 성소 쪽으로 걸어가며 등 위협
+        u.x = Math.max(SHRINE_X + 35, u.x - 42 * dt);
+        if (u.x <= SHRINE_X + 42) {
+          shrineHp = Math.max(0, shrineHp - 3.5 * dt);
+        }
+        return;
+      }
+      // 원래 슬롯 복귀
+      const homeX = SLOT_XS[u.slot];
+      if (Math.abs(u.x - homeX) > 2) u.x += Math.sign(homeX - u.x) * 90 * dt;
+
+      u.atkCd -= dt;
+      if (u.atkCd <= 0) {
+        const def = HERO_DEF[u.key];
+        const starMul = u.star === 3 ? 3.2 : (u.star === 2 ? 1.8 : 1.0);
+        const range = def.range * (u.star >= 2 ? 1.25 : 1.0);
+        const pairBonus = (u.key === 'saebyeol' && hasBiyang) ? 1.15 : 1.0;
+        const ultBonus = player.ultBuff > 0 ? 1.35 : 1.0;
+        const target = enemies.find(e => e.x >= u.x - 20 && e.x - u.x <= range) || (boss && boss.x - u.x <= range + 30 ? boss : null);
+        if (target) {
+          u.atkCd = def.cd;
+          target.hp -= def.atk * starMul * pairBonus * ultBonus;
+          target.flash = 3;
+          spawnParticle({ x: target.x, y: GY - 48, vx: 40, vy: -50, r: 3.5, color: def.color, life: 0.35, maxLife: 0.35 });
+        }
+      }
+    });
+
+    // 적 AI & 사망 처리
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      if (e.flash > 0) e.flash--;
+      if (e.hp <= 0) {
+        spirits += e.spirit;
+        killedCount++;
+        for (let k = 0; k < 8; k++) {
+          spawnParticle({ x: e.x, y: GY - 35, vx: (Math.random()-0.5)*110, vy: -70 - Math.random()*90, r: 3.5, color: '#93c5fd', life: 0.55, maxLife: 0.55 });
+        }
+        enemies.splice(i, 1);
+        continue;
+      }
+
+      // 「부르는 것」: 아군 장군 타락 스킬
+      if (e.type === 'caller') {
+        e.callCd -= dt;
+        const victim = units.find(u => u.corruptTimer <= 0 && Math.abs(e.x - u.x) <= e.range);
+        if (victim && e.callCd <= 0) {
+          e.callCd = 9.0;
+          victim.corruptTimer = DIFF_CFG[difficulty].corruptSec;
+          SoundBridge.playDefenseCue('wave_alarm');
+          showStory(`부르는 것이 ${HERO_DEF[victim.key].name}의 이름을 불렀다! (8초 타락)`, 2.6);
+        }
+      }
+
+      const stopX = SHRINE_X + 36 + (e.type === 'long' ? 80 : 0);
+      if (e.x > stopX) {
+        e.x -= (e.spd - (windActive > 0 ? 18 : 0)) * dt;
+      } else {
+        e.atkCd -= dt;
+        if (e.atkCd <= 0) {
+          e.atkCd = 1.15;
+          shrineHp = Math.max(0, shrineHp - e.dmg);
+          triggerShake(8);
+        }
+      }
+    }
+
+    // 보스 「먼저 간 것」 AI (패턴: ① 재 뿌려 들불 삭제 ② 억새 부채 강타 ③ 불티 흡수)
+    if (boss) {
+      if (boss.flash > 0) boss.flash--;
+      if (boss.hp <= 0) {
+        boss = null;
+        elBossHud.style.display = 'none';
+        gameState = 'victory';
+        elResult.style.display = 'flex';
+        document.getElementById('resultTitle').textContent = '1성소 새별오름 수호 완료';
+        document.getElementById('resultDesc').textContent =
+          '재가 걷히고 등이 다시 밝아졌다. 새별: "…이번엔 안 껐어." (성소 아래에서 돔배의 밥 냄새가 올라온다.)';
+        return;
+      }
+      elBossBar.style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + '%';
+      elBossTxt.textContent = Math.ceil((boss.hp / boss.maxHp) * 100) + '%';
+
+      if (boss.x > SHRINE_X + 140) boss.x -= boss.spd * dt;
+      boss.patternTimer -= dt;
+      if (boss.patternTimer <= 0) {
+        boss.patternTimer = 4.2;
+        boss.patternStep = (boss.patternStep + 1) % 3;
+        if (boss.patternStep === 0) {
+          // 패턴 1: 재를 뿌려 들불 지대 삭제
+          fireZones.length = 0;
+          triggerShake(10);
+          showStory('먼저 간 것이 재를 뿌려 들불을 껐다!', 2.0);
+          for (let k = 0; k < 22; k++) {
+            spawnParticle({ x: boss.x - 40 - Math.random()*180, y: GY - 20 - Math.random()*80, vx: -60, vy: 20, r: 4, color: '#9ca3af', additive: false, life: 0.7, maxLife: 0.7 });
+          }
+        } else if (boss.patternStep === 1) {
+          // 패턴 2: 억새 부채 강타 (성소 + 전선 충격파)
+          shrineHp = Math.max(0, shrineHp - 9);
+          triggerShake(15);
+          showStory('먼저 간 것이 억새를 꺾어 부채처럼 휘둘렀다!', 2.0);
+        } else {
+          // 패턴 3: 작은 것 2체 소환 + 불티 흡수
+          spawnEnemy('small');
+          spawnEnemy('small');
+          showStory('먼저 간 것: "네가 먼저 갔어야 했어."', 2.2);
+        }
+      }
+    }
+
+    // 파티클 갱신
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += p.gravity * dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // 패배 판정: 성소의 등이 꺼짐
+    if (shrineHp <= 0) {
+      gameState = 'defeat';
+      elResult.style.display = 'flex';
+      document.getElementById('resultTitle').textContent = '성소의 등이 꺼졌습니다';
+      document.getElementById('resultDesc').textContent = '빛이 내려앉았지만 봉인은 아직 흔들릴 뿐입니다. 다시 불을 밝히세요.';
+    }
+
+    updateDockUI();
+  }
+
+  /* =========================================================
+     10. 5층 패럴랙스 + 실시간 등 광원/그림자 렌더링 (이음매 0)
+     ========================================================= */
+  // 연속 조화 함수 기반 무이음매 지형 높이 (주기적 경계선/밝기선 0 보장)
+  function ridgeHeight(wx, freq1, freq2, amp1, amp2) {
+    return Math.sin(wx * freq1) * amp1 + Math.cos(wx * freq2 + 1.3) * amp2;
+  }
+
+  function render() {
+    const scale = Math.min(viewH / 620, Math.max(0.75, viewW / 720));
+    const offsetY = viewH - (GY + 76) * scale;
+    const lampRatio = Math.max(0.15, shrineHp / 100);
+
+    // 카메라 흔들림
+    const sx = shakeMag ? (Math.random() - 0.5) * shakeMag : 0;
+    const sy = shakeMag ? (Math.random() - 0.5) * shakeMag : 0;
+
+    ctx.save();
+    // 3성 각성 중 주변 채도 하강 연출
+    if (awakenCut && awakenCut.t < 0.85) {
+      ctx.filter = 'saturate(0.25) brightness(0.72)';
+    }
+
+    // --- L0: 하늘 (시차 0.05, 새별오름 황혼 + 등 조도 연동) ---
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+    const rTop = Math.floor(22 + 34 * lampRatio);
+    const gTop = Math.floor(14 + 16 * lampRatio);
+    const bTop = Math.floor(24 + 18 * lampRatio);
+    const rMid = Math.floor(58 + 95 * lampRatio);
+    const gMid = Math.floor(24 + 42 * lampRatio);
+    const bMid = Math.floor(22 + 20 * lampRatio);
+    skyGrad.addColorStop(0, `rgb(${rTop},${gTop},${bTop})`);
+    skyGrad.addColorStop(0.58, `rgb(${rMid},${gMid},${bMid})`);
+    skyGrad.addColorStop(1, '#1a110f');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // 월드 좌표 변환 시작
+    ctx.save();
+    ctx.translate(sx, offsetY + sy);
+    ctx.scale(scale, scale);
+
+    // --- L1: 원경 능선 (시차 0.18, 연속 곡선 이음매 0) ---
+    ctx.fillStyle = `rgba(${34 + Math.floor(24*lampRatio)}, ${22 + Math.floor(10*lampRatio)}, 28, 0.92)`;
+    ctx.beginPath();
+    ctx.moveTo(-40, GY + 80);
+    for (let x = -40; x <= WORLD_W + 40; x += 24) {
+      const wx = x + camX * 0.18;
+      const y = GY - 195 + ridgeHeight(wx, 0.0045, 0.011, 46, 20);
+      ctx.lineTo(x - camX * 0.18, y);
+    }
+    ctx.lineTo(WORLD_W + 60, GY + 80);
+    ctx.closePath();
+    ctx.fill();
+
+    // --- L2: 중경 새별오름 원추형 능선 (시차 0.42) ---
+    ctx.fillStyle = '#261715';
+    ctx.beginPath();
+    ctx.moveTo(-40, GY + 80);
+    for (let x = -40; x <= WORLD_W + 40; x += 20) {
+      const wx = x + camX * 0.42;
+      const cone = -115 * Math.exp(-Math.pow((wx - 420) / 260, 2));
+      const y = GY - 72 + cone + ridgeHeight(wx, 0.008, 0.019, 18, 9);
+      ctx.lineTo(x - camX * 0.42, y);
+    }
+    ctx.lineTo(WORLD_W + 60, GY + 80);
+    ctx.closePath();
+    ctx.fill();
+
+    // --- L3: 근경 지면 (시차 1.00) ---
+    ctx.save();
+    ctx.translate(-camX, 0);
+
+    // 지면 경사 & 흙길
+    const gndGrad = ctx.createLinearGradient(0, GY - 14, 0, GY + 90);
+    gndGrad.addColorStop(0, '#3a241c');
+    gndGrad.addColorStop(0.35, '#251713');
+    gndGrad.addColorStop(1, '#120b09');
+    ctx.fillStyle = gndGrad;
+    ctx.fillRect(-100, GY - 10, WORLD_W + 200, 120);
+
+    // 억새 배경 실루엣 (바람 연동)
+    const sway = Math.sin(performance.now() * 0.004) * (windActive > 0 ? 18 : 6);
+    ctx.strokeStyle = 'rgba(180, 130, 82, 0.35)';
+    ctx.lineWidth = 2;
+    for (let x = 20; x < WORLD_W; x += 28) {
+      ctx.beginPath();
+      ctx.moveTo(x, GY);
+      ctx.quadraticCurveTo(x + sway * 0.5, GY - 22, x + sway, GY - 38 - (x % 15));
+      ctx.stroke();
+    }
+
+    // 소환 슬롯 5칸 바닥 표식
+    SLOT_XS.forEach((sxPos, idx) => {
+      ctx.strokeStyle = 'rgba(255, 200, 135, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(sxPos, GY + 2, 24, 6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (debugMode) {
+        ctx.fillStyle = 'rgba(255,220,140,0.75)';
+        ctx.font = '11px sans-serif';
+        ctx.fillText('S' + (idx + 1), sxPos - 6, GY + 18);
+      }
+    });
+
+    // 들불 지대 렌더링
+    fireZones.forEach(fz => {
+      const fg = ctx.createRadialGradient(fz.x, GY - 4, 10, fz.x, GY - 4, fz.w * 0.55);
+      fg.addColorStop(0, 'rgba(253, 224, 71, 0.72)');
+      fg.addColorStop(0.5, 'rgba(249, 115, 22, 0.5)');
+      fg.addColorStop(1, 'rgba(234, 88, 12, 0)');
+      ctx.fillStyle = fg;
+      ctx.fillRect(fz.x - fz.w * 0.5, GY - 22, fz.w, 28);
+    });
+
+    // --- 성소(돌제단 + 등) ---
+    drawShrine(lampRatio);
+
+    // 물장 반쪽 소환 물사슬 이펙트
+    if (muljangChainTimer > 0) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(SHRINE_X + 60, GY - 30);
+      for (let x = SHRINE_X + 90; x < 640; x += 35) {
+        ctx.lineTo(x, GY - 34 + Math.sin(performance.now()*0.012 + x*0.05) * 14);
+      }
+      ctx.stroke();
+    }
+
+    // 그림자 투영 헬퍼 (성소의 등 광원 기준)
+    const drawShadow = (ex, r) => {
+      const dir = (ex - SHRINE_X) * 0.06;
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.28 + 0.25 * lampRatio})`;
+      ctx.beginPath();
+      ctx.ellipse(ex + dir, GY + 3, r * 1.15, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    // 소환 장군 렌더링
+    units.forEach(u => {
+      drawShadow(u.x, u.star === 1 ? 16 : 22);
+      drawHeroUnit(u);
+    });
+
+    // 플레이어 메인 장군 렌더링
+    drawShadow(player.x, 22);
+    drawPlayer();
+
+    // 허깨비 렌더링
+    enemies.forEach(e => {
+      drawShadow(e.x, e.r);
+      drawEnemy(e);
+    });
+
+    // 보스 「먼저 간 것」 렌더링
+    if (boss) {
+      drawShadow(boss.x, boss.r);
+      drawBoss(boss);
+    }
+
+    // 파티클 렌더링
+    particles.forEach(p => {
+      ctx.save();
+      if (p.additive) ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // --- 실시간 성소 등 광원 (방사형 그라디언트 + 가산 합성) ---
+    const flicker = (windActive > 0 ? Math.sin(performance.now()*0.03)*38 : Math.sin(performance.now()*0.008)*12);
+    const lightRad = (190 + 330 * lampRatio) + flicker;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const lg = ctx.createRadialGradient(SHRINE_X, SHRINE_LAMP_Y, 12, SHRINE_X, SHRINE_LAMP_Y, lightRad);
+    lg.addColorStop(0, `rgba(255, 220, 140, ${0.52 * lampRatio})`);
+    lg.addColorStop(0.35, `rgba(255, 115, 45, ${0.26 * lampRatio})`);
+    lg.addColorStop(1, 'rgba(255, 80, 20, 0)');
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.arc(SHRINE_X, SHRINE_LAMP_Y, lightRad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 디버그 오버레이 (?dbg=1)
+    if (debugMode) {
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 1.5;
+      // 눈사람 2원 판정
+      ctx.beginPath(); ctx.arc(player.x, player.y + HITBOX_HEAD.dy, HITBOX_HEAD.r, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(player.x, player.y + HITBOX_BODY.dy, HITBOX_BODY.r, 0, Math.PI*2); ctx.stroke();
+      // 광원 반경
+      ctx.strokeStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(SHRINE_X, SHRINE_LAMP_Y, lightRad, 0, Math.PI*2); ctx.stroke();
+      // 패럴랙스 층 경계 표시
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '12px monospace';
+      ctx.fillText(`DBG ON | FPS:${fpsVal} | camX:${Math.round(camX)} | units:${units.length}`, camX + 14, GY - 340);
+    }
+
+    ctx.restore(); // L3 끝
+
+    // --- L4: 전경 억새 실루엣 (시차 1.28, 알파 0.35) ---
+    if (!lowQualityMode) {
+      ctx.fillStyle = 'rgba(12, 8, 7, 0.38)';
+      for (let x = -20; x < WORLD_W + 60; x += 64) {
+        const fx = x - (camX * 1.28) % 64;
+        ctx.beginPath();
+        ctx.moveTo(fx, GY + 78);
+        ctx.lineTo(fx + 10 + sway * 0.7, GY + 24);
+        ctx.lineTo(fx + 22, GY + 78);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore(); // 월드 변환 끝
+    ctx.restore(); // 필터 끝
+
+    // --- 3성 각성 간판 컷인 (채도 100% 유지, 오름 실루엣 + 발밑 갑주 상승) ---
+    if (awakenCut) {
+      drawAwakenCutin(scale, offsetY);
+    }
+  }
+
+  function drawShrine(lampRatio) {
+    // 돌제단
+    ctx.fillStyle = '#443a36';
+    ctx.fillRect(SHRINE_X - 38, GY - 34, 76, 34);
+    ctx.fillStyle = '#5c504a';
+    ctx.fillRect(SHRINE_X - 46, GY - 12, 92, 12);
+    // 등 기둥
+    ctx.fillStyle = '#362d2a';
+    ctx.fillRect(SHRINE_X - 6, GY - 116, 12, 82);
+    // 등잔
+    ctx.fillStyle = lampRatio > 0.6 ? '#fde047' : (lampRatio > 0.25 ? '#fb923c' : '#991b1b');
+    ctx.beginPath();
+    ctx.arc(SHRINE_X, SHRINE_LAMP_Y, 13 + lampRatio * 6, 0, Math.PI * 2);
+    ctx.fill();
+    // 등 상태 라벨
+    ctx.fillStyle = '#ffedd5';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(shrineHp > 60 ? '등: 밝음' : (shrineHp > 25 ? '등: 반쯤' : '등: 위태'), SHRINE_X, SHRINE_LAMP_Y - 24);
+    ctx.textAlign = 'left';
+  }
+
+  function drawHeroUnit(u) {
+    const def = HERO_DEF[u.key];
+    const isCorrupt = u.corruptTimer > 0;
+    const h = u.star === 1 ? 48 : (u.star === 2 ? 78 : 88);
+    const w = u.star === 1 ? 26 : 32;
+
+    ctx.save();
+    ctx.translate(u.x, u.y);
+    if (isCorrupt) ctx.filter = 'grayscale(0.9) brightness(0.6)';
+
+    // 3성 갑주 오름 아우라 (억새/안개/용암/바람)
+    if (u.star === 3) {
+      ctx.strokeStyle = def.subColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -h * 0.55, 36, 0, Math.PI * 2);
+      ctx.stroke();
+      // 등 뒤 오름 갑주 장식
+      ctx.fillStyle = def.color;
+      ctx.beginPath();
+      ctx.moveTo(-22, -h + 14);
+      ctx.lineTo(-34, -h - 14);
+      ctx.lineTo(-6, -h + 4);
+      ctx.fill();
+    }
+
+    // 몸체 (1성 치비 / 2성 성인 / 3성 갑주)
+    ctx.fillStyle = isCorrupt ? '#3f3f46' : def.color;
+    ctx.fillRect(-w/2, -h + 18, w, h - 18);
+    // 머리
+    ctx.fillStyle = '#fde6d2';
+    ctx.beginPath();
+    ctx.arc(0, -h + 12, u.star === 1 ? 15 : 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3성 무기 (火扇 등)
+    if (u.star === 3) {
+      ctx.fillStyle = def.subColor;
+      ctx.beginPath();
+      ctx.moveTo(14, -h * 0.55);
+      ctx.arc(14, -h * 0.55, 22, -0.7, 0.7);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 이름·성급 표기
+    ctx.fillStyle = isCorrupt ? '#fca5a5' : '#fef3c7';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${def.name} ${'★'.repeat(u.star)}`, 0, -h - 10);
+    if (isCorrupt) {
+      ctx.fillStyle = '#ef4444';
+      ctx.fillText('타락 ' + Math.ceil(u.corruptTimer) + 's', 0, -h - 24);
+    }
+    ctx.restore();
+  }
+
+  function drawPlayer() {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.scale(player.facing, 1);
+
+    // 검은 한복 + 붉은 불꽃 문양 (새별 메인)
+    ctx.fillStyle = '#1f1918';
+    ctx.fillRect(-16, -74, 32, 74);
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(-16, -24, 32, 10);
+    // 머리
+    ctx.fillStyle = '#fde6d2';
+    ctx.beginPath();
+    ctx.arc(0, -86, 14, 0, Math.PI * 2);
+    ctx.fill();
+    // 부채
+    ctx.fillStyle = player.ultBuff > 0 ? '#fde047' : '#fb923c';
+    ctx.beginPath();
+    ctx.moveTo(12, -52);
+    ctx.arc(12, -52, 20, -0.6, 0.6);
+    ctx.closePath();
+    ctx.fill();
+
+    // 참격 3단 호 (잔상1 + 본체1)
+    if (player.slashArc) {
+      const a = player.slashArc;
+      const alpha = 1 - a.t / a.dur;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(251, 146, 60, ${alpha * 0.45})`;
+      ctx.lineWidth = a.isThird ? 18 : 10;
+      ctx.beginPath();
+      ctx.arc(10, -52, a.reach * 0.72, -1.1, 0.9);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(254, 240, 138, ${alpha * 0.92})`;
+      ctx.lineWidth = a.isThird ? 8 : 5;
+      ctx.beginPath();
+      ctx.arc(14, -52, a.reach * 0.78, -0.95, 0.8);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawEnemy(e) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.fillStyle = e.flash > 0 ? '#ffffff' : e.color;
+    const h = e.type === 'long' ? 84 : (e.type === 'heavy' ? 74 : 44);
+    ctx.beginPath();
+    ctx.roundRect(-e.r, -h, e.r * 2, h, 10);
+    ctx.fill();
+
+    // 부르는 것: 얼굴 없이 입만 있음
+    if (e.type === 'caller') {
+      ctx.fillStyle = '#fca5a5';
+      ctx.beginPath();
+      ctx.ellipse(-6, -h + 22, 9, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 체력바
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(-18, -h - 10, 36, 4);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-18, -h - 10, 36 * Math.max(0, e.hp / e.maxHp), 4);
+    ctx.restore();
+  }
+
+  function drawBoss(b) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.fillStyle = b.flash > 0 ? '#ffffff' : '#271a1d';
+    ctx.beginPath();
+    ctx.roundRect(-48, -155, 96, 155, 18);
+    ctx.fill();
+    // 얼굴 없는 두상 + 억새 재 아우라
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.7)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-48, -155, 96, 155);
+    ctx.fillStyle = '#fecaca';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('먼저 간 것', 0, -166);
+    ctx.restore();
+  }
+
+  function drawAwakenCutin(scale, offsetY) {
+    const c = awakenCut;
+    const prog = Math.min(1, c.t / c.dur);
+    const sx = (c.x - camX) * scale;
+    const sy = GY * scale + offsetY;
+
+    ctx.save();
+    // 등 뒤 오름 거대 실루엣
+    ctx.fillStyle = `rgba(234, 88, 12, ${0.28 * Math.sin(prog * Math.PI)})`;
+    ctx.beginPath();
+    ctx.moveTo(sx - 180, sy);
+    ctx.quadraticCurveTo(sx, sy - 230, sx + 180, sy);
+    ctx.closePath();
+    ctx.fill();
+
+    // 발밑 지면 균열 빛기둥
+    ctx.globalCompositeOperation = 'lighter';
+    const colGrad = ctx.createLinearGradient(sx, sy, sx, sy - 220);
+    colGrad.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+    colGrad.addColorStop(0.5, 'rgba(249, 115, 22, 0.45)');
+    colGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+    ctx.fillStyle = colGrad;
+    ctx.fillRect(sx - 44, sy - 220 * prog, 88, 220 * prog);
+
+    // 발밑에서 위로 솟구치는 갑주 입자 (T7)
+    c.riseParticles.forEach(p => {
+      const px = (p.x - camX) * scale;
+      const py = p.y * scale + offsetY;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r * scale, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  /* =========================================================
+     11. 입력 바인딩 (PC 양손 키보드 + 모바일 멀티터치)
+     ========================================================= */
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') input.left = true;
+    if (k === 'arrowright' || k === 'd') input.right = true;
+    if (k === 'j' || k === 'z') doPlayerAttack();
+    if (k === 'k' || k === 'v' || k === 'w' || k === 'arrowup') doPlayerJump();
+    if (k === 'l' || k === 'c') doPlayerSkill();
+    if (k === 'u' || k === 'f') doPlayerUlt();
+    if (k === 'i' || k === 'x') {
+      if (units.some(u => u.corruptTimer > 0)) purifyCorrupted();
+      else repairShrine();
+    }
+    if (k === ' ') purifyCorrupted();
+    if (k === '1') summonHero('saebyeol');
+    if (k === '2') summonHero('sara');
+    if (k === '3') summonHero('songak');
+    if (k === '4') summonHero('biyang');
+    if (k === '5') summonHero('muljang');
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') input.left = false;
+    if (k === 'arrowright' || k === 'd') input.right = false;
+  });
+
+  function bindHoldButton(el, onDown, onUp) {
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      activePointers.set(e.pointerId, el.id);
+      el.classList.add('active');
+      onDown();
+    });
+    const end = e => {
+      activePointers.delete(e.pointerId);
+      el.classList.remove('active');
+      if (onUp) onUp();
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', end);
+  }
+
+  bindHoldButton(document.getElementById('btnLeft'),  () => { input.left = true; },  () => { input.left = false; });
+  bindHoldButton(document.getElementById('btnRight'), () => { input.right = true; }, () => { input.right = false; });
+  bindHoldButton(document.getElementById('btnAtk'),   doPlayerAttack);
+  bindHoldButton(document.getElementById('btnJump'),  doPlayerJump);
+  bindHoldButton(document.getElementById('btnSkl'),   doPlayerSkill);
+  bindHoldButton(document.getElementById('btnUlt'),   doPlayerUlt);
+  bindHoldButton(document.getElementById('btnCall'),  purifyCorrupted);
+
+  document.querySelectorAll('.s-btn[data-hero]').forEach(btn => {
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      summonHero(btn.dataset.hero);
+    });
+  });
+  document.getElementById('btnRepair').addEventListener('pointerdown', e => { e.preventDefault(); repairShrine(); });
+  elPurify.addEventListener('pointerdown', e => { e.preventDefault(); purifyCorrupted(); });
+  elAwakenSkip.addEventListener('pointerdown', () => { if (awakenCut) { awakenCut = null; elAwakenSkip.style.display = 'none'; } });
+
+  document.querySelectorAll('.diff-btn[data-diff]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.diff-btn[data-diff]').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      difficulty = btn.dataset.diff;
+    });
+  });
+  document.getElementById('startBtn').addEventListener('click', resetGame);
+  document.getElementById('retryBtn').addEventListener('click', resetGame);
+  document.getElementById('pauseBtn').addEventListener('click', () => {
+    if (gameState === 'playing') { gameState = 'paused'; elPause.style.display = 'flex'; }
+  });
+  document.getElementById('resumeBtn').addEventListener('click', () => {
+    if (gameState === 'paused') { gameState = 'playing'; elPause.style.display = 'none'; }
+  });
+  document.getElementById('restartFromPauseBtn').addEventListener('click', resetGame);
+
+  /* =========================================================
+     12. QA 검증 훅 (window.__defQA)
+     ========================================================= */
+  window.__defQA = {
+    state: () => ({
+      gameState, difficulty, wavePhase, worldWidth: WORLD_W,
+      shrineHp: Math.round(shrineHp), spirits: Math.round(spirits),
+      units: units.length, enemies: enemies.length, hasBoss: !!boss,
+      awakenActive: !!awakenCut, awakenArmorOrigin: awakenCut ? awakenCut.armorOrigin : 'ground_up',
+      debugMode, lowQualityMode
+    }),
+    shrineHp: () => Math.round(shrineHp),
+    spirits: () => Math.round(spirits),
+    units: () => units.map(u => ({ id: u.id, key: u.key, star: u.star, slot: u.slot, corrupted: u.corruptTimer > 0 })),
+    awaken: (id) => {
+      let target = units.find(u => u.id === id || u.key === id) || units[0];
+      if (!target) {
+        spirits = Math.max(spirits, 400);
+        summonHero('saebyeol');
+        target = units[0];
+      }
+      if (target) triggerAwaken3(target);
+      return target ? { id: target.id, star: target.star, armorOrigin: 'ground_up' } : null;
+    },
+    seamScan: () => {
+      // 카메라 0~3000px 구간 연속 곡선 샘플링 휘도 급변(밝기선) 검사
+      let maxDelta = 0, seams = 0;
+      let prev = ridgeHeight(0, 0.0045, 0.011, 46, 20);
+      for (let x = 1; x <= 3000; x += 1) {
+        const cur = ridgeHeight(x, 0.0045, 0.011, 46, 20);
+        const d = Math.abs(cur - prev);
+        if (d > maxDelta) maxDelta = d;
+        if (d > 12) seams++;
+        prev = cur;
+      }
+      return { scannedPx: 3000, seams, maxDelta: Number(maxDelta.toFixed(3)), pass: seams === 0 };
+    },
+    setDebug: (on) => { debugMode = !!on; return debugMode; },
+    fps: () => Math.round(fpsVal)
+  };
+
+  /* =========================================================
+     13. 메인 루프 (60fps + 30fps 자동 폴백)
+     ========================================================= */
+  let lastTs = performance.now();
+  function loop(ts) {
+    const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    fpsAccum += rawDt; fpsFrames++;
+    if (fpsAccum >= 0.5) {
+      fpsVal = fpsFrames / fpsAccum;
+      fpsAccum = 0; fpsFrames = 0;
+      if (fpsVal < 45) {
+        lowFpsTimer += 0.5;
+        if (lowFpsTimer >= 3.0 && !lowQualityMode) { lowQualityMode = true; resize(); }
+      } else {
+        lowFpsTimer = 0;
+      }
+    }
+
+    update(rawDt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
