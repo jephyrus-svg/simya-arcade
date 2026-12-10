@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow">
-<title>오름 수호 디펜스 v1.0 — 프로토타입</title>
+<title>오름 수호 디펜스 v1.1 — 프로토타입</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #120d0c; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #f7efe2; touch-action: none; }
@@ -24,7 +24,7 @@
 
   /* 3대 기본 규칙 1: 인게임 비간섭 광고판 (성소 옆 석판 패널) */
   #adSlate {
-    position: fixed; left: 8px; top: 52px; width: 124px; height: 42px; z-index: 400;
+    position: relative; flex: 0 0 auto; width: 124px; height: 42px; z-index: 400;
     background: linear-gradient(135deg, rgba(36, 30, 28, 0.88), rgba(22, 18, 17, 0.92));
     border: 1px solid rgba(188, 165, 140, 0.38); border-radius: 6px;
     display: flex; flex-direction: column; justify-content: center; padding: 4px 8px;
@@ -34,12 +34,17 @@
   #adSlate .ad-tag { font-size: 9px; color: #b5a393; letter-spacing: 0.6px; }
   #adSlate .ad-txt { font-size: 11px; color: #efe3d2; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (min-width: 760px) {
-    #adSlate { left: 12px; top: 56px; width: 164px; height: 48px; }
+    #adSlate { width: 164px; height: 48px; }
   }
 
-  /* 상단 HUD */
-  #topHud {
+  /* 상단 HUD + 성소 석판: 한 줄기 흐름으로 묶어 겹침 0 */
+  #topStack {
     position: fixed; top: 8px; left: 8px; right: 118px; z-index: 500;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+    pointer-events: none;
+  }
+  #topHud {
+    position: static; flex: 0 0 auto;
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: none;
   }
   .hud-pill {
@@ -51,7 +56,7 @@
   .bar-inner { height: 100%; transition: width 0.15s ease; }
   #shrineBar { background: linear-gradient(90deg, #ef4444, #f59e0b, #fde047); }
   #bossHud {
-    position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 510;
+    position: fixed; top: var(--hud-bottom, 54px); left: 50%; transform: translateX(-50%); z-index: 510;
     width: min(320px, 56vw); background: rgba(22, 12, 12, 0.85);
     border: 1px solid rgba(248, 113, 113, 0.55); border-radius: 8px; padding: 5px 10px;
     display: none; pointer-events: none;
@@ -62,7 +67,7 @@
 
   /* 타락 정화 긴급 배너 */
   #purifyBanner {
-    position: fixed; top: 100px; left: 50%; transform: translateX(-50%); z-index: 600;
+    position: fixed; top: calc(var(--hud-bottom, 100px) + 44px); left: 50%; transform: translateX(-50%); z-index: 600;
     display: none; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
     background: rgba(127, 29, 29, 0.92); border: 1.5px solid #fca5a5;
     color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
@@ -72,11 +77,15 @@
 
   /* 대사 / 컷인 배너 */
   #storyLine {
-    position: fixed; bottom: 138px; left: 50%; transform: translateX(-50%); z-index: 520;
+    position: fixed; bottom: calc(var(--ctrl-band, 138px) + 12px); left: 50%; transform: translateX(-50%); z-index: 520;
     max-width: min(520px, 88vw); padding: 7px 14px; border-radius: 8px;
     background: rgba(15, 11, 10, 0.84); border: 1px solid rgba(255, 198, 130, 0.35);
     font-size: 13px; line-height: 1.4; text-align: center; color: #fbead2;
     pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  }
+  /* 세로 화면: 비어 있는 하늘 쪽(상단 HUD 아래)에 대사를 띄워 캐릭터를 가리지 않는다 */
+  @media (max-aspect-ratio: 3/4) {
+    #storyLine { top: calc(var(--hud-bottom, 96px) + 8px); bottom: auto; }
   }
 
   /* 하단 소환 바 (중앙 하단) */
@@ -136,13 +145,12 @@
     .s-btn { width: 46px; height: 44px; font-size: 10px; }
     #archControls { transform: scale(0.86); transform-origin: right bottom; right: 6px; bottom: 4px; }
     #movePad { bottom: 6px; height: 46px; width: 102px; }
-    #storyLine { bottom: 60px; font-size: 12px; }
-    #adSlate { top: 44px; height: 34px; width: 116px; }
+    #storyLine { font-size: 12px; }
+    #adSlate { height: 34px; width: 116px; }
   }
   /* 세로 소형(390x844 / 360x800) 겹침 0 보정 */
   @media (max-width: 440px) {
     #summonDock { bottom: 166px; }
-    #storyLine { bottom: 230px; }
   }
 
   /* 타이틀 / 일시정지 / 결과 오버레이 */
@@ -193,12 +201,8 @@
   <!-- 3대 기본 규칙 2: 오락실로 1탭 즉시 복귀 -->
   <a id="arcadeHomeBtn" href="https://allnightarcade.com/">🏠 오락실로</a>
 
-  <!-- 3대 기본 규칙 1: 비간섭 인게임 광고판 (성소 옆 석판) -->
-  <div id="adSlate" role="region" aria-label="성소 석판 공지">
-    <div class="ad-tag">심야오락실 석판</div>
-    <div class="ad-txt">오름의 불빛을 지켜라</div>
-  </div>
-
+  <!-- 상단 HUD + 석판: 흐름 배치로 겹침 0 보장 -->
+  <div id="topStack">
   <!-- 상단 HUD -->
   <div id="topHud" style="display:none;">
     <div class="hud-pill">
@@ -209,6 +213,12 @@
     <div class="hud-pill">✨ 정기 <span id="spiritVal">60</span></div>
     <div class="hud-pill" id="waveLabel">1성소 새별오름 · 1파</div>
     <div class="hud-pill" id="pauseBtn" style="pointer-events:auto;cursor:pointer;">⏸ 일시정지</div>
+  </div>
+  <!-- 3대 기본 규칙 1: 비간섭 인게임 광고판 (성소 옆 석판) -->
+  <div id="adSlate" role="region" aria-label="성소 석판 공지">
+    <div class="ad-tag">심야오락실 석판</div>
+    <div class="ad-txt">오름의 불빛을 지켜라</div>
+  </div>
   </div>
 
   <!-- 보스 체력바 -->
@@ -298,7 +308,7 @@
   </div>
 
   <!-- 3대 기본 규칙 3: 시작 화면 v1.0 배지 (좌하단 고정) -->
-  <div id="versionBadge">v1.0</div>
+  <div id="versionBadge">v1.1</div>
 </div>
 
 <script>
@@ -384,6 +394,8 @@
   let gameState = 'title'; // title | playing | paused | victory | defeat
   let viewW = window.innerWidth, viewH = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
   let camX = 0;
+  // 하단 컨트롤 영역·지면 배치 상태 (resize/게임 시작 시 재계산)
+  let layoutDirty = true, ctrlBandPx = 96, groundPx = 0, viewScale = 1, visWorldW = 460;
 
   // FPS 및 저사양 폴백 측정
   let fpsVal = 60, fpsAccum = 0, fpsFrames = 0, lowFpsTimer = 0, lowQualityMode = false;
@@ -430,6 +442,7 @@
   /* =========================================================
      3. UI 요소 참조 및 헬퍼
      ========================================================= */
+  const elTopStack = document.getElementById('topStack');
   const elTopHud = document.getElementById('topHud');
   const elShrineBar = document.getElementById('shrineBar');
   const elShrinePct = document.getElementById('shrinePct');
@@ -462,9 +475,59 @@
     canvas.width = Math.floor(viewW * dpr);
     canvas.height = Math.floor(viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    layoutDirty = true;
   }
   window.addEventListener('resize', resize);
   resize();
+
+  /* =========================================================
+     3-2. 화면 배치 계산 (하단 컨트롤을 비켜 전장 바닥을 올림)
+     ========================================================= */
+  function measureControlBand() {
+    let topMost = viewH;
+    const consider = (el) => {
+      if (!el) return;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      const r = el.getBoundingClientRect();
+      if (r.height > 0.5) topMost = Math.min(topMost, r.top);
+    };
+    // 이동 버튼·소환 카드 바·한 손 아치 버튼(개별 원형 버튼 기준) 중 가장 높은 것
+    consider(elSummonDock);
+    consider(elMovePad);
+    if (elArch && getComputedStyle(elArch).display !== 'none') {
+      const btns = elArch.querySelectorAll('.a-btn');
+      if (btns.length) btns.forEach(consider); else consider(elArch);
+    }
+    return Math.max(0, viewH - topMost);
+  }
+
+  function computeLayout() {
+    layoutDirty = false;
+    const band = measureControlBand();
+    ctrlBandPx = Math.min(viewH * 0.62, band);
+
+    // 전장 바닥(지면)은 항상 하단 컨트롤 영역 위쪽. 세로에서는 뷰포트 65~72% 지점.
+    let g = viewH - ctrlBandPx - 10;
+    g = Math.min(viewH * 0.72, Math.max(viewH * 0.42, g));
+    groundPx = Math.round(g);
+
+    // 월드 배율: 화면 폭과 카메라 가시 폭을 일치시켜 빈 곳·이음매 0
+    visWorldW = Math.min(WORLD_W, Math.max(430, viewW * (600 / Math.max(360, viewH))));
+    viewScale = viewW / visWorldW;
+
+    document.documentElement.style.setProperty('--ctrl-band', Math.round(ctrlBandPx) + 'px');
+  }
+  function ensureLayout() { if (layoutDirty) computeLayout(); }
+
+  // 상단 HUD(줄바꿈 포함) 아래로 석판·보스바·정화 배너를 밀어내는 오프셋 동기화
+  function syncTopOffsets() {
+    const r = elTopStack.getBoundingClientRect();
+    document.documentElement.style.setProperty('--hud-bottom', Math.round(r.bottom + 6) + 'px');
+  }
+  if (window.ResizeObserver) new ResizeObserver(syncTopOffsets).observe(elTopStack);
+  window.addEventListener('orientationchange', () => { layoutDirty = true; syncTopOffsets(); });
+  syncTopOffsets();
 
   /* =========================================================
      4. 파티클 & 이펙트 유틸
@@ -523,6 +586,10 @@
     elSummonDock.style.display = 'flex';
     elMovePad.style.display = 'flex';
     elArch.style.display = 'block';
+
+    // 컨트롤이 화면에 올라온 뒤 지면·배율 재계산
+    layoutDirty = true;
+    computeLayout();
 
     gameState = 'playing';
     SoundBridge.playDefenseCue('wave_alarm');
@@ -885,8 +952,9 @@
     if (player.comboTimer > 0) { player.comboTimer -= dt; if (player.comboTimer <= 0) player.combo = 0; }
     if (player.slashArc) { player.slashArc.t += dt; if (player.slashArc.t >= player.slashArc.dur) player.slashArc = null; }
 
-    // 카메라 추적 (모바일 세로에서도 700px↑ 논리 전장 쾌적하게 패닝)
-    const viewWorldW = Math.min(WORLD_W, Math.max(460, viewW * (600 / Math.max(360, viewH))));
+    // 카메라 추적 (모바일 세로에서도 논리 전장을 쾌적하게 패닝)
+    ensureLayout();
+    const viewWorldW = visWorldW;
     const maxCam = Math.max(0, WORLD_W - viewWorldW);
     const targetCam = Math.max(0, Math.min(maxCam, player.x - viewWorldW * 0.45));
     camX += (targetCam - camX) * Math.min(1, dt * 7);
@@ -1086,8 +1154,9 @@
   }
 
   function render() {
-    const scale = Math.min(viewH / 620, Math.max(0.75, viewW / 720));
-    const offsetY = viewH - (GY + 76) * scale;
+    ensureLayout();
+    const scale = viewScale;
+    const offsetY = groundPx - GY * scale;
     const lampRatio = Math.max(0.15, shrineHp / 100);
 
     // 카메라 흔들림
@@ -1156,7 +1225,9 @@
     gndGrad.addColorStop(0.35, '#251713');
     gndGrad.addColorStop(1, '#120b09');
     ctx.fillStyle = gndGrad;
-    ctx.fillRect(-100, GY - 10, WORLD_W + 200, 120);
+    // 지면 아래(하단 컨트롤 전용 영역)까지 어두운 땅으로 이어진다
+    const belowBandH = Math.max(120, (viewH - groundPx) / scale + 160);
+    ctx.fillRect(-100, GY - 10, WORLD_W + 200, belowBandH);
 
     // 억새 배경 실루엣 (바람 연동)
     const sway = Math.sin(performance.now() * 0.004) * (windActive > 0 ? 18 : 6);
@@ -1627,7 +1698,17 @@
       return { scannedPx: 3000, seams, maxDelta: Number(maxDelta.toFixed(3)), pass: seams === 0 };
     },
     setDebug: (on) => { debugMode = !!on; return debugMode; },
-    fps: () => Math.round(fpsVal)
+    fps: () => Math.round(fpsVal),
+    layout: () => {
+      ensureLayout();
+      const r = (el) => { const b = el.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), h: Math.round(b.height) }; };
+      return {
+        viewW, viewH, groundPx, ctrlBandPx: Math.round(ctrlBandPx), viewScale: Number(viewScale.toFixed(3)),
+        visWorldW: Math.round(visWorldW), groundRatio: Number((groundPx / viewH).toFixed(3)),
+        summonDock: r(elSummonDock), movePad: r(elMovePad), arch: r(elArch),
+        topHud: r(elTopHud), adSlate: r(document.getElementById('adSlate'))
+      };
+    }
   };
 
   /* =========================================================
